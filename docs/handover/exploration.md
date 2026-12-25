@@ -30,7 +30,7 @@
 - `C:/Users/kafik/Desktop/games/gamedesk/.venv/Scripts/python.exe art/relics_tex.py`
 - `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P art/relics.py [-- name ...]`
 - `python ../../tools/gpu.py -- <godot> --path . --import`
-- Sheet script (scratch, may be gone): `expl/sheet.gd` in the temp folder, args `out=<folder> ids=a,b`; pictures `sheet_0..4.png` and `fix_0.png` beside it.
+- Sheet script (scratch, may be gone): `C:/Users/kafik/AppData/Local/Temp/claude/s/642171244253/scratchpad/expl/sheet.gd`, args `out=<folder> ids=a,b`; pictures `sheet_0..4.png` and `fix_0.png` beside it.
 
 ## Next steps, in order
 1. Look at `fix_0.png`, fix the conch and anything still wrong, check `gallery.tscn`.
