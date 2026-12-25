@@ -1,0 +1,138 @@
+class_name HorrorRules
+extends RefCounted
+## Every number of the horror night, and the generator that lays out the locks, tools and things of one night.
+
+# ---------------------------------------------------------------- the table: metres and seconds
+const COUNTDOWN := 20.0
+const LENGTH := 900.0
+const RESULTS := 15.0
+const WANTED := 5                    # lost things for the altar way
+const THINGS_LOCKED := 2             # at most this many of them lie behind a lock
+const BATTERIES := 3
+const BATTERY_LIFE := 110.0
+const FOCUS_COST := 4.0              # the battery drains so much faster while the beam is on her
+const SALT_PILES := 4
+const SALT_CARRIED := 2
+const SALT_REACH := 4.0
+const STUN := 5.0
+const WARD := 25.0                   # salt on a doorway
+const WARD_REACH := 0.9
+const BELL_PAUSE := 90.0
+const BELL_REST := 8.0
+const BELL_KNOWS := 5.0
+const BEAM_REACH := 13.0
+const BEAM_AIM := 0.93               # how straight the torch must point at her
+const BEAM_SLOW := 0.5
+const FREEZE := 3.0
+const FREEZE_SAFE := 9.0
+const HOLY_REACH := 7.0              # the altar and both exits
+const HOLY_LIMIT := 12.0
+const HOLY_LEAVE := 15.0
+const HOLY_PACE := 0.6
+const EXTRA_LIVES := {1: 2, 2: 1}    # by number of seekers: times a caught one wakes at the start again
+const FASTER_EACH_LIFE := 0.08       # alone: the ghost becomes so much faster after each catch
+const BLIND := 25.0                  # a friend who is the ghost waits so long
+const GRAB_HOLD := 0.6
+const GRAB_MISS := 2.0
+const GRAB_REACH := 1.9
+const HEART_REACH := 14.0
+const UNSEEN := 6.0
+const DOOR_HELD := 9.0
+const POWER_PAUSE := {"unseen": 20.0, "door": 25.0, "call": 30.0}
+## By number of seekers: the friend ghost's pace, her rest after a catch, how long her powers pause (times POWER_PAUSE),
+## and the pace of the computer ghost.
+const BALANCE := {
+	1: [0.74, 10.0, 1.4, 0.90],
+	2: [0.80, 9.0, 1.2, 0.95],
+	3: [0.86, 8.0, 1.0, 1.0],
+	4: [0.90, 7.0, 0.9, 1.04],
+	5: [0.94, 6.0, 0.8, 1.08],
+}
+
+const TOOLS: Array[String] = ["crowbar", "pliers", "key", "fuse"]
+const TOOL_NAMES := {"crowbar": "crowbar", "pliers": "pliers", "key": "old key", "fuse": "fuse"}
+const LOCKS := {"crowbar": "planks", "pliers": "chain", "key": "lock"}
+const BACK_WAY: Array[String] = ["fuse", "pliers", "key"]
+
+
+static func balance(seekers: int) -> Array:
+	return BALANCE[clampi(seekers, 1, 5)]
+
+
+# ---------------------------------------------------------------- one night
+## Lays out a night. `places` are the names of the item markers, `rooms` the doors that shut places off
+## ([{door, behind}]), `back_exits` how many back ways the house has. Returns:
+##   locks: [{tool, door, places}]     a door with its places, or door "" and one place that is a locked chest
+##   tools: {tool: place}, things: [place], batteries: [place], salt: [place]
+##   boxes: [place]                    places that are a chest or a drawer that must be opened
+##   back: int                         which back exit is the other way out
+static func plan(places: Array, rooms: Array, back_exits: int, rng: RandomNumberGenerator) -> Dictionary:
+	var order: Array = _shuffled(TOOLS, rng)
+	var locked_rooms := _shuffled(rooms.filter(func(r: Dictionary) -> bool: return r.behind.any(func(n: String) -> bool: return n in places)), rng)
+	var open: Array = _shuffled(places, rng)
+	for room: Dictionary in locked_rooms.slice(0, LOCKS.size()):
+		for name: String in room.behind:
+			open.erase(name)
+	var night := {"locks": [], "tools": {}, "things": [], "batteries": [], "salt": [], "boxes": [], "back": rng.randi() % maxi(back_exits, 1)}
+	var behind := {}                   # tool that opens -> places still free behind it
+	var i := 0
+	for tool: String in LOCKS:
+		if i < locked_rooms.size():
+			var inside: Array = locked_rooms[i].behind.filter(func(n: String) -> bool: return n in places)
+			night.locks.append({"tool": tool, "door": locked_rooms[i].door, "places": inside})
+			behind[tool] = _shuffled(inside, rng)
+		else:
+			var box: String = open.pop_back()
+			night.locks.append({"tool": tool, "door": "", "places": [box]})
+			behind[tool] = [box]
+		i += 1
+	# A tool may only lie behind a lock whose own tool comes earlier in the order: then there is never a circle.
+	for at in order.size():
+		var tool: String = order[at]
+		var earlier := order.slice(0, at).filter(func(t: String) -> bool: return behind.has(t) and not behind[t].is_empty())
+		var place: String = behind[earlier[rng.randi() % earlier.size()]].pop_back() if not earlier.is_empty() and rng.randf() < 0.6 else open.pop_back()
+		night.tools[tool] = place
+		night.boxes.append(place)
+	var hidden := 0
+	for tool: String in _shuffled(behind.keys(), rng):
+		if hidden < THINGS_LOCKED and not behind[tool].is_empty():
+			night.things.append(behind[tool].pop_back())
+			hidden += 1
+	while night.things.size() < WANTED:
+		night.things.append(open.pop_back())
+	night.boxes.append_array(night.things)
+	for n in BATTERIES:
+		night.batteries.append(open.pop_back())
+	for n in SALT_PILES:
+		night.salt.append(open.pop_back())
+	for lock: Dictionary in night.locks:
+		if lock.door == "" and not lock.places[0] in night.boxes:
+			night.boxes.append(lock.places[0])      # a locked chest with nothing in it
+	return night
+
+
+## Which tools somebody who starts with nothing can get, one after the other.
+static func reachable_tools(night: Dictionary) -> Array:
+	var got := []
+	var more := true
+	while more:
+		more = false
+		for tool: String in night.tools:
+			if tool not in got and can_reach(night, night.tools[tool], got):
+				got.append(tool)
+				more = true
+	return got
+
+
+static func can_reach(night: Dictionary, place: String, tools: Array) -> bool:
+	return night.locks.all(func(lock: Dictionary) -> bool: return place not in lock.places or lock.tool in tools)
+
+
+static func _shuffled(list: Array, rng: RandomNumberGenerator) -> Array:
+	var copy := list.duplicate()
+	for i in range(copy.size() - 1, 0, -1):
+		var j := rng.randi() % (i + 1)
+		var held: Variant = copy[i]
+		copy[i] = copy[j]
+		copy[j] = held
+	return copy

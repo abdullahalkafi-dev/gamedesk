@@ -74,6 +74,16 @@ func _poses(prefix: String) -> Array[Marker3D]:
 	return result
 
 
+## What is thrown at the ghost of this house: iron keeps spirits off in Bengal.
+func ward_name() -> String:
+	return "salt" if ghost_kind == "onryo" else "iron nails"
+
+
+## The doors that shut places off, as [{"door": path, "behind": [marker names]}] (written by check_navigation.gd).
+func rooms() -> Array:
+	return JSON.parse_string(FileAccess.get_file_as_string(scene_file_path.get_base_dir() + "/rooms.json"))
+
+
 func items() -> Array[Marker3D]:
 	return _poses("Item_")
 

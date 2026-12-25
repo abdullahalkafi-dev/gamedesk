@@ -3,7 +3,6 @@ extends Node
 ## What the night looks and sounds like on the own PC: darkness and fog only here and only for those who play,
 ## torches, the ghost, stuttering lamps, heartbeat and breath by distance, and the one scare.
 
-const HEART_REACH := 18.0
 const BREATH_REACH := 9.0
 const FLICKER_REACH := 8.0
 const SCARE_SECONDS := 0.9
@@ -268,7 +267,7 @@ func _show_ghost(delta: float) -> void:
 	var moved := Vector2(night.ghost_at.x - _last_ghost.x, night.ghost_at.z - _last_ghost.z).length() / maxf(delta, 0.001)
 	_ghost_speed = lerpf(_ghost_speed, minf(moved, 5.0), 1.0 - exp(-4.0 * delta))
 	_last_ghost = night.ghost_at
-	var still := bool(night.ghost_flags & GhostMind.STILL)
+	var still := bool(night.ghost_flags & (GhostWeakness.STILL | GhostWeakness.STUNNED | GhostWeakness.RESTING))
 	ghost.pose(night.ghost_at, night.ghost_yaw, 0.0 if still else _ghost_speed, bool(night.ghost_flags & GhostMind.CRAWLING), delta)
 	_hum.position = night.ghost_at + Vector3.UP * 1.4 - ghost.global_position
 	_hum_in -= delta
@@ -303,8 +302,10 @@ func _sound_step(delta: float) -> void:
 	var living := active and not night.is_ghost(mine.peer) and night.state_of(mine.peer) != "spirit"
 	var seen := bool(night.ghost_flags & GhostMind.SEEN)
 	var distance := mine.global_position.distance_to(night.ghost_at) if living and seen else INF
+	# The heart knows a friend who is the ghost even while she is unseen.
+	var felt := mine.global_position.distance_to(night.ghost_at) if living and (seen or night.board.mode == "friend") else INF
 	var chased := bool(night.ghost_flags & GhostMind.CHASING) and distance < 22.0
-	var near := clampf(1.0 - distance / HEART_REACH, 0.0, 1.0) if living else 0.0
+	var near := clampf(1.0 - felt / HorrorRules.HEART_REACH, 0.0, 1.0) if living else 0.0
 	var quiet := 0.0 if _hush > 0.0 else 1.0
 	var hidden := living and night.state_of(mine.peer) == "hidden"
 	_fade("heart", clampf(near * 1.6 + (0.4 if hidden else 0.0), 0.0, 1.0), delta)

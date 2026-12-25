@@ -1,5 +1,6 @@
 extends SceneTree
 ## Bakes the static collision of a haunted house and checks that the marker routes go through it.
+## It also writes rooms.json: for every door that shuts a room off, the markers behind it. The night's locks use it.
 ##
 ## godot --headless --path games/island -s zones/mansion/check_navigation.gd -- [house=mansion|school]
 
@@ -41,9 +42,11 @@ func _run() -> void:
 	nav.cell_height = 0.25
 	nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nav.geometry_collision_mask = 1
-	for door: Node in house.call("doors"):          # doors open for people, so they do not cut routes
+	var doors: Array = house.call("doors")
+	var shut := []                                   # [door, parent, path]
+	for door: Node in doors:                         # doors open for people, so they do not cut routes
+		shut.append([door, door.get_parent(), String(house.get_path_to(door))])
 		door.get_parent().remove_child(door)
-		door.queue_free()
 	var ground := StaticBody3D.new()                 # the island's ground is not part of the scene
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
@@ -51,17 +54,9 @@ func _run() -> void:
 	shape.position.y = -0.12
 	ground.add_child(shape)
 	house.add_child(ground)
-	var data := NavigationMeshSourceGeometryData3D.new()
-	NavigationServer3D.parse_source_geometry_data(nav, data, house)
-	NavigationServer3D.bake_from_source_geometry_data(nav, data)
-	region.navigation_mesh = nav
-	print("Navigation save ", ResourceSaver.save(nav, folder + "navigation.tres"), " polygons ", nav.get_polygon_count())
 	var map := house.get_world_3d().navigation_map
-	for i in 600:                                    # the map takes the region in during the next frames
-		await physics_frame
-		if NavigationServer3D.map_get_iteration_id(map) > 1:
-			break
-	print("Map iteration ", NavigationServer3D.map_get_iteration_id(map), " regions ", NavigationServer3D.map_get_regions(map).size())
+	await _bake(nav, house, region)
+	print("Navigation save ", ResourceSaver.save(nav, folder + "navigation.tres"), " polygons ", nav.get_polygon_count())
 	var start: Vector3 = house.call("starts")[0].global_position
 	var total := 0
 	var markers: Array = house.call("items") + house.call("hides") + house.call("patrols") + house.call("ghost_spawns") + house.call("exits")
@@ -85,4 +80,43 @@ func _run() -> void:
 			print("FAIL passage ", passage[0], " to ", passage[1], " length ", length)
 		else:
 			print("Passage length ", length)
+	await _write_rooms(house, region, nav, shut, start, folder)
 	quit(1 if _failed else 0)
+
+
+func _bake(nav: NavigationMesh, house: Node3D, region: NavigationRegion3D) -> void:
+	var data := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nav, data, house)
+	NavigationServer3D.bake_from_source_geometry_data(nav, data)
+	var map := house.get_world_3d().navigation_map
+	var before := NavigationServer3D.map_get_iteration_id(map)
+	region.navigation_mesh = null
+	region.navigation_mesh = nav
+	for i in 600:                                    # the map takes the region in during the next frames
+		await physics_frame
+		if NavigationServer3D.map_get_iteration_id(map) > maxi(before, 1):
+			break
+
+
+## Bakes once with each door shut and notes which markers can no longer be reached.
+func _write_rooms(house: Node3D, region: NavigationRegion3D, nav: NavigationMesh, shut: Array, start: Vector3, folder: String) -> void:
+	var rooms := []
+	var markers: Array = house.call("items") + house.call("hides") + house.call("starts") + house.call("exits") + [house.call("altar")]
+	var map := house.get_world_3d().navigation_map
+	for entry: Array in shut:
+		var door: Node3D = entry[0]
+		entry[1].add_child(door)
+		var test := nav.duplicate() as NavigationMesh
+		test.clear()
+		await _bake(test, house, region)
+		var behind := []
+		for marker: Marker3D in markers:
+			var closest := NavigationServer3D.map_get_closest_point(map, marker.global_position)
+			var route := NavigationServer3D.map_get_path(map, start, closest, true)
+			if route.is_empty() or route[-1].distance_to(closest) > 0.6:
+				behind.append(String(marker.name))
+		entry[1].remove_child(door)
+		if not behind.is_empty():
+			rooms.append({"door": entry[2], "behind": behind})
+	FileAccess.open(folder + "rooms.json", FileAccess.WRITE).store_string(JSON.stringify(rooms, "\t"))
+	print("Doors that shut a room off: ", rooms.size(), " of ", shut.size())

@@ -1,14 +1,13 @@
 class_name GhostMind
 extends RefCounted
-## The computer ghost, run by the host. The onryo of the school hunts by sight and torch light and freezes while
-## watched; the Nishi of the mansion hunts by sound and calls people by name.
+## The computer ghost, run by the host. The onryo of the school hunts by sight and torch light; the Nishi of the
+## mansion hunts by sound and calls people by name.
 
 enum { PATROL, LOOK, STALK, HUSH, CHASE }
 
 const SEEN := 1
 const CHASING := 2
 const CRAWLING := 4
-const STILL := 8
 
 const GRACE := 25.0                  # quiet time at the start of a night
 const HUSH_TIME := 1.8               # silence before a hunt
@@ -16,8 +15,6 @@ const SPEED := {"onryo": [1.25, 1.9, 3.5], "nishi": [1.5, 2.6, 3.9]}   # patrol,
 const TORCH_SIGHT := 17.0
 const SIGHT := 8.5
 const LOW_SIGHT := 4.0
-const WATCH_HOLD := 3.0
-const WATCH_PAUSE := 9.0
 const LOSE_AFTER := 4.5
 const CALL_EVERY := Vector2(35.0, 55.0)
 const LURE_TIME := 14.0
@@ -29,6 +26,8 @@ var yaw := 0.0
 var flags := SEEN
 var mood := PATROL
 var target := 0                      # peer the ghost is after
+var pace := 1.0                      # what her weaknesses and the number of friends make of her speed
+var faster := 0.0                    # against one friend: more after each catch
 
 var _goal: Vector3
 var _path := PackedVector3Array()
@@ -36,8 +35,6 @@ var _next := 0
 var _repath := 0.0
 var _wait := GRACE                   # seconds before it moves
 var _lost := 0.0
-var _watched := 0.0
-var _ignore_watch := 0.0
 var _call_in := randf_range(CALL_EVERY.x, CALL_EVERY.y)
 var _second := 0.0                   # seconds until the second call
 var _lure := Vector3.INF
@@ -61,17 +58,16 @@ func kind() -> String:
 func step(delta: float) -> void:
 	for peer: int in _heard:
 		_heard[peer] += delta
-	_ignore_watch -= delta
 	_crawl_left -= delta
 	if kind() == "nishi":
 		_calls(delta)
-	if _wait > 0.0:
+	if _wait > 0.0 or pace == 0.0:
 		_wait -= delta
 		flags = SEEN
 		return
+	if night.ghost_weak() and night.holy_distance(_goal) < HorrorRules.HOLY_LEAVE:
+		_leave_holy_ground()
 	if kind() == "onryo":
-		if _stands_watched(delta):
-			return
 		_watch_for_people(delta)
 	_think(delta)
 	_walk(delta)
@@ -120,30 +116,36 @@ func _hunt(peer: int, where: Vector3) -> void:
 	night.flicker(at)
 
 
-func _eyes_on(peer: int) -> bool:
-	var player: Player = Player.all[peer]
-	var way := at + Vector3.UP * 1.3 - (player.global_position + Vector3.UP * player.eye_height())
-	var forward := Vector3.FORWARD.rotated(Vector3.RIGHT, player.pitch).rotated(Vector3.UP, player.yaw)
-	return way.length() < 13.0 and forward.dot(way.normalized()) > 0.93 and night.sees(player.global_position, at)
+## Salt: she forgets what she was after.
+func calm() -> void:
+	mood = PATROL
+	target = 0
+	_goal = at
+	_path = PackedVector3Array()
+	_lure_left = 0.0
 
 
-## The onryo stands still while a torch is on it, but not for long.
-func _stands_watched(delta: float) -> bool:
-	var watched := _ignore_watch <= 0.0 and mood != CHASE and night.seekers(["free"]).any(
-			func(peer: int) -> bool: return night.torches.get(peer, false) and _eyes_on(peer))
-	if not watched:
-		_watched = 0.0
-		return false
-	_watched += delta
-	flags = SEEN | STILL
-	if _watched < WATCH_HOLD:
-		return true
-	_watched = 0.0
-	_ignore_watch = WATCH_PAUSE
+## The prayer bell: she is thrown back, and knows where the ringer stood.
+func rung(back_to: Vector3, ringer_at: Vector3) -> void:
+	calm()
+	at = back_to
+	_go_to(ringer_at, STALK)
+
+
+## Two torches held her; now they cannot, and she goes for whoever is nearest.
+func break_free() -> void:
 	var near := _nearest(night.seekers(["free"]))
-	if near > 0:
+	if near > 0 and mood != CHASE:
 		_hunt(near, Player.all[near].global_position)
-	return true
+
+
+func _leave_holy_ground() -> void:
+	var points := night.house.patrols()
+	var far: Marker3D = points[0]
+	for point: Marker3D in points:
+		if night.holy_distance(point.global_position) > night.holy_distance(far.global_position):
+			far = point
+	_go_to(far.global_position, PATROL)
 
 
 func _nearest(peers: Array) -> int:
@@ -239,7 +241,7 @@ func _next_round() -> void:
 
 
 func _walk(delta: float) -> void:
-	var speed: float = SPEED[kind()][2 if mood == CHASE else 1 if mood == STALK else 0]
+	var speed: float = SPEED[kind()][2 if mood == CHASE else 1 if mood == STALK else 0] * pace
 	flags = SEEN | (CHASING if mood == CHASE else 0)
 	if _wait > 0.0 or mood == HUSH:
 		return
@@ -251,6 +253,11 @@ func _walk(delta: float) -> void:
 		if _path.is_empty() or _path[-1].distance_to(_goal) > 3.0:
 			_goal = at                  # no way there: give it up
 	var move := speed * delta
+	if _next < _path.size() and not night.warded(at) and night.warded(at.move_toward(_path[_next], maxf(move, 0.3))):
+		calm()                          # salt across the way
+		mood = LOOK
+		_wait = 1.5
+		return
 	# Only the way over the ground counts: the mesh floats above the floor, and her feet stay on the floor.
 	while _next < _path.size() and move > 0.0:
 		var to := _path[_next] - at
@@ -277,6 +284,8 @@ func _stand() -> void:
 
 
 func _touch() -> void:
+	if not night.ghost_can_catch():
+		return
 	for peer: int in night.seekers():
 		if night.state_of(peer) == "hidden" and not night.gave_away(peer):
 			continue
@@ -285,7 +294,6 @@ func _touch() -> void:
 		if Vector2(way.x, way.z).length() < reach and absf(way.y) < 1.5 and (night.state_of(peer) == "hidden" or night.sees(at, Player.all[peer].global_position)):
 			night.catch(peer)
 			mood = LOOK
-			_wait = 6.0
 			return
 		if night.state_of(peer) == "hidden" and way.length() < 7.0 and mood != CHASE:
 			_go_to(Player.all[peer].global_position, STALK)
@@ -295,12 +303,11 @@ func _touch() -> void:
 func _calls(delta: float) -> void:
 	if _lure_left > 0.0:
 		_lure_left -= delta
-		if night.state_of(_lured) == "free" and Player.all[_lured].global_position.distance_to(_lure) < LURE_REACH:
+		if night.ghost_can_catch() and night.state_of(_lured) == "free" and Player.all[_lured].global_position.distance_to(_lure) < LURE_REACH:
 			_lure_left = 0.0
 			at = _lure
 			night.catch(_lured)
 			mood = LOOK
-			_wait = 6.0
 			return
 	if _second > 0.0:
 		_second -= delta
