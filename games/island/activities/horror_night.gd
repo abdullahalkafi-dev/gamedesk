@@ -533,7 +533,7 @@ func _on_altar(peer: int) -> void:
 		say_all("%d of %d lost things are home" % [on_altar(), WANTED])
 		if on_altar() == WANTED:
 			board.exit_open = true
-			_sound.rpc(&"gate", house.exits()[0].global_position)
+			_sound.rpc(&"iron_gate", house.exits()[0].global_position)
 			say_all("The way out is open. Run!", 5.0)
 		share()
 		return
@@ -733,7 +733,7 @@ func shut_door(door: Interactable) -> void:
 		door.set_shared_state(0)
 	_held[door] = DOOR_HELD
 	_hold_door.rpc(house.get_path_to(door), true)
-	_sound.rpc(&"slam", door.global_position)
+	_sound.rpc(&"door_slam", door.global_position)
 
 
 func _release_doors(delta: float) -> void:

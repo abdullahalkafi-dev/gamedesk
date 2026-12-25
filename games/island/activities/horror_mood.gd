@@ -28,6 +28,7 @@ var _loops := {}                     # name -> AudioStreamPlayer
 var _hum: AudioStreamPlayer3D
 var _hum_in := 6.0
 var _crawl_in := 0.0
+var _chasing := false
 var _noise_in := 40.0
 var _indoors := false
 var _roof_wait := 0.0
@@ -42,13 +43,12 @@ var _ghost_speed := 0.0
 
 func _ready() -> void:
 	process_priority = 10            # after the daylight, so the night wins
-	for id: String in ["heartbeat", "breath", "drone", "chase"]:
+	for id: String in ["heart", "scared_breath", "dark_drone", "chase_music"]:
 		var player := AudioStreamPlayer.new()
-		var stream: AudioStreamWAV = HauntedHouse.sound(id).duplicate()
-		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+		var stream: AudioStreamOggVorbis = HauntedHouse.sound(id).duplicate()
+		stream.loop = true
 		player.stream = stream
-		player.bus = &"Music" if id == "chase" else &"Effects"
+		player.bus = &"Music" if id == "chase_music" else &"Effects"
 		player.volume_linear = 0.0
 		add_child(player)
 		_loops[id] = player
@@ -68,7 +68,7 @@ func jump_scare() -> void:
 	light.omni_range = 1.4
 	_face.add_child(light)
 	Player.mine.view.shake = 1.0
-	_once("sting", 0.0)
+	_once("shock", 4.0)
 
 
 func hush(seconds: float) -> void:
@@ -253,7 +253,7 @@ func _show_ghost(delta: float) -> void:
 		ghost = Ghost.new(night.house.ghost_kind)
 		add_child(ghost)
 		_hum = AudioStreamPlayer3D.new()
-		_hum.stream = HauntedHouse.sound("hum")
+		_hum.stream = HauntedHouse.sound("hum" if night.house.ghost_kind == "onryo" else "ghost_moan")
 		_hum.bus = &"Effects"
 		_hum.max_distance = 28.0
 		_hum.unit_size = 4.0
@@ -261,6 +261,10 @@ func _show_ghost(delta: float) -> void:
 		_last_ghost = night.ghost_at
 	var seen := bool(night.ghost_flags & GhostMind.SEEN) and not (mine and night.ghost_player() == mine.peer)
 	ghost.visible = seen
+	var chasing := bool(night.ghost_flags & GhostMind.CHASING)
+	if chasing and not _chasing:
+		night.house.play_at(&"ghost_moan", night.ghost_at + Vector3.UP * 1.4, 2.0, 40.0)
+	_chasing = chasing
 	var moved := Vector2(night.ghost_at.x - _last_ghost.x, night.ghost_at.z - _last_ghost.z).length() / maxf(delta, 0.001)
 	_ghost_speed = lerpf(_ghost_speed, minf(moved, 5.0), 1.0 - exp(-4.0 * delta))
 	_last_ghost = night.ghost_at
@@ -302,11 +306,13 @@ func _sound_step(delta: float) -> void:
 	var chased := bool(night.ghost_flags & GhostMind.CHASING) and distance < 22.0
 	var near := clampf(1.0 - distance / HEART_REACH, 0.0, 1.0) if living else 0.0
 	var quiet := 0.0 if _hush > 0.0 else 1.0
-	_fade("heartbeat", clampf(near * 1.6, 0.0, 1.0), delta)
-	_loops.heartbeat.pitch_scale = 1.0 + near * 0.7
-	_fade("breath", 0.7 * clampf(1.0 - distance / BREATH_REACH, 0.0, 1.0) * quiet if living else 0.0, delta)
-	_fade("drone", 0.22 * quiet if active else 0.0, delta)
-	_fade("chase", 0.75 * quiet if chased else 0.0, delta)
+	var hidden := living and night.state_of(mine.peer) == "hidden"
+	_fade("heart", clampf(near * 1.6 + (0.4 if hidden else 0.0), 0.0, 1.0), delta)
+	_loops.heart.pitch_scale = 1.0 + near * 0.5
+	var breathing := clampf(1.0 - distance / BREATH_REACH, 0.0, 1.0) * quiet if living else 0.0
+	_fade("scared_breath", maxf(0.7 * breathing, 0.6 if hidden else 0.0), delta)
+	_fade("dark_drone", 0.25 * quiet if active else 0.0, delta)
+	_fade("chase_music", 0.8 * quiet if chased else 0.0, delta)
 	var ambience := AudioServer.get_bus_index(&"Ambience")
 	AudioServer.set_bus_mute(ambience, active and (_hush > 0.0 or chased))
 	if living and not chased and _hush <= 0.0:
@@ -322,7 +328,10 @@ func _small_noises(delta: float) -> void:
 	var mine := Player.mine
 	var here := mine.global_position + Vector3.UP * 1.5
 	var pick := randf()
-	if pick < 0.35 and _indoors:
+	var box: Array = night.board.items.filter(func(t: Dictionary) -> bool: return t.id == "music_box" and t.by == 0)
+	if pick < 0.2 and not box.is_empty() and box[0].at.distance_to(here) > 5.0:
+		night.house.play_at(&"music_box", box[0].at, -4.0, 35.0)
+	elif pick < 0.35 and _indoors:
 		night.house.play_at(&"steps_above", here + Vector3(randf_range(-3.0, 3.0), 3.0, randf_range(-3.0, 3.0)), -3.0)
 	elif pick < 0.65:
 		var places := night.house.patrols().filter(func(p: Marker3D) -> bool: return p.global_position.distance_to(here) > 10.0)

@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 			var way := player.global_position - board.global_position
 			if absf(way.y) < 0.6 and Vector2(way.x, way.z).length() < BOARD_REACH:
 				_rest[peer] = CREAK_PAUSE
-				play_at(&"creak", player.global_position, -6.0)
+				play_at("boards_%d" % (randi() % 3), player.global_position, -4.0)
 				creak.emit(player.global_position)
 				break
 

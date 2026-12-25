@@ -17,6 +17,6 @@ func _ready() -> void:
 					mesh.set_surface_override_material(i, load(path))
 	for door: Interactable in $Near/Doors.get_children():
 		door.creak.connect(func(at: Vector3) -> void:
-			play_at(&"things/door_open" if door.state == 1 else &"things/door_close", at, -2.0)
+			play_at(&"door_creak" if door.state == 1 else &"things/door_close", at, -2.0)
 			creak.emit(at))
 	open_for_play(Transform3D(Basis.IDENTITY, GATE))

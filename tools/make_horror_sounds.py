@@ -1,4 +1,4 @@
-"""Makes the computed sounds of the horror night. The voices and steps are in assets_src/sounds (tools/fetch_sounds.py).
+"""Makes the computed sounds of the horror night. The recorded ones are in assets_src/sounds (tools/fetch_sounds.py).
 
 .venv/Scripts/python tools/make_horror_sounds.py   ->  games/island/audio/horror/*.wav
 """
@@ -56,52 +56,8 @@ def save(name, sound, peak=0.85):
         f.writeframes((sound * 32767).astype("<i2").tobytes())
 
 
-def beat(f, seconds=0.2):
-    return tone([f * 1.6, f * 0.7], seconds) * np.exp(-time(seconds) * 24) * np.minimum(time(seconds) * 200, 1)
-
-
-def heartbeat():
-    s = np.zeros(int(1.0 * RATE))
-    for at, f, g in ((0.02, 62, 1.0), (0.28, 52, 0.65)):
-        b = beat(f) + 0.15 * noise(0.2, 40, 180) * np.exp(-time(0.2) * 30)
-        s[int(at * RATE):int(at * RATE) + len(b)] += b * g
-    return s
-
-
-def breath():
-    """One slow in and out, shaky."""
-    into = noise(1.3, 500, 2600) * shape([(0, 0), (0.6, 0.7), (1, 0)], 1.3)
-    out = noise(1.6, 250, 1500) * shape([(0, 0), (0.25, 1), (1, 0)], 1.6)
-    shake = 0.85 + 0.15 * tone(11, 3.2)
-    return np.concatenate([into, np.zeros(int(0.15 * RATE)), out, np.zeros(int(0.15 * RATE))])[:int(3.2 * RATE)] * shake
-
-
 def gasp():
     return noise(0.7, 700, 3800) * shape([(0, 0), (0.12, 1), (0.45, 0.35), (1, 0)], 0.7) + 0.25 * voice([320, 420], 0.7, [(800, 1), (1600, 0.5)], 0.6) * shape([(0, 0), (0.1, 1), (0.6, 0), (1, 0)], 0.7)
-
-
-def friction(seconds, pitches, clicks):
-    """Wood against wood: a train of small slips whose rate wanders."""
-    n = int(seconds * RATE)
-    s = np.zeros(n)
-    at = 0.0
-    while at < seconds - 0.03:
-        rate = np.interp(at / seconds, np.linspace(0, 1, len(clicks)), clicks)
-        t = time(0.03)
-        slip = sum(np.sin(2 * np.pi * p * t * (1 + RNG.uniform(-0.04, 0.04))) for p in pitches) * np.exp(-t * 190)
-        i = int(at * RATE)
-        s[i:i + len(slip)] += slip * RNG.uniform(0.4, 1.0)
-        at += 1 / rate * RNG.uniform(0.85, 1.15)
-    return s * shape([(0, 0), (0.1, 1), (0.8, 0.8), (1, 0)], seconds)
-
-
-def creak():
-    return friction(0.9, (430, 1120, 1770), [38, 95, 60, 130, 45])
-
-
-def slam():
-    knock = noise(0.9, 50, 700) * np.exp(-time(0.9) * 11) + tone([110, 60], 0.9) * np.exp(-time(0.9) * 9)
-    return knock + 0.3 * noise(0.9, 900, 3000) * np.exp(-time(0.9) * 18) * tone(47, 0.9)
 
 
 def call():
@@ -114,38 +70,6 @@ def call():
         d = int(delay * RATE)
         wet[d:] += dry[:-d] * gain
     return wet
-
-
-def sting():
-    seconds = 1.7
-    high = sum(tone([f * 0.93, f * 1.05, f], seconds, 0.02, 17) for f in (587, 622, 932, 988, 1397))
-    low = tone([75, 38], seconds) * 4
-    hit = noise(seconds, 200, 7000) * np.exp(-time(seconds) * 6) * 5
-    return np.tanh((high + low + hit) * 0.55 * shape([(0, 1), (0.35, 0.75), (1, 0)], seconds))
-
-
-def chase():
-    """A loop of 8 beats: low drum, a racing string figure and a thin high note."""
-    beat_time = 0.375
-    seconds = beat_time * 8
-    s = np.zeros(int(seconds * RATE))
-    for i in range(16):
-        b = beat(70 if i % 4 == 0 else 55, 0.18)
-        at = int(i * beat_time / 2 * RATE)
-        s[at:at + len(b)] += b * (1.0 if i % 4 == 0 else 0.55)
-        f = (110, 116.5)[(i // 2) % 2]
-        t = time(beat_time / 2)
-        saw = sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 12)) * np.exp(-t * 11)
-        s[at:at + len(saw)] += saw * 0.3
-    s += 0.06 * (tone(1245, seconds, 0.006, 6) + tone(1319, seconds, 0.006, 6.5))
-    return s + 0.1 * noise(seconds, 3000, 8000) * np.abs(tone(1 / (beat_time / 2), seconds)) ** 8
-
-
-def drone():
-    """A loop of low unease under the hunt."""
-    seconds = 8.0
-    s = sum(tone(f, seconds) * g for f, g in ((55, 1.0), (58.25, 0.8), (82.5, 0.35), (110.5, 0.2)))
-    return s + 0.8 * noise(seconds, 30, 220) + 0.12 * noise(seconds, 1800, 2400) * (0.5 + 0.5 * tone(0.25, seconds))
 
 
 def flicker():
@@ -174,13 +98,9 @@ def incense():
     return bell(1320, 2.6, (1.0, 2.0, 2.41)) + 0.25 * noise(2.6, 2500, 7000) * np.exp(-time(2.6) * 4)
 
 
-def gate():
-    return np.concatenate([friction(1.6, (90, 230, 540), [14, 40, 22, 60]), np.zeros(int(0.4 * RATE))]) + np.concatenate([np.zeros(int(0.6 * RATE)), bell(294, 1.4)])
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (heartbeat, breath, gasp, creak, slam, call, sting, chase, drone, flicker, found, altar, incense, gate):
+    for make in (gasp, call, flicker, found, altar, incense):
         save(make.__name__, make())
 
 
