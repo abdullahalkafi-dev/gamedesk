@@ -5,6 +5,7 @@
 | **[HANDOVER.md](HANDOVER.md)** | **Start here: what is done, what is half done, what comes next** |
 | **[handover/open-jobs.md](handover/open-jobs.md)** | **What is begun and not finished, with steps and checks** |
 | [handover/](handover/) | One note for each unfinished part |
+| [handover/cars.md](handover/cars.md) | Vehicles: where they stand, keys, cost and checks |
 | [01-feature-audit.md](01-feature-audit.md) | What we build now, later, or never |
 | [02-tech-stack.md](02-tech-stack.md) | Which tools, and why |
 | [03-architecture.md](03-architecture.md) | Folders, joining, latency, voice |

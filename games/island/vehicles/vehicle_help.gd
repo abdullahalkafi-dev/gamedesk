@@ -64,9 +64,7 @@ func _process(delta: float) -> void:
 			_recover.rpc_id(1)
 		else:
 			_call.rpc_id(1)
-			FirstHints.done("car")
-	if seated:
-		FirstHints.done("car")
+			FirstHints.done("call")
 	_watch_stuck(seated, active, delta)
 	_show_boost(seated)
 

@@ -6,6 +6,7 @@ extends Interactable
 const ROOM := 1.0                      # metres round the body from which it is offered
 
 var vehicle: Vehicle
+var blocked := ""                      # why nobody can get in now, shown in the prompt
 var box := AABB()
 
 
@@ -25,4 +26,4 @@ func use() -> void:
 	if seat >= 0:
 		vehicle.ask_board(seat)
 	else:
-		Hud.say(prompt)
+		Hud.say(blocked)

@@ -4,8 +4,6 @@ extends Control
 ## thing itself. A thing that cannot be used now is grey and says why.
 
 const HEIGHT := 0.63                   # share of the screen from the top: below the crosshair and the head
-const SCAN_EVERY := 0.1
-const FACING := 0.35                   # as the player picks what to use
 const NEEDS := " (needs the "          # what a locked thing's words end with
 
 var card: HudCard
@@ -15,8 +13,6 @@ var _thing: Label
 var _why: Label
 var _mark: Control
 var _shown := ""
-var _taken: VehicleSeat                # a seat somebody else has, when nothing else is near
-var _scan_wait := 0.0
 var _held := 0.0
 var _held_key := ""
 var _held_words := ""
@@ -50,7 +46,7 @@ func hold(action: String, words: String, amount: float) -> void:
 	_held_words = words
 
 
-func update(player: Player, delta: float) -> void:
+func update(player: Player) -> void:
 	if _held > 0.0:
 		_show(_held_key, "Hold", _held_words, "")
 		_key.progress = _held
@@ -58,24 +54,18 @@ func update(player: Player, delta: float) -> void:
 		return
 	_key.progress = 0.0
 	var thing: Interactable = player.nearest
-	_scan_wait -= delta
-	if _scan_wait <= 0.0:
-		_scan_wait = SCAN_EVERY
-		_taken = _taken_seat(player) if thing == null else null
-	if thing == null and is_instance_valid(_taken):
-		thing = _taken
 	if thing == null:
 		card.set_shown(false)
 		_mark.hide()
 		return
 	var words := thing.prompt
 	var name_ := ""
-	var why := "Seat taken" if thing == _taken else str(thing.get("blocked") if "blocked" in thing else "")
+	var why := str(thing.get("blocked") if "blocked" in thing else "")
 	var needs := words.find(NEEDS)
 	if needs >= 0:
 		name_ = "needs the " + words.substr(needs + NEEDS.length()).trim_suffix(")")
 		words = words.left(needs)
-	elif thing is VehicleSeat:
+	elif thing is VehicleSide or thing is VehicleSeat:
 		name_ = VehicleList.ALL.get(thing.vehicle.kind, {}).get("title", "")
 	_show("use", words, name_, why)
 	_place_mark(thing.global_position, not why.is_empty())
@@ -95,22 +85,6 @@ func _show(action: String, verb: String, thing: String, why: String) -> void:
 	_thing.visible = not thing.is_empty()
 	_why.text = why
 	_why.visible = not why.is_empty()
-
-
-## The seat in view that somebody sits on: the player cannot pick it, but should learn why.
-func _taken_seat(player: Player) -> VehicleSeat:
-	if player.seat or player.ghost or player.health <= 0:
-		return null
-	var camera := player.view.camera
-	var forward := -camera.global_basis.z
-	for vehicle: Vehicle in get_tree().get_nodes_in_group("vehicles"):
-		if vehicle.global_position.distance_squared_to(player.global_position) > 100.0:
-			continue
-		for seat: VehicleSeat in vehicle.seats:
-			if seat.occupant != 0 and seat.global_position.distance_to(player.global_position + Vector3.UP) < Player.REACH \
-					and forward.dot((seat.global_position - camera.global_position).normalized()) > FACING:
-				return seat
-	return null
 
 
 func _place_mark(at: Vector3, grey: bool) -> void:

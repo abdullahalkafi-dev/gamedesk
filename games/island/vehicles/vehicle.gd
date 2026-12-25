@@ -140,6 +140,7 @@ func free_seat() -> int:
 func _name_side() -> void:
 	if not _side:
 		return
+	_side.blocked = ""
 	if _flipped:
 		_side.prompt = "Turn it back over"
 	elif _owners[0] == 0 and reserved_for == 0:
@@ -147,7 +148,8 @@ func _name_side() -> void:
 	elif _owners.count(0) > (1 if _owners[0] == 0 else 0):
 		_side.prompt = "Get in"
 	else:
-		_side.prompt = "All seats are taken" if reserved_for == 0 else "Kept for a racer"
+		_side.prompt = "Get in"
+		_side.blocked = "All seats are taken" if reserved_for == 0 else "Kept for a racer"
 
 
 func empty() -> bool:

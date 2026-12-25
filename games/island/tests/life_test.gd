@@ -92,7 +92,7 @@ func _vehicles() -> void:
 	var fastest := 0.0
 	for i in 30:
 		await _seconds(0.1)
-		dusty = dusty or not car._dust.is_empty() and car._dust[0].emitting     # made when first needed
+		dusty = dusty or car._dust.any(func(d: CPUParticles3D) -> bool: return d.emitting)
 		fastest = maxf(fastest, car.speed)
 	Input.action_release("forward")
 	_check(dusty, "dust behind the wheels on earth (%.0f m/s)" % fastest)
