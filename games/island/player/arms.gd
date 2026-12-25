@@ -89,7 +89,7 @@ func _make_gun() -> void:
 
 func _process(delta: float) -> void:
 	var free := Controls.active() and player.stance != &"dead" and not player.seat
-	gun.visible = player.seat == null
+	gun.visible = player.seat == null and player.stance != &"dead"
 	var flat := Vector2(player.velocity.x, player.velocity.z)
 	gun.update(delta, {
 		"trigger": free and Input.is_action_pressed("fire") and not thrower.holding, "aim": free and Input.is_action_pressed("aim"),

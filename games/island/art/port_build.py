@@ -473,6 +473,11 @@ for z,color,name in [(-11.92,"red","RED TEAM"),(-8.08,"blue","BLUE TEAM")]:
     label("Choose"+color,name,(-47.41,2.58,z),.0095,-math.pi/2)
     label("Join"+color,"JOIN TEAM",(-47.42,1.73,z),.0085,-math.pi/2)
     use("Team_"+color,"Join "+name.lower(),(-47.85,1.65,z),(1.1,2.2,3.6))
+# How good the bots are, on a small board beside the teams.
+box("steel",(-47.1,1.75,-3.1),(.24,1.5,2.3),solid=True)
+label("BotLevel","BOTS: NORMAL",(-47.24,2.12,-3.1),.0052,-math.pi/2)
+label("BotLevelHint","PRESS TO CHANGE",(-47.24,1.58,-3.1),.0036,-math.pi/2)
+use("Bot_level","Change the bots",(-47.75,1.65,-3.1),(1.0,2.0,2.2))
 # Separate doors around the selection wall.
 for z in (-15.1,-4.9):
     box("yellow",(-45.6,.18,z),(2.6,.045,.16))

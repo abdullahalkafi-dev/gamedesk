@@ -1,7 +1,8 @@
 class_name PortMatch
 extends BotMatch
 ## Team deathmatch in the river port. Choose a team at the gate; bots fill the empty places.
-## The host runs the clock, the scores, the spawns and the bots.
+## The host runs the clock, the scores, the spawns and the bots. A board at the gate sets how good the
+## bots are. Who is dead can watch a living friend with the view key.
 
 enum { RED, BLUE }
 
@@ -19,6 +20,8 @@ const CALL_REACH := 35.0
 var scores: Array[int] = [0, 0]
 var left := 0.0                      # seconds in this phase
 var bots_wanted := true
+var skill := "Normal"                  # how good the bots are
+var watched := 0                     # whom this PC's dead player looks through; 0 is nobody
 
 var _port: Node3D
 var _covers := []
@@ -30,7 +33,9 @@ func _ready() -> void:
 	title = "Port arena"
 	can_quit = true
 	_port = get_parent()
+	process_priority = 10                # after the player's own camera, so watching wins
 	super._ready()
+	_port.get_node("Bot_level").used.connect(_on_level_board)
 	_port.get_node("Team_red").used.connect(_on_board.bind(RED))
 	_port.get_node("Team_blue").used.connect(_on_board.bind(BLUE))
 	var hud := MatchHud.new()
@@ -41,6 +46,64 @@ func _ready() -> void:
 		if multiplayer.is_server():
 			quit_member(peer))
 	Net.closed.connect(func(_reason: String) -> void: _forget_all())
+
+
+# ---------------------------------------------------------------- the bots' level
+## Every PC hears of it; the host decides. It can change while nobody plays.
+func _on_level_board(peer: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if phase != &"open":
+		tell(peer, "The bots stay as they are until this match ends.")
+		return
+	var levels := Bot.LEVELS.keys()
+	_set_skill.rpc(levels[(levels.find(skill) + 1) % levels.size()])
+
+
+@rpc("authority", "call_local", "reliable")
+func _set_skill(value: String) -> void:
+	skill = value
+	_port.get_node("BotLevel").text = "BOTS: %s" % skill.to_upper()
+
+
+# ---------------------------------------------------------------- watching
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("view") and Controls.active() and _dead_member():
+		watch_next()
+
+
+## The next living friend of the own team, round and round.
+func watch_next() -> void:
+	var mine := Player.mine.peer
+	var friends := members.keys().filter(func(id: int) -> bool:
+		var person := Activity.person_of(id)
+		return id != mine and team_of(id) == team_of(mine) and person != null and person.health > 0)
+	if friends.is_empty():
+		return
+	friends.sort()
+	watched = friends[(friends.find(watched) + 1) % friends.size()]
+	Hud.say("Watching %s" % members[watched].name)
+
+
+func _dead_member() -> bool:
+	return Player.mine != null and members.has(Player.mine.peer) and Player.mine.health <= 0 and phase == &"running"
+
+
+## Over the friend's shoulder, pulled in front of walls.
+func _watch() -> void:
+	if watched == 0:
+		return
+	var friend := Activity.person_of(watched)
+	if not _dead_member() or friend == null or friend.health <= 0:
+		watched = 0
+		return
+	var look := Basis.from_euler(Vector3(friend.pitch, friend.yaw, 0))
+	var head := friend.get_global_transform_interpolated().origin + Vector3.UP * 1.65
+	var to := head + look * Vector3(0.5, 0.2, 2.4)
+	var wall := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(head, to, Layers.WORLD))
+	if wall:
+		to = wall.position + (head - to).normalized() * 0.2
+	Player.mine.view.camera.global_transform = Transform3D(look, to)
 
 
 # ---------------------------------------------------------------- joining
@@ -168,11 +231,14 @@ func _phase(to: StringName, seconds: float, scores_: Array) -> void:
 	_back.clear()
 	_safe.clear()
 	_show_scores()
+	if to == &"countdown":
+		Bot.level = skill
 	phase_changed.emit(to)
 
 
 func send_state_to(peer: int) -> void:
 	super.send_state_to(peer)
+	_set_skill.rpc_id(peer, skill)
 	_phase.rpc_id(peer, phase, left, scores)
 	for bot: Bot in _bots.get_children():
 		if bot.health < Bot.FULL_HEALTH:
@@ -202,6 +268,7 @@ func _on_phase(to: StringName) -> void:
 
 
 func _process(delta: float) -> void:
+	_watch()
 	if phase != &"open":
 		left = maxf(left - delta, 0.0)
 	if not multiplayer.is_server() or phase == &"open":
@@ -358,6 +425,8 @@ func shows_place(peer: int, to: int) -> bool:
 
 
 func on_death(victim: int, by: int, part: StringName) -> void:
+	if Player.mine and Player.mine.peer == victim and phase == &"running":
+		Hud.say("%s: watch a friend" % Settings.key_name("view"))
 	var weapon := ""
 	var killer := Activity.person_of(by)
 	if killer is Player and killer.arms.gun_id != &"":

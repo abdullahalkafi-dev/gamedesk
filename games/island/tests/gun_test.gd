@@ -289,3 +289,38 @@ func _part_bots() -> void:
 	_check(seen.stuck < time * 8 * 0.03, "stuck %.0f s in all, at most %.0f s at once" % [seen.stuck, seen.longest])
 	_check(seen.areas.size() >= 12, "they use the whole yard (%d areas)" % seen.areas.size())
 	_check(seen.crouched > 10.0, "they crouch behind cover (%.0f s)" % seen.crouched)
+
+
+# ---------------------------------------------------------------- the port match around the fight
+func _part_match() -> void:
+	var game: Node = await _open_island()
+	var me: Node3D = load("res://player/player.gd").mine
+	var bot_script: GDScript = load("res://activities/bot.gd")
+	var board: Node = game.get_parent().get_node("Bot_level")
+	board.use()
+	await _seconds(0.3)
+	board.use()
+	await _seconds(0.3)
+	_check(game.skill == "Easy" and game.get_parent().get_node("BotLevel").text == "BOTS: EASY", "the board sets the bots (%s)" % game.skill)
+	game.add_player(me.peer, 0)
+	await _seconds(0.3)
+	game.left = 0.1
+	await _seconds(0.5)
+	_check(bot_script.level == "Easy", "and the match uses it")
+	game._safe.clear()
+	var enemy: Node3D = bot_script.all.values().filter(func(b: Node3D) -> bool: return game.team_of(b.peer) == 1)[0]
+	me.hurt(200, enemy.peer, &"body")
+	await _seconds(0.2)
+	game.watch_next()
+	await _seconds(0.2)
+	var friend: Node3D = bot_script.all.get(game.watched)
+	_check(friend != null and game.team_of(game.watched) == 0 and me.view.camera.global_position.distance_to(friend.global_position) < 4.0, "the dead watch a friend")
+	var first: int = game.watched
+	game.watch_next()
+	_check(game.watched != first, "the same key goes to the next friend")
+	await _seconds(3.5)
+	_check(me.health == 100 and game.watched == 0 and me.view.camera.global_position.distance_to(me.global_position) < 4.0, "back alive, back in their own eyes")
+	# a flash blinds a bot that looks at it
+	var bot: Node3D = bot_script.all.values()[0]
+	bot.blind(bot.eye() + Vector3.FORWARD.rotated(Vector3.UP, bot.yaw) * 2.0)
+	_check(bot._blind > 2.0 and not bot._sees(me), "a flashed bot sees nothing for %.1f s" % bot._blind)
