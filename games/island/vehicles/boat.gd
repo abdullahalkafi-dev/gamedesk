@@ -70,6 +70,7 @@ func _build() -> void:
 		_oar = model.find_child("OAR", true, false)
 		if _oar:
 			_oar_home = _oar.basis
+	add_lantern(self, Vector3(0, 0.98, 2.35) if _motor else Vector3(0, 1.42, 3.75))
 	_wake = _particles(Vector3(0, -0.03, -2.5), 38, 1.7, 0.22, Vector3(0, 0.2, -1))
 	_spray = _particles(Vector3(0, 0.05, 2.5), 25, 0.6, 0.055, Vector3(0, 1, -0.5))
 

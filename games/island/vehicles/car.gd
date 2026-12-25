@@ -12,6 +12,8 @@ var model: Node3D
 var gear := "N"
 var doors := {"L": 0.0, "R": 0.0}
 const CAR_LAYER := 2                                # render layer of the car meshes
+const DUST_SPEED := 6.0                             # m/s from which wheels raise dust on earth
+const DUST_HEARD := 90.0                            # metres within which dust is worked out
 var paint_index := 0
 var _node := {}
 var _spin := {}
@@ -23,6 +25,9 @@ var _wing := false
 var _aims := []
 var _stretch := []
 var _remote_heights := {}
+var _dust: Array[CPUParticles3D] = []
+var _dust_wait := 0.0
+var _still := 0.0                      # seconds it has stood empty, dry and shut
 
 
 func _build() -> void:
@@ -46,6 +51,7 @@ func _build() -> void:
 	_node["door_home"] = {"L": _node["HINGE_door_L"].position, "R": _node["HINGE_door_R"].position}
 	_node["cabin_home"] = _node["CABIN_steering_spin"].transform
 	_find_rods()
+	_add_dust()
 
 	_collect_materials(model)
 	var hips: Vector3 = spec.driver.hips
@@ -109,6 +115,64 @@ func _build() -> void:
 		lamp.visible = false
 		add_child(lamp)
 		_lamps.append(lamp)
+
+
+func _add_dust() -> void:
+	var at: Vector3 = spec.dust[0]
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	var soft := GradientTexture2D.new()
+	soft.gradient = fade
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(0.5, 0.0)
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = soft
+	material.albedo_color = Color(0.62, 0.53, 0.4)
+	material.vertex_color_use_as_albedo = true
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	var puff := QuadMesh.new()
+	puff.size = Vector2.ONE * float(spec.dust[1])
+	puff.material = material
+	var out := Gradient.new()
+	out.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	for side: float in [1.0, -1.0]:
+		var dust := CPUParticles3D.new()
+		dust.mesh = puff
+		dust.position = at * Vector3(side, 1, 1)
+		dust.amount = 24
+		dust.lifetime = 1.1
+		dust.local_coords = false
+		dust.emitting = false
+		dust.direction = Vector3(0, 0.5, -1)
+		dust.spread = 30.0
+		dust.gravity = Vector3(0, 0.6, 0)
+		dust.initial_velocity_min = 0.5
+		dust.initial_velocity_max = 2.0
+		dust.scale_amount_min = 0.6
+		dust.scale_amount_max = 1.7
+		dust.color_ramp = out
+		dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(dust)
+		_dust.append(dust)
+
+
+## Dust comes off earth and grass, not off asphalt or bridges.
+func _update_dust(delta: float, camera: Camera3D) -> void:
+	_dust_wait -= delta
+	if _dust_wait > 0.0:
+		return
+	_dust_wait = 0.2
+	var on := absf(speed) > DUST_SPEED and not submerged and camera and camera.global_position.distance_to(global_position) < DUST_HEARD
+	if on:
+		var from := global_position + Vector3.UP
+		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, Layers.WORLD, [get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		on = not hit.is_empty() and hit.collider.get_parent() == Terrain.current
+	for dust in _dust:
+		dust.emitting = on
 
 
 func _find_rods() -> void:
@@ -279,8 +343,14 @@ func _gear_name(v: float) -> String:
 func _process(delta: float) -> void:
 	super._process(delta)
 	var camera := get_viewport().get_camera_3d()
+	_update_dust(delta, camera)
 	if camera and camera.global_position.distance_to(global_position) > 150.0:
 		return
+	_glow("LAMP_RED", 5.0 if _braking else (1.4 if lights_on else 0.12))
+	var parked: bool = (sleeping or freeze) and _owners.max() == 0 and absf(speed) < 0.05 and not submerged and doors.L + doors.R == 0.0
+	_still = _still + delta if parked else 0.0
+	if _still > 1.0:
+		return                                     # wheels, rods and steering are where they were left
 	for key: String in wheels:
 		_spin[key] = wrapf(_spin[key] + (wheels[key].get_rpm() / 60.0 * TAU if is_multiplayer_authority() else speed / float(spec.wheels[key].y)) * delta, -PI, PI)
 		_node["HUB_" + key].rotation = Vector3(_spin[key], 0, 0)
@@ -298,7 +368,6 @@ func _process(delta: float) -> void:
 			_node[("STEER_" if key.begins_with("F") else "HUB_") + key].position.y = _wheel_height(key)
 	_node["CABIN_steering_spin"].transform = _node["cabin_home"] * Transform3D(Basis(Vector3.UP, steering * spec.wheel_turn), Vector3.ZERO)
 	_move_rods()
-	_glow("LAMP_RED", 5.0 if _braking else (1.4 if lights_on else 0.12))
 
 
 func _wheel_height(key: String) -> float:
@@ -335,6 +404,7 @@ func steer_amount() -> float:
 
 
 func _seat_changed(index: int) -> void:
+	super._seat_changed(index)
 	if index < 2:
 		var which := "L" if index == 0 else "R"
 		set_door(1.0, which)

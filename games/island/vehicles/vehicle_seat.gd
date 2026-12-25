@@ -10,13 +10,15 @@ var entry := Vector3.ZERO
 var hips := Vector3.ZERO            # where the sitter's hips belong, in the vehicle's space
 var size := 1.0                     # the sitter's size: the small coupe shrinks them
 var lean := 0.0                     # how far the sitter bends forward
+var own_prompt := ""                # what it says while the vehicle stands the right way up
 
 
 func _ready() -> void:
 	collision_layer = Layers.INTERACT
 	collision_mask = 0
 	monitoring = false
-	prompt = "Drive" if index == 0 else "Get in"
+	own_prompt = "Drive" if index == 0 else "Get in"
+	prompt = own_prompt
 
 
 func use() -> void:
