@@ -58,6 +58,11 @@ func _run() -> void:
 	var at := home.global_position + Vector3(-4, 0, -2)
 	await _walk("house", at, HOUSE)
 	await _walk("lighthouse", tower.global_position, _tower_route())
+	for floor_at: Array in [[at + Vector3(-2.6, 0.45, 0.4), &"wood", "living room"], [at + Vector3(0, UP, -3.7), &"wood", "corridor upstairs"],
+			[at + Vector3(32, -2.38, 6), &"wood", "jetty"], [tower.global_position + Vector3(-2.6, 18, 0), &"metal", "gallery"]]:
+		var ask := PhysicsRayQueryParameters3D.create(floor_at[0] + Vector3.UP * 0.5, floor_at[0] + Vector3.DOWN * 0.6, 1)
+		var hit := _me.get_world_3d().direct_space_state.intersect_ray(ask)
+		_check(not hit.is_empty() and hit.collider.get_meta("surface", &"") == floor_at[1], "%s sounds like %s" % [floor_at[2], floor_at[1]])
 	for thing_name: String in ["Bonfire", "Radio", "Lamp_1"]:
 		var thing: Node = home.get_node(thing_name)
 		thing.use()

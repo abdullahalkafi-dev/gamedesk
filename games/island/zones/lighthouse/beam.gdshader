@@ -12,5 +12,5 @@ void vertex() {
 
 void fragment() {
 	float soft = pow(abs(dot(NORMAL, VIEW)), 2.0);
-	ALBEDO = vec3(1.0, 0.9, 0.68) * night * soft * pow(1.0 - along, 1.6) * 0.32;
+	ALBEDO = vec3(1.0, 0.9, 0.68) * night * soft * pow(1.0 - along, 1.6) * 0.42;
 }

@@ -95,7 +95,7 @@ def tin_slope(m, x0, x1, top, eave, mat="tin_red"):
         rows.append([(x, y + w, z) for x, w in zip(xs, wave)])
     flip = eave[1] < top[1]
     m.grid(rows, mat, smooth=False, flip=flip)
-    m.grid([[(x, y - 0.012, z) for x, y, z in row] for row in rows], "tin_rust", smooth=False, flip=not flip)
+    m.grid([[(x, y - 0.012, z) for x, y, z in row] for row in rows], "boards", smooth=False, flip=not flip)
 
 
 def ground_height(x, z, zone):

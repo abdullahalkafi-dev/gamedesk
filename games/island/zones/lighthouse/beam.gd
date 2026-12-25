@@ -38,6 +38,31 @@ func _ready() -> void:
 	_spot.spot_attenuation = 0.6
 	_spot.rotation.x = -0.14
 	add_child(_spot)
+	add_child(_glint())
+
+
+## The bright point that sailors see: the same small size on screen however far away, gone close up.
+func _glint() -> MeshInstance3D:
+	var soft := GradientTexture2D.new()
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.gradient = Gradient.new()
+	soft.gradient.colors = PackedColorArray([Color(1.0, 0.9, 0.66), Color(0.0, 0.0, 0.0)])
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	material.fixed_size = true
+	material.disable_fog = true
+	material.albedo_texture = soft
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.035, 0.035)
+	quad.material = material
+	var view := MeshInstance3D.new()
+	view.mesh = quad
+	view.visibility_range_begin = 70.0
+	return view
 
 
 func _process(delta: float) -> void:
