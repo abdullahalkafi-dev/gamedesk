@@ -6,6 +6,12 @@ extends Node3D
 const FOLDER := "res://world/terrain/"
 const MARKER := "Tree_"
 const FIELDS := 5  # numbers per plant in the plan
+## Short marker names and the plants they may become.
+const KINDS: Dictionary[String, Array] = {
+	"sakura": ["sakura_mid", "sakura_mid", "sakura_old", "sakura_young", "sakura_weep"], "pine": ["pine_cloud"],
+	"bamboo": ["bamboo_clump_a", "bamboo_clump_b"], "banana": ["banana_a", "banana_b"], "coconut": ["coconut_a", "coconut_b"],
+	"mango": ["mango_a", "mango_b"], "dead": ["dead_a", "dead_b", "dead_c"],
+}
 const NOTHING: Array = [0.0, Vector3.UP, 0.0]
 
 var _grass: Image
@@ -42,19 +48,26 @@ func _plan() -> Dictionary[String, Array]:
 	return plants
 
 
-## Tree_sakura_old_3 becomes one more "sakura_old" where the marker stands.
+## Tree_sakura_old_3 becomes one more "sakura_old" where the marker stands, Tree_sakura_12 any of the cherry trees.
 func _add_markers(plants: Dictionary[String, Array]) -> void:
 	for marker: Node3D in get_tree().root.find_children(MARKER + "*", "Marker3D", true, false):
-		var id := String(marker.name).trim_prefix(MARKER)
-		while not Plants.TABLE.has(id) and id.contains("_"):
-			id = id.substr(0, id.rfind("_"))
-		if not Plants.TABLE.has(id):
+		var id := _plant_for(String(marker.name).trim_prefix(MARKER))
+		if id.is_empty():
 			push_warning("no plant for the marker %s" % marker.get_path())
 			continue
 		if not plants.has(id):
 			var none: Array[Transform3D] = []
 			plants[id] = none
 		plants[id].append(marker.global_transform)
+
+
+func _plant_for(asked: String) -> String:
+	var id := asked
+	while not Plants.TABLE.has(id) and not KINDS.has(id):
+		if not id.contains("_"):
+			return ""
+		id = id.substr(0, id.rfind("_"))
+	return KINDS[id][absi(hash(asked)) % KINDS[id].size()] if KINDS.has(id) else id
 
 
 func _add_grass(id: String, sampler: Callable, spacing: float) -> void:
