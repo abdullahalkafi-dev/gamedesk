@@ -4,7 +4,7 @@ shader_type spatial;
 
 uniform sampler2D weave : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D shades : filter_linear_mipmap, repeat_enable;
-uniform int pattern = 0; // 0 plain, 1 happi, 2 panjabi, 3 kameez, 4 vest, 5 scarf, 6 rash guard, 7 trousers, 8 uniform shirt
+uniform int pattern = 0; // 0 plain, 1 happi, 2 panjabi, 3 kameez, 4 vest, 5 scarf, 6 rash guard, 7 trousers, 8 uniform shirt, 9 T-shirt
 uniform float roughness = 0.9;
 uniform float sheen = 0.15;
 uniform float hem = -9.0;  // height of the lower edge
@@ -142,6 +142,16 @@ void fragment() {
 		button += front * band(length(vec2(x - 0.085, z - 1.345)), 0.0065);
 		colour = mix(colour, trim, clamp(button, 0.0, 1.0));
 		relief += 0.0025 * clamp(button, 0.0, 1.0);
+	} else if (pattern == 9) {
+		// darker raglan shoulders and sleeves, piped, with a ribbed collar and sleeve ends in the trim colour
+		float raglan = x - 0.075 - (1.48 - z) * 0.55;
+		float shoulder = step(0.0, raglan) * step(1.27, z);
+		float whole = step(fwidth(UV2.x), 0.5);  // no lines where front and back meet
+		colour *= 1.0 - 0.45 * shoulder;
+		colour = mix(colour, trim, 0.6 * band(raglan, 0.003) * step(1.27, z) * whole);
+		float rib = (band(arm - cuff + 0.012, 0.01) * on_arm + step(1.502, z) * step(x, 0.09)) * whole;
+		colour = mix(colour, trim, clamp(rib, 0.0, 1.0));
+		relief += 0.001 * clamp(rib, 0.0, 1.0);
 	}
 
 	// dye is never even, threads differ, and cloth fades where it rubs

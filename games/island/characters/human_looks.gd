@@ -17,10 +17,13 @@ const REWARD_COLORS := {"colour_indigo": Color(0.10, 0.11, 0.38), "colour_jamdan
 const HATS := ["hat_straw", "hat_fox_mask"]
 const BOTTOM_COLORS := [Color(0.16, 0.18, 0.24), Color(0.30, 0.27, 0.22), Color(0.10, 0.10, 0.11), Color(0.20, 0.30, 0.45), Color(0.80, 0.76, 0.68)]
 
+## Height of the lowest ends of the hanging hair styles at rest.
+const HAIR_TIPS := {"hair_long": 1.04, "hair_pony": 1.344, "hair_bun": 1.137}
+
 ## Per garment: weave, what is drawn on it (see cloth.gdshader), height of its hem at rest, how far along the arm
 ## its sleeve ends, roughness and sheen.
 const CLOTH := {
-	"TOP_tshirt": ["knit", 0, 0.935, 0.188, 0.92, 0.12], "TOP_uniform": ["plain", 8, 0.935, 0.188, 0.88, 0.14],
+	"TOP_tshirt": ["knit", 9, 0.935, 0.188, 0.92, 0.12], "TOP_uniform": ["plain", 8, 0.935, 0.188, 0.88, 0.14],
 	"TOP_rashguard": ["knit", 6, 0.915, 0.49, 0.80, 0.25], "TOP_panjabi": ["plain", 2, 0.505, 0.50, 0.90, 0.20],
 	"TOP_kameez": ["plain", 3, 0.525, 0.42, 0.80, 0.40], "TOP_happi": ["plain", 1, 0.735, 0.33, 0.90, 0.14],
 	"TOP_vest": ["twill", 4, 1.035, 9.0, 0.85, 0.10], "BOTTOM_trousers": ["twill", 7, 0.047, 9.0, 0.88, 0.12],
@@ -112,9 +115,11 @@ static func _cloth(part: String) -> ShaderMaterial:
 
 static func _make(name: String) -> Material:
 	if name.begins_with("HAIR_"):
-		return _shader("hair", {"strands": _texture(name.to_lower())})
+		var strands := name.to_lower()
+		return _shader("hair", {"strands": _texture(strands), "tip": HAIR_TIPS.get(strands, -9.0)})
 	if name.begins_with("SKIN_"):
-		return _shader("skin", {"face": _texture(name.to_lower()), "mottle": _texture("skin_mottle"), "pores": _texture("skin_normal")})
+		return _shader("skin", {"face": _texture(name.to_lower()), "mottle": _texture("skin_mottle"), "pores": _texture("skin_normal"),
+				"lip_colour": 1.0 if name == "SKIN_f" else 0.45})
 	var m := StandardMaterial3D.new()
 	match name:
 		"EYE":

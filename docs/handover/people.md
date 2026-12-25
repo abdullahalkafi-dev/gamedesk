@@ -28,7 +28,15 @@
 - LODs are the engine's, taken sooner (`Human.LOD_BIAS`); no visible step in the distance pictures.
 - `SeatRig` closes the hands round the bar or oar between its two hand places (`Held.shape`, `Held.close`).
 
+- Face colour (`skin.gdshader`): lips, cheeks and cheekbone shade are soft ovals at fixed places of the skin picture;
+  men get less lip colour (`lip_colour`). Catchlights are painted into `eye.png` (`assets_src/human/eyes.py`).
+- Hair (`hair.gdshader`): locks, shine ring and uneven ends are made in the shader. The ends need the lowest height of the
+  style (`HumanLooks.HAIR_TIPS`); measure it again if a hanging style is rebuilt.
+- The T-shirt design is pattern 9 of `cloth.gdshader` (raglan, piping, collar, sleeve ends in the trim colour).
+
 ## Weak or unfinished
+- Face shapes and hair meshes are unchanged: long hair still hangs as one sheet, and faces look alike.
+- The cap throws a dotted shadow on the forehead.
 - Budget asked was 25-30k triangles; the head mesh (12.4k) is the largest part. No own LODs (only the engine's).
 - Some slicked-back female faces look young. Two tiny open edges on the sandal mesh (build log).
 - Falls are clips, not a ragdoll: they do not react to walls, and a hand can dip a little into rough ground.
