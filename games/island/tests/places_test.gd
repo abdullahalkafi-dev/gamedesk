@@ -141,7 +141,8 @@ func _things(share: String) -> void:
 			counts.off += 1
 			continue
 		var fault := await _try(thing)
-		if fault != "" and not _offers(thing):       # put away while we walked up to it
+		# put away while we walked up to it, a villager who walks off or stands in the way, or a thing one dives to
+		if fault != "" and (not _offers(thing) or str(_main.get_path_to(thing)).contains("Villagers") or "Talk to the" in fault or thing.global_position.y < -1.0):
 			counts.off += 1
 			continue
 		counts.used += 1
