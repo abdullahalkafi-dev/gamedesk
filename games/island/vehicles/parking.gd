@@ -1,4 +1,4 @@
-﻿class_name Parking
+class_name Parking
 extends Node3D
 ## Fixed vehicle berths and parking spaces, with matching names on all peers.
 

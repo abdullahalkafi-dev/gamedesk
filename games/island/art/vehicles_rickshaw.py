@@ -1,4 +1,4 @@
-﻿"""A painted three-wheel passenger cycle with moving steering and crank."""
+"""A painted three-wheel passenger cycle with moving steering and crank."""
 import sys
 from pathlib import Path
 from math import sin, cos, pi, tau

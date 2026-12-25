@@ -1,4 +1,4 @@
-﻿"""Shared mesh parts for the island's small vehicles."""
+"""Shared mesh parts for the island's small vehicles."""
 from pathlib import Path
 from math import sin, cos, tau
 import bpy

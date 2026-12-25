@@ -1,4 +1,4 @@
-﻿"""River craft with fitted plank hulls, dry decks and working fittings."""
+"""River craft with fitted plank hulls, dry decks and working fittings."""
 import sys
 from pathlib import Path
 from math import sin, cos, acos, pi, tau

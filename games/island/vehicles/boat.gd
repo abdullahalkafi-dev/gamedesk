@@ -1,4 +1,4 @@
-﻿class_name Boat
+class_name Boat
 extends Vehicle
 ## A wooden river boat supported by eight buoyancy points.
 

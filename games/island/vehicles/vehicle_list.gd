@@ -1,4 +1,4 @@
-﻿class_name VehicleList
+class_name VehicleList
 ## Every vehicle: its model, its size and how it drives. A new vehicle is one more entry here.
 ## Lengths in metres, mass in kg. Wheel positions are the hub centres of the model.
 

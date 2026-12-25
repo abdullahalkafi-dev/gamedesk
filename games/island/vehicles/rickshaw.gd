@@ -1,4 +1,4 @@
-﻿class_name Rickshaw
+class_name Rickshaw
 extends Vehicle
 ## A slow three-wheeled passenger cycle with a driven rear axle.
 
