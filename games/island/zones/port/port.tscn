@@ -148,235 +148,280 @@ size = Vector3(7.70000, 2.70000, 0.18000)
 size = Vector3(15.60000, 2.70000, 0.18000)
 
 [sub_resource type="BoxShape3D" id="Shape_46"]
-size = Vector3(1.80000, 0.20000, 7.59622)
+size = Vector3(4.60000, 1.12000, 0.06000)
 
 [sub_resource type="BoxShape3D" id="Shape_47"]
-size = Vector3(2.50000, 0.80000, 0.90000)
+size = Vector3(5.40000, 1.12000, 0.06000)
 
 [sub_resource type="BoxShape3D" id="Shape_48"]
-size = Vector3(17.00000, 0.30000, 23.00000)
+size = Vector3(1.80000, 0.20000, 7.59622)
 
 [sub_resource type="BoxShape3D" id="Shape_49"]
-size = Vector3(17.00000, 3.80000, 0.28000)
+size = Vector3(2.50000, 0.80000, 0.90000)
 
 [sub_resource type="BoxShape3D" id="Shape_50"]
-size = Vector3(8.00000, 3.80000, 0.28000)
+size = Vector3(17.00000, 0.30000, 23.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_51"]
-size = Vector3(7.00000, 3.80000, 0.28000)
+size = Vector3(17.00000, 3.80000, 0.28000)
 
 [sub_resource type="BoxShape3D" id="Shape_52"]
-size = Vector3(8.00000, 1.00000, 0.28000)
+size = Vector3(8.00000, 3.80000, 0.28000)
 
 [sub_resource type="BoxShape3D" id="Shape_53"]
-size = Vector3(3.00000, 3.80000, 0.28000)
+size = Vector3(7.00000, 3.80000, 0.28000)
 
 [sub_resource type="BoxShape3D" id="Shape_54"]
-size = Vector3(2.00000, 3.80000, 0.28000)
+size = Vector3(8.00000, 1.00000, 0.28000)
 
 [sub_resource type="BoxShape3D" id="Shape_55"]
-size = Vector3(9.00000, 2.90000, 0.15000)
+size = Vector3(3.00000, 3.80000, 0.28000)
 
 [sub_resource type="BoxShape3D" id="Shape_56"]
-size = Vector3(7.00000, 2.90000, 0.15000)
+size = Vector3(2.00000, 3.80000, 0.28000)
 
 [sub_resource type="BoxShape3D" id="Shape_57"]
-size = Vector3(6.00000, 2.90000, 0.15000)
+size = Vector3(9.00000, 2.90000, 0.15000)
 
 [sub_resource type="BoxShape3D" id="Shape_58"]
-size = Vector3(5.00000, 2.90000, 0.15000)
+size = Vector3(7.00000, 2.90000, 0.15000)
 
 [sub_resource type="BoxShape3D" id="Shape_59"]
-size = Vector3(0.30000, 2.70000, 7.60000)
+size = Vector3(6.00000, 2.90000, 0.15000)
 
 [sub_resource type="BoxShape3D" id="Shape_60"]
-size = Vector3(0.24000, 1.50000, 2.30000)
+size = Vector3(5.00000, 2.90000, 0.15000)
 
 [sub_resource type="BoxShape3D" id="Shape_61"]
-size = Vector3(4.30000, 1.00000, 0.95000)
+size = Vector3(0.30000, 2.70000, 7.60000)
 
 [sub_resource type="BoxShape3D" id="Shape_62"]
-size = Vector3(0.62000, 1.95000, 0.40000)
+size = Vector3(0.24000, 1.50000, 2.30000)
 
 [sub_resource type="BoxShape3D" id="Shape_63"]
-size = Vector3(1.00000, 0.12000, 3.10000)
+size = Vector3(4.30000, 1.00000, 0.95000)
 
 [sub_resource type="BoxShape3D" id="Shape_64"]
-size = Vector3(25.00000, 0.30000, 19.00000)
+size = Vector3(0.62000, 1.95000, 0.40000)
 
 [sub_resource type="BoxShape3D" id="Shape_65"]
-size = Vector3(18.00000, 5.60000, 0.36000)
+size = Vector3(1.00000, 0.12000, 3.10000)
 
 [sub_resource type="BoxShape3D" id="Shape_66"]
-size = Vector3(7.60000, 5.60000, 0.36000)
+size = Vector3(25.00000, 0.30000, 19.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_67"]
-size = Vector3(13.60000, 5.60000, 0.36000)
+size = Vector3(18.00000, 5.60000, 0.36000)
 
 [sub_resource type="BoxShape3D" id="Shape_68"]
-size = Vector3(3.00000, 3.20000, 0.36000)
+size = Vector3(7.60000, 5.60000, 0.36000)
 
 [sub_resource type="BoxShape3D" id="Shape_69"]
-size = Vector3(0.40000, 8.00000, 0.40000)
+size = Vector3(13.60000, 5.60000, 0.36000)
 
 [sub_resource type="BoxShape3D" id="Shape_70"]
-size = Vector3(6.00000, 0.30000, 6.60000)
+size = Vector3(3.00000, 3.20000, 0.36000)
 
 [sub_resource type="BoxShape3D" id="Shape_71"]
-size = Vector3(1.90000, 0.22000, 2.00000)
+size = Vector3(1.96000, 1.45000, 0.07000)
 
 [sub_resource type="BoxShape3D" id="Shape_72"]
-size = Vector3(1.80000, 0.20000, 8.74314)
+size = Vector3(0.40000, 8.00000, 0.40000)
 
 [sub_resource type="BoxShape3D" id="Shape_73"]
-size = Vector3(1.80000, 0.20000, 8.83247)
+size = Vector3(6.00000, 0.30000, 6.60000)
 
 [sub_resource type="BoxShape3D" id="Shape_74"]
-size = Vector3(6.00000, 1.05000, 0.09000)
+size = Vector3(1.90000, 0.22000, 2.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_75"]
-size = Vector3(6.60000, 1.05000, 0.09000)
+size = Vector3(1.80000, 0.20000, 8.74314)
 
 [sub_resource type="BoxShape3D" id="Shape_76"]
-size = Vector3(4.10000, 1.05000, 0.09000)
+size = Vector3(1.80000, 0.20000, 8.83247)
 
 [sub_resource type="BoxShape3D" id="Shape_77"]
-size = Vector3(51.00000, 0.25000, 24.00000)
+size = Vector3(6.00000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_78"]
-size = Vector3(24.00000, 0.65000, 0.30000)
+size = Vector3(6.60000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_79"]
-size = Vector3(50.00000, 0.65000, 0.30000)
+size = Vector3(4.10000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_80"]
-size = Vector3(9.30000, 10.00000, 9.30000)
+size = Vector3(51.00000, 0.25000, 24.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_81"]
-size = Vector3(3.20000, 0.90000, 1.90000)
+size = Vector3(24.00000, 0.65000, 0.30000)
 
 [sub_resource type="BoxShape3D" id="Shape_82"]
-size = Vector3(1.25000, 19.30000, 1.25000)
+size = Vector3(50.00000, 0.65000, 0.30000)
 
 [sub_resource type="BoxShape3D" id="Shape_83"]
-size = Vector3(2.30000, 0.20000, 28.00000)
+size = Vector3(9.30000, 10.00000, 9.30000)
 
 [sub_resource type="BoxShape3D" id="Shape_84"]
-size = Vector3(2.00000, 0.22000, 3.40000)
+size = Vector3(3.20000, 0.90000, 1.90000)
 
 [sub_resource type="BoxShape3D" id="Shape_85"]
-size = Vector3(7.00000, 0.22000, 8.60000)
+size = Vector3(1.25000, 19.30000, 1.25000)
 
 [sub_resource type="BoxShape3D" id="Shape_86"]
-size = Vector3(11.00000, 0.22000, 13.60000)
+size = Vector3(2.30000, 0.20000, 28.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_87"]
-size = Vector3(37.00000, 0.22000, 3.60000)
+size = Vector3(2.00000, 0.22000, 3.40000)
 
 [sub_resource type="BoxShape3D" id="Shape_88"]
-size = Vector3(11.00000, 0.22000, 12.40000)
+size = Vector3(7.00000, 0.22000, 8.60000)
 
 [sub_resource type="BoxShape3D" id="Shape_89"]
-size = Vector3(8.00000, 0.22000, 7.40000)
+size = Vector3(11.00000, 0.22000, 13.60000)
 
 [sub_resource type="BoxShape3D" id="Shape_90"]
-size = Vector3(4.00000, 0.22000, 0.60000)
+size = Vector3(37.00000, 0.22000, 3.60000)
 
 [sub_resource type="BoxShape3D" id="Shape_91"]
-size = Vector3(37.00000, 0.22000, 7.20000)
+size = Vector3(11.00000, 0.22000, 12.40000)
 
 [sub_resource type="BoxShape3D" id="Shape_92"]
-size = Vector3(37.00000, 2.52000, 0.22000)
+size = Vector3(8.00000, 0.22000, 7.40000)
 
 [sub_resource type="BoxShape3D" id="Shape_93"]
-size = Vector3(37.00000, 0.65000, 0.22000)
+size = Vector3(4.00000, 0.22000, 0.60000)
 
 [sub_resource type="BoxShape3D" id="Shape_94"]
-size = Vector3(7.20000, 2.52000, 0.22000)
+size = Vector3(37.00000, 0.22000, 7.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_95"]
-size = Vector3(2.30000, 0.22000, 4.00000)
+size = Vector3(37.00000, 2.52000, 0.22000)
 
 [sub_resource type="BoxShape3D" id="Shape_96"]
-size = Vector3(2.10000, 0.20000, 8.67412)
+size = Vector3(37.00000, 0.65000, 0.22000)
 
 [sub_resource type="BoxShape3D" id="Shape_97"]
-size = Vector3(2.00000, 1.35000, 2.00000)
+size = Vector3(7.20000, 2.52000, 0.22000)
 
 [sub_resource type="BoxShape3D" id="Shape_98"]
-size = Vector3(3.28024, 1.05000, 0.09000)
+size = Vector3(2.30000, 0.22000, 4.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_99"]
-size = Vector3(7.43303, 1.05000, 0.09000)
+size = Vector3(2.10000, 0.20000, 8.67412)
 
 [sub_resource type="BoxShape3D" id="Shape_100"]
-size = Vector3(11.00920, 1.05000, 0.09000)
+size = Vector3(2.00000, 1.35000, 2.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_101"]
-size = Vector3(10.00000, 1.05000, 0.09000)
+size = Vector3(3.28024, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_102"]
-size = Vector3(22.00000, 1.05000, 0.09000)
+size = Vector3(7.43303, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_103"]
-size = Vector3(37.00000, 1.05000, 0.09000)
+size = Vector3(11.00920, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_104"]
-size = Vector3(11.05000, 1.05000, 0.09000)
+size = Vector3(10.00000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_105"]
-size = Vector3(8.38153, 1.05000, 0.09000)
+size = Vector3(22.00000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_106"]
-size = Vector3(5.24976, 1.05000, 0.09000)
+size = Vector3(37.00000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_107"]
-size = Vector3(2.65000, 0.20000, 11.03203)
+size = Vector3(11.05000, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_108"]
-size = Vector3(13.00000, 0.24000, 10.00000)
+size = Vector3(8.38153, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_109"]
-size = Vector3(11.10000, 2.80000, 0.20000)
+size = Vector3(5.24976, 1.05000, 0.09000)
 
 [sub_resource type="BoxShape3D" id="Shape_110"]
-size = Vector3(3.55000, 2.80000, 0.20000)
+size = Vector3(2.65000, 0.20000, 11.03203)
 
 [sub_resource type="BoxShape3D" id="Shape_111"]
-size = Vector3(13.70000, 0.21000, 10.00000)
+size = Vector3(13.00000, 0.24000, 10.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_112"]
-size = Vector3(9.60000, 1.15000, 0.19000)
+size = Vector3(11.10000, 2.80000, 0.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_113"]
-size = Vector3(7.90000, 1.15000, 0.20000)
+size = Vector3(3.55000, 2.80000, 0.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_114"]
-size = Vector3(5.60000, 1.15000, 0.20000)
+size = Vector3(13.70000, 0.21000, 10.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_115"]
-size = Vector3(1.70000, 0.20000, 8.41891)
+size = Vector3(9.60000, 1.15000, 0.19000)
 
 [sub_resource type="BoxShape3D" id="Shape_116"]
-size = Vector3(3.80000, 0.21000, 2.10000)
+size = Vector3(7.90000, 1.15000, 0.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_117"]
-size = Vector3(1.10000, 1.20000, 4.20000)
+size = Vector3(5.60000, 1.15000, 0.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_118"]
-size = Vector3(2.10000, 0.60000, 1.55000)
+size = Vector3(1.70000, 0.20000, 8.41891)
 
 [sub_resource type="BoxShape3D" id="Shape_119"]
-size = Vector3(4.10000, 1.32000, 0.85000)
+size = Vector3(3.80000, 0.21000, 2.10000)
 
 [sub_resource type="BoxShape3D" id="Shape_120"]
-size = Vector3(2.40000, 1.50000, 2.00000)
+size = Vector3(1.10000, 1.20000, 4.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_121"]
-size = Vector3(2.00000, 1.18000, 1.75000)
+size = Vector3(2.10000, 0.60000, 1.55000)
 
 [sub_resource type="BoxShape3D" id="Shape_122"]
+size = Vector3(4.10000, 1.32000, 0.85000)
+
+[sub_resource type="BoxShape3D" id="Shape_123"]
+size = Vector3(2.40000, 1.50000, 2.00000)
+
+[sub_resource type="BoxShape3D" id="Shape_124"]
+size = Vector3(2.00000, 1.18000, 1.75000)
+
+[sub_resource type="BoxShape3D" id="Shape_125"]
 size = Vector3(6.10000, 2.16000, 0.40000)
+
+[sub_resource type="BoxShape3D" id="Shape_126"]
+size = Vector3(3.50000, 1.15000, 0.95000)
+
+[sub_resource type="BoxShape3D" id="Shape_127"]
+size = Vector3(1.47600, 1.64000, 0.95000)
+
+[sub_resource type="BoxShape3D" id="Shape_128"]
+size = Vector3(1.26000, 1.40000, 0.95000)
+
+[sub_resource type="BoxShape3D" id="Shape_129"]
+size = Vector3(1.20000, 1.35000, 1.05000)
+
+[sub_resource type="BoxShape3D" id="Shape_130"]
+size = Vector3(1.20000, 1.05000, 1.05000)
+
+[sub_resource type="BoxShape3D" id="Shape_131"]
+size = Vector3(1.20000, 0.60000, 1.05000)
+
+[sub_resource type="BoxShape3D" id="Shape_132"]
+size = Vector3(3.00000, 1.40000, 1.00000)
+
+[sub_resource type="BoxShape3D" id="Shape_133"]
+size = Vector3(1.25000, 0.20000, 6.26084)
+
+[sub_resource type="BoxShape3D" id="Shape_134"]
+size = Vector3(0.62000, 1.50000, 0.66000)
+
+[sub_resource type="BoxShape3D" id="Shape_135"]
+size = Vector3(0.55000, 0.90000, 0.55000)
+
+[sub_resource type="BoxShape3D" id="Shape_136"]
+size = Vector3(1.00000, 0.80000, 1.00000)
+
+[sub_resource type="BoxShape3D" id="Shape_137"]
+size = Vector3(0.20000, 4.40000, 0.20000)
 
 [sub_resource type="BoxOccluder3D" id="Occluder_0"]
 size = Vector3(11.95000, 2.45000, 2.32000)
@@ -675,12 +720,27 @@ position = Vector3(0, 0.04, 0)
 collision_layer = 1
 collision_mask = 0
 
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="Cloth" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+metadata/surface = &"cloth"
+
+[node name="Glass" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+metadata/surface = &"glass"
+
 [node name="Metal" type="StaticBody3D" parent="."]
 collision_layer = 1
 collision_mask = 0
 metadata/surface = &"metal"
 
-[node name="Markers" type="Node3D" parent="."]
+[node name="Wood" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+metadata/surface = &"wood"
 
 [node name="Box_0" type="CollisionShape3D" parent="Collision"]
 position = Vector3(1.00000, -0.01000, -46.00000)
@@ -1207,12 +1267,12 @@ position = Vector3(35.00000, 0.28000, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_105" type="CollisionShape3D" parent="Collision"]
+[node name="Box_105" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.50000, 0.88500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_106" type="CollisionShape3D" parent="Collision"]
+[node name="Box_106" type="CollisionShape3D" parent="Wood"]
 position = Vector3(35.00000, 0.88500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1222,17 +1282,17 @@ position = Vector3(35.00000, 2.18000, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_108" type="CollisionShape3D" parent="Collision"]
+[node name="Box_108" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.50000, 2.78500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_109" type="CollisionShape3D" parent="Collision"]
+[node name="Box_109" type="CollisionShape3D" parent="Wood"]
 position = Vector3(35.00000, 2.78500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_110" type="CollisionShape3D" parent="Collision"]
+[node name="Box_110" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.50000, 2.78500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1242,7 +1302,7 @@ position = Vector3(35.00000, 4.12000, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_112" type="CollisionShape3D" parent="Collision"]
+[node name="Box_112" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.50000, 4.72500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1252,12 +1312,12 @@ position = Vector3(35.00000, 0.28000, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_114" type="CollisionShape3D" parent="Collision"]
+[node name="Box_114" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.50000, 0.88500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_115" type="CollisionShape3D" parent="Collision"]
+[node name="Box_115" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.50000, 0.88500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1267,12 +1327,12 @@ position = Vector3(35.00000, 2.18000, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_117" type="CollisionShape3D" parent="Collision"]
+[node name="Box_117" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.50000, 2.78500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_118" type="CollisionShape3D" parent="Collision"]
+[node name="Box_118" type="CollisionShape3D" parent="Wood"]
 position = Vector3(35.00000, 2.78500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1282,12 +1342,12 @@ position = Vector3(35.00000, 4.12000, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_120" type="CollisionShape3D" parent="Collision"]
+[node name="Box_120" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.50000, 4.72500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_121" type="CollisionShape3D" parent="Collision"]
+[node name="Box_121" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.50000, 4.72500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1297,17 +1357,17 @@ position = Vector3(64.00000, 0.28000, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_123" type="CollisionShape3D" parent="Collision"]
+[node name="Box_123" type="CollisionShape3D" parent="Wood"]
 position = Vector3(62.50000, 0.88500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_124" type="CollisionShape3D" parent="Collision"]
+[node name="Box_124" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.00000, 0.88500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_125" type="CollisionShape3D" parent="Collision"]
+[node name="Box_125" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.50000, 0.88500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1317,12 +1377,12 @@ position = Vector3(64.00000, 2.18000, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_127" type="CollisionShape3D" parent="Collision"]
+[node name="Box_127" type="CollisionShape3D" parent="Wood"]
 position = Vector3(62.50000, 2.78500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_128" type="CollisionShape3D" parent="Collision"]
+[node name="Box_128" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.50000, 2.78500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1332,17 +1392,17 @@ position = Vector3(64.00000, 4.12000, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_130" type="CollisionShape3D" parent="Collision"]
+[node name="Box_130" type="CollisionShape3D" parent="Wood"]
 position = Vector3(62.50000, 4.72500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_131" type="CollisionShape3D" parent="Collision"]
+[node name="Box_131" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.00000, 4.72500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_132" type="CollisionShape3D" parent="Collision"]
+[node name="Box_132" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.50000, 4.72500, 64.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1352,12 +1412,12 @@ position = Vector3(64.00000, 0.28000, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_134" type="CollisionShape3D" parent="Collision"]
+[node name="Box_134" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.00000, 0.88500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_135" type="CollisionShape3D" parent="Collision"]
+[node name="Box_135" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.50000, 0.88500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1367,17 +1427,17 @@ position = Vector3(64.00000, 2.18000, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_137" type="CollisionShape3D" parent="Collision"]
+[node name="Box_137" type="CollisionShape3D" parent="Wood"]
 position = Vector3(62.50000, 2.78500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_138" type="CollisionShape3D" parent="Collision"]
+[node name="Box_138" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.00000, 2.78500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_139" type="CollisionShape3D" parent="Collision"]
+[node name="Box_139" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.50000, 2.78500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
@@ -1387,77 +1447,77 @@ position = Vector3(64.00000, 4.12000, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_36")
 
-[node name="Box_141" type="CollisionShape3D" parent="Collision"]
+[node name="Box_141" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.00000, 4.72500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_142" type="CollisionShape3D" parent="Collision"]
+[node name="Box_142" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.50000, 4.72500, 79.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_37")
 
-[node name="Box_143" type="CollisionShape3D" parent="Collision"]
+[node name="Box_143" type="CollisionShape3D" parent="Wood"]
 position = Vector3(46.00000, 0.82500, 68.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_144" type="CollisionShape3D" parent="Collision"]
+[node name="Box_144" type="CollisionShape3D" parent="Wood"]
 position = Vector3(46.00000, 2.10000, 68.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_39")
 
-[node name="Box_145" type="CollisionShape3D" parent="Collision"]
+[node name="Box_145" type="CollisionShape3D" parent="Wood"]
 position = Vector3(52.00000, 0.82500, 83.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_146" type="CollisionShape3D" parent="Collision"]
+[node name="Box_146" type="CollisionShape3D" parent="Wood"]
 position = Vector3(52.00000, 2.10000, 83.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_39")
 
-[node name="Box_147" type="CollisionShape3D" parent="Collision"]
+[node name="Box_147" type="CollisionShape3D" parent="Wood"]
 position = Vector3(48.00000, 0.82500, 88.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_148" type="CollisionShape3D" parent="Collision"]
+[node name="Box_148" type="CollisionShape3D" parent="Wood"]
 position = Vector3(48.00000, 2.10000, 88.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_39")
 
-[node name="Box_149" type="CollisionShape3D" parent="Collision"]
+[node name="Box_149" type="CollisionShape3D" parent="Wood"]
 position = Vector3(60.00000, 0.82500, 88.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_150" type="CollisionShape3D" parent="Collision"]
+[node name="Box_150" type="CollisionShape3D" parent="Wood"]
 position = Vector3(60.00000, 2.10000, 88.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_39")
 
-[node name="Box_151" type="CollisionShape3D" parent="Collision"]
+[node name="Box_151" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.00000, 0.82500, 88.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_152" type="CollisionShape3D" parent="Collision"]
+[node name="Box_152" type="CollisionShape3D" parent="Wood"]
 position = Vector3(68.00000, 0.82500, 69.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_153" type="CollisionShape3D" parent="Collision"]
+[node name="Box_153" type="CollisionShape3D" parent="Wood"]
 position = Vector3(68.00000, 2.10000, 69.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_39")
 
-[node name="Box_154" type="CollisionShape3D" parent="Collision"]
+[node name="Box_154" type="CollisionShape3D" parent="Wood"]
 position = Vector3(42.00000, 0.82500, 75.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_38")
 
-[node name="Box_155" type="CollisionShape3D" parent="Collision"]
+[node name="Box_155" type="CollisionShape3D" parent="Wood"]
 position = Vector3(42.00000, 2.10000, 75.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_39")
@@ -1492,895 +1552,1180 @@ position = Vector3(63.80000, 4.40000, 93.70000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_45")
 
-[node name="Box_162" type="CollisionShape3D" parent="Metal"]
-position = Vector3(62.85000, 1.48285, 82.53884)
-rotation = Vector3(-0.39884, 0.00000, 0.00000)
+[node name="Box_162" type="CollisionShape3D" parent="Glass"]
+position = Vector3(59.00000, 4.50000, 85.89000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_46")
 
-[node name="Box_163" type="CollisionShape3D" parent="Collision"]
-position = Vector3(67.50000, 3.46000, 90.00000)
+[node name="Box_163" type="CollisionShape3D" parent="Glass"]
+position = Vector3(67.70000, 4.50000, 85.89000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_47")
 
-[node name="Box_164" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-52.50000, 0.00000, -10.50000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+[node name="Box_164" type="CollisionShape3D" parent="Metal"]
+position = Vector3(62.85000, 1.48285, 82.53884)
+rotation = Vector3(-0.39884, 0.00000, 0.00000)
 shape = SubResource("Shape_48")
 
-[node name="Box_165" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-52.50000, 2.05000, -22.00000)
+[node name="Box_165" type="CollisionShape3D" parent="Wood"]
+position = Vector3(67.50000, 3.46000, 90.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_49")
 
 [node name="Box_166" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-52.50000, 2.05000, 1.00000)
+position = Vector3(-52.50000, 0.00000, -10.50000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_49")
-
-[node name="Box_167" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-61.00000, 2.05000, -18.00000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_50")
 
+[node name="Box_167" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-52.50000, 2.05000, -22.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_51")
+
 [node name="Box_168" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-61.00000, 2.05000, -2.50000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
+position = Vector3(-52.50000, 2.05000, 1.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_51")
 
 [node name="Box_169" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-61.00000, 3.45000, -10.00000)
+position = Vector3(-61.00000, 2.05000, -18.00000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_52")
 
 [node name="Box_170" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-44.00000, 2.05000, -20.50000)
+position = Vector3(-61.00000, 2.05000, -2.50000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_53")
 
 [node name="Box_171" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-44.00000, 2.05000, 0.00000)
+position = Vector3(-61.00000, 3.45000, -10.00000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_54")
 
 [node name="Box_172" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-44.00000, 3.45000, -10.00000)
+position = Vector3(-44.00000, 2.05000, -20.50000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_52")
-
-[node name="Box_173" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-55.50000, 1.60000, -15.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_55")
 
-[node name="Box_174" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-50.00000, 1.60000, -18.50000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
+[node name="Box_173" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-44.00000, 2.05000, 0.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_56")
 
-[node name="Box_175" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-50.00000, 1.60000, -2.00000)
+[node name="Box_174" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-44.00000, 3.45000, -10.00000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_54")
+
+[node name="Box_175" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-55.50000, 1.60000, -15.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_57")
 
 [node name="Box_176" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-57.50000, 1.60000, -5.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-50.00000, 1.60000, -18.50000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_58")
 
 [node name="Box_177" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-47.10000, 2.03000, -10.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-50.00000, 1.60000, -2.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_59")
 
 [node name="Box_178" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-47.10000, 1.75000, -3.10000)
+position = Vector3(-57.50000, 1.60000, -5.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_60")
 
 [node name="Box_179" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-55.20000, 0.66000, -18.00000)
+position = Vector3(-47.10000, 2.03000, -10.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_61")
 
 [node name="Box_180" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-55.20000, 0.66000, -2.30000)
+position = Vector3(-47.10000, 1.75000, -3.10000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_61")
+shape = SubResource("Shape_62")
 
 [node name="Box_181" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -1.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_182" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -1.44000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_183" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -1.88000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_184" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -2.32000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_185" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -2.76000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_186" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -3.20000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_187" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -3.64000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_188" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-59.70000, 1.14000, -4.08000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_62")
-
-[node name="Box_189" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-57.80000, 0.59000, -2.80000)
+position = Vector3(-55.20000, 0.66000, -18.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_63")
 
-[node name="Box_190" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-61.50000, 0.03000, -42.50000)
+[node name="Box_182" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-55.20000, 0.66000, -2.30000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_63")
+
+[node name="Box_183" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -1.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_64")
 
-[node name="Box_191" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-73.60000, 2.98000, -42.50000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
+[node name="Box_184" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -1.44000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_185" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -1.88000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_186" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -2.32000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_187" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -2.76000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_188" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -3.20000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_189" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -3.64000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_190" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-59.70000, 1.14000, -4.08000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_64")
+
+[node name="Box_191" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-57.80000, 0.59000, -2.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_65")
 
 [node name="Box_192" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-49.40000, 2.98000, -42.50000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_65")
-
-[node name="Box_193" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-69.80000, 2.98000, -51.50000)
+position = Vector3(-61.50000, 0.03000, -42.50000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_66")
 
+[node name="Box_193" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-73.60000, 2.98000, -42.50000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_67")
+
 [node name="Box_194" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-56.20000, 2.98000, -51.50000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-49.40000, 2.98000, -42.50000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_67")
 
 [node name="Box_195" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-64.50000, 4.18000, -51.50000)
+position = Vector3(-69.80000, 2.98000, -51.50000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_68")
 
 [node name="Box_196" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-69.80000, 2.98000, -33.50000)
+position = Vector3(-56.20000, 2.98000, -51.50000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_66")
+shape = SubResource("Shape_69")
 
 [node name="Box_197" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-56.20000, 2.98000, -33.50000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_67")
-
-[node name="Box_198" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-64.50000, 4.18000, -33.50000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_68")
-
-[node name="Box_199" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-52.20000, 4.10000, 10.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_69")
-
-[node name="Box_200" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-52.20000, 4.10000, 16.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_69")
-
-[node name="Box_201" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-47.00000, 4.10000, 10.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_69")
-
-[node name="Box_202" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-47.00000, 4.10000, 16.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_69")
-
-[node name="Box_203" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-49.60000, 7.85000, 13.00000)
+position = Vector3(-64.50000, 4.18000, -51.50000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_70")
 
-[node name="Box_204" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-51.65000, 3.94000, 25.20000)
+[node name="Box_198" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-70.50000, 1.85000, -51.74000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_71")
 
-[node name="Box_205" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-51.70000, 1.98579, 30.05482)
-rotation = Vector3(-0.46876, 3.14159, 0.00000)
+[node name="Box_199" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-70.50000, 4.35000, -51.74000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_200" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-60.20000, 1.85000, -51.74000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_201" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-60.20000, 4.35000, -51.74000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_202" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-54.10000, 1.85000, -51.74000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_203" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-54.10000, 4.35000, -51.74000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_204" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-69.80000, 2.98000, -33.50000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_68")
+
+[node name="Box_205" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-56.20000, 2.98000, -33.50000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_69")
+
+[node name="Box_206" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-64.50000, 4.18000, -33.50000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_70")
+
+[node name="Box_207" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-70.50000, 1.85000, -33.26000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_208" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-70.50000, 4.35000, -33.26000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_209" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-60.20000, 1.85000, -33.26000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_210" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-60.20000, 4.35000, -33.26000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_211" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-54.10000, 1.85000, -33.26000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_212" type="CollisionShape3D" parent="Glass"]
+position = Vector3(-54.10000, 4.35000, -33.26000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_71")
+
+[node name="Box_213" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-52.20000, 4.10000, 10.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_72")
 
-[node name="Box_206" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-51.70000, 5.93556, 20.20528)
-rotation = Vector3(-0.46365, 3.14159, 0.00000)
+[node name="Box_214" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-52.20000, 4.10000, 16.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_72")
+
+[node name="Box_215" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-47.00000, 4.10000, 10.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_72")
+
+[node name="Box_216" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-47.00000, 4.10000, 16.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_72")
+
+[node name="Box_217" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-49.60000, 7.85000, 13.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_73")
 
-[node name="Box_207" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-49.60000, 8.52500, 9.70000)
+[node name="Box_218" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-51.65000, 3.94000, 25.20000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_74")
 
-[node name="Box_208" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-46.60000, 8.52500, 13.00000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
+[node name="Box_219" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-51.70000, 1.98579, 30.05482)
+rotation = Vector3(-0.46876, 3.14159, 0.00000)
 shape = SubResource("Shape_75")
 
-[node name="Box_209" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-48.65000, 8.52500, 16.30000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+[node name="Box_220" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-51.70000, 5.93556, 20.20528)
+rotation = Vector3(-0.46365, 3.14159, 0.00000)
 shape = SubResource("Shape_76")
 
-[node name="Box_210" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-52.60000, 8.52500, 13.00000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_75")
-
-[node name="Box_211" type="CollisionShape3D" parent="Collision"]
-position = Vector3(51.50000, -0.01500, -72.00000)
+[node name="Box_221" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-49.60000, 8.52500, 9.70000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_77")
 
-[node name="Box_212" type="CollisionShape3D" parent="Collision"]
-position = Vector3(27.00000, 0.42500, -72.00000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_78")
-
-[node name="Box_213" type="CollisionShape3D" parent="Collision"]
-position = Vector3(77.00000, 0.42500, -72.00000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_78")
-
-[node name="Box_214" type="CollisionShape3D" parent="Collision"]
-position = Vector3(52.00000, 0.42500, -84.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_79")
-
-[node name="Box_215" type="CollisionShape3D" parent="Collision"]
-position = Vector3(52.00000, 0.42500, -60.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_79")
-
-[node name="Box_216" type="CollisionShape3D" parent="Collision"]
-position = Vector3(36.00000, 5.00000, -72.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_80")
-
-[node name="Box_217" type="CollisionShape3D" parent="Collision"]
-position = Vector3(51.00000, 5.00000, -72.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_80")
-
-[node name="Box_218" type="CollisionShape3D" parent="Collision"]
-position = Vector3(66.00000, 5.00000, -72.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_80")
-
-[node name="Box_219" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-5.20000, 0.55000, 115.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
-
-[node name="Box_220" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-5.20000, 10.20000, 115.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_82")
-
-[node name="Box_221" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-5.20000, 0.55000, 139.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
-
 [node name="Box_222" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-5.20000, 10.20000, 139.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_82")
+position = Vector3(-46.60000, 8.52500, 13.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_78")
 
 [node name="Box_223" type="CollisionShape3D" parent="Collision"]
-position = Vector3(9.20000, 0.55000, 115.00000)
+position = Vector3(-48.65000, 8.52500, 16.30000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
+shape = SubResource("Shape_79")
 
 [node name="Box_224" type="CollisionShape3D" parent="Collision"]
-position = Vector3(9.20000, 10.20000, 115.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_82")
+position = Vector3(-52.60000, 8.52500, 13.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_78")
 
 [node name="Box_225" type="CollisionShape3D" parent="Collision"]
-position = Vector3(9.20000, 0.55000, 139.00000)
+position = Vector3(51.50000, -0.01500, -72.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
+shape = SubResource("Shape_80")
 
 [node name="Box_226" type="CollisionShape3D" parent="Collision"]
-position = Vector3(9.20000, 10.20000, 139.00000)
+position = Vector3(27.00000, 0.42500, -72.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_81")
+
+[node name="Box_227" type="CollisionShape3D" parent="Collision"]
+position = Vector3(77.00000, 0.42500, -72.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_81")
+
+[node name="Box_228" type="CollisionShape3D" parent="Collision"]
+position = Vector3(52.00000, 0.42500, -84.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_82")
 
-[node name="Box_227" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-5.45000, 18.50000, 127.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_83")
-
-[node name="Box_228" type="CollisionShape3D" parent="Collision"]
-position = Vector3(49.80000, 0.55000, 115.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
-
 [node name="Box_229" type="CollisionShape3D" parent="Collision"]
-position = Vector3(49.80000, 10.20000, 115.00000)
+position = Vector3(52.00000, 0.42500, -60.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_82")
 
 [node name="Box_230" type="CollisionShape3D" parent="Collision"]
-position = Vector3(49.80000, 0.55000, 139.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
-
-[node name="Box_231" type="CollisionShape3D" parent="Collision"]
-position = Vector3(49.80000, 10.20000, 139.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_82")
-
-[node name="Box_232" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.20000, 0.55000, 115.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
-
-[node name="Box_233" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.20000, 10.20000, 115.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_82")
-
-[node name="Box_234" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.20000, 0.55000, 139.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_81")
-
-[node name="Box_235" type="CollisionShape3D" parent="Collision"]
-position = Vector3(64.20000, 10.20000, 139.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_82")
-
-[node name="Box_236" type="CollisionShape3D" parent="Metal"]
-position = Vector3(49.55000, 18.50000, 127.00000)
+position = Vector3(36.00000, 5.00000, -72.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_83")
 
+[node name="Box_231" type="CollisionShape3D" parent="Collision"]
+position = Vector3(51.00000, 5.00000, -72.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_83")
+
+[node name="Box_232" type="CollisionShape3D" parent="Collision"]
+position = Vector3(66.00000, 5.00000, -72.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_83")
+
+[node name="Box_233" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-5.20000, 0.55000, 115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_234" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-5.20000, 10.20000, 115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
+[node name="Box_235" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-5.20000, 0.55000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_236" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-5.20000, 10.20000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
 [node name="Box_237" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-26.00000, 0.83000, 165.80000)
+position = Vector3(9.20000, 0.55000, 115.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_84")
 
 [node name="Box_238" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-21.50000, 0.83000, 165.80000)
+position = Vector3(9.20000, 10.20000, 115.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_85")
 
 [node name="Box_239" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-12.50000, 0.83000, 165.80000)
+position = Vector3(9.20000, 0.55000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_240" type="CollisionShape3D" parent="Collision"]
+position = Vector3(9.20000, 10.20000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
+[node name="Box_241" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-5.45000, 18.50000, 127.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_86")
 
-[node name="Box_240" type="CollisionShape3D" parent="Collision"]
-position = Vector3(11.50000, 0.83000, 160.40000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_87")
-
-[node name="Box_241" type="CollisionShape3D" parent="Collision"]
-position = Vector3(11.50000, 0.83000, 171.20000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_87")
-
 [node name="Box_242" type="CollisionShape3D" parent="Collision"]
-position = Vector3(35.50000, 0.83000, 165.80000)
+position = Vector3(49.80000, 0.55000, 115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_243" type="CollisionShape3D" parent="Collision"]
+position = Vector3(49.80000, 10.20000, 115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
+[node name="Box_244" type="CollisionShape3D" parent="Collision"]
+position = Vector3(49.80000, 0.55000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_245" type="CollisionShape3D" parent="Collision"]
+position = Vector3(49.80000, 10.20000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
+[node name="Box_246" type="CollisionShape3D" parent="Collision"]
+position = Vector3(64.20000, 0.55000, 115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_247" type="CollisionShape3D" parent="Collision"]
+position = Vector3(64.20000, 10.20000, 115.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
+[node name="Box_248" type="CollisionShape3D" parent="Collision"]
+position = Vector3(64.20000, 0.55000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_84")
+
+[node name="Box_249" type="CollisionShape3D" parent="Collision"]
+position = Vector3(64.20000, 10.20000, 139.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_85")
+
+[node name="Box_250" type="CollisionShape3D" parent="Metal"]
+position = Vector3(49.55000, 18.50000, 127.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_86")
+
+[node name="Box_251" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-26.00000, 0.83000, 165.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_87")
+
+[node name="Box_252" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-21.50000, 0.83000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_88")
 
-[node name="Box_243" type="CollisionShape3D" parent="Collision"]
-position = Vector3(45.00000, 0.83000, 165.80000)
+[node name="Box_253" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-12.50000, 0.83000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_89")
 
-[node name="Box_244" type="CollisionShape3D" parent="Collision"]
-position = Vector3(51.00000, 0.83000, 165.80000)
+[node name="Box_254" type="CollisionShape3D" parent="Collision"]
+position = Vector3(11.50000, 0.83000, 160.40000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_90")
 
-[node name="Box_245" type="CollisionShape3D" parent="Metal"]
-position = Vector3(11.50000, -1.69000, 165.80000)
+[node name="Box_255" type="CollisionShape3D" parent="Collision"]
+position = Vector3(11.50000, 0.83000, 171.20000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_90")
+
+[node name="Box_256" type="CollisionShape3D" parent="Collision"]
+position = Vector3(35.50000, 0.83000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_91")
 
-[node name="Box_246" type="CollisionShape3D" parent="Collision"]
+[node name="Box_257" type="CollisionShape3D" parent="Collision"]
+position = Vector3(45.00000, 0.83000, 165.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_92")
+
+[node name="Box_258" type="CollisionShape3D" parent="Collision"]
+position = Vector3(51.00000, 0.83000, 165.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_93")
+
+[node name="Box_259" type="CollisionShape3D" parent="Metal"]
+position = Vector3(11.50000, -1.69000, 165.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_94")
+
+[node name="Box_260" type="CollisionShape3D" parent="Collision"]
 position = Vector3(11.50000, -0.32000, 162.20000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_92")
-
-[node name="Box_247" type="CollisionShape3D" parent="Collision"]
-position = Vector3(11.50000, 1.26500, 162.20000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_93")
-
-[node name="Box_248" type="CollisionShape3D" parent="Collision"]
-position = Vector3(11.50000, -0.32000, 169.40000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_92")
-
-[node name="Box_249" type="CollisionShape3D" parent="Collision"]
-position = Vector3(11.50000, 1.26500, 169.40000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_93")
-
-[node name="Box_250" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-7.00000, -0.32000, 165.80000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_94")
-
-[node name="Box_251" type="CollisionShape3D" parent="Collision"]
-position = Vector3(30.00000, -0.32000, 165.80000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_94")
-
-[node name="Box_252" type="CollisionShape3D" parent="Metal"]
-position = Vector3(31.15000, 0.83000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_95")
 
-[node name="Box_253" type="CollisionShape3D" parent="Metal"]
-position = Vector3(25.97905, -0.41569, 165.80000)
-rotation = Vector3(0.29477, -1.57080, 0.00000)
+[node name="Box_261" type="CollisionShape3D" parent="Collision"]
+position = Vector3(11.50000, 1.26500, 162.20000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_96")
 
-[node name="Box_254" type="CollisionShape3D" parent="Collision"]
-position = Vector3(1.00000, -0.90500, 164.30000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_97")
-
-[node name="Box_255" type="CollisionShape3D" parent="Collision"]
-position = Vector3(7.00000, -0.90500, 167.50000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_97")
-
-[node name="Box_256" type="CollisionShape3D" parent="Collision"]
-position = Vector3(15.00000, -0.90500, 164.40000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_97")
-
-[node name="Box_257" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-26.00000, 1.46500, 162.98000)
-rotation = Vector3(0.00000, 0.91510, 0.00000)
-shape = SubResource("Shape_98")
-
-[node name="Box_258" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-26.00000, 1.46500, 168.62000)
-rotation = Vector3(0.00000, -0.91510, 0.00000)
-shape = SubResource("Shape_98")
-
-[node name="Box_259" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-21.50000, 1.46500, 160.43000)
-rotation = Vector3(0.00000, 0.34302, 0.00000)
-shape = SubResource("Shape_99")
-
-[node name="Box_260" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-21.50000, 1.46500, 171.17000)
-rotation = Vector3(0.00000, -0.34302, 0.00000)
-shape = SubResource("Shape_99")
-
-[node name="Box_261" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-12.50000, 1.46500, 158.95500)
-rotation = Vector3(0.00000, 0.04089, 0.00000)
-shape = SubResource("Shape_100")
-
 [node name="Box_262" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-12.50000, 1.46500, 172.64500)
-rotation = Vector3(0.00000, -0.04089, 0.00000)
-shape = SubResource("Shape_100")
+position = Vector3(11.50000, -0.32000, 169.40000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_95")
 
 [node name="Box_263" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-2.00000, 1.46500, 158.73000)
+position = Vector3(11.50000, 1.26500, 169.40000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_101")
+shape = SubResource("Shape_96")
 
 [node name="Box_264" type="CollisionShape3D" parent="Collision"]
-position = Vector3(19.00000, 1.46500, 158.73000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_102")
+position = Vector3(-7.00000, -0.32000, 165.80000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_97")
 
 [node name="Box_265" type="CollisionShape3D" parent="Collision"]
-position = Vector3(11.50000, 1.46500, 172.87000)
+position = Vector3(30.00000, -0.32000, 165.80000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_97")
+
+[node name="Box_266" type="CollisionShape3D" parent="Metal"]
+position = Vector3(31.15000, 0.83000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_103")
+shape = SubResource("Shape_98")
 
-[node name="Box_266" type="CollisionShape3D" parent="Collision"]
-position = Vector3(35.50000, 1.46500, 159.25500)
-rotation = Vector3(0.00000, -0.09517, 0.00000)
-shape = SubResource("Shape_104")
+[node name="Box_267" type="CollisionShape3D" parent="Metal"]
+position = Vector3(25.97905, -0.41569, 165.80000)
+rotation = Vector3(0.29477, -1.57080, 0.00000)
+shape = SubResource("Shape_99")
 
-[node name="Box_267" type="CollisionShape3D" parent="Collision"]
-position = Vector3(35.50000, 1.46500, 172.34500)
-rotation = Vector3(0.00000, 0.09517, 0.00000)
-shape = SubResource("Shape_104")
+[node name="Box_268" type="CollisionShape3D" parent="Wood"]
+position = Vector3(1.00000, -0.90500, 164.30000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_100")
 
-[node name="Box_268" type="CollisionShape3D" parent="Collision"]
-position = Vector3(45.00000, 1.46500, 161.03000)
-rotation = Vector3(0.00000, -0.30288, 0.00000)
-shape = SubResource("Shape_105")
+[node name="Box_269" type="CollisionShape3D" parent="Wood"]
+position = Vector3(7.00000, -0.90500, 167.50000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_100")
 
-[node name="Box_269" type="CollisionShape3D" parent="Collision"]
-position = Vector3(45.00000, 1.46500, 170.57000)
-rotation = Vector3(0.00000, 0.30288, 0.00000)
-shape = SubResource("Shape_105")
-
-[node name="Box_270" type="CollisionShape3D" parent="Collision"]
-position = Vector3(51.00000, 1.46500, 163.98000)
-rotation = Vector3(0.00000, -0.70449, 0.00000)
-shape = SubResource("Shape_106")
+[node name="Box_270" type="CollisionShape3D" parent="Wood"]
+position = Vector3(15.00000, -0.90500, 164.40000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_100")
 
 [node name="Box_271" type="CollisionShape3D" parent="Collision"]
-position = Vector3(51.00000, 1.46500, 167.62000)
-rotation = Vector3(0.00000, 0.70449, 0.00000)
-shape = SubResource("Shape_106")
+position = Vector3(-26.00000, 1.46500, 162.98000)
+rotation = Vector3(0.00000, 0.91510, 0.00000)
+shape = SubResource("Shape_101")
 
-[node name="Box_272" type="CollisionShape3D" parent="Metal"]
-position = Vector3(5.50000, 0.42029, 154.50761)
-rotation = Vector3(-0.07622, 0.00000, 0.00000)
-shape = SubResource("Shape_107")
+[node name="Box_272" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-26.00000, 1.46500, 168.62000)
+rotation = Vector3(0.00000, -0.91510, 0.00000)
+shape = SubResource("Shape_101")
 
-[node name="Box_273" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-15.50000, 0.82000, 165.80000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_108")
+[node name="Box_273" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-21.50000, 1.46500, 160.43000)
+rotation = Vector3(0.00000, 0.34302, 0.00000)
+shape = SubResource("Shape_102")
 
 [node name="Box_274" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-15.95000, 2.34000, 161.15000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_109")
+position = Vector3(-21.50000, 1.46500, 171.17000)
+rotation = Vector3(0.00000, -0.34302, 0.00000)
+shape = SubResource("Shape_102")
 
 [node name="Box_275" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-15.95000, 2.34000, 170.45000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_109")
+position = Vector3(-12.50000, 1.46500, 158.95500)
+rotation = Vector3(0.00000, 0.04089, 0.00000)
+shape = SubResource("Shape_103")
 
 [node name="Box_276" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-21.50000, 2.34000, 162.92500)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_110")
+position = Vector3(-12.50000, 1.46500, 172.64500)
+rotation = Vector3(0.00000, -0.04089, 0.00000)
+shape = SubResource("Shape_103")
 
 [node name="Box_277" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-21.50000, 2.34000, 168.67500)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_110")
+position = Vector3(-2.00000, 1.46500, 158.73000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_104")
 
 [node name="Box_278" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-10.40000, 2.34000, 162.92500)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_110")
+position = Vector3(19.00000, 1.46500, 158.73000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_105")
 
 [node name="Box_279" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-10.40000, 2.34000, 168.67500)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_110")
+position = Vector3(11.50000, 1.46500, 172.87000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_106")
 
 [node name="Box_280" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-15.15000, 3.74500, 165.80000)
+position = Vector3(35.50000, 1.46500, 159.25500)
+rotation = Vector3(0.00000, -0.09517, 0.00000)
+shape = SubResource("Shape_107")
+
+[node name="Box_281" type="CollisionShape3D" parent="Collision"]
+position = Vector3(35.50000, 1.46500, 172.34500)
+rotation = Vector3(0.00000, 0.09517, 0.00000)
+shape = SubResource("Shape_107")
+
+[node name="Box_282" type="CollisionShape3D" parent="Collision"]
+position = Vector3(45.00000, 1.46500, 161.03000)
+rotation = Vector3(0.00000, -0.30288, 0.00000)
+shape = SubResource("Shape_108")
+
+[node name="Box_283" type="CollisionShape3D" parent="Collision"]
+position = Vector3(45.00000, 1.46500, 170.57000)
+rotation = Vector3(0.00000, 0.30288, 0.00000)
+shape = SubResource("Shape_108")
+
+[node name="Box_284" type="CollisionShape3D" parent="Collision"]
+position = Vector3(51.00000, 1.46500, 163.98000)
+rotation = Vector3(0.00000, -0.70449, 0.00000)
+shape = SubResource("Shape_109")
+
+[node name="Box_285" type="CollisionShape3D" parent="Collision"]
+position = Vector3(51.00000, 1.46500, 167.62000)
+rotation = Vector3(0.00000, 0.70449, 0.00000)
+shape = SubResource("Shape_109")
+
+[node name="Box_286" type="CollisionShape3D" parent="Metal"]
+position = Vector3(5.50000, 0.42029, 154.50761)
+rotation = Vector3(-0.07622, 0.00000, 0.00000)
+shape = SubResource("Shape_110")
+
+[node name="Box_287" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-15.50000, 0.82000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_111")
 
-[node name="Box_281" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-16.00000, 4.42500, 161.85000)
+[node name="Box_288" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-15.95000, 2.34000, 161.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_112")
 
-[node name="Box_282" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-16.00000, 4.42500, 169.75000)
+[node name="Box_289" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-15.95000, 2.34000, 170.45000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_112")
 
-[node name="Box_283" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-20.80000, 4.42500, 165.80000)
+[node name="Box_290" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-21.50000, 2.34000, 162.92500)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 shape = SubResource("Shape_113")
 
-[node name="Box_284" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-11.20000, 4.42500, 164.65000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-shape = SubResource("Shape_114")
-
-[node name="Box_285" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-7.10000, 2.30116, 165.68457)
-rotation = Vector3(-0.35293, 0.00000, 0.00000)
-shape = SubResource("Shape_115")
-
-[node name="Box_286" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-8.10000, 3.74500, 169.65000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_116")
-
-[node name="Box_287" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-12.50000, 4.45000, 165.80000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_117")
-
-[node name="Box_288" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-22.00000, 1.24000, 165.80000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_118")
-
-[node name="Box_289" type="CollisionShape3D" parent="Collision"]
-position = Vector3(46.00000, 1.24000, 165.80000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_118")
-
-[node name="Box_290" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-36.00000, 0.76000, -26.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
-
 [node name="Box_291" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-33.00000, 0.76000, -4.00000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-21.50000, 2.34000, 168.67500)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_113")
 
 [node name="Box_292" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-36.00000, 0.76000, 17.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-10.40000, 2.34000, 162.92500)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_113")
 
 [node name="Box_293" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-31.00000, 0.76000, 34.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-10.40000, 2.34000, 168.67500)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_113")
 
 [node name="Box_294" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-18.00000, 0.76000, 41.00000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-15.15000, 3.74500, 165.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_114")
 
 [node name="Box_295" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-3.00000, 0.76000, 36.00000)
+position = Vector3(-16.00000, 4.42500, 161.85000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_115")
 
 [node name="Box_296" type="CollisionShape3D" parent="Collision"]
-position = Vector3(16.00000, 0.76000, 34.00000)
+position = Vector3(-16.00000, 4.42500, 169.75000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_115")
 
 [node name="Box_297" type="CollisionShape3D" parent="Collision"]
-position = Vector3(34.00000, 0.76000, -25.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-20.80000, 4.42500, 165.80000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_116")
 
 [node name="Box_298" type="CollisionShape3D" parent="Collision"]
-position = Vector3(42.00000, 0.76000, -9.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-11.20000, 4.42500, 164.65000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("Shape_117")
 
-[node name="Box_299" type="CollisionShape3D" parent="Collision"]
-position = Vector3(58.00000, 0.76000, -7.00000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_119")
+[node name="Box_299" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-7.10000, 2.30116, 165.68457)
+rotation = Vector3(-0.35293, 0.00000, 0.00000)
+shape = SubResource("Shape_118")
 
 [node name="Box_300" type="CollisionShape3D" parent="Collision"]
-position = Vector3(67.00000, 0.76000, 15.00000)
+position = Vector3(-8.10000, 3.74500, 169.65000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_119")
 
 [node name="Box_301" type="CollisionShape3D" parent="Collision"]
-position = Vector3(34.00000, 0.76000, 29.00000)
+position = Vector3(-12.50000, 4.45000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_120")
 
 [node name="Box_302" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-24.00000, 0.76000, 63.00000)
+position = Vector3(-22.00000, 1.24000, 165.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_121")
 
 [node name="Box_303" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-5.00000, 0.76000, 65.00000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(46.00000, 1.24000, 165.80000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_121")
 
 [node name="Box_304" type="CollisionShape3D" parent="Collision"]
-position = Vector3(17.00000, 0.76000, 62.00000)
+position = Vector3(-36.00000, 0.76000, -26.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_122")
 
 [node name="Box_305" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-19.00000, 0.76000, 96.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-33.00000, 0.76000, -4.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_306" type="CollisionShape3D" parent="Collision"]
-position = Vector3(4.00000, 0.76000, 109.00000)
+position = Vector3(-36.00000, 0.76000, 17.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_122")
 
 [node name="Box_307" type="CollisionShape3D" parent="Collision"]
-position = Vector3(31.00000, 0.76000, 103.00000)
+position = Vector3(-31.00000, 0.76000, 34.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_122")
 
 [node name="Box_308" type="CollisionShape3D" parent="Collision"]
-position = Vector3(52.00000, 0.76000, 111.00000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-18.00000, 0.76000, 41.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_309" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-28.00000, 0.76000, 135.00000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(-3.00000, 0.76000, 36.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_310" type="CollisionShape3D" parent="Collision"]
-position = Vector3(13.00000, 0.76000, 128.00000)
+position = Vector3(16.00000, 0.76000, 34.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_119")
+shape = SubResource("Shape_122")
 
 [node name="Box_311" type="CollisionShape3D" parent="Collision"]
-position = Vector3(43.00000, 0.76000, 130.00000)
-rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_119")
+position = Vector3(34.00000, 0.76000, -25.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_312" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-27.00000, 0.85000, 76.00000)
+position = Vector3(42.00000, 0.76000, -9.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_313" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-24.35000, 0.69000, 76.23000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+position = Vector3(58.00000, 0.76000, -7.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_314" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-6.00000, 0.85000, 76.00000)
+position = Vector3(67.00000, 0.76000, 15.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_315" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-3.35000, 0.69000, 76.23000)
+position = Vector3(34.00000, 0.76000, 29.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+shape = SubResource("Shape_122")
 
 [node name="Box_316" type="CollisionShape3D" parent="Collision"]
-position = Vector3(14.00000, 0.85000, 83.00000)
+position = Vector3(-24.00000, 0.76000, 63.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_317" type="CollisionShape3D" parent="Collision"]
-position = Vector3(16.65000, 0.69000, 83.23000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+position = Vector3(-5.00000, 0.76000, 65.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_318" type="CollisionShape3D" parent="Collision"]
-position = Vector3(18.00000, 0.85000, 47.00000)
+position = Vector3(17.00000, 0.76000, 62.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_319" type="CollisionShape3D" parent="Collision"]
-position = Vector3(20.65000, 0.69000, 47.23000)
+position = Vector3(-19.00000, 0.76000, 96.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+shape = SubResource("Shape_122")
 
 [node name="Box_320" type="CollisionShape3D" parent="Collision"]
-position = Vector3(58.00000, 0.85000, 47.00000)
+position = Vector3(4.00000, 0.76000, 109.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_321" type="CollisionShape3D" parent="Collision"]
-position = Vector3(60.65000, 0.69000, 47.23000)
+position = Vector3(31.00000, 0.76000, 103.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+shape = SubResource("Shape_122")
 
 [node name="Box_322" type="CollisionShape3D" parent="Collision"]
-position = Vector3(37.00000, 0.85000, 119.00000)
+position = Vector3(52.00000, 0.76000, 111.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_323" type="CollisionShape3D" parent="Collision"]
-position = Vector3(39.65000, 0.69000, 119.23000)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+position = Vector3(-28.00000, 0.76000, 135.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_122")
 
 [node name="Box_324" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-17.00000, 0.85000, 120.00000)
+position = Vector3(13.00000, 0.76000, 128.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_120")
+shape = SubResource("Shape_122")
 
 [node name="Box_325" type="CollisionShape3D" parent="Collision"]
+position = Vector3(43.00000, 0.76000, 130.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_122")
+
+[node name="Box_326" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-27.00000, 0.85000, 76.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_327" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-24.35000, 0.69000, 76.23000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_124")
+
+[node name="Box_328" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-6.00000, 0.85000, 76.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_329" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-3.35000, 0.69000, 76.23000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_124")
+
+[node name="Box_330" type="CollisionShape3D" parent="Wood"]
+position = Vector3(14.00000, 0.85000, 83.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_331" type="CollisionShape3D" parent="Wood"]
+position = Vector3(16.65000, 0.69000, 83.23000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_124")
+
+[node name="Box_332" type="CollisionShape3D" parent="Wood"]
+position = Vector3(18.00000, 0.85000, 47.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_333" type="CollisionShape3D" parent="Wood"]
+position = Vector3(20.65000, 0.69000, 47.23000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_124")
+
+[node name="Box_334" type="CollisionShape3D" parent="Wood"]
+position = Vector3(58.00000, 0.85000, 47.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_335" type="CollisionShape3D" parent="Wood"]
+position = Vector3(60.65000, 0.69000, 47.23000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_124")
+
+[node name="Box_336" type="CollisionShape3D" parent="Wood"]
+position = Vector3(37.00000, 0.85000, 119.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_337" type="CollisionShape3D" parent="Wood"]
+position = Vector3(39.65000, 0.69000, 119.23000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_124")
+
+[node name="Box_338" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-17.00000, 0.85000, 120.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_123")
+
+[node name="Box_339" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-14.35000, 0.69000, 120.23000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_121")
+shape = SubResource("Shape_124")
 
-[node name="Box_326" type="CollisionShape3D" parent="Collision"]
+[node name="Box_340" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-38.00000, 1.18000, -8.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_327" type="CollisionShape3D" parent="Collision"]
+[node name="Box_341" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-38.00000, 1.18000, 10.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_328" type="CollisionShape3D" parent="Collision"]
+[node name="Box_342" type="CollisionShape3D" parent="Collision"]
 position = Vector3(37.00000, 1.18000, -14.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_329" type="CollisionShape3D" parent="Collision"]
+[node name="Box_343" type="CollisionShape3D" parent="Collision"]
 position = Vector3(37.00000, 1.18000, 18.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_330" type="CollisionShape3D" parent="Collision"]
+[node name="Box_344" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-31.00000, 1.18000, -31.00000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_331" type="CollisionShape3D" parent="Collision"]
+[node name="Box_345" type="CollisionShape3D" parent="Collision"]
 position = Vector3(41.00000, 1.18000, -29.00000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_332" type="CollisionShape3D" parent="Collision"]
+[node name="Box_346" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-40.00000, 1.18000, -22.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_333" type="CollisionShape3D" parent="Collision"]
+[node name="Box_347" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-33.00000, 1.18000, -27.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_334" type="CollisionShape3D" parent="Collision"]
+[node name="Box_348" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-40.00000, 1.18000, 23.80000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_335" type="CollisionShape3D" parent="Collision"]
+[node name="Box_349" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-32.00000, 1.18000, 29.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_336" type="CollisionShape3D" parent="Collision"]
+[node name="Box_350" type="CollisionShape3D" parent="Collision"]
 position = Vector3(44.00000, 1.18000, -24.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_337" type="CollisionShape3D" parent="Collision"]
+[node name="Box_351" type="CollisionShape3D" parent="Collision"]
 position = Vector3(50.00000, 1.18000, 26.50000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_338" type="CollisionShape3D" parent="Collision"]
+[node name="Box_352" type="CollisionShape3D" parent="Collision"]
 position = Vector3(40.00000, 1.18000, 28.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
 
-[node name="Box_339" type="CollisionShape3D" parent="Collision"]
+[node name="Box_353" type="CollisionShape3D" parent="Collision"]
 position = Vector3(56.00000, 1.18000, 32.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_122")
+shape = SubResource("Shape_125")
+
+[node name="Box_354" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-18.00000, 0.66000, 74.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_126")
+
+[node name="Box_355" type="CollisionShape3D" parent="Wood"]
+position = Vector3(8.85000, 0.82000, 81.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_127")
+
+[node name="Box_356" type="CollisionShape3D" parent="Wood"]
+position = Vector3(10.95000, 0.70000, 81.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_128")
+
+[node name="Box_357" type="CollisionShape3D" parent="Wood"]
+position = Vector3(23.75000, 0.77500, 99.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_129")
+
+[node name="Box_358" type="CollisionShape3D" parent="Wood"]
+position = Vector3(25.00000, 0.62500, 99.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_130")
+
+[node name="Box_359" type="CollisionShape3D" parent="Wood"]
+position = Vector3(26.30000, 0.40000, 99.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_131")
+
+[node name="Box_360" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-26.85000, 0.80000, 119.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_132")
+
+[node name="Box_361" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-17.25000, 0.77500, -31.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_129")
+
+[node name="Box_362" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-16.00000, 0.62500, -31.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_130")
+
+[node name="Box_363" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-14.70000, 0.40000, -31.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_131")
+
+[node name="Box_364" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(12.00000, 0.66000, -31.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_126")
+
+[node name="Box_365" type="CollisionShape3D" parent="Wood"]
+position = Vector3(58.85000, 0.82000, 46.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_127")
+
+[node name="Box_366" type="CollisionShape3D" parent="Wood"]
+position = Vector3(60.95000, 0.70000, 46.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_128")
+
+[node name="Box_367" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-13.85000, 0.80000, 92.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_132")
+
+[node name="Box_368" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(27.00000, 0.66000, 120.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_126")
+
+[node name="Box_369" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-3.25000, 0.77500, 120.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_129")
+
+[node name="Box_370" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-2.00000, 0.62500, 120.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_130")
+
+[node name="Box_371" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-0.70000, 0.40000, 120.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_131")
+
+[node name="Box_372" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-4.09137, 1.30396, 49.00000)
+rotation = Vector3(-0.42650, -1.57080, 0.00000)
+shape = SubResource("Shape_133")
+
+[node name="Box_373" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-17.29137, 1.30396, 83.00000)
+rotation = Vector3(-0.42650, -1.57080, 0.00000)
+shape = SubResource("Shape_133")
+
+[node name="Box_374" type="CollisionShape3D" parent="Collision"]
+position = Vector3(37.09137, 1.30396, 35.00000)
+rotation = Vector3(-0.42650, 1.57080, 0.00000)
+shape = SubResource("Shape_133")
+
+[node name="Box_375" type="CollisionShape3D" parent="Collision"]
+position = Vector3(70.90000, 3.80000, 87.40000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_134")
+
+[node name="Box_376" type="CollisionShape3D" parent="Collision"]
+position = Vector3(70.90000, 3.80000, 88.12000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_134")
+
+[node name="Box_377" type="CollisionShape3D" parent="Collision"]
+position = Vector3(70.90000, 3.80000, 88.84000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_134")
+
+[node name="Box_378" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-42.00000, 0.56000, 46.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_379" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-42.00000, 0.56000, 48.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_380" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-42.60000, 0.56000, 47.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_381" type="CollisionShape3D" parent="Metal"]
+position = Vector3(74.00000, 0.56000, 20.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_382" type="CollisionShape3D" parent="Metal"]
+position = Vector3(74.00000, 0.56000, 22.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_383" type="CollisionShape3D" parent="Metal"]
+position = Vector3(28.00000, 0.56000, 55.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_384" type="CollisionShape3D" parent="Metal"]
+position = Vector3(30.00000, 0.56000, 54.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_385" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-62.00000, 0.56000, 52.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_386" type="CollisionShape3D" parent="Metal"]
+position = Vector3(73.00000, 0.56000, 66.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_387" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-30.00000, 0.56000, 148.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_135")
+
+[node name="Box_388" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(71.00000, 0.50000, -30.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_136")
+
+[node name="Box_389" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-41.00000, 0.50000, 80.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_136")
+
+[node name="Box_390" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(73.00000, 0.50000, 40.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_136")
+
+[node name="Box_391" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-20.00000, 2.30000, -34.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_137")
+
+[node name="Box_392" type="CollisionShape3D" parent="Metal"]
+position = Vector3(22.00000, 2.30000, -34.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_137")
+
+[node name="Box_393" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-9.00000, 2.30000, 18.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_137")
+
+[node name="Box_394" type="CollisionShape3D" parent="Metal"]
+position = Vector3(24.00000, 2.30000, 5.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_137")
+
+[node name="Box_395" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-20.00000, 2.30000, 68.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_137")
+
+[node name="Box_396" type="CollisionShape3D" parent="Metal"]
+position = Vector3(16.00000, 2.30000, 90.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_137")
 
 [node name="Occluder_0" type="OccluderInstance3D" parent="."]
 position = Vector3(-65.00000, 1.39500, 20.00000)
@@ -3185,6 +3530,86 @@ rotation = Vector3(0.00000, 0.00000, 0.00000)
 position = Vector3(-73.00000, 0.15000, 43.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
+[node name="Bot_41" type="Marker3D" parent="Markers"]
+position = Vector3(-18.00000, 0.14000, 72.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_42" type="Marker3D" parent="Markers"]
+position = Vector3(-18.00000, 0.14000, 75.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_43" type="Marker3D" parent="Markers"]
+position = Vector3(10.00000, 0.14000, 79.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_44" type="Marker3D" parent="Markers"]
+position = Vector3(10.00000, 0.14000, 82.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_45" type="Marker3D" parent="Markers"]
+position = Vector3(25.00000, 0.14000, 97.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_46" type="Marker3D" parent="Markers"]
+position = Vector3(25.00000, 0.14000, 100.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_47" type="Marker3D" parent="Markers"]
+position = Vector3(-27.00000, 0.14000, 117.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_48" type="Marker3D" parent="Markers"]
+position = Vector3(-27.00000, 0.14000, 120.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_49" type="Marker3D" parent="Markers"]
+position = Vector3(-16.00000, 0.14000, -32.90000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_50" type="Marker3D" parent="Markers"]
+position = Vector3(-16.00000, 0.14000, -29.10000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_51" type="Marker3D" parent="Markers"]
+position = Vector3(12.00000, 0.14000, -32.90000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_52" type="Marker3D" parent="Markers"]
+position = Vector3(12.00000, 0.14000, -29.10000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_53" type="Marker3D" parent="Markers"]
+position = Vector3(60.00000, 0.14000, 44.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_54" type="Marker3D" parent="Markers"]
+position = Vector3(60.00000, 0.14000, 47.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_55" type="Marker3D" parent="Markers"]
+position = Vector3(-14.00000, 0.14000, 90.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_56" type="Marker3D" parent="Markers"]
+position = Vector3(-14.00000, 0.14000, 93.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_57" type="Marker3D" parent="Markers"]
+position = Vector3(27.00000, 0.14000, 118.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_58" type="Marker3D" parent="Markers"]
+position = Vector3(27.00000, 0.14000, 121.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_59" type="Marker3D" parent="Markers"]
+position = Vector3(-2.00000, 0.14000, 118.10000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_60" type="Marker3D" parent="Markers"]
+position = Vector3(-2.00000, 0.14000, 121.90000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
 [node name="WarehouseSign" type="Label3D" parent="."]
 position = Vector3(50.50000, 7.60000, 56.78000)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
@@ -3526,6 +3951,2911 @@ outline_size = 3
 shaded = true
 double_sided = false
 
+[node name="Mark_0_2_a" type="Label3D" parent="."]
+position = Vector3(-63.75500, 1.78000, 22.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_0_2_b" type="Label3D" parent="."]
+position = Vector3(-63.75500, 2.22000, 16.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MGLU 585498 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_0_2_c" type="Label3D" parent="."]
+position = Vector3(-63.75500, 0.62000, 16.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_0_0_a" type="Label3D" parent="."]
+position = Vector3(-66.24500, 1.78000, 17.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_0_0_b" type="Label3D" parent="."]
+position = Vector3(-66.24500, 2.22000, 23.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MGLU 585498 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_0_0_c" type="Label3D" parent="."]
+position = Vector3(-66.24500, 0.62000, 23.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_1_2_a" type="Label3D" parent="."]
+position = Vector3(-63.71500, 4.37000, 22.57000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_1_2_b" type="Label3D" parent="."]
+position = Vector3(-63.71500, 4.81000, 16.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "PDCU 491445 4"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_1_2_c" type="Label3D" parent="."]
+position = Vector3(-63.71500, 3.21000, 16.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_1_0_a" type="Label3D" parent="."]
+position = Vector3(-66.20500, 4.37000, 17.37000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_1_0_b" type="Label3D" parent="."]
+position = Vector3(-66.20500, 4.81000, 23.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "PDCU 491445 4"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_1_0_c" type="Label3D" parent="."]
+position = Vector3(-66.20500, 3.21000, 23.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_2_2_a" type="Label3D" parent="."]
+position = Vector3(-63.75500, 1.78000, 36.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_2_2_b" type="Label3D" parent="."]
+position = Vector3(-63.75500, 2.22000, 30.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "JMFU 245269 2"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_2_2_c" type="Label3D" parent="."]
+position = Vector3(-63.75500, 0.62000, 30.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_2_0_a" type="Label3D" parent="."]
+position = Vector3(-66.24500, 1.78000, 31.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_2_0_b" type="Label3D" parent="."]
+position = Vector3(-66.24500, 2.22000, 37.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "JMFU 245269 2"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_2_0_c" type="Label3D" parent="."]
+position = Vector3(-66.24500, 0.62000, 37.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_3_2_a" type="Label3D" parent="."]
+position = Vector3(-63.75500, 1.78000, 10.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_3_2_b" type="Label3D" parent="."]
+position = Vector3(-63.75500, 2.22000, 4.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "SRSU 809512 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_3_2_c" type="Label3D" parent="."]
+position = Vector3(-63.75500, 0.62000, 4.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_3_0_a" type="Label3D" parent="."]
+position = Vector3(-66.24500, 1.78000, 5.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_3_0_b" type="Label3D" parent="."]
+position = Vector3(-66.24500, 2.22000, 11.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "SRSU 809512 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_3_0_c" type="Label3D" parent="."]
+position = Vector3(-66.24500, 0.62000, 11.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_4_2_a" type="Label3D" parent="."]
+position = Vector3(-63.71500, 4.37000, 10.57000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_4_2_b" type="Label3D" parent="."]
+position = Vector3(-63.71500, 4.81000, 4.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "KNPU 454760 8"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_4_2_c" type="Label3D" parent="."]
+position = Vector3(-63.71500, 3.21000, 4.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_4_0_a" type="Label3D" parent="."]
+position = Vector3(-66.20500, 4.37000, 5.37000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_4_0_b" type="Label3D" parent="."]
+position = Vector3(-66.20500, 4.81000, 11.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "KNPU 454760 8"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_4_0_c" type="Label3D" parent="."]
+position = Vector3(-66.20500, 3.21000, 11.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_5_2_a" type="Label3D" parent="."]
+position = Vector3(54.40000, 1.78000, -46.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_5_2_b" type="Label3D" parent="."]
+position = Vector3(60.60000, 2.22000, -46.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HLDU 586247 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_5_2_c" type="Label3D" parent="."]
+position = Vector3(60.60000, 0.62000, -46.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_5_0_a" type="Label3D" parent="."]
+position = Vector3(59.60000, 1.78000, -49.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_5_0_b" type="Label3D" parent="."]
+position = Vector3(53.40000, 2.22000, -49.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HLDU 586247 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_5_0_c" type="Label3D" parent="."]
+position = Vector3(53.40000, 0.62000, -49.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_6_2_a" type="Label3D" parent="."]
+position = Vector3(54.44000, 4.37000, -46.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_6_2_b" type="Label3D" parent="."]
+position = Vector3(60.64000, 4.81000, -46.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MGLU 184740 5"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_6_2_c" type="Label3D" parent="."]
+position = Vector3(60.64000, 3.21000, -46.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_6_0_a" type="Label3D" parent="."]
+position = Vector3(59.64000, 4.37000, -49.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_6_0_b" type="Label3D" parent="."]
+position = Vector3(53.44000, 4.81000, -49.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MGLU 184740 5"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_6_0_c" type="Label3D" parent="."]
+position = Vector3(53.44000, 3.21000, -49.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_7_2_a" type="Label3D" parent="."]
+position = Vector3(67.40000, 1.78000, -46.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_7_2_b" type="Label3D" parent="."]
+position = Vector3(73.60000, 2.22000, -46.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "PDCU 681194 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_7_2_c" type="Label3D" parent="."]
+position = Vector3(73.60000, 0.62000, -46.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_7_0_a" type="Label3D" parent="."]
+position = Vector3(72.60000, 1.78000, -49.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_7_0_b" type="Label3D" parent="."]
+position = Vector3(66.40000, 2.22000, -49.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "PDCU 681194 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_7_0_c" type="Label3D" parent="."]
+position = Vector3(66.40000, 0.62000, -49.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_8_2_a" type="Label3D" parent="."]
+position = Vector3(54.40000, 1.78000, -41.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_8_2_b" type="Label3D" parent="."]
+position = Vector3(60.60000, 2.22000, -41.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "JMFU 834106 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_8_2_c" type="Label3D" parent="."]
+position = Vector3(60.60000, 0.62000, -41.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_8_0_a" type="Label3D" parent="."]
+position = Vector3(59.60000, 1.78000, -44.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_8_0_b" type="Label3D" parent="."]
+position = Vector3(53.40000, 2.22000, -44.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "JMFU 834106 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_8_0_c" type="Label3D" parent="."]
+position = Vector3(53.40000, 0.62000, -44.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_9_2_a" type="Label3D" parent="."]
+position = Vector3(54.44000, 4.37000, -41.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_9_2_b" type="Label3D" parent="."]
+position = Vector3(60.64000, 4.81000, -41.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SRSU 863564 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_9_2_c" type="Label3D" parent="."]
+position = Vector3(60.64000, 3.21000, -41.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_9_0_a" type="Label3D" parent="."]
+position = Vector3(59.64000, 4.37000, -44.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_9_0_b" type="Label3D" parent="."]
+position = Vector3(53.44000, 4.81000, -44.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SRSU 863564 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_9_0_c" type="Label3D" parent="."]
+position = Vector3(53.44000, 3.21000, -44.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_10_2_a" type="Label3D" parent="."]
+position = Vector3(67.40000, 1.78000, -41.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_10_2_b" type="Label3D" parent="."]
+position = Vector3(73.60000, 2.22000, -41.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KNPU 277643 7"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_10_2_c" type="Label3D" parent="."]
+position = Vector3(73.60000, 0.62000, -41.75500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_10_0_a" type="Label3D" parent="."]
+position = Vector3(72.60000, 1.78000, -44.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_10_0_b" type="Label3D" parent="."]
+position = Vector3(66.40000, 2.22000, -44.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KNPU 277643 7"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_10_0_c" type="Label3D" parent="."]
+position = Vector3(66.40000, 0.62000, -44.24500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_11_2_a" type="Label3D" parent="."]
+position = Vector3(67.44000, 4.37000, -41.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_11_2_b" type="Label3D" parent="."]
+position = Vector3(73.64000, 4.81000, -41.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HLDU 860286 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_11_2_c" type="Label3D" parent="."]
+position = Vector3(73.64000, 3.21000, -41.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_11_0_a" type="Label3D" parent="."]
+position = Vector3(72.64000, 4.37000, -44.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_11_0_b" type="Label3D" parent="."]
+position = Vector3(66.44000, 4.81000, -44.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HLDU 860286 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_11_0_c" type="Label3D" parent="."]
+position = Vector3(66.44000, 3.21000, -44.27500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_12_2_a" type="Label3D" parent="."]
+position = Vector3(-53.75500, 1.78000, 78.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_12_2_b" type="Label3D" parent="."]
+position = Vector3(-53.75500, 2.22000, 72.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MGLU 264791 2"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_12_2_c" type="Label3D" parent="."]
+position = Vector3(-53.75500, 0.62000, 72.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_12_0_a" type="Label3D" parent="."]
+position = Vector3(-56.24500, 1.78000, 73.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_12_0_b" type="Label3D" parent="."]
+position = Vector3(-56.24500, 2.22000, 79.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MGLU 264791 2"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_12_0_c" type="Label3D" parent="."]
+position = Vector3(-56.24500, 0.62000, 79.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_13_2_a" type="Label3D" parent="."]
+position = Vector3(-53.75500, 1.78000, 91.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_13_2_b" type="Label3D" parent="."]
+position = Vector3(-53.75500, 2.22000, 85.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "PDCU 349573 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_13_2_c" type="Label3D" parent="."]
+position = Vector3(-53.75500, 0.62000, 85.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_13_0_a" type="Label3D" parent="."]
+position = Vector3(-56.24500, 1.78000, 86.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_13_0_b" type="Label3D" parent="."]
+position = Vector3(-56.24500, 2.22000, 92.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "PDCU 349573 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_13_0_c" type="Label3D" parent="."]
+position = Vector3(-56.24500, 0.62000, 92.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_14_2_a" type="Label3D" parent="."]
+position = Vector3(-53.71500, 4.37000, 91.57000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_14_2_b" type="Label3D" parent="."]
+position = Vector3(-53.71500, 4.81000, 85.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "JMFU 216336 2"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_14_2_c" type="Label3D" parent="."]
+position = Vector3(-53.71500, 3.21000, 85.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_14_0_a" type="Label3D" parent="."]
+position = Vector3(-56.20500, 4.37000, 86.37000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_14_0_b" type="Label3D" parent="."]
+position = Vector3(-56.20500, 4.81000, 92.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "JMFU 216336 2"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_14_0_c" type="Label3D" parent="."]
+position = Vector3(-56.20500, 3.21000, 92.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_15_2_a" type="Label3D" parent="."]
+position = Vector3(62.40000, 1.78000, 103.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_15_2_b" type="Label3D" parent="."]
+position = Vector3(68.60000, 2.22000, 103.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SRSU 630861 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_15_2_c" type="Label3D" parent="."]
+position = Vector3(68.60000, 0.62000, 103.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_15_0_a" type="Label3D" parent="."]
+position = Vector3(67.60000, 1.78000, 100.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_15_0_b" type="Label3D" parent="."]
+position = Vector3(61.40000, 2.22000, 100.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SRSU 630861 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_15_0_c" type="Label3D" parent="."]
+position = Vector3(61.40000, 0.62000, 100.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_16_2_a" type="Label3D" parent="."]
+position = Vector3(62.44000, 4.37000, 103.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_16_2_b" type="Label3D" parent="."]
+position = Vector3(68.64000, 4.81000, 103.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KNPU 166403 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_16_2_c" type="Label3D" parent="."]
+position = Vector3(68.64000, 3.21000, 103.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_16_0_a" type="Label3D" parent="."]
+position = Vector3(67.64000, 4.37000, 100.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_16_0_b" type="Label3D" parent="."]
+position = Vector3(61.44000, 4.81000, 100.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KNPU 166403 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_16_0_c" type="Label3D" parent="."]
+position = Vector3(61.44000, 3.21000, 100.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_17_2_a" type="Label3D" parent="."]
+position = Vector3(48.40000, 1.78000, 103.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_17_2_b" type="Label3D" parent="."]
+position = Vector3(54.60000, 2.22000, 103.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HLDU 927950 1"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_17_2_c" type="Label3D" parent="."]
+position = Vector3(54.60000, 0.62000, 103.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_17_0_a" type="Label3D" parent="."]
+position = Vector3(53.60000, 1.78000, 100.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_17_0_b" type="Label3D" parent="."]
+position = Vector3(47.40000, 2.22000, 100.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HLDU 927950 1"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_17_0_c" type="Label3D" parent="."]
+position = Vector3(47.40000, 0.62000, 100.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_18_2_a" type="Label3D" parent="."]
+position = Vector3(62.40000, 1.78000, 107.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_18_2_b" type="Label3D" parent="."]
+position = Vector3(68.60000, 2.22000, 107.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MGLU 405322 3"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_18_2_c" type="Label3D" parent="."]
+position = Vector3(68.60000, 0.62000, 107.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_18_0_a" type="Label3D" parent="."]
+position = Vector3(67.60000, 1.78000, 104.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_18_0_b" type="Label3D" parent="."]
+position = Vector3(61.40000, 2.22000, 104.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MGLU 405322 3"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_18_0_c" type="Label3D" parent="."]
+position = Vector3(61.40000, 0.62000, 104.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_19_2_a" type="Label3D" parent="."]
+position = Vector3(62.44000, 4.37000, 107.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_19_2_b" type="Label3D" parent="."]
+position = Vector3(68.64000, 4.81000, 107.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "PDCU 806987 3"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_19_2_c" type="Label3D" parent="."]
+position = Vector3(68.64000, 3.21000, 107.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_19_0_a" type="Label3D" parent="."]
+position = Vector3(67.64000, 4.37000, 104.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_19_0_b" type="Label3D" parent="."]
+position = Vector3(61.44000, 4.81000, 104.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "PDCU 806987 3"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_19_0_c" type="Label3D" parent="."]
+position = Vector3(61.44000, 3.21000, 104.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_20_2_a" type="Label3D" parent="."]
+position = Vector3(-34.60000, 1.78000, 49.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_20_2_b" type="Label3D" parent="."]
+position = Vector3(-28.40000, 2.22000, 49.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "JMFU 860958 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_20_2_c" type="Label3D" parent="."]
+position = Vector3(-28.40000, 0.62000, 49.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_20_0_a" type="Label3D" parent="."]
+position = Vector3(-29.40000, 1.78000, 46.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_20_0_b" type="Label3D" parent="."]
+position = Vector3(-35.60000, 2.22000, 46.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "JMFU 860958 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_20_0_c" type="Label3D" parent="."]
+position = Vector3(-35.60000, 0.62000, 46.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_21_2_a" type="Label3D" parent="."]
+position = Vector3(-34.56000, 4.37000, 49.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_21_2_b" type="Label3D" parent="."]
+position = Vector3(-28.36000, 4.81000, 49.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SRSU 191973 4"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_21_2_c" type="Label3D" parent="."]
+position = Vector3(-28.36000, 3.21000, 49.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_21_0_a" type="Label3D" parent="."]
+position = Vector3(-29.36000, 4.37000, 46.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_21_0_b" type="Label3D" parent="."]
+position = Vector3(-35.56000, 4.81000, 46.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SRSU 191973 4"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_21_0_c" type="Label3D" parent="."]
+position = Vector3(-35.56000, 3.21000, 46.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_22_2_a" type="Label3D" parent="."]
+position = Vector3(-15.60000, 1.78000, 50.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_22_2_b" type="Label3D" parent="."]
+position = Vector3(-9.40000, 2.22000, 50.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KNPU 320085 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_22_2_c" type="Label3D" parent="."]
+position = Vector3(-9.40000, 0.62000, 50.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_22_0_a" type="Label3D" parent="."]
+position = Vector3(-10.40000, 1.78000, 47.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_22_0_b" type="Label3D" parent="."]
+position = Vector3(-16.60000, 2.22000, 47.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KNPU 320085 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_22_0_c" type="Label3D" parent="."]
+position = Vector3(-16.60000, 0.62000, 47.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_23_2_a" type="Label3D" parent="."]
+position = Vector3(6.24500, 1.78000, 43.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_23_2_b" type="Label3D" parent="."]
+position = Vector3(6.24500, 2.22000, 37.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "HLDU 394843 5"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_23_2_c" type="Label3D" parent="."]
+position = Vector3(6.24500, 0.62000, 37.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_23_0_a" type="Label3D" parent="."]
+position = Vector3(3.75500, 1.78000, 38.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_23_0_b" type="Label3D" parent="."]
+position = Vector3(3.75500, 2.22000, 44.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "HLDU 394843 5"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_23_0_c" type="Label3D" parent="."]
+position = Vector3(3.75500, 0.62000, 44.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_24_2_a" type="Label3D" parent="."]
+position = Vector3(6.28500, 4.37000, 43.57000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_24_2_b" type="Label3D" parent="."]
+position = Vector3(6.28500, 4.81000, 37.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MGLU 948833 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_24_2_c" type="Label3D" parent="."]
+position = Vector3(6.28500, 3.21000, 37.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_24_0_a" type="Label3D" parent="."]
+position = Vector3(3.79500, 4.37000, 38.37000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_24_0_b" type="Label3D" parent="."]
+position = Vector3(3.79500, 4.81000, 44.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MGLU 948833 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_24_0_c" type="Label3D" parent="."]
+position = Vector3(3.79500, 3.21000, 44.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_25_2_a" type="Label3D" parent="."]
+position = Vector3(40.24500, 1.78000, 14.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_25_2_b" type="Label3D" parent="."]
+position = Vector3(40.24500, 2.22000, 8.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "PDCU 309173 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_25_2_c" type="Label3D" parent="."]
+position = Vector3(40.24500, 0.62000, 8.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_25_0_a" type="Label3D" parent="."]
+position = Vector3(37.75500, 1.78000, 9.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_25_0_b" type="Label3D" parent="."]
+position = Vector3(37.75500, 2.22000, 15.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "PDCU 309173 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_25_0_c" type="Label3D" parent="."]
+position = Vector3(37.75500, 0.62000, 15.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_26_2_a" type="Label3D" parent="."]
+position = Vector3(40.28500, 4.37000, 14.57000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_26_2_b" type="Label3D" parent="."]
+position = Vector3(40.28500, 4.81000, 8.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "JMFU 531161 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_26_2_c" type="Label3D" parent="."]
+position = Vector3(40.28500, 3.21000, 8.37000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_26_0_a" type="Label3D" parent="."]
+position = Vector3(37.79500, 4.37000, 9.37000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_26_0_b" type="Label3D" parent="."]
+position = Vector3(37.79500, 4.81000, 15.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "JMFU 531161 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_26_0_c" type="Label3D" parent="."]
+position = Vector3(37.79500, 3.21000, 15.57000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_27_2_a" type="Label3D" parent="."]
+position = Vector3(-33.75500, 1.78000, -12.40000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_27_2_b" type="Label3D" parent="."]
+position = Vector3(-33.75500, 2.22000, -18.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "SRSU 497217 7"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_27_2_c" type="Label3D" parent="."]
+position = Vector3(-33.75500, 0.62000, -18.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_27_0_a" type="Label3D" parent="."]
+position = Vector3(-36.24500, 1.78000, -17.60000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_27_0_b" type="Label3D" parent="."]
+position = Vector3(-36.24500, 2.22000, -11.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "SRSU 497217 7"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_27_0_c" type="Label3D" parent="."]
+position = Vector3(-36.24500, 0.62000, -11.40000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_28_2_a" type="Label3D" parent="."]
+position = Vector3(43.40000, 1.78000, 36.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_28_2_b" type="Label3D" parent="."]
+position = Vector3(49.60000, 2.22000, 36.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KNPU 245901 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_28_2_c" type="Label3D" parent="."]
+position = Vector3(49.60000, 0.62000, 36.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_28_0_a" type="Label3D" parent="."]
+position = Vector3(48.60000, 1.78000, 33.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_28_0_b" type="Label3D" parent="."]
+position = Vector3(42.40000, 2.22000, 33.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KNPU 245901 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_28_0_c" type="Label3D" parent="."]
+position = Vector3(42.40000, 0.62000, 33.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_29_2_a" type="Label3D" parent="."]
+position = Vector3(43.44000, 4.37000, 36.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_29_2_b" type="Label3D" parent="."]
+position = Vector3(49.64000, 4.81000, 36.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HLDU 348232 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_29_2_c" type="Label3D" parent="."]
+position = Vector3(49.64000, 3.21000, 36.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_29_0_a" type="Label3D" parent="."]
+position = Vector3(48.64000, 4.37000, 33.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HALDA RIVER"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_29_0_b" type="Label3D" parent="."]
+position = Vector3(42.44000, 4.81000, 33.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HLDU 348232 6"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_29_0_c" type="Label3D" parent="."]
+position = Vector3(42.44000, 3.21000, 33.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_30_2_a" type="Label3D" parent="."]
+position = Vector3(63.40000, 1.78000, 35.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_30_2_b" type="Label3D" parent="."]
+position = Vector3(69.60000, 2.22000, 35.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MGLU 871996 1"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_30_2_c" type="Label3D" parent="."]
+position = Vector3(69.60000, 0.62000, 35.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_30_0_a" type="Label3D" parent="."]
+position = Vector3(68.60000, 1.78000, 32.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MEGHNA LINES"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_30_0_b" type="Label3D" parent="."]
+position = Vector3(62.40000, 2.22000, 32.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MGLU 871996 1"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_30_0_c" type="Label3D" parent="."]
+position = Vector3(62.40000, 0.62000, 32.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_31_2_a" type="Label3D" parent="."]
+position = Vector3(63.44000, 4.37000, 35.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_31_2_b" type="Label3D" parent="."]
+position = Vector3(69.64000, 4.81000, 35.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "PDCU 725838 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_31_2_c" type="Label3D" parent="."]
+position = Vector3(69.64000, 3.21000, 35.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_31_0_a" type="Label3D" parent="."]
+position = Vector3(68.64000, 4.37000, 32.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "PADMA CARGO"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_31_0_b" type="Label3D" parent="."]
+position = Vector3(62.44000, 4.81000, 32.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "PDCU 725838 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_31_0_c" type="Label3D" parent="."]
+position = Vector3(62.44000, 3.21000, 32.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_32_2_a" type="Label3D" parent="."]
+position = Vector3(-28.60000, 1.78000, 84.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_32_2_b" type="Label3D" parent="."]
+position = Vector3(-22.40000, 2.22000, 84.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "JMFU 227121 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_32_2_c" type="Label3D" parent="."]
+position = Vector3(-22.40000, 0.62000, 84.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_32_0_a" type="Label3D" parent="."]
+position = Vector3(-23.40000, 1.78000, 81.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "JAMUNA FREIGHT"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_32_0_b" type="Label3D" parent="."]
+position = Vector3(-29.60000, 2.22000, 81.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "JMFU 227121 9"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_32_0_c" type="Label3D" parent="."]
+position = Vector3(-29.60000, 0.62000, 81.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_33_2_a" type="Label3D" parent="."]
+position = Vector3(4.40000, 1.78000, 92.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_33_2_b" type="Label3D" parent="."]
+position = Vector3(10.60000, 2.22000, 92.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "SRSU 307272 3"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_33_2_c" type="Label3D" parent="."]
+position = Vector3(10.60000, 0.62000, 92.24500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_33_0_a" type="Label3D" parent="."]
+position = Vector3(9.60000, 1.78000, 89.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SURMA SHIPPING"
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_33_0_b" type="Label3D" parent="."]
+position = Vector3(3.40000, 2.22000, 89.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "SRSU 307272 3"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_33_0_c" type="Label3D" parent="."]
+position = Vector3(3.40000, 0.62000, 89.75500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_34_2_a" type="Label3D" parent="."]
+position = Vector3(4.44000, 4.37000, 92.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_34_2_b" type="Label3D" parent="."]
+position = Vector3(10.64000, 4.81000, 92.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KNPU 446257 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_34_2_c" type="Label3D" parent="."]
+position = Vector3(10.64000, 3.21000, 92.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_34_0_a" type="Label3D" parent="."]
+position = Vector3(9.64000, 4.37000, 89.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KARNAPHULI CO."
+font_size = 64
+pixel_size = 0.0085
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_34_0_b" type="Label3D" parent="."]
+position = Vector3(3.44000, 4.81000, 89.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KNPU 446257 0"
+font_size = 64
+pixel_size = 0.0036
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Mark_34_0_c" type="Label3D" parent="."]
+position = Vector3(3.44000, 3.21000, 89.72500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 30 480 KG   TARE 2 230 KG"
+font_size = 64
+pixel_size = 0.0022
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+visibility_range_end = 75.0
+
+[node name="Notice_0_2" type="Label3D" parent="."]
+position = Vector3(-38.05000, 1.82000, -7.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "NO SMOKING"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_0_0" type="Label3D" parent="."]
+position = Vector3(-37.95000, 1.82000, -8.21500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "YARD C"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_1_2" type="Label3D" parent="."]
+position = Vector3(-38.05000, 1.82000, 10.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KEEP CLEAR"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_1_0" type="Label3D" parent="."]
+position = Vector3(-37.95000, 1.82000, 9.78500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "BERTH 1"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_2_2" type="Label3D" parent="."]
+position = Vector3(36.95000, 1.82000, -13.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "BERTH 2"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_2_0" type="Label3D" parent="."]
+position = Vector3(37.05000, 1.82000, -14.21500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "NO SMOKING"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_3_2" type="Label3D" parent="."]
+position = Vector3(36.95000, 1.82000, 18.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 10 KM/H"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_3_0" type="Label3D" parent="."]
+position = Vector3(37.05000, 1.82000, 17.78500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KEEP CLEAR"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_4_2" type="Label3D" parent="."]
+position = Vector3(-30.78500, 1.82000, -30.95000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "HARD HAT AREA"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_4_0" type="Label3D" parent="."]
+position = Vector3(-31.21500, 1.82000, -31.05000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "BERTH 2"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_5_2" type="Label3D" parent="."]
+position = Vector3(41.21500, 1.82000, -28.95000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "YARD C"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_5_0" type="Label3D" parent="."]
+position = Vector3(40.78500, 1.82000, -29.05000)
+rotation = Vector3(0.00000, 4.71239, 0.00000)
+text = "MAX 10 KM/H"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_6_2" type="Label3D" parent="."]
+position = Vector3(-40.05000, 1.82000, -21.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "BERTH 1"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_6_0" type="Label3D" parent="."]
+position = Vector3(-39.95000, 1.82000, -22.21500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HARD HAT AREA"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_7_2" type="Label3D" parent="."]
+position = Vector3(-33.05000, 1.82000, -26.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "NO SMOKING"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_7_0" type="Label3D" parent="."]
+position = Vector3(-32.95000, 1.82000, -27.21500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "YARD C"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_8_2" type="Label3D" parent="."]
+position = Vector3(-40.05000, 1.82000, 24.01500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "KEEP CLEAR"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_8_0" type="Label3D" parent="."]
+position = Vector3(-39.95000, 1.82000, 23.58500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "BERTH 1"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_9_2" type="Label3D" parent="."]
+position = Vector3(-32.05000, 1.82000, 29.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "BERTH 2"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_9_0" type="Label3D" parent="."]
+position = Vector3(-31.95000, 1.82000, 28.78500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "NO SMOKING"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_10_2" type="Label3D" parent="."]
+position = Vector3(43.95000, 1.82000, -23.78500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "MAX 10 KM/H"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_10_0" type="Label3D" parent="."]
+position = Vector3(44.05000, 1.82000, -24.21500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "KEEP CLEAR"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_11_2" type="Label3D" parent="."]
+position = Vector3(49.95000, 1.82000, 26.71500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "HARD HAT AREA"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_11_0" type="Label3D" parent="."]
+position = Vector3(50.05000, 1.82000, 26.28500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "BERTH 2"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_12_2" type="Label3D" parent="."]
+position = Vector3(39.95000, 1.82000, 28.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "YARD C"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_12_0" type="Label3D" parent="."]
+position = Vector3(40.05000, 1.82000, 27.78500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MAX 10 KM/H"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_13_2" type="Label3D" parent="."]
+position = Vector3(55.95000, 1.82000, 32.21500)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+text = "BERTH 1"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Notice_13_0" type="Label3D" parent="."]
+position = Vector3(56.05000, 1.82000, 31.78500)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "HARD HAT AREA"
+font_size = 64
+pixel_size = 0.0047
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Lane_TANK_ROW_-42" type="Label3D" parent="."]
+position = Vector3(-42.35000, 3.00000, -34.50000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "TANK ROW"
+font_size = 64
+pixel_size = 0.0058
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Lane_TANK_ROW_73" type="Label3D" parent="."]
+position = Vector3(73.35000, 3.00000, -34.50000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+text = "TANK ROW"
+font_size = 64
+pixel_size = 0.0058
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Lane_THE_YARD_-42" type="Label3D" parent="."]
+position = Vector3(-42.35000, 3.00000, 22.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "THE YARD"
+font_size = 64
+pixel_size = 0.0058
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Lane_THE_YARD_73" type="Label3D" parent="."]
+position = Vector3(73.35000, 3.00000, 22.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+text = "THE YARD"
+font_size = 64
+pixel_size = 0.0058
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Lane_SHED_SIDE_-42" type="Label3D" parent="."]
+position = Vector3(-42.35000, 3.00000, 54.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+text = "SHED SIDE"
+font_size = 64
+pixel_size = 0.0058
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Lane_SHED_SIDE_73" type="Label3D" parent="."]
+position = Vector3(73.35000, 3.00000, 54.00000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+text = "SHED SIDE"
+font_size = 64
+pixel_size = 0.0058
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
+[node name="Chart" type="Label3D" parent="."]
+position = Vector3(63.90000, 5.20000, 93.50000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+text = "MEGHNA RIVER BERTHS"
+font_size = 64
+pixel_size = 0.0032
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 3
+shaded = true
+double_sided = false
+
 [node name="Interior_0" type="OmniLight3D" parent="Near"]
 position = Vector3(38.00000, 6.60000, 65.00000)
 light_color = Color(1, 0.88, 0.72, 1)
@@ -3771,6 +7101,76 @@ position = Vector3(31.00000, 3.24000, 160.10000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.5
 omni_range = 9
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Interior_25" type="OmniLight3D" parent="Near"]
+position = Vector3(60.00000, 5.30000, 89.50000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.8
+omni_range = 6
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_26" type="OmniLight3D" parent="Near"]
+position = Vector3(-20.00000, 4.10000, -33.10000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 3.2
+omni_range = 12
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_27" type="OmniLight3D" parent="Near"]
+position = Vector3(22.00000, 4.10000, -33.10000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 3.2
+omni_range = 12
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_28" type="OmniLight3D" parent="Near"]
+position = Vector3(-9.00000, 4.10000, 18.90000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 3.2
+omni_range = 12
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_29" type="OmniLight3D" parent="Near"]
+position = Vector3(24.00000, 4.10000, 5.90000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 3.2
+omni_range = 12
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_30" type="OmniLight3D" parent="Near"]
+position = Vector3(-20.00000, 4.10000, 68.90000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 3.2
+omni_range = 12
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_31" type="OmniLight3D" parent="Near"]
+position = Vector3(16.00000, 4.10000, 90.90000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 3.2
+omni_range = 12
 omni_attenuation = 1.5
 distance_fade_enabled = true
 distance_fade_begin = 60.0
