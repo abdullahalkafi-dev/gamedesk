@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/bizon.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/bizon_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/bizon_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/bizon_factory.jpg" id="factory"]
+[ext_resource type="Texture2D" path="res://weapons/bizon_street.jpg" id="street"]
+
+[resource]
+script = ExtResource("s")
+id = &"bizon"
+display_name = "PP-19 Bizon"
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory"), ExtResource("street")])
+skin_names = PackedStringArray("Factory", "Street")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"auto"
+shots_per_minute = 700.0
+pellets = 1
+magazine = 53
+reserve = 159
+reload_time = 3.1
+single_shells = false
+damage = 19
+head_multiplier = 2.0
+falloff_start = 16
+falloff_end = 55
+falloff_min = 0.55
+spread_hip = 1.9
+spread_aim = 0.22
+spread_move = 1.0
+bloom = 0.14
+recoil_pitch = 0.3
+recoil_yaw = 0.16
+recoil_pattern = PackedVector2Array(-0.04, 0.88, -0.12, 0.92, 0.23, 1.08, 0.34, 0.95, -0.4, 0.81, 0.22, 0.98, 0.8, 0.86, -0.73, 0.81, 0.22, 0.75, 0.26, 0.68, -0.25, 0.62, 0.31, 0.36, -0.82, 0.68, -0.97, 0.59)
+kick_back = 0.022
+kick_up = 1.6
+hip_position = Vector3(0.14, -0.18, -0.46)
+aim_time = 0.19
+aim_fov = 60.0
+eye_distance = 0.2
+sight_rear = Vector3(0, 0.0945, -0.12)
+sight_front = Vector3(0, 0.0945, -0.3)
+muzzle = Vector3(0, 0.041, -0.345)
+ejection = Vector3(0.03, 0.06, 0)
+rail = Vector3(0, 0.082, 0.02)
+grip = Vector3(0, -0.02, 0.09)
+sights = PackedStringArray("iron", "red_dot", "scope4")
+magazine_exit = Vector3(0, -0.2, -0.08)
+sound_set = &"smg"
+sound_pitch = 1.0

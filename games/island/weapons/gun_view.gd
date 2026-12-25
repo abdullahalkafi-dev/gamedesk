@@ -1,0 +1,42 @@
+class_name GunView
+extends Node3D
+## The gun in another player's hand. This node's origin is where the hand holds it, barrel along -Z.
+
+const FAR_SOUND := 60.0
+
+var data: GunData
+var _rig: GunRig
+
+
+func show_gun(id: StringName, skin: int, sight: StringName) -> void:
+	if _rig:
+		_rig.queue_free()
+		_rig = null
+	if id == &"":
+		return
+	data = load("res://weapons/%s.tres" % id)
+	_rig = GunRig.build(data, skin, sight, false)
+	_rig.position = -data.grip
+	add_child(_rig)
+
+
+## `points` are where the pellets ended, in world space.
+func play_shot(points: PackedVector3Array) -> void:
+	if not _rig:
+		return
+	var effects := Effects.of(self)
+	var from := _rig.muzzle_position()
+	_rig.fire_flash()
+	effects.flash_light(from, 2.0, 0.05)
+	var camera := get_viewport().get_camera_3d()
+	var far := camera != null and camera.global_position.distance_to(from) > FAR_SOUND
+	effects.sound("shot_%s%s" % [data.sound_set, "_far" if far else ""], from, 3.0, data.sound_pitch)
+	effects.casing(_rig.global_transform, data.ejection, data.sound_set == &"shotgun")
+	var space := get_world_3d().direct_space_state
+	for point in points:
+		effects.tracer(from, point)
+		var direction := from.direction_to(point)
+		var query := PhysicsRayQueryParameters3D.create(point - direction * 0.2, point + direction * 0.2, Gun.HIT_MASK)
+		var hit := space.intersect_ray(query)
+		if hit:
+			effects.impact(hit.position, hit.normal, Effects.surface_of(hit.collider), hit.collider)
