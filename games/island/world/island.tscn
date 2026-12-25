@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://activities/exploration/exploration.gd" id="explore"]
 [ext_resource type="Script" path="res://world/planting.gd" id="planting"]
 [ext_resource type="Script" path="res://world/terrain.gd" id="1"]
 [ext_resource type="Script" path="res://world/water.gd" id="2"]
@@ -57,3 +58,6 @@ script = ExtResource("planting")
 
 [node name="Clock" type="Node" parent="."]
 script = ExtResource("clock")
+
+[node name="Exploration" type="Node3D" parent="."]
+script = ExtResource("explore")
