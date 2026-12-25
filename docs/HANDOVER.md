@@ -85,7 +85,7 @@ A good test in the editor program is not enough: the release engine is stricter.
 
 - Private and non-commercial, for 5 to 8 friends. Graphics come first, but it must stay fast. High quality for strong cards, a Low level for a PC without a card.
 - Commits stay local. Nothing is pushed or published. The server is not touched without a clear yes.
-- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 10,000 credits, 0 used: one try for each sound, no repeats.
+- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 10,000 credits, 1,701 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
 - Only CC0 assets from outside. Exceptions and open questions: [../assets_src/SOURCES.md](../assets_src/SOURCES.md).
 - No names of tools, assistants or co-authors in code, docs or commits.
 - Simple English on screen and in docs. Clean code, no unused files.
