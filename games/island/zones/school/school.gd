@@ -3,7 +3,7 @@ extends HauntedHouse
 ## The old wooden village school, home of the onryo. Its few own materials are given to the models here.
 
 ## Beside the gate, facing the road, clear of the dead tree that grows nearer the gate.
-const GATE := Vector3(5.8, 0.0, 15.5)
+const GATE := Vector3(2.2, 0.0, 15.5)
 ## name: [colour, roughness, metal]
 const PLAIN := {
 	"chalkboard": [Color(0.035, 0.085, 0.065), 0.7, 0.0], "chalk": [Color(0.62, 0.63, 0.6), 1.0, 0.0],

@@ -4,6 +4,7 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Roads cleared: no palm growing out of a bridge, no parked car or notice board in the way, a car at speed stays on the bridge; a driving test that drives like a player.
 - 2026-12-25: Smooth driving and running: the stop once a second is gone, far places are light, loading takes 16 s instead of 22. [Details](docs/changelog/2026-12-25-smoother.md)
 - 2026-12-25: Horror night made clear for a first player, more hiding places in the mansion, she no longer gets caught on stairs. [Details](docs/changelog/2026-12-25-horror-today.md)
 - 2026-12-25: The river port is finished: full yard, furnished office, Bangla signs, lamps, bots on three lanes. [Details](docs/changelog/2026-12-25-port-today.md)

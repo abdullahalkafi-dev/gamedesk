@@ -4,7 +4,7 @@ extends Node3D
 
 const SPOTS := [
 	["BazaarCoupe", "coupe", -87.0, 85.0, 30.0],
-	["PortCoupe", "coupe", 345.0, 56.0, 66.0],
+	["PortCoupe", "coupe", 344.5, 60.5, 68.0],
 	["PortTruck", "truck", 480.0, 134.0, 90.0],
 	["JapanTruck", "truck", -325.0, -279.0, 180.0],
 	["BanglaCoupe", "coupe", -190.0, 491.0, 80.0],
@@ -40,9 +40,9 @@ const CARS := [
 	["RoadRingN4", 532.2, -207.4, -140.0], ["RoadRingN5", 599.0, -78.4, 18.0], ["RoadRingS1", -43.3, 548.8, 87.0],
 	["RoadRingS2", 105.2, 547.0, -94.0], ["RoadRingS3", 243.4, 572.7, -105.0], ["RoadRingS4", 379.9, 608.1, -105.0],
 	["RoadRingS5", 521.3, 642.2, -101.0], ["RoadQuay1", 460.4, 257.5, 170.0], ["RoadQuay2", 452.5, 396.5, -5.0],
-	["RoadForest1", -335.3, -0.1, -108.0], ["RoadForest2", -479.0, 1.0, 118.0], ["RoadCove", 739.5, -289.9, 40.0],
-	["RoadSwamp1", -468.0, 467.4, -127.0], ["RoadSwamp2", -583.8, 380.7, -132.0], ["RoadSwamp3", -672.7, 272.2, -148.0],
-	["RoadSchool1", -431.0, -346.3, -66.0], ["RoadSchool2", -573.4, -254.5, 137.0],
+	["RoadForest1", -335.0, -1.0, -108.0], ["RoadForest2", -478.6, 1.8, 118.0], ["RoadCove", 739.5, -289.9, 40.0],
+	["RoadSwamp1", -467.4, 466.6, -127.0], ["RoadSwamp2", -583.1, 380.0, -132.0], ["RoadSwamp3", -671.9, 271.7, -148.0],
+	["RoadSchool1", -428.1, -339.4, -66.0], ["RoadSchool2", -572.7, -253.9, 137.0],
 ]
 ## Kinds take turns down the list, so every place has a different one close by.
 const KINDS := ["coupe", "jeep", "cng", "sedan", "kei"]
