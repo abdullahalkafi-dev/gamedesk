@@ -1,0 +1,14 @@
+{
+ "models": [],
+ "textures": [
+  "rough_wood",
+  "weathered_brown_planks",
+  "black_painted_planks",
+  "hinoki_planks",
+  "white_plaster_02",
+  "clay_plaster",
+  "thatch_roof_angled",
+  "japanese_stone_wall"
+ ],
+ "hdris": []
+}
