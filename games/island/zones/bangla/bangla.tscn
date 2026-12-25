@@ -1,5 +1,7 @@
 [gd_scene load_steps=245 format=3]
 
+[ext_resource type="Script" path="res://zones/seats.gd" id="seats"]
+[ext_resource type="Script" path="res://zones/tea_stall.gd" id="tea"]
 [ext_resource type="Script" path="res://zones/zone.gd" id="1"]
 [ext_resource type="PackedScene" path="res://zones/bangla/models/village_ground.glb" id="2"]
 [ext_resource type="PackedScene" path="res://zones/bangla/models/village_fences.glb" id="3"]
@@ -5404,7 +5406,7 @@ distance_fade_length = 15.0
 
 [node name="TeaStall" parent="Buildings" type="Area3D"]
 transform = Transform3D(-0.788, 0, -0.6157, 0, 1, 0, 0.6157, 0, -0.788, 9.0149, 1.2, 9.7392)
-script = ExtResource("8")
+script = ExtResource("tea")
 prompt = "Ask for tea"
 states = 0
 
@@ -7952,3 +7954,6 @@ transform = Transform3D(0.1102, 0, -0.9939, 0, 1, 0, 0.9939, 0, 0.1102, 120.955,
 
 [node name="Tree_coconut_83" parent="Markers" type="Marker3D"]
 transform = Transform3D(-0.4794, 0, 0.8776, 0, 1, 0, -0.8776, 0, -0.4794, 12.8772, 0, -132.8811)
+
+[node name="Seats" type="Node3D" parent="."]
+script = ExtResource("seats")
