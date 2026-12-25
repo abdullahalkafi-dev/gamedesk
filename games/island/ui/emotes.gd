@@ -30,12 +30,13 @@ func choose() -> void:
 func _draw() -> void:
 	var centre := size / 2.0
 	var font := get_theme_default_font()
-	draw_circle(centre, RADIUS + 48, Color(0.07, 0.08, 0.1, 0.94))
-	draw_arc(centre, RADIUS + 45, 0, TAU, 100, IslandUI.MUTED, 1.0, true)
+	draw_circle(centre, RADIUS + 48, Color(IslandUI.INK, 0.94))
+	for stitch in 90:                                      # a running stitch round the edge
+		draw_arc(centre, RADIUS + 41, TAU * stitch / 90.0, TAU * (stitch + 0.55) / 90.0, 4, IslandMotif.THREAD, 2.0, true)
 	for i: int in _names.size():
 		var angle := TAU * i / _names.size() - PI / 2
 		var at := centre + Vector2.from_angle(angle) * RADIUS
-		var tint := IslandUI.PINK if i == _selected else Color.WHITE
-		draw_circle(at, 34, Color(0.22, 0.24, 0.27, 0.95))
+		var tint := IslandUI.INK if i == _selected else IslandUI.CREAM
+		draw_circle(at, 36 if i == _selected else 34, IslandUI.PINK if i == _selected else Color(0.19, 0.24, 0.37, 0.95))
 		draw_string(font, at + Vector2(-80, 7), String(_names[i]).capitalize(), HORIZONTAL_ALIGNMENT_CENTER, 160, 18, tint)
 	draw_string(font, centre + Vector2(-125, 5), "Release to select", HORIZONTAL_ALIGNMENT_CENTER, 250, 20, IslandUI.PINK)

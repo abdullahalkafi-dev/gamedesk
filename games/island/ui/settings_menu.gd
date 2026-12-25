@@ -5,6 +5,8 @@ signal close_panel
 
 const SHEET := Vector2(1000, 880)
 const SETTING_WIDTH := 300.0
+const KEY_WIDTH := 170.0
+const SHOWN := {"fov": "%.0f°", "sensitivity": "%.2f"}       # the others are shown in percent
 
 var _tabs: TabContainer
 var _scale: HSlider
@@ -22,6 +24,8 @@ func _ready() -> void:
 	_sound(_page("Sound & voice"))
 	_controls(_page("Controls"))
 	IslandUI.button(box, "Done", func() -> void: close_panel.emit(), true)
+	_tabs.tab_changed.connect(func(_tab: int) -> void: IslandUI.sound("click"))
+	IslandUI.focus_on(self, _tabs.get_tab_bar())
 	IslandUI.appear(self)
 
 
@@ -65,10 +69,17 @@ func _sound(box: VBoxContainer) -> void:
 
 func _controls(box: VBoxContainer) -> void:
 	_slider(box, "Mouse sensitivity", "sensitivity", 0.25, 3.0, 0.05)
-	IslandUI.label(box, "Keyboard", 28, IslandUI.PINK)
+	IslandUI.label(box, "Keyboard", 28, IslandUI.PINK).theme_type_variation = &"TitleLabel"
+	IslandUI.note(box, "Click a key, then press the new one.")
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 8)
+	box.add_child(grid)
 	for action: String in Controls.KEYS:
-		var line := _setting_row(box, action.replace("_", " ").capitalize())
-		var button := IslandUI.button(line, Settings.key_name(action), _capture.bind(action))
+		var label := IslandUI.label(grid, action.replace("_", " ").capitalize())
+		label.custom_minimum_size.x = KEY_WIDTH
+		var button := IslandUI.button(grid, Settings.key_name(action), _capture.bind(action))
 		_key_buttons[action] = button
 	IslandUI.button(box, "Reset keys", _reset)
 
@@ -92,6 +103,7 @@ func _choice(box: VBoxContainer, label: String, key: String, choices: Array) -> 
 		item.add_item(choice)
 	item.select(maxi(0, choices.find(Settings.values[key])))
 	item.item_selected.connect(func(index: int) -> void: Settings.set_value(key, choices[index]))
+	IslandUI.clicks(item)
 	line.add_child(item)
 
 
@@ -105,21 +117,29 @@ func _slider(box: VBoxContainer, label: String, key: String, low: float, high: f
 	slider.step = step
 	slider.value = Settings.values[key]
 	line.add_child(slider)
-	var value := IslandUI.label(line, "%.2f" % slider.value, 21, IslandUI.TEAL)
+	var shown := func(amount: float) -> String:
+		return SHOWN[key] % amount if SHOWN.has(key) else "%d %%" % roundi(amount * 100.0)
+	var value := IslandUI.label(line, shown.call(slider.value), IslandUI.SMALL, IslandUI.TEAL)
 	value.custom_minimum_size.x = 85
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	slider.value_changed.connect(func(amount: float) -> void:
-		value.text = "%.2f" % amount
+		value.text = shown.call(amount)
 		Settings.set_value(key, amount))
 	return slider
 
 
 func _toggle(box: VBoxContainer, label: String, key: String) -> void:
 	var line := _setting_row(box, label)
-	var toggle := CheckButton.new()
-	toggle.custom_minimum_size.y = IslandUI.ROW
+	var toggle := Button.new()
+	toggle.theme_type_variation = &"ChoiceButton"
+	toggle.toggle_mode = true
+	toggle.custom_minimum_size = Vector2(120, IslandUI.ROW)
 	toggle.button_pressed = Settings.values[key]
-	toggle.toggled.connect(func(on: bool) -> void: Settings.set_value(key, on))
+	toggle.text = "On" if toggle.button_pressed else "Off"
+	toggle.toggled.connect(func(on: bool) -> void:
+		toggle.text = "On" if on else "Off"
+		Settings.set_value(key, on))
+	IslandUI.clicks(toggle)
 	line.add_child(toggle)
 
 

@@ -41,6 +41,9 @@ func _ready() -> void:
 	social.name = "Social"
 	add_child(social)
 	social.message.connect(_toast)
+	Net.router.changed.connect(func() -> void:
+		if Net.router.message and not Net.router.message.begins_with("Asking"):
+			_toast(Net.router.message))
 	_root = Control.new()
 	_root.theme = IslandUI.THEME
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,10 +101,8 @@ func _build_game() -> void:
 	_voice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fps = IslandUI.label(_game, "", 21, IslandUI.TEAL)
 	_fps.position = Vector2(32, 30)
-	_hints = _panel(Vector2(430, 48), Vector2(1, 1), Vector2(-32, -32))
-	var help := IslandUI.label(_hints, "", 19, IslandUI.MUTED)
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.name = "Hints"
+	_hints = _panel(Vector2(0, 48), Vector2(1, 1), Vector2(-32, -32))
+	var help := IslandUI.row(IslandUI.padded(_hints, 8))
 	_update_hints(help)
 	Settings.changed.connect(func(key: String) -> void:
 		if key == "keys":
@@ -116,7 +117,7 @@ func _build_game() -> void:
 	_chat.hide()
 	_friends = _panel(Vector2(420, 380), Vector2(1, 0.5), Vector2(-32, 0))
 	var friends_box := IslandUI.padded(_friends, 24)
-	IslandUI.label(friends_box, "Friends", 30, IslandUI.PINK)
+	IslandUI.title(friends_box, "Friends", "Who is on the island", 30)
 	_friend_text = IslandUI.label(friends_box, "", 22)
 	_friends.hide()
 
@@ -156,8 +157,20 @@ func _bar(box: VBoxContainer, icon: String, maximum: float) -> ProgressBar:
 	return bar
 
 
-func _update_hints(hint: Label) -> void:
-	hint.text = "%s  Map    %s  Friends    %s  Menu" % [Settings.key_name("map"), Settings.key_name("scores"), Settings.key_name("menu")]
+## A key cap with what it does, close together.
+func _update_hints(line: HBoxContainer) -> void:
+	for old: Node in line.get_children():
+		line.remove_child(old)
+		old.queue_free()
+	for hint: Array in [["map", "Map"], ["scores", "Friends"], ["emote", "Gestures"], ["menu", "Menu"]]:
+		var cap := IslandUI.label(line, Settings.key_name(hint[0]).replace("Escape", "Esc"), IslandUI.SMALL, IslandUI.INK)
+		var box := StyleBoxFlat.new()
+		box.bg_color = IslandUI.CREAM
+		box.set_corner_radius_all(6)
+		box.content_margin_left = 8
+		box.content_margin_right = 8
+		cap.add_theme_stylebox_override("normal", box)
+		IslandUI.label(line, hint[1] + "  ", IslandUI.SMALL)
 
 
 func _process(_delta: float) -> void:
@@ -204,6 +217,7 @@ func _toast(text: String) -> void:
 		var oldest := _toasts.get_child(0)
 		_toasts.remove_child(oldest)
 		oldest.queue_free()
+	IslandUI.sound("message")
 	var panel := PanelContainer.new()
 	_toasts.add_child(panel)
 	var label := IslandUI.label(IslandUI.padded(panel, 10), text.left(TOAST_LENGTH), 21)
@@ -263,6 +277,7 @@ func _open(id: String) -> void:
 	else:
 		_start.hide()
 		_game.hide()
+	IslandUI.sound("open")
 	var scene: PackedScene = PAUSE if id == "pause" else PANELS[id]
 	var screen: Control = scene.instantiate()
 	screen.set_meta("screen", id)

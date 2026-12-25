@@ -50,6 +50,9 @@ func _exercise() -> void:
 	await _click_text(start, "Host for friends")
 	await _click_text(start, "Character")
 	await _screen(_top(), "character")
+	await _click_text(_top(), "Face")
+	await create_timer(1.0).timeout
+	await _screen(_top(), "character_face")
 	await _click_text(_top(), "Save & close")
 	await _click_text(start, "Settings")
 	await _screen(_top(), "settings_display")

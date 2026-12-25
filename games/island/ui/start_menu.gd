@@ -3,8 +3,8 @@ extends Control
 
 signal open_panel(panel: String)
 
-const SHEET := Vector2(620, 890)
-const TITLE_SIZE := 54
+const WIDTH := 480.0
+const TITLE_SIZE := 48
 const CONNECT_SECONDS := 12.0
 
 var _name: LineEdit
@@ -13,61 +13,75 @@ var _recent: OptionButton
 var _notice: Label
 var _actions: VBoxContainer
 var _host_info: VBoxContainer
+var _router: CheckBox
 var _waiting := false
 var _attempt := 0
 var _cancel: Button
 
 
 func _ready() -> void:
-	var box := IslandUI.sheet(self, SHEET.x, SHEET.y, true)
-	IslandUI.label(box, "GameDesk Island", TITLE_SIZE, IslandUI.PINK)
-	IslandUI.label(box, "A little world for friends", 22, IslandUI.MUTED)
-	IslandUI.label(box, "Your name", 20, IslandUI.MUTED)
+	var box := IslandUI.sheet(self, WIDTH, 0.0, true)
+	IslandUI.title(box, "GameDesk Island", "A little world for friends", TITLE_SIZE)
+	IslandUI.label(box, "Your name", IslandUI.SMALL, IslandUI.MUTED)
 	_name = IslandUI.edit(box, "Name", 20)
 	_name.text = Settings.values.name
 	_name.focus_exited.connect(_identity)
 	_actions = VBoxContainer.new()
 	box.add_child(_actions)
-	IslandUI.button(_actions, "Play alone", _alone, true)
+	var alone := IslandUI.button(_actions, "Play alone", _alone, true)
 	IslandUI.button(_actions, "Host for friends", _toggle_host)
 	_host_info = VBoxContainer.new()
 	_actions.add_child(_host_info)
-	var line := IslandUI.row(_host_info)
-	var local := OptionButton.new()
-	for address: String in IslandUI.addresses().split("\n"):
-		local.add_item(address)
-	local.custom_minimum_size.y = IslandUI.ROW
-	local.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(local)
-	var copy := IslandUI.button(line, "Copy", func() -> void: DisplayServer.clipboard_set(local.get_item_text(local.selected)))
-	copy.icon = load("res://ui/icons/copy.svg")
-	copy.size_flags_horizontal = Control.SIZE_SHRINK_END
-	IslandUI.button(_host_info, "Start hosting", _host)
+	_build_host(_host_info)
 	_host_info.hide()
-	IslandUI.label(_actions, "Join a friend", 20, IslandUI.MUTED)
+	IslandUI.label(_actions, "Join a friend", IslandUI.SMALL, IslandUI.MUTED)
 	var join_row := IslandUI.row(_actions)
-	_address = IslandUI.edit(join_row, "Address", 128)
+	_address = IslandUI.edit(join_row, "Your friend's address", 128)
 	_address.text_submitted.connect(func(_text: String) -> void: _join())
-	var join := IslandUI.button(join_row, "Join", _join, true)
+	var join := IslandUI.button(join_row, "Join", _join)
 	join.size_flags_horizontal = Control.SIZE_SHRINK_END
+	join.custom_minimum_size.x = 96
 	_recent = OptionButton.new()
 	_recent.custom_minimum_size.y = IslandUI.ROW
 	_recent.item_selected.connect(_pick_recent)
+	IslandUI.clicks(_recent)
 	_actions.add_child(_recent)
 	_refresh_recent()
 	var lower := IslandUI.row(_actions)
 	IslandUI.button(lower, "Character", _open.bind("character"))
 	IslandUI.button(lower, "Settings", _open.bind("settings"))
-	IslandUI.spacer(box)
-	_notice = IslandUI.label(box, "", 22, IslandUI.TEAL)
-	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_notice.custom_minimum_size.y = 58
+	_notice = IslandUI.note(box, "", IslandUI.TEAL)
+	_notice.hide()
 	_cancel = IslandUI.button(box, "Cancel connection", func() -> void: Net.leave("Connection cancelled."))
 	_cancel.hide()
 	IslandUI.button(box, "Quit", func() -> void: get_tree().quit())
 	Net.closed.connect(_closed)
 	Net.joined.connect(_connected)
+	IslandUI.focus_on(self, alone)
 	IslandUI.appear(self)
+
+
+func _build_host(box: VBoxContainer) -> void:
+	IslandUI.note(box, "Friends on the same Wi-Fi join with this address:")
+	var line := IslandUI.row(box)
+	var local := OptionButton.new()
+	for address: String in IslandUI.addresses().split("\n"):
+		local.add_item(address)
+	local.custom_minimum_size.y = IslandUI.ROW
+	local.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	IslandUI.clicks(local)
+	line.add_child(local)
+	var copy := IslandUI.button(line, "Copy", func() -> void: DisplayServer.clipboard_set(local.get_item_text(local.selected)))
+	copy.icon = load("res://ui/icons/copy.svg")
+	copy.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_router = CheckBox.new()
+	_router.text = "Let friends join over the internet"
+	_router.tooltip_text = "Asks your router to open the game (UPnP) while you host."
+	_router.button_pressed = true
+	IslandUI.clicks(_router)
+	box.add_child(_router)
+	IslandUI.note(box, "If Windows asks about the firewall, allow the game.")
+	IslandUI.button(box, "Start hosting", _host, true)
 
 
 func _identity() -> void:
@@ -84,7 +98,13 @@ func _connected() -> void:
 	_waiting = false
 	_actions.show()
 	_cancel.hide()
-	_notice.text = ""
+	_say("", IslandUI.TEAL)
+
+
+func _say(text: String, tint: Color) -> void:
+	_notice.text = text
+	_notice.visible = not text.is_empty()
+	_notice.add_theme_color_override("font_color", tint)
 
 
 func _alone() -> void:
@@ -99,17 +119,19 @@ func _toggle_host() -> void:
 func _host() -> void:
 	_identity()
 	if Net.host() != OK:
-		_closed("Could not host. The port may be in use.")
+		_closed("Could not host. Is another copy of the game already hosting on this PC? Close it and try again.")
+	elif _router.button_pressed and not Settings.testing:
+		Net.router.open(Net.port)
 
 
 func _join() -> void:
 	var address := _address.text.strip_edges()
 	if address.is_empty():
-		_notice.text = "Enter your friend's address."
+		_say("Type your friend's address first. Your friend sees it under \"Host for friends\".", IslandUI.PINK)
 		return
 	_identity()
 	if Net.join(address) != OK:
-		_closed("Could not connect to that address.")
+		_closed("That is not an address. It looks like 192.168.0.12, with :port behind it if your friend says so.")
 		return
 	Settings.remember_address(address)
 	_refresh_recent()
@@ -118,19 +140,17 @@ func _join() -> void:
 	var attempt := _attempt
 	_actions.hide()
 	_cancel.show()
-	_notice.text = "Connecting…"
-	_notice.add_theme_color_override("font_color", IslandUI.TEAL)
+	_say("Connecting…", IslandUI.TEAL)
 	await get_tree().create_timer(CONNECT_SECONDS).timeout
 	if _waiting and attempt == _attempt:
-		Net.leave("Connection timed out. Check the address and try again.")
+		Net.leave(Net.NO_ANSWER)
 
 
 func _closed(reason: String) -> void:
 	_waiting = false
 	_actions.show()
 	_cancel.hide()
-	_notice.text = reason
-	_notice.add_theme_color_override("font_color", IslandUI.PINK)
+	_say(reason, IslandUI.PINK)
 
 
 func _refresh_recent() -> void:
@@ -138,7 +158,7 @@ func _refresh_recent() -> void:
 	_recent.add_item("Recent addresses")
 	for address: String in Settings.values.addresses:
 		_recent.add_item(address)
-	_recent.disabled = _recent.item_count == 1
+	_recent.visible = _recent.item_count > 1
 
 
 func _pick_recent(index: int) -> void:
