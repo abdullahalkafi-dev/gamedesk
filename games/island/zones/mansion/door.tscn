@@ -15,12 +15,13 @@ prompt = "Open door"
 states = 2
 
 [node name="Use" type="CollisionShape3D" parent="."]
-position = Vector3(0.56, 1.12, 0)
+position = Vector3(0, 1.12, 0)
 shape = SubResource("Use")
 
 [node name="Leaf" type="AnimatableBody3D" parent="."]
 collision_layer = 1
 collision_mask = 0
+position = Vector3(-0.56, 0, 0)
 
 [node name="Model" parent="Leaf" instance=ExtResource("2")]
 

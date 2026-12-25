@@ -1,1 +1,31 @@
-[]
+[
+	{
+		"behind": [
+			"Item_1",
+			"Item_2",
+			"Hide_1"
+		],
+		"door": "Near/Doors/Door1"
+	},
+	{
+		"behind": [
+			"Item_3",
+			"Item_4"
+		],
+		"door": "Near/Doors/Door2"
+	},
+	{
+		"behind": [
+			"Item_14",
+			"Hide_4"
+		],
+		"door": "Near/Doors/Door5"
+	},
+	{
+		"behind": [
+			"Item_13",
+			"Hide_3"
+		],
+		"door": "Near/Doors/Door6"
+	}
+]

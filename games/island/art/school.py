@@ -13,6 +13,7 @@ from mathutils import Vector
 
 import japan_kit as kit
 import school_furniture as fur
+import school_life as life
 from japan_lib import ISLAND, Model
 
 F0 = 0.42                # ground floor
@@ -318,11 +319,11 @@ def furnish_corridor(m):
 
 
 def lamps(m):
-    for x in (-13.0, 0.0, 13.0):
-        for y in (F0, F1):
-            m.lamp((x, y + 2.7, (CORRIDOR + FRONT) / 2), 0.45, 6.5)
-    for x, y in ((-8, F0), (6, F0), (-2, F1), (4, F1), (-13, F1), (13, F0)):
-        m.lamp((x, y + 2.6, -1.5), 0.35, 6.0)
+    """A few weak bulbs that still work; the rest of the school is dark but for the candles."""
+    for x, y in ((-13.0, F0), (13.0, F0), (0.0, F1)):
+        m.lamp((x, y + 2.7, (CORRIDOR + FRONT) / 2), 0.14, 5.5)
+    for x, y in ((-8, F0), (-2, F1)):
+        m.lamp((x, y + 2.6, -1.5), 0.08, 5.0)
     for x, y in ((-13, F0), (0, F0), (13, F0), (-13, F1), (0, F1), (13, F1)):   # the globes that hold them
         m.tube([(x, y + WALL - 0.02, 4.7), (x, y + 2.86, 4.7)], 0.008, "iron", 5)
         m.lathe((x, y + 2.62, 4.7), [(0.02, 0.0), (0.11, 0.05), (0.13, 0.13), (0.08, 0.22), (0.03, 0.24)], "glass_dirty", 12)
@@ -395,7 +396,14 @@ def hall():
     fur.papers(m, -4.5, -1.0, 4.5, 3.5, floor, 18)
     for x in (-hw + 0.1, hw - 0.1):
         fur.cobweb(m, (x, floor + height - 0.15, hd - 0.1), -1 if x > 0 else 1, -1, 1.2)
-    m.lamp((0, floor + 3.0, 1.0), 0.45, 7.0)
+    m.lamp((0, floor + 3.0, 1.0), 0.1, 7.0)
+    # A basketball hoop on the wall and two long benches.
+    m.box((-hw + 0.2, floor + 2.7, 1.0), (0.05, 0.8, 1.2), "boards", 0.008)
+    m.tube([(-hw + 0.23 + 0.23 * (1 - math.cos(i / 12 * math.tau)), floor + 2.5, 1.0 + 0.23 * math.sin(i / 12 * math.tau)) for i in range(13)], 0.014, "iron", 6, False)
+    for z in (0.0, 2.6):
+        m.box((-4.9, floor + 0.42, z), (0.34, 0.07, 1.9), "boards", 0.01, grain=2, solid=True)
+        for s in (-0.8, 0.8):
+            m.box((-4.9, floor + 0.2, z + s), (0.3, 0.4, 0.08), "timber", 0.01)
 
     ox, _, oz = HALL_AT
     for p in ((-4.6, floor, 3.0), (2.2, floor, -0.8)):
@@ -535,6 +543,8 @@ def yard():
         for _ in range(3):
             m.rock((x + m.rng.uniform(-0.6, 0.6), 0.3, z + m.rng.uniform(-0.6, 0.6)), (1.1, 0.8, 1.1), "leaf", 3, 0.55)
 
+    life.yard(m, mark)
+
     for i in range(8):
         mark("Start", (4.0 - (i % 2) * 1.0, 0.1, 3.3 + (i // 2) * 1.6), -90, False)
     for p in ((3.4, 0.1, 6.0), (-15.0, 0.1, 32.2), (-30.0, 0.1, -29.0)):
@@ -550,7 +560,8 @@ def scene():
     out = ISLAND / "zones" / "school"
     text = ["[gd_scene format=3]\n",
             '[ext_resource type="Script" path="res://zones/school/school.gd" id="school"]',
-            '[ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]']
+            '[ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]',
+            '[ext_resource type="PackedScene" path="res://zones/school/models/fx.glb" id="fx"]']
     if (out / "navigation.tres").exists():
         text.append('[ext_resource type="NavigationMesh" path="res://zones/school/navigation.tres" id="nav"]')
     text.append('\n[node name="School" type="Node3D"]\nscript = ExtResource("school")\ntitle = "Old village school"\nnear_distance = 120.0\n')
@@ -559,6 +570,7 @@ def scene():
         c, s = round(math.cos(math.radians(yaw)), 4), round(math.sin(math.radians(yaw)), 4)
         text.append(f'[node name="{name.capitalize()}" type="Node3D" parent="."]\ntransform = Transform3D({c:g}, 0, {s:g}, 0, 1, 0, {-s:g}, 0, {c:g}, {at[0]}, {at[1]}, {at[2]})\n'
                     f'script = ExtResource("piece")\nmodel = "school/{name}"\n')
+    text.append(f'[node name="Fx" parent="." instance=ExtResource("fx")]\ntransform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, {HOUSE_AT[0]}, {HOUSE_AT[1]}, {HOUSE_AT[2]})\n')
     text.append('[node name="Markers" type="Node3D" parent="."]\n')
     for name, p, yaw in markers:
         c, s = round(math.cos(math.radians(yaw)), 5), round(math.sin(math.radians(yaw)), 5)
@@ -578,15 +590,18 @@ def house():
         furnish_ground(m)
         furnish_upper(m)
         furnish_corridor(m)
+        life.rooms(m, mark)
     house_markers()
     return m
 
 
 def main():
-    builds = (house(), hall(), yard())
+    fx = Model("fx", "school", 5)
+    life.overlay(fx)
+    builds = (house(), hall(), yard(), fx)
     if "scene" not in sys.argv:
         for model in builds:
-            model.save()
+            model.save(model.name != "fx")
     scene()
 
 
