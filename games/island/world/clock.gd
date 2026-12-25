@@ -29,7 +29,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not running or not Net.online():
 		return
-	_daylight.rain = move_toward(_daylight.rain, _wanted_rain, delta / TURN) if _daylight.rain != _wanted_rain else _wanted_rain
+	if _daylight.rain != _wanted_rain:
+		_daylight.rain = move_toward(_daylight.rain, _wanted_rain, delta / TURN)
 	_wait += delta
 	if _wait > STEP:
 		_daylight.hour = fposmod(_daylight.hour + _wait * _hours_per_second(), 24.0)

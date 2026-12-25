@@ -72,27 +72,31 @@ func _process(_delta: float) -> void:
 	var me: Dictionary = hunt.members[mine.peer]
 	var outside := mine.global_position.distance_to(Vector3(hunt.centre.x, mine.global_position.y, hunt.centre.y)) > hunt.radius()
 	_tint.color = Color(0.45, 0.65, 0.75, 0.10) if mine.ghost else Color(0.6, 0.1, 0.15, 0.16) if outside and hunt.phase == &"running" else Color(0, 0, 0, 0)
-	_clock.text = "%d:%02d      %d alive" % [int(hunt.left) / 60, int(hunt.left) % 60, hunt.alive().size()]
-	_big.text = ""
-	_hint.text = ""
-	_big.offset_top = 250.0
+	var clock := "%d:%02d      %d alive" % [int(hunt.left) / 60, int(hunt.left) % 60, hunt.alive().size()]
+	var big := ""
+	var hint := ""
+	var top := 250.0
 	match hunt.phase:
 		&"countdown":
-			_big.text = "Hide!  %d" % ceili(hunt.left)
-			_hint.text = "Then all guns work. Better guns lie in gold rings on the roads."
+			big = "Hide!  %d" % ceili(hunt.left)
+			hint = "Then all guns work. Better guns lie in gold rings on the roads."
 		&"running":
 			if me.state == &"down":
-				_big.text = "You are leaving your body"
+				big = "You are leaving your body"
 			elif me.state == &"ghost":
-				_hint.text = _ghost_hint(me, mine)
+				hint = _ghost_hint(me, mine)
 			elif outside:
-				_big.text = "Get out of the mist"
-				_hint.text = "The safe circle is on the map (%s)" % Settings.key_name("map")
+				big = "Get out of the mist"
+				hint = "The safe circle is on the map (%s)" % Settings.key_name("map")
 		&"results":
-			_clock.text = ""
-			_big.offset_top = 170.0
+			clock = ""
+			top = 170.0
 			var last: Array = hunt.alive()
-			_big.text = "%s wins!" % hunt.members[last[0]].name if last.size() == 1 else "The hunt is over"
+			big = "%s wins!" % hunt.members[last[0]].name if last.size() == 1 else "The hunt is over"
+	_clock.text = clock
+	_big.text = big
+	_hint.text = hint
+	_big.offset_top = top
 
 
 func _ghost_hint(me: Dictionary, mine: Player) -> String:

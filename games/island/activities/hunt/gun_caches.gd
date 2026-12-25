@@ -21,7 +21,8 @@ var _things: Array[Node3D] = []
 ## The guns turn slowly, so that they catch the eye and show their shape.
 func _process(delta: float) -> void:
 	for thing: Node3D in _things:
-		(thing.get_child(0) as Node3D).rotate_y(delta * 1.2)
+		if thing.visible:
+			(thing.get_child(0) as Node3D).rotate_y(delta * 1.2)
 
 
 ## Host: somewhere to put the guns of a new hunt.

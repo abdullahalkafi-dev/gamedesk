@@ -120,11 +120,21 @@ static func mesh(id: String, level: int) -> Mesh:
 static func banded_mesh(id: String, level: int, fade_in: Vector2, fade_out: Vector2) -> Mesh:
 	var key := "%s %d %s %s" % [id, level, fade_in, fade_out]
 	if not _banded.has(key):
-		var copy: Mesh = mesh(id, level).duplicate()
-		for i in copy.get_surface_count():
-			var material: ShaderMaterial = copy.surface_get_material(i).duplicate()
-			material.set_shader_parameter("fade_in", fade_in)
-			material.set_shader_parameter("fade_out", fade_out)
-			copy.surface_set_material(i, material)
-		_banded[key] = copy
+		_banded[key] = own_mesh(id, level)
+		set_fade(_banded[key], fade_in, fade_out)
 	return _banded[key]
+
+
+## A copy with its own materials, for set_fade().
+static func own_mesh(id: String, level: int) -> Mesh:
+	var copy: Mesh = mesh(id, level).duplicate()
+	for i in copy.get_surface_count():
+		copy.surface_set_material(i, copy.surface_get_material(i).duplicate())
+	return copy
+
+
+static func set_fade(mesh_: Mesh, fade_in: Vector2, fade_out: Vector2) -> void:
+	for i in mesh_.get_surface_count():
+		var material: ShaderMaterial = mesh_.surface_get_material(i)
+		material.set_shader_parameter("fade_in", fade_in)
+		material.set_shader_parameter("fade_out", fade_out)

@@ -2,7 +2,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 
-uniform vec3 colour : source_color = vec3(0.70, 0.71, 0.68);
+uniform vec3 colour : source_color = vec3(0.50, 0.52, 0.50);
 uniform vec3 stain : source_color = vec3(0.22, 0.21, 0.17);
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float loose = 1.0;     // 0 for clothes on the body, whose texture places are not laid out as a hem

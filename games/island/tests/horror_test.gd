@@ -1,13 +1,18 @@
 extends SceneTree
 ## The horror night at both houses: locks and tools, both ways out, hiding, caught, lives, the ghost's weaknesses,
 ## a friend as ghost, and the night generator. The made-up friends have no PC, so messages meant for them print
-## "unknown peer ID" errors.
+## "unknown peer ID" errors. The parts run side by side, each about a minute:
 ##
-## godot --headless --path games/island -s tests/horror_test.gd                     (alone with made-up friends)
-## godot --headless --path games/island -s tests/horror_test.gd -- host             (then, within 60 s, in a second window:)
-## godot --headless --path games/island -s tests/horror_test.gd -- join             (a late joiner and a friend as ghost)
+## godot --headless --path games/island -s tests/horror_test.gd -- part=front      (also back, hide, ghost, weak, friend)
+##   add house=school or house=mansion for one house only; without a part everything runs one after the other
+## godot --headless --path games/island -s tests/horror_test.gd -- part=host       (then, within 60 s, beside it:)
+## godot --headless --path games/island -s tests/horror_test.gd -- part=join       (a late joiner and a friend as ghost)
+## godot --headless --path games/island -s tests/horror_test.gd -- part=server     (then, beside it:)
+## godot --headless --path games/island -s tests/horror_test.gd -- part=guest      (a server without its own player)
 
 const PORT := 24631
+const SERVER_PORT := 24632
+const PARTS: Array[String] = ["front", "back", "hide", "ghost", "weak", "friend"]
 const PATROL := 0                    # GhostMind moods
 const CHASE := 4
 const STILL := 8                     # GhostWeakness flags
@@ -39,39 +44,49 @@ func _run() -> void:
 	_net = root.get_node("Net")
 	_rules = load("res://activities/horror_rules.gd")
 	_all = load("res://player/player.gd").all
-	if args.has("host"):
-		await _as_host()
-	elif args.has("join"):
-		await _as_friend()
-	elif args.has("server"):
-		await _as_server()
-	elif args.has("guest"):
-		await _as_guest()
-	else:
-		await _alone()
+	var part := _arg(args, "part")
+	match part:
+		"host":
+			await _as_host()
+		"join":
+			await _as_friend()
+		"server":
+			await _as_server()
+		"guest":
+			await _as_guest()
+		_:
+			await _alone(PARTS if part == "" else [part], _arg(args, "house"))
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
 	quit(_failed)
 
 
+func _arg(args: PackedStringArray, key: String) -> String:
+	for arg in args:
+		if arg.begins_with(key + "="):
+			return arg.get_slice("=", 1)
+	return ""
+
+
 # ---------------------------------------------------------------- one PC, with made-up friends
-func _alone() -> void:
+func _alone(parts: Array, only: String) -> void:
 	_net.play_alone()
 	for id in [2, 3]:
 		_net.people[id] = {"name": "Friend %d" % id, "look": {}}
 	_net.people_changed.emit()
 	_me = load("res://player/player.gd").mine
 	await _seconds(0.5)
-	for id: String in ["school", "mansion"]:
-		print("--- ", id)
+	var run := {"front": _the_front_way, "back": _the_back_way, "hide": _hiding_and_lives, "ghost": _the_ghost,
+			"weak": _weaknesses, "friend": _friend_as_ghost}
+	for id: String in ["school", "mansion"] if only == "" else [only]:
 		_house = _main.get_node("Island/Places").find_child(id.capitalize(), false, false)
 		_night = _house.get_node("Night")
-		_two_hundred_nights()
-		await _the_front_way()
-		await _the_back_way()
-		await _hiding_and_lives()
-		await _the_ghost()
-		await _weaknesses()
-		await _friend_as_ghost()
+		for part: String in parts:
+			var began := Time.get_ticks_msec()
+			print("--- ", id, " ", part)
+			if part == "front":
+				_two_hundred_nights()
+			await run[part].call()
+			print("--- took %d s" % ((Time.get_ticks_msec() - began) / 1000))
 
 
 ## Every night the generator makes can be solved, and no tool lies behind its own lock.
@@ -584,6 +599,7 @@ func _as_friend() -> void:
 
 # ---------------------------------------------------------------- two copies: a server without its own player
 func _as_server() -> void:
+	_net.port = SERVER_PORT
 	_check(_net.host(true) == OK and _net.people.is_empty(), "a server without a player")
 	_house = _main.get_node("Island/Places").find_child("School", false, false)
 	_night = _house.get_node("Night")
@@ -607,7 +623,7 @@ func _as_server() -> void:
 
 
 func _as_guest() -> void:
-	_net.join("127.0.0.1:%d" % _net.PORT)
+	_net.join("127.0.0.1:%d" % SERVER_PORT)
 	_check(await _until(func() -> bool: return load("res://player/player.gd").mine != null, 30.0), "connected")
 	_me = load("res://player/player.gd").mine
 	_house = _main.get_node("Island/Places").find_child("School", false, false)

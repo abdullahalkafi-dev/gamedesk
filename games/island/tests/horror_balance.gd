@@ -4,6 +4,7 @@ extends SceneTree
 ## rules. It is only a model: real players will be cleverer and clumsier than this.
 ##
 ## godot --headless --path games/island -s tests/horror_balance.gd            (under a minute)
+##   add level=calm or level=nightmare; only Normal is aimed at 35 to 65 %
 
 const NIGHTS := 40
 const SEEKERS: Array[int] = [1, 2, 3, 5]
@@ -40,6 +41,10 @@ func _initialize() -> void:
 func _run() -> void:
 	_rules = load("res://activities/horror_rules.gd")
 	_weakness = load("res://activities/ghost_weakness.gd")
+	var level := "normal"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("level="):
+			level = arg.get_slice("=", 1)
 	var outside := 0
 	print("house    friends   ghost wins   average length")
 	for house: String in HOUSES:
@@ -49,7 +54,7 @@ func _run() -> void:
 			var length := 0.0
 			for night in NIGHTS:
 				_rng.seed = night * 977 + count * 31 + house.length()
-				var result := _play(count, _rules.friend(_kind, count))
+				var result := _play(count, _rules.friend(_kind, count, level))
 				won += int(result[0])
 				length += result[1]
 			var share := 100.0 * won / NIGHTS
