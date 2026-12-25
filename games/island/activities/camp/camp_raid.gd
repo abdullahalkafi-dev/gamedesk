@@ -445,7 +445,7 @@ func _close() -> void:
 	var i := 0
 	for peer: int in people():
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_put(peer, props.gate_spot(i))
+		put(peer, props.gate_spot(i))
 		i += 1
 	members.clear()
 	rules = null
@@ -542,13 +542,6 @@ func _open_for_bots() -> void:
 
 
 # ---------------------------------------------------------------- spawns
-## Host only: a seat would pull them back to where it stands.
-func _put(peer: int, at: Transform3D) -> void:
-	if Player.all.has(peer):
-		Player.all[peer].release_seat()
-	_place.rpc(peer, at)
-
-
 func _spawn(id: int) -> void:
 	_safe[id] = SAFE
 	_stop_job(id)
@@ -556,7 +549,7 @@ func _spawn(id: int) -> void:
 	if id > 0:
 		if Player.all.has(id):
 			Player.all[id].set_health(Player.FULL_HEALTH)
-		_put(id, at)
+		put(id, at)
 	elif Bot.all.has(id):
 		var bot: Bot = Bot.all[id]
 		if bot is Guard:
@@ -574,13 +567,6 @@ func _spawn_at(id: int) -> Transform3D:
 	if id > 0:
 		return camp.guard_starts()[index % camp.guard_starts().size()].global_transform
 	return garrison.station_of(garrison.number_of(id)).at
-
-
-@rpc("authority", "call_local", "reliable")
-func _place(id: int, at: Transform3D) -> void:
-	if id > 0 and Player.mine and Player.mine.peer == id:
-		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
-		Player.mine.arms.refill()
 
 
 func roam_point(bot: Bot) -> Vector3:
@@ -849,4 +835,4 @@ func _crackle(at: Vector3) -> void:
 func _put_back(peer: int) -> void:
 	if Player.all.has(peer) and phase != &"open":
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_put(peer, props.gate_spot(0))
+		put(peer, props.gate_spot(0))

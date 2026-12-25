@@ -3,6 +3,7 @@ import math
 import random
 from pathlib import Path
 from collections import defaultdict
+import bmesh
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -49,11 +50,22 @@ MATERIALS = {
     'curtain': (None, (0.32, 0.27, 0.2)),
     'shaft': (None, (0.34, 0.47, 0.75)),
     'writing': (None, (1.0, 1.0, 1.0)),
+    'net': (None, (0.62, 0.6, 0.52)),
+    'glass': (None, (0.45, 0.62, 0.55)),
+    'glaze': (None, (0.12, 0.2, 0.16)),
+    'marble_white': ('concrete_floor_worn_001', (1.25, 1.2, 1.05)),
+    'marble_black': ('concrete_floor_worn_001', (0.13, 0.12, 0.11)),
+    'red_cement': ('concrete_floor_worn_001', (0.62, 0.17, 0.1)),
+    'teak': ('concrete_wall_007', (0.26, 0.11, 0.05)),
+    'leaf': (None, (0.09, 0.17, 0.05)),
+    'marigold': (None, (0.85, 0.36, 0.03)),
 }
 # Faces longer than this are cut up, so that the baked occlusion can change across them.
 CELL = 1.1
 # Never cut, never darken and never hide light.
-THIN = {'web', 'weed', 'flame', 'curtain', 'shaft', 'writing'}
+THIN = {'web', 'weed', 'flame', 'curtain', 'shaft', 'writing', 'net', 'leaf'}
+# Turned and cast things: their rings are curved through more points.
+TURNED = {'brass', 'gold', 'clay', 'black', 'glaze', 'glass', 'teak'}
 # The main house stands on a plinth, so the cellar under it is at ground level and nothing is buried.
 LIFT = 3.15
 GATE_W, GATE_H = 1.18, 2.28      # an opening with a door in it
@@ -85,13 +97,13 @@ def raise_end(start):
     doors[door_count:] = [(up(p), a) for p, a in doors[door_count:]]
 
 
-def add(mat, vertices, faces, mapped=False, coords=None):
+def add(mat, vertices, faces, mapped=False, coords=None, shade=None):
     vs, fs, colors, uvs = meshes[part, mat]
     for face in faces:
         points = [Vector(vertices[i]) for i in face]
         normal = (points[1] - points[0]).cross(points[2] - points[0])
         axis = max(range(3), key=lambda i: abs(normal[i]))
-        for cell in cut(points) if len(points) == 4 and not mapped and coords is None and mat not in THIN else [points]:
+        for cell in cut(points) if len(points) == 4 and not mapped and coords is None and shade is None and mat not in THIN else [points]:
             n = len(vs)
             vs.extend((p.x, -p.z, p.y) for p in cell)
             fs.append(tuple(range(n, len(vs))))
@@ -100,6 +112,10 @@ def add(mat, vertices, faces, mapped=False, coords=None):
                 moss = max(0, 0.68 - max(0, p.y) * 0.15) * random.uniform(.6, 1.15)
                 if part == 'Ground':                  # laid ground is neither grimy nor mossy like a wall
                     grime, moss = random.uniform(.0, .16), random.uniform(.0, .2)
+                    if shade is not None:
+                        grime, moss = shade[face[j]]
+                elif part in ('Interior', 'Rocker', 'Door'):
+                    moss *= .25
                 colors.append((1.0, grime, moss, 1))
                 if coords is not None:
                     uvs.append(coords[face[j]])
@@ -143,7 +159,24 @@ def slab(x1,x2,z1,z2,y,mat='stone',thick=.22):
         add(mat,[(x1,y+.002,z1),(x1,y+.002,z2),(x2,y+.002,z2),(x2,y+.002,z1)],[(0,1,2,3)])
 
 
+def curved(rings, steps=3):
+    """The same outline through more rings, bent smoothly between the given ones."""
+    out = []
+    for i in range(len(rings)-1):
+        p = [rings[max(i-1,0)], rings[i], rings[i+1], rings[min(i+2,len(rings)-1)]]
+        for k in range(steps):
+            t = k/steps
+            out.append(tuple(.5*(2*p[1][a]+(p[2][a]-p[0][a])*t+(2*p[0][a]-5*p[1][a]+4*p[2][a]-p[3][a])*t*t+(3*p[1][a]-p[0][a]-3*p[2][a]+p[3][a])*t**3) for a in (0,1)))
+    out.append(rings[-1])
+    return [(y, max(r, .0005)) for y,r in out]
+
+
 def profile(center, rings, mat, sides=12, flute=False, caps=True):
+    if sides >= 8 and not flute:
+        wide = max(r for _,r in rings)
+        sides = max(sides, 24 if wide > .12 else 16 if wide > .06 else 10)
+        if mat in TURNED and len(rings) > 2 and .08 < wide < .6:
+            rings = curved(rings, 2)
     verts = []
     for y,r in rings:
         for i in range(sides):
@@ -159,7 +192,7 @@ def profile(center, rings, mat, sides=12, flute=False, caps=True):
     add(mat,verts,[tuple(reversed(f)) for f in faces])
 
 
-def rod(a,b,r,mat,sides=8):
+def rod(a,b,r,mat,sides=12):
     a,b = Vector(a),Vector(b)
     d = (b-a).normalized()
     u = d.cross(Vector((0,1,0)))
@@ -488,11 +521,6 @@ patch_of_ground(28,0,13,2.6,'earth',.034,20)
 patch_of_ground(-27,-20,5.5,5.5,'earth',.034,16)
 patch_of_ground(28,-20,6,5,'earth',.034,16)
 patch_of_ground(-33,13,5,6,'earth',.034,16)
-# Bricks that are left of the front path.
-for i in range(16):
-    for j in range(5):
-        if random.random()<.82:
-            box((-1.7+j*.85+random.uniform(-.04,.04),.035,23+i*.98+random.uniform(-.05,.05)),(.78,.06,.9),'tile',random.uniform(-.05,.05))
 part='Garden'
 for x,z,r in [(0,27.5,2.4)]:
     profile((x,.03,z),[(0,r+.25),(.18,r+.25),(.24,r),(.65,r),(.75,r+.10)],'stone',20,False,False)
@@ -542,9 +570,9 @@ for x in (-4.2,4.2):
     for y,s in [(.25,1.45),(3.65,1.5),(3.88,1.15)]: box((x,y,38),(s,.23,s),'trim')
     profile((x,3.99,38),[(0,.42),(.3,.40),(.57,.17),(.75,.06)],'trim')
     patch((x,.4,38.57),.8,1.3,0)
-for side in (-1,1):                              # both leaves stand open, rusted in place
+for side in (-1,1):                              # both leaves stand open into the garden, rusted in place
     hinge=(side*3.65,0,38.0)
-    a=side*1.95
+    a=-side*1.95
     def leaf(x,y,side=side,hinge=hinge,a=a):
         return rotated((-side*x,y,0),hinge,a)
     for i in range(13):
@@ -784,9 +812,6 @@ picture(-16.7,Y0+2.8,2.2,1.0,1.3,PI/2,'painting_2')
 for x in (10.0,13.0,15.6):
     table(x,Y0,-10.1,1.5,.75,.78)
     profile((x,Y0+.88,-10.1),[(0,.28),(.17,.32),(.36,.22),(.4,.25)],'iron',10)
-for x in (-1.8,1.8):
-    box((x,Y0+.45,-10.65),(1.3,.9,1.15),'stone',solid=True)
-    lamp(x,Y0+.91,-10.65)
 picture(0,2.65,-11.70,1.4,1.6,0,'painting_2')
 # Upper rooms, nursery and master bedroom.
 bed(13.2,Y1,9.5)
@@ -842,7 +867,8 @@ for i,p in enumerate(item_positions[:18]+[(0,2.27+LIFT,7.35),(0,.05,25)],1): mar
 for x,y,z,a in [(-8.6,Y0,8,PI/2),(8.6,Y0,8,PI/2),(-8.6,Y0,-4.9,PI/2),(8.6,Y0,-4.9,PI/2),
  (-8.6,Y1,8,PI/2),(8.6,Y1,8,PI/2),(-8.6,Y1,-4.9,PI/2),(8.6,Y1,-4.9,PI/2),(0,Y0,-6.5,0),(0,Y1,-6.5,0)]:
     doors.append(((x,y,z),a))
-doors[:]=[((p[0],p[1]+LIFT,p[2]),a) for p,a in doors]
+# A leaf opens away from the gallery, into the room: on the west side the door is turned about.
+doors[:]=[((p[0],p[1]+LIFT,p[2]),-a if p[0]<0 else a) for p,a in doors]
 part='Door'
 box((.56,1.12,0),(1.12,2.24,.12),'wood')
 for yy in (.45,1.5):
@@ -861,26 +887,37 @@ def tuft(x,z,height,blades=6,y=.0):
         add('weed',[(cx-wx,y,cz-wz),(cx+wx,y,cz+wz),(cx+h*.4*math.sin(a),y+h,cz-h*.4*math.cos(a))],[(0,1,2),(2,1,0)])
 
 
+# Across the drive: distance from the middle, height, dirt, green.
+DRIVE = [(-2.25,.008,.05,.95),(-1.85,.022,.02,.5),(-1.45,.026,.08,.1),(-1.05,.009,.34,0),(-.65,.028,.08,.15),
+         (-.25,.038,0,.7),(.25,.038,0,.7),(.65,.028,.08,.15),(1.05,.009,.34,0),(1.45,.026,.08,.1),(1.85,.022,.02,.5),(2.25,.008,.05,.95)]
+
+
 def drive(points):
-    """An old drive: two ruts of gravel with loose bricks at the edges and weeds down the middle."""
+    """An old drive of gravel: two soft worn tracks, grass in the middle and along the ragged edges."""
+    line=[]
     for a,b in zip(points,points[1:]):
-        dx,dz=b[0]-a[0],b[1]-a[1]
-        length=math.hypot(dx,dz)
-        nx,nz=-dz/length,dx/length
-        n=max(1,int(length/1.2))
-        def at(t,off):
-            return (a[0]+dx*t+nx*off,.03,a[1]+dz*t+nz*off)
-        for off in (-1.05,1.05):
-            edges=[(at(i/n,off-random.uniform(.22,.74)),at(i/n,off+random.uniform(.22,.74))) for i in range(n+1)]
-            for (p,q),(r,t) in zip(edges,edges[1:]):
-                add('gravel',[q,p,r,t],[(3,2,1,0)])
-        for i in range(int(length/.5)):
-            t=random.random()
-            if random.random()<.45:
-                tuft(*at(t,random.uniform(-.45,.45))[::2],.24,7)
-            if random.random()<.5:
-                p=at(t,random.choice((-1,1))*random.uniform(1.72,1.9))
-                box((p[0],.05,p[2]),(.24,.1,.12),'brick',random.uniform(0,PI))
+        n=max(1,int(math.dist(a,b)/1.0))
+        line+=[(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n) for i in range(n)]
+    line.append(points[-1])
+    rows,shade=[],[]
+    for i,p in enumerate(line):
+        a,b=line[max(i-1,0)],line[min(i+1,len(line)-1)]
+        length=math.hypot(b[0]-a[0],b[1]-a[1])
+        nx,nz=-(b[1]-a[1])/length,(b[0]-a[0])/length
+        for k,(off,y,dirt,green) in enumerate(DRIVE):
+            edge=k in (0,len(DRIVE)-1)
+            off2=off+random.uniform(-.3,.3) if edge else off+random.uniform(-.07,.07)
+            rows.append((p[0]+nx*off2,y,p[1]+nz*off2))
+            shade.append((dirt*random.uniform(.7,1.2),green*random.uniform(.5,1.2)))
+        for _ in range(3):
+            off=random.choice((0,0,-1.9,1.9))+random.uniform(-.3,.3)
+            tuft(p[0]+nx*off+random.uniform(-.4,.4),p[1]+nz*off+random.uniform(-.4,.4),.2 if abs(off)<1 else .34,6,.02)
+    n=len(DRIVE)
+    faces=[(j*n+k,j*n+k+1,(j+1)*n+k+1,(j+1)*n+k) for j in range(len(line)-1) for k in range(n-1)]
+    a,b,c=(Vector(rows[i]) for i in faces[0][:3])
+    if (b-a).cross(c-a).y<0:
+        faces=[tuple(reversed(f)) for f in faces]
+    add('gravel',rows,faces,shade=shade)
 
 
 part='Ground'
@@ -1005,36 +1042,8 @@ def toys(x,y,z):
             rod((x+.7+dx,y+.07,z-.3+dz-.015),(x+.7+dx,y+.07,z-.3+dz+.015),.06,'wood',10)
 
 
-def prayer_room(y):
-    """The family shrine in the back room: steps of stone, brass, lamps and dry flowers."""
-    box((0,y+.3,-11.0),(2.6,.6,1.3),'stone',solid=True)
-    box((0,y+.75,-11.25),(1.9,.3,.8),'trim',solid=True)
-    for x in (-.85,.85):
-        column(x,-11.3,y+.6,1.9,.08)
-    prism((0,y+2.5,-11.3),[(-1.1,0),(1.1,0),(.6,.28),(0,.75),(-.6,.28)],.18,'trim')
-    face((0,y+1.55,-11.55),0,0,1.2,1.3,0,'red')
-    profile((0,y+.9,-11.2),[(0,.22),(.08,.24),(.16,.12),(.5,.09),(.62,.16),(.66,.02)],'gold',12)
-    for x in (-1.0,-.55,.55,1.0):
-        profile((x,y+.6,-10.55),[(0,.08),(.03,.09),(.06,.035),(.2,.03),(.23,.085),(.26,.07)],'gold',10)
-    for x in (-.3,.3):
-        profile((x,y+.6,-10.5),[(0,.11),(.1,.15),(.2,.1),(.25,.06),(.28,.08)],'gold',12)
-    for i in range(22):
-        t=i/21
-        xx=-1.05+2.1*t
-        sag=math.sin(t*PI)
-        profile((xx,y+2.35-.35*sag,-11.18),[(0,.015),(.035,.045),(.07,.012)],'root' if i%3 else 'red',7)
-    for i in range(7):
-        rod((-.12+i*.04,y+.62,-10.48),(-.16+i*.055,y+.88,-10.48),.004,'root',4)
-    for i in range(14):
-        a=i*2.4
-        box((math.cos(a)*(.3+i*.06),y+.012,-9.9+math.sin(a)*.45),(.07,.012,.05),'root',a)
-    drape(-2.55,y+.1,-11.4,.9,2.4,.25,'red')
-    mark('Altar_1',0,y+.62,-10.45)
-
-
 clutter=raise_start()
 part='Interior'
-prayer_room(Y0)
 for x,y,z,w,d,h in [(-10.4,Y0,3.6,1.5,.9,1.0),(-15.4,Y0,-10.6,1.8,1.1,.9),(11.6,Y0,4.3,1.3,1.3,1.1),(14.8,Y0,-3.6,2.0,1.0,.8),
                     (-9.9,Y1,-3.2,1.1,1.1,.9),(11.0,Y1,9.0,1.0,1.4,.8),(-3.6,Y1,-10.4,1.6,.9,1.2),(14.6,Y1,1.6,1.2,1.2,1.0),
                     (-12.8,Y1,-9.6,2.2,1.2,.85),(4.4,Y0,10.3,1.9,.9,.95)]:
@@ -1294,6 +1303,241 @@ def flower_bed(cx,cz,w,d):
         bunches(cx+random.uniform(-w/2,w/2)*.8,.0,cz+random.uniform(-d/2,d/2)*.8)
 
 
+# ---------------- the finer things: the shrine, the walls, the floors, nets, lamps and vines
+def moulding(x,y,z,w,angle,mat='trim'):
+    for dy,h,d in [(0,.05,.09),(.05,.04,.06),(.09,.03,.035)]:
+        box(rotated((0,dy,d/2),(x,y,z),angle),(w,h,d),mat,angle)
+
+
+def frame(x,y,z,w,h,angle,mat='trim',t=.06):
+    """A raised stucco frame on a wall; (x, y, z) is its middle on the wall's face."""
+    for dx,dy,ww,hh in [(0,h/2,w+t,t),(0,-h/2,w+t,t),(-w/2,0,t,h-t),(w/2,0,t,h-t)]:
+        box(rotated((dx,dy,.018),(x,y,z),angle),(ww,hh,.036),mat,angle)
+    for dx,dy,ww,hh in [(0,h/2-.09,w-.18,.018),(0,-h/2+.09,w-.18,.018),(-w/2+.09,0,.018,h-.2),(w/2-.09,0,.018,h-.2)]:
+        box(rotated((dx,dy,.008),(x,y,z),angle),(ww,hh,.016),mat,angle)
+
+
+def rosette(x,y,z,r,angle,mat='teak'):
+    for i in range(10):
+        a=i*2*PI/10
+        box(rotated((math.cos(a)*r*.62,math.sin(a)*r*.62,.014),(x,y,z),angle),(r*.36,r*.36,.028),mat,angle)
+    box(rotated((0,0,.03),(x,y,z),angle),(r*.42,r*.42,.05),mat,angle)
+    frame(x,y,z,r*2.5,r*2.5,angle,mat,.03)
+
+
+def wainscot(x,y,z,w,angle):
+    """Wooden boarding along the foot of a wall."""
+    box(rotated((0,.5,.012),(x,y,z),angle),(w,.96,.024),'teak',angle)
+    for yy,h,d in [(.06,.14,.05),(1.0,.08,.07),(1.06,.035,.09)]:
+        box(rotated((0,yy,d/2),(x,y,z),angle),(w,h,d),'wood',angle)
+    n=max(1,int(w/.62))
+    for i in range(n):
+        frame(*rotated(((i+.5)*w/n-w/2,.54,.024),(x,y,z),angle),w/n-.16,.6,angle,'wood',.035)
+
+
+def crack(x,y,z,angle,length=1.3):
+    px,py=0.0,0.0
+    for i in range(14):
+        nx,ny=px+random.uniform(-.09,.09),py-length/14
+        rod(rotated((px,py,.004),(x,y,z),angle),rotated((nx,ny,.004),(x,y,z),angle),.0045,'black',4)
+        if i%4==2:
+            rod(rotated((nx,ny,.004),(x,y,z),angle),rotated((nx+random.choice((-1,1))*.18,ny-.08,.004),(x,y,z),angle),.003,'black',4)
+        px,py=nx,ny
+
+
+def torn_paper(x,y,z,w,h,angle):
+    """Wallpaper that hangs off in strips and shows the plaster behind it."""
+    n=int(w/.34)
+    for i in range(n):
+        xx=(i+.5)*w/n-w/2
+        low=random.uniform(.0,.55)*h
+        ragged=[(xx-w/n/2,low+random.uniform(0,.15)),(xx,low+random.uniform(-.08,.2)),(xx+w/n/2,low+random.uniform(0,.15))]
+        top=[(xx+w/n/2,h),(xx-w/n/2,h)]
+        pts=[rotated((px,py,.006),(x,y,z),angle) for px,py in ragged+top]
+        add('book' if i%2 else 'damp',pts,[(0,1,2,3,4)])
+        if random.random()<.3:                             # a strip that has curled away
+            curl=[rotated(p,(x,y,z),angle) for p in [(xx-.1,h,.008),(xx+.1,h,.008),(xx+.07,h*.55,.09),(xx-.07,h*.6,.11)]]
+            add('paper',curl,[(0,1,2,3),(3,2,1,0)])
+
+
+def vine(x,y,z,angle,length=2.0):
+    """A creeper that has found a way in through a window."""
+    px,py,pz=0.0,0.0,0.0
+    for i in range(int(length/.13)):
+        nx,ny,nz=px+random.uniform(-.09,.09),py-.12+random.uniform(-.03,.02),max(0,min(.16,pz+random.uniform(-.04,.05)))
+        rod(rotated((px,py,pz),(x,y,z),angle),rotated((nx,ny,nz),(x,y,z),angle),.011,'root',5)
+        for _ in range(3):
+            cx,cy,cz=nx+random.uniform(-.12,.12),ny+random.uniform(-.09,.09),nz+random.uniform(.01,.07)
+            s=random.uniform(.035,.075)
+            add('leaf',[rotated(p,(x,y,z),angle) for p in [(cx-s,cy,cz),(cx,cy-s*.8,cz+.02),(cx+s,cy,cz),(cx,cy+s*.6,cz)]],[(0,1,2,3)])
+        px,py,pz=nx,ny,nz
+
+
+def chequer(x1,x2,z1,z2,y,step=.6):
+    nx,nz=int((x2-x1)/step),int((z2-z1)/step)
+    for i in range(nx):
+        for j in range(nz):
+            a,b=x1+(x2-x1)*i/nx,x1+(x2-x1)*(i+1)/nx
+            c,d=z1+(z2-z1)*j/nz,z1+(z2-z1)*(j+1)/nz
+            if random.random()<.03:
+                continue                                  # a slab is gone
+            add('marble_white' if (i+j)%2 else 'marble_black',[(a,y,c),(a,y,d),(b,y,d),(b,y,c)],[(0,1,2,3)],coords=[(a,c),(a,d),(b,d),(b,c)])
+
+
+def red_floor(x1,x2,z1,z2,y):
+    add('red_cement',[(x1,y,z1),(x1,y,z2),(x2,y,z2),(x2,y,z1)],[(0,1,2,3)])
+
+
+def carpet(x,y,z,w,d):
+    """A carpet worn through in places, with a border and a medallion."""
+    for ww,dd,mat,lift in [(w,d,'red',.0),(w-.16,d-.16,'paper',.001),(w-.28,d-.28,'red',.002),(w*.34,d*.45,'book',.003),(w*.2,d*.28,'paper',.004),(w*.1,d*.14,'red',.005)]:
+        a,b=ww/2,dd/2
+        add(mat,[(x-a,y+lift,z-b),(x-a,y+lift,z+b),(x+a,y+lift,z+b),(x+a,y+lift,z-b)],[(0,1,2,3)])
+    for i in range(int(d/.07)):
+        for side in (-1,1):
+            box((x+side*(w/2+.05),y+.003,z-d/2+.07*i+.03),(.1,.004,.012),'paper')
+
+
+def net(x,y,z,w,d,h):
+    """A mosquito net hung from the posts of a bed, torn and drawn back on one side."""
+    def sheet(a,b,lift):
+        n,m=14,6
+        pts,uvs=[],[]
+        for j in range(m+1):
+            for i in range(n+1):
+                u,v=i/n,j/m
+                sag=math.sin(u*PI*6)*.035*(.4+v)
+                torn=random.uniform(0,.35)*h if j==m and random.random()<.5 else 0
+                gather=lift*v*v*(1-u)
+                px=a[0]+(b[0]-a[0])*(u+gather)
+                pz=a[1]+(b[1]-a[1])*(u+gather)
+                pts.append((px+sag*(b[1]-a[1]!=0),y-v*h+torn+gather*.5,pz+sag*(b[0]-a[0]!=0)))
+        add('net',pts,[(j*(n+1)+i,(j+1)*(n+1)+i,(j+1)*(n+1)+i+1,j*(n+1)+i+1) for j in range(m) for i in range(n)])
+    l,r,back,front=x-w/2,x+w/2,z-d/2,z+d/2
+    sheet((l,back),(r,back),0); sheet((l,back),(l,front),0); sheet((r,back),(r,front),0); sheet((l,front),(r,front),.55)
+
+
+def chandelier(x,y,z):
+    """y is the ceiling."""
+    for i in range(10):
+        profile((x,y-.12-i*.09,z),[(0,.012),(.035,.024),(.07,.012)],'brass',8)
+    profile((x,y-1.45,z),[(0,.02),(.05,.09),(.14,.05),(.24,.13),(.3,.05),(.45,.035)],'brass',24)
+    for i in range(8):
+        a=i*PI/4
+        out=[(.08,-1.3),(.24,-1.46),(.42,-1.45),(.53,-1.32)]
+        for (r1,h1),(r2,h2) in zip(out,out[1:]):
+            rod((x+r1*math.cos(a),y+h1,z+r1*math.sin(a)),(x+r2*math.cos(a),y+h2,z+r2*math.sin(a)),.016,'brass',8)
+        tip=(x+.53*math.cos(a),y-1.32,z+.53*math.sin(a))
+        if i%5:
+            profile(tip,[(0,.02),(.02,.07),(.04,.02)],'glass',16)
+            profile(tip,[(.04,.014),(.17,.012)],'sheet',10)
+        for k in range(3):
+            drop=(x+(.3+k*.08)*math.cos(a+.3),y-1.5-.04*k,z+(.3+k*.08)*math.sin(a+.3))
+            profile(drop,[(0,.003),(.03,.016),(.075,.003)],'glass',8)
+
+
+def brass_lamp(x,y,z,h=.7,lit=True):
+    """A tall brass lamp stand with a saucer of oil."""
+    k=h/.7
+    profile((x,y,z),[(0,.14*k),(.03,.13*k),(.07,.05*k),(.12*k,.026),(.26*k,.045*k),(.34*k,.018),(.52*k,.022),(.58*k,.05*k),(.62*k,.02),(.66*k,.09*k),(h,.11*k),(h+.012,.085*k)],'brass',24)
+    if lit:
+        flame(x,y+h+.012,z)
+
+
+def bell(x,y,z,drop=.6):
+    for i in range(int(drop/.07)):
+        profile((x,y-.07*(i+1),z),[(0,.006),(.035,.016),(.07,.006)],'brass',8)
+    profile((x,y-drop-.2,z),[(0,.1),(.02,.095),(.06,.07),(.13,.055),(.17,.035),(.2,.012)],'brass',24)
+    profile((x,y-drop-.23,z),[(0,.012),(.02,.024),(.04,.012)],'iron',8)
+
+
+def garland(a,b,sag,count):
+    for i in range(count+1):
+        t=i/count
+        p=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*math.sin(t*PI),a[2]+(b[2]-a[2])*t)
+        profile(p,[(0,.008),(.018,.033),(.038,.034),(.052,.008)],'marigold' if i%7 else 'leaf',8,False,False)
+
+
+def turned_column(x,y,z,h,r):
+    box((x,y+.07,z),(r*3.2,.14,r*3.2),'trim')
+    profile((x,y+.14,z),[(0,r*1.45),(.05,r*1.5),(.1,r*1.05),(.16,r*1.3),(.24,r*.9),(.42,r*1.18),(h*.55,r*.82),(h-.42,r*.74),(h-.34,r*1.1),(h-.3,r*.8),(h-.2,r*1.35),(h-.16,r*1.5)],'trim',24)
+    box((x,y+h,z),(r*3.4,.12,r*3.4),'trim')
+
+
+def thakur_dalan(y):
+    """The family's shrine: a stepped dais under three arches, carved panels, brass, bells and dry garlands."""
+    for i,(w,d,h) in enumerate([(3.7,1.75,.14),(3.2,1.45,.14),(2.7,1.15,.16)]):
+        base=y+i*.14
+        box((0,base+h/2,-11.78+d/2),(w,h,d),'marble_white' if i%2==0 else 'trim')
+        box((0,base+h-.015,-11.78+d/2+.012),(w+.05,.03,d+.02),'trim')
+    colliders.append(((0,y+.22,-11.05),(3.4,.44,1.5),0))
+    deck=y+.44
+    # three arches on turned columns
+    for x in (-1.3,-.46,.46,1.3):
+        turned_column(x,deck,-10.95,1.75,.075)
+    colliders.append(((0,y+1.3,-11.45),(2.9,1.8,.5),0))
+    for x,r in [(-.88,.36),(0,.4),(.88,.36)]:
+        arc=[(r*math.cos(PI*i/14)*(1+.05*(i%2)),r*math.sin(PI*i/14)*(1+.09*(i%2))) for i in range(14,-1,-1)]
+        prism((x,deck+1.58,-10.95),arc+[(r+.06,.62),(-r-.06,.62)],.14,'lime')
+        rosette(x,deck+2.06,-10.88,.09,0,'trim')
+    moulding(0,deck+2.2,-11.0,3.0,0)
+    prism((0,deck+2.32,-10.95),[(-1.5,0),(1.5,0),(.95,.2),(.45,.5),(0,.62),(-.45,.5),(-.95,.2)],.1,'trim')
+    rosette(0,deck+2.6,-10.9,.13,0,'trim')
+    for x in (-1.3,0,1.3):
+        profile((x,deck+2.32+(.62 if x==0 else .06),-10.95),[(0,.07),(.05,.1),(.14,.05),(.22,.012)],'brass',16)
+    # the wall behind: a painted niche framed in carved wood
+    face((0,deck+.9,-11.74),0,0,1.0,1.4,0,'red')
+    frame(0,deck+.9,-11.75,1.08,1.48,0,'teak',.11)
+    for x in (-.95,.95):
+        frame(x,deck+.95,-11.75,.56,1.35,0,'teak',.07)
+        rosette(x,deck+1.3,-11.73,.11,0)
+        rosette(x,deck+.6,-11.73,.11,0)
+    # the empty throne of the household god
+    box((0,deck+.09,-11.35),(.8,.18,.5),'teak')
+    profile((0,deck+.18,-11.35),[(0,.2),(.05,.22),(.1,.1),(.2,.14),(.26,.18),(.3,.05)],'brass',24)
+    for x in (-.32,.32):
+        turned_column(x,deck+.18,-11.45,.62,.028)
+    prism((0,deck+.86,-11.45),[(-.42,0),(.42,0),(.2,.18),(0,.36),(-.2,.18)],.08,'brass')
+    # offerings and lamps
+    for x in (-1.15,1.15):
+        brass_lamp(x,deck,-10.62,.72)
+    for x in (-.72,-.5,.5,.72):
+        pot(x,deck,-10.6,.07,'brass')
+    for x in (-.28,.3):
+        plate(x,deck+.002,-10.45)
+        for i in range(9):
+            profile((x+random.uniform(-.09,.09),deck+.02,-10.45+random.uniform(-.09,.09)),[(0,.008),(.014,.024),(.028,.008)],'marigold' if i%3 else 'leaf',8,False,False)
+    for i in range(7):
+        rod((-.05+i*.016,deck,-10.62),(-.07+i*.023,deck+.24,-10.62),.003,'root',4)
+    for x,drop in [(-1.75,.9),(-.45,.55),(.45,.55),(1.75,.9)]:
+        bell(x,y+4.35,-10.3,drop+.9)
+    for a,b in [(-1.3,-.46),(-.46,.46),(.46,1.3)]:
+        garland((a,deck+1.62,-10.85),(b,deck+1.62,-10.85),.28,18)
+    for x in (-1.36,1.36):
+        garland((x,deck+1.6,-10.85),(x+.05,deck+.5,-10.83),0,20)
+    for x in (-2.35,2.35):
+        picture(x,y+1.95,-11.72,.62,.82,0,'painting_1' if x<0 else 'painting_2')
+        garland((x-.36,y+2.45,-11.66),(x+.36,y+2.45,-11.66),.22,12)
+    drape(-2.75,y+.1,-11.45,.7,2.4,.25,'red')
+    for i in range(30):
+        a=i*2.4
+        box((math.cos(a)*(.3+i*.05),y+.012,-9.85+math.sin(a)*.45),(.05,.01,.04),'marigold' if i%4 else 'root',a)
+    mark('Altar_1',0,y+.62,-10.45)
+
+
+def ladder(x,y,z,angle):
+    for s in (-.26,.26):
+        rod(rotated((s,0,.75),(x,y,z),angle),rotated((s,2.55,0),(x,y,z),angle),.032,'teak',10)
+    for i in range(1,9):
+        t=i/9
+        rod(rotated((-.26,2.55*t,.75*(1-t)),(x,y,z),angle),rotated((.26,2.55*t,.75*(1-t)),(x,y,z),angle),.02,'wood',8)
+    colliders.append((rotated((0,.8,.45),(x,y,z),angle),(.6,1.6,.4),angle))
+
+
+def vase(x,y,z,h,mat):
+    profile((x,y,z),[(0,h*.17),(h*.04,h*.18),(h*.22,h*.3),(h*.45,h*.27),(h*.66,h*.1),(h*.8,h*.08),(h*.94,h*.13),(h,h*.16),(h*1.005,h*.1)],mat,24)
+
+
 rooms=raise_start()
 part='Interior'
 # Dining room: the table still laid, the fan above it.
@@ -1361,6 +1605,61 @@ for x in (-.72,.72):
 writing(0,-8.37,Y0+2.0,10.75,2.3,PI/2)
 writing(1,-12.8,Y1+2.3,6.27,3.2,PI)
 writing(2,12.8,Y1+2.3,6.27,3.0,PI)
+
+thakur_dalan(Y0)
+# Floors: old marble where guests came, red cement where the family lived.
+chequer(-8.35,8.35,6.55,11.78,Y0+.006)
+chequer(-16.75,-8.85,6.75,11.75,Y0+.006)
+chequer(8.85,16.75,6.75,11.75,Y0+.006)
+chequer(-2.75,2.75,-11.75,-6.75,Y0+.006,.45)
+for y in (Y0,Y1):
+    for x1,x2 in [(-16.75,-8.85),(8.85,16.75)]:
+        for z1,z2 in [(-11.75,-6.75),(-6.25,-.25),(.25,6.25)]:
+            red_floor(x1,x2,z1,z2,y+.008)
+    red_floor(-8.35,-3.25,-11.75,-6.75,y+.008)
+    red_floor(3.25,8.35,-11.75,-6.75,y+.008)
+for x1,x2 in [(-16.75,-8.85),(8.85,16.75)]:
+    red_floor(x1,x2,6.75,11.75,Y1+.008)
+for x,y,z,w,d in [(-12.4,Y0,-3.3,3.6,3.0),(13,Y0,2.4,3.4,2.8),(-12.8,Y1,9.0,3.2,3.4),(12.4,Y1,9.0,3.0,3.6),(0,Y1,-9.2,3.4,2.4),(12,Y1,-2.8,3.4,3.0),(-12,Y1,2.8,3.2,3.0)]:
+    carpet(x,y+.018,z,w,d)
+# Walls: boarding below, stucco frames and family paintings above, cracks and torn paper.
+for y in (Y0,Y1):
+    # the solid cross walls of the front rooms, seen from both sides
+    for x in (-12.8,12.8):
+        for z,a in [(6.71,0),(6.29,PI)]:
+            wainscot(x,y,z,8.0,a)
+            for dx in (-2.6,2.6):
+                frame(x+dx,y+2.45,z,1.7,2.0,a)
+            picture(x,y+2.45,z+math.cos(a)*.06,1.15,1.45,a,'painting_1' if x<0 else 'painting_2')
+    # the solid ends of the walls beside the doors
+    for x in (-8.6,8.6):
+        for side in (-1,1):
+            a=side*PI/2
+            frame(x+side*.215,y+2.45,10.75,1.9,2.3,a)
+    for x in (-13,13):
+        crack(x+2.6,y+3.9,6.71,0)
+torn_paper(-13,Y1+1.1,6.72,3.0,2.4,0)
+torn_paper(12.8,Y0+1.1,6.28,3.2,2.3,PI)
+for x,y,z,a in [(-8.375,Y0,10.8,PI/2),(8.375,Y1,10.8,-PI/2),(-16.78,Y0,-8,PI/2),(16.78,Y1,4,-PI/2),(-5,Y1,-11.77,0)]:
+    crack(x,y+random.uniform(2.6,3.6),z,a)
+for x,y,z,a in [(16.62,Y0+3.15,7.0,-PI/2),(16.62,Y1+3.15,-1.0,-PI/2),(-16.62,Y0+3.15,3.2,PI/2),(-16.62,Y1+3.15,-6.9,PI/2),
+                (-7.0,Y0+3.15,11.62,PI),(12.6,Y1+3.15,11.62,PI),(5.6,Y1+3.15,-11.62,0),(-9.6,Y0+3.15,-11.62,0)]:
+    vine(x,y,z,a,random.uniform(1.6,2.6))
+# Beds with their torn nets, lights from the ceiling, the library ladder, vases.
+net(13.2,Y1+2.62,9.5,2.15,2.5,2.0)
+net(-13.6,Y1+2.9,9.5,2.15,2.5,2.2)
+chandelier(12.6,Y0+4.35,2.6)
+chandelier(12.4,Y1+4.35,9.0)
+chandelier(-13.0,Y1+4.35,-3.0)
+ladder(-15.45,Y0,-2.0,PI/2)
+for x,y,z,h,mat in [(-16.2,Y0,6.95,.62,'glaze'),(16.3,Y0,6.95,.62,'glaze'),(-8.1,Y0,11.45,.7,'brass'),(8.1,Y0,11.45,.7,'brass'),
+                    (11.6,Y0+.62,2.05,.26,'glaze'),(-12.55,Y0+.915,-2.7,.22,'glass'),(10.0,Y1+.83,11.4,.24,'glass'),(12.2,Y1+.92,3.0,.34,'glaze'),(-12.2,Y1+.92,-4.4,.34,'brass')]:
+    vase(x,y,z,h,mat)
+for x,z in [(-6.2,11.3),(6.2,11.3)]:
+    brass_lamp(x,Y0,z,1.15)
+# Each dim room keeps one weak candle.
+for x,y,z in [(-9.5,Y0,-9.4),(11.9,Y0+.62,2.2),(9.6,Y0+.78,-10.1),(-9.4,Y1,-9.6),(9.4,Y1,-9.6),(-9.4,Y1,2.6),(9.4,Y1,-1.6),(0,Y1,-10.9),(9.4,Y1,4.8)]:
+    candle(x,y,z,.14)
 # Damp on the walls of every room.
 for y in (Y0,Y1):
     for x,a in [(-16.775,PI/2),(16.775,-PI/2)]:
@@ -1409,7 +1708,9 @@ for z in (-7.6,7.6):
 for x in (-2.0,-.6,.8):
     for i in range(14):
         rod((x+(i%2)*.018,B+2.35-i*.07,-8.74),(x+((i+1)%2)*.018,B+2.28-i*.07,-8.74),.012,'iron',4)
-writing(2,-7.77,B+1.75,0,3.8,PI/2)
+writing(2,-7.77,B+1.65,0,4.6,PI/2)
+candle(-7.35,B,1.3,.3)
+candle(-7.45,B,-1.7,.16)
 for x,z,a in [(-7.77,-4,PI/2),(-7.77,3.5,PI/2),(7.77,5.5,-PI/2),(7.77,-5.5,-PI/2)]:
     damp(x,B+1.6,z,2.0,2.4,a)
 candle(2.0,B,-8.3,.2)
@@ -1420,6 +1721,11 @@ patch_points=[(3.0+.6*math.cos(i*PI/8)*random.uniform(.6,1.2),B+.004,6.0+.45*mat
 add('black',patch_points,[tuple(range(15,-1,-1))])
 # The hiding places look used: a tall almirah in the cellar, a curtain across the corner of the hut.
 cabinet(6.8,B,4.6,1.6,PI)
+# More old almirahs with a leaf left open, so that a place to hide is never far.
+for i,(x,y,z,a) in enumerate([(-7.31,B,3.6,PI/2),(3.0,B,-8.33,0),(6.0,U0,-11.33,0),(-6.0,U0,-11.33,0),(13.5,U0,5.83,PI),
+ (-12.0,U0,5.83,PI),(-16.33,U0,-8.5,PI/2),(-1.5,U1,-11.33,0),(-12.0,U1,5.83,PI)],11):
+    cabinet(x,y,z,1.3,a)
+    mark('Hide_'+str(i),*rotated((.3,0,.25),(x,y,z),a),a)
 rod((27.9,2.5,-20.4),(30.6,2.5,-20.4),.02,'iron',6)
 cloth_sheet(29.2,2.48,-20.4,2.4,2.2,0)
 
@@ -1504,6 +1810,14 @@ def export_models():
             color=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
             for i,value in enumerate(uvs): uv.data[i].uv=value
             for i,value in enumerate(colors): color.data[i].color=value
+            if mat not in THIN:                       # weld the corners so that round things are shaded round
+                welded=bmesh.new()
+                welded.from_mesh(mesh)
+                bmesh.ops.remove_doubles(welded,verts=welded.verts,dist=.0004)
+                for f in welded.faces: f.smooth=True
+                welded.to_mesh(mesh)
+                welded.free()
+                mesh.set_sharp_from_angle(angle=math.radians(38))
             material=bpy.data.materials.get(mat) or bpy.data.materials.new(mat)
             material.diffuse_color=(*[min(1,c) for c in MATERIALS[mat][1]],1)
             mesh.materials.append(material)
@@ -1568,6 +1882,12 @@ PLAIN='[gd_resource type="StandardMaterial3D" format=3]\n[resource]\nresource_na
 SPECIAL={
     'flame': PLAIN%'flame'+'shading_mode = 0\nalbedo_color = Color(1, 0.62, 0.2, 1)\nemission_enabled = true\nemission = Color(1, 0.5, 0.12, 1)\nemission_energy_multiplier = 3.0\n',
     'writing': '[gd_resource type="StandardMaterial3D" format=3]\n[ext_resource type="Texture2D" path="res://zones/mansion/writing.png" id="1"]\n[resource]\nresource_name = "writing"\ntransparency = 1\nalbedo_texture = ExtResource("1")\nroughness = 1.0\n',
+    'net': PLAIN%'net'+'transparency = 1\nalbedo_color = Color(0.7, 0.68, 0.6, 0.2)\ncull_mode = 2\nroughness = 1.0\n',
+    'glass': PLAIN%'glass'+'transparency = 1\nalbedo_color = Color(0.45, 0.62, 0.55, 0.38)\nroughness = 0.05\nmetallic_specular = 0.9\n',
+    'glaze': PLAIN%'glaze'+'albedo_color = Color(0.09, 0.17, 0.13, 1)\nroughness = 0.14\n',
+    'leaf': PLAIN%'leaf'+'albedo_color = Color(0.07, 0.13, 0.04, 1)\ncull_mode = 2\nroughness = 0.8\n',
+    'marigold': PLAIN%'marigold'+'albedo_color = Color(0.62, 0.24, 0.02, 1)\nroughness = 0.9\n',
+    'brass': PLAIN%'brass'+'albedo_color = Color(0.55, 0.37, 0.13, 1)\nmetallic = 0.85\nroughness = 0.34\n',
 }
 for _name in ('curtain','shaft'):
     SPECIAL[_name]=f'[gd_resource type="ShaderMaterial" format=3]\n[ext_resource type="Shader" path="res://zones/mansion/{_name}.gdshader" id="1"]\n[resource]\nresource_name = "{_name}"\nshader = ExtResource("1")\n'

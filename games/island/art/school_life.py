@@ -138,6 +138,62 @@ def overlay(fx):
                          fx.rng.uniform(0.9, 1.8), fx.rng.uniform(1.1, 1.8))
 
 
+def paper(fx, cell, centre, yaw, width, tilt=0.0):
+    """One of the four papers of the board picture, a little askew."""
+    column, row = cell % 2, cell // 2
+    with fx.at(centre, yaw, 0, tilt):
+        decal(fx, (0, 0, 0), 0, width, width, column * 512, row * 512, (column + 1) * 512, (row + 1) * 512, "board")
+
+
+def walls(m, fx):
+    """What breaks the plaster panels: holes down to the laths, nailed boards, papers, clocks and coat hooks."""
+    rng = m.rng
+    for y, xs in ((F0, (-16.0, -11.0, -4.2, 2.4, 9.6, 16.0)), (F1, (-16.0, -10.6, -5.2, 1.4, 6.8, 11.4, 16.0))):
+        for n, x in enumerate(xs):
+            for side in (-1, 1):
+                if abs(x + side * 6) > 21:
+                    continue
+                face, yaw = x + side * 0.085, side * 90
+                kind = (n * 2 + (side > 0) + (y > 1)) % 5
+                z = rng.uniform(-3.8, 0.6)
+                if kind == 0:                                  # plaster fallen off: dark gap and broken laths
+                    with m.at((face, y + 1.9, z), yaw):
+                        m.face([(-0.5, -0.45, 0.001), (0.1, -0.62, 0.001), (0.55, -0.2, 0.001), (0.38, 0.5, 0.001), (-0.3, 0.42, 0.001)], "lacquer")
+                        for i in range(9):
+                            w = rng.uniform(0.5, 0.95)
+                            m.box((rng.uniform(-0.08, 0.08), -0.42 + i * 0.11, 0.008), (w, 0.035, 0.012), "timber", roll=rng.uniform(-3, 3))
+                        for i in range(14):
+                            m.box((rng.uniform(-0.6, 0.6), -1.86, rng.uniform(0.04, 0.4)), (rng.uniform(0.04, 0.17), 0.03, rng.uniform(0.04, 0.13)), "plaster", yaw=rng.uniform(0, 180))
+                elif kind == 1:                                # patched with boards nailed over
+                    with m.at((face, y + 1.85, z), yaw):
+                        for i in range(4):
+                            roll = rng.uniform(-7, 7)
+                            m.box((rng.uniform(-0.1, 0.1), -0.34 + i * 0.23, 0.018), (rng.uniform(0.9, 1.25), 0.17, 0.022), "boards", 0.004, roll=roll, grain=0)
+                            for s in (-0.4, 0.4):
+                                m.box((s, -0.34 + i * 0.23 + s * roll * 0.017, 0.033), (0.018, 0.018, 0.008), "iron")
+                for i in range(rng.randrange(1, 4)):
+                    paper(fx, (kind + i) % 4, (face + side * 0.004, y + rng.uniform(1.45, 2.0), z + 1.2 + i * 0.52), yaw, 0.44, rng.uniform(-9, 9))
+                if kind in (2, 3):                             # coat hooks, one satchel left behind
+                    with m.at((face, y + 1.35, z - 1.0), yaw):
+                        m.box((0, 0, 0.015), (1.5, 0.11, 0.03), "timber", 0.006, grain=0)
+                        for i in range(6):
+                            m.tube([(-0.62 + i * 0.25, 0, 0.03), (-0.62 + i * 0.25, -0.02, 0.1), (-0.62 + i * 0.25, 0.04, 0.12)], 0.008, "iron", 5)
+                        m.box((-0.12, -0.27, 0.11), (0.3, 0.34, 0.13), "lacquer", 0.04)
+                        m.tube([(-0.2, -0.1, 0.1), (-0.12, -0.02, 0.1), (-0.04, -0.1, 0.1)], 0.012, "lacquer", 6)
+                if kind == 4:                                  # a clock that stopped
+                    with m.at((face, y + 2.55, z), yaw):
+                        m.tube([(0, 0, 0), (0, 0, 0.05)], 0.2, "timber", 18)
+                        m.tube([(0, 0, 0.05), (0, 0, 0.056)], 0.165, "old_paper", 18)
+                        for i in range(12):
+                            a = math.tau * i / 12
+                            m.box((0.135 * math.sin(a), 0.135 * math.cos(a), 0.06), (0.01, 0.022, 0.003), "lacquer", roll=-30 * i)
+                        m.box((0.028, 0.04, 0.062), (0.014, 0.1, 0.004), "lacquer", roll=-35)
+                        m.box((-0.05, 0.0, 0.064), (0.12, 0.01, 0.004), "lacquer")
+    for i, x in enumerate((-13.0, -7.6, 8.4, 13.6)):          # along the corridors too
+        for y in (F0, F1):
+            paper(fx, (i + (y > 1)) % 4, (x, y + 1.0, CORRIDOR + 0.17), 0, 0.42, rng.uniform(-10, 10))
+
+
 def yard(m, mark):
     """Rusty things that were left out, and the crows."""
     with m.at((-4.0, 0, -12.0), 24):                                  # exercise bars, one bent

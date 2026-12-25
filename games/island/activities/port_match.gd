@@ -152,7 +152,7 @@ func quit_member(peer: int) -> void:
 	_safe.erase(peer)
 	if Player.all.has(peer):
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_place.rpc(peer, _port.gate_places()[absi(peer) % 8].global_transform)
+		put(peer, _port.gate_places()[absi(peer) % 8].global_transform)
 	_fill()
 	share()
 
@@ -186,6 +186,10 @@ func _fill() -> void:
 			_safe.erase(id)
 
 
+func won(peer: int) -> bool:
+	return scores[team_of(peer)] > scores[1 - team_of(peer)]
+
+
 func look_of(id: int) -> Dictionary:
 	return {"team_color": COLORS[team_of(id)]}
 
@@ -210,13 +214,13 @@ func _name_boards() -> void:
 func _dress() -> void:
 	_name_boards()
 	for peer: int in Player.all:
-		var look: Dictionary = Net.people.get(peer, {}).get("look", {}).duplicate()
+		var player: Player = Player.all[peer]
 		if members.has(peer):
-			look["team_color"] = COLORS[team_of(peer)]
-			Player.all[peer].human.set_look(look)
-		elif Player.all[peer].has_meta("dressed"):
-			Player.all[peer].apply_info()
-		Player.all[peer].set_meta("dressed", members.has(peer))
+			player.wear(look_of(peer))
+			player.set_meta("dressed", true)
+		elif player.has_meta("dressed"):
+			player.remove_meta("dressed")
+			player.wear({})
 	_arm()
 
 
@@ -281,7 +285,7 @@ func _on_phase(to: StringName) -> void:
 			var i := 0
 			for id: int in people():
 				Player.all[id].set_health(Player.FULL_HEALTH)
-				_place.rpc(id, _port.gate_places()[i % 8].global_transform)
+				put(id, _port.gate_places()[i % 8].global_transform)
 				i += 1
 			members.clear()
 			share()
@@ -339,7 +343,7 @@ func _spawn(id: int) -> void:
 	if id > 0:
 		if Player.all.has(id):
 			Player.all[id].set_health(Player.FULL_HEALTH)
-	_place.rpc(id, at)
+	put(id, at)
 
 
 ## The team's spawn that is farthest from enemies and not taken.
@@ -363,19 +367,6 @@ func _free_spawn(id: int) -> Transform3D:
 			best_value = value
 			best = marker
 	return best.global_transform
-
-
-@rpc("authority", "call_local", "reliable")
-func _place(id: int, at: Transform3D) -> void:
-	if id < 0:
-		var bot: Bot = Bot.all.get(id)
-		if bot:
-			bot.place(at)
-	elif Player.mine and Player.mine.peer == id:
-		if Player.mine.seat and Player.mine.seat.has_method("leave"):
-			Player.mine.seat.leave()
-		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
-		Player.mine.arms.refill()
 
 
 func make_bot(_id: int) -> Bot:

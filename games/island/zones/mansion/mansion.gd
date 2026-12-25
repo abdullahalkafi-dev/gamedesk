@@ -1,7 +1,7 @@
 extends HauntedHouse
 ## The abandoned zamindar mansion, home of the Nishi, who calls people by their names.
 
-const GATE := Vector3(5.6, 0.0, 41.0)
+const GATE := Vector3(7.5, 0.0, 43.0)
 
 
 func _ready() -> void:

@@ -3,7 +3,7 @@ extends Interactable
 
 signal creak(position: Vector3)
 
-const OPEN_ANGLE := -1.50
+const OPEN_ANGLE := -1.75
 const SWING_TIME := 0.72
 
 var _swing: Tween

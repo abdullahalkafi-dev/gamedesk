@@ -144,6 +144,11 @@ func quit_member(peer: int) -> void:
 	share()
 
 
+## Whether this one won what just ended; the music asks.
+func won(_peer: int) -> bool:
+	return false
+
+
 ## Seconds left of the running phase, below 0 without a clock. Overridden where the time is kept elsewhere.
 func time_left() -> float:
 	return get("left") if "left" in self else -1.0

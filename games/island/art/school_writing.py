@@ -12,7 +12,7 @@ from bangla_signs import ISLAND, text_mask
 
 # Writing: (text, colour)
 TEXTS = {
-    "mansion": [("ফিরে যাও", (132, 18, 8)), ("সে নাম ধরে ডাকে", (30, 16, 10)), ("সাড়া দিও না", (146, 24, 10)), ("মা, আমার ভয় করছে", (136, 44, 24))],
+    "mansion": [("ফিরে যাও", (170, 30, 14)), ("সে নাম ধরে ডাকে", (30, 16, 10)), ("সাড়া দিও না", (112, 6, 2)), ("মা, আমার ভয় করছে", (136, 44, 24))],
     "school": [("帰れ", (110, 16, 10)), ("見ないで", (44, 30, 24)), ("後ろにいる", (110, 16, 10)), ("放課後は早く帰ること", (214, 214, 204))],
 }
 ROW, STAIN = 192, 256
@@ -74,6 +74,60 @@ def signs(rng):
     return image
 
 
+def word(image, text, size, centre, colour):
+    mask = text_mask(text, size)
+    image.paste(Image.new("RGB", mask.size, colour), (centre[0] - mask.width // 2, centre[1] - mask.height // 2), mask)
+
+
+def crayon(rng, draw, points, colour, width=7):
+    """A child's line: it wobbles between the given points."""
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        path = [(x0 + (x1 - x0) * i / 8 + rng.uniform(-4, 4), y0 + (y1 - y0) * i / 8 + rng.uniform(-4, 4)) for i in range(9)]
+        draw.line(path, fill=colour, width=width, joint="curve")
+
+
+def board(rng):
+    """Four papers for the walls: a hand washing poster, the timetable and two children's drawings."""
+    image = Image.new("RGB", (1024, 1024), (188, 176, 140))
+    draw = ImageDraw.Draw(image)
+    ink, red, blue, green = (36, 28, 22), (140, 32, 20), (30, 58, 120), (40, 100, 46)
+    word(image, "手を洗いましょう", 52, (256, 70), red)
+    draw.ellipse((150, 170, 362, 382), outline=blue, width=10)
+    for i in range(5):
+        draw.rounded_rectangle((188 + i * 30, 220 - (i in (1, 2)) * 26, 212 + i * 30, 330), 12, outline=ink, width=6)
+    word(image, "保健室より", 30, (370, 452), ink)
+    word(image, "時間割", 56, (768, 52), ink)
+    days, lessons = "月火水木金", ["こくご", "さんすう", "りか", "おんがく", "たいいく", "しゃかい", "ずこう"]
+    for col, day in enumerate(days):
+        word(image, day, 34, (567 + col * 100, 120), red)
+        for row in range(5):
+            word(image, rng.choice(lessons), 24, (567 + col * 100, 184 + row * 62), ink)
+    for x in range(6):
+        draw.line((517 + x * 100, 96, 517 + x * 100, 462), fill=ink, width=3)
+    for y in (96, 150, 212, 274, 336, 398, 462):
+        draw.line((517, y, 1017, y), fill=ink, width=3)
+    for cell in (0, 512):                    # a house, the sun, two children; in the second one somebody else
+        crayon(rng, draw, [(cell + 40, 930), (cell + 480, 930)], green, 14)
+        crayon(rng, draw, [(cell + 70, 920), (cell + 70, 760), (cell + 160, 680), (cell + 250, 760), (cell + 250, 920)], blue)
+        crayon(rng, draw, [(cell + 70, 760), (cell + 250, 760)], blue)
+        draw.ellipse((cell + 390, 560, cell + 470, 640), outline=(176, 110, 20), width=9)
+        for x, colour in ((cell + 300, red), (cell + 370, ink)):
+            draw.ellipse((x - 24, 760, x + 24, 808), outline=colour, width=7)
+            crayon(rng, draw, [(x, 808), (x, 870), (x - 25, 920)], colour)
+            crayon(rng, draw, [(x, 870), (x + 25, 920)], colour)
+            crayon(rng, draw, [(x - 30, 840), (x + 30, 840)], colour)
+    for dx in range(-30, 31, 6):             # long hair over the whole face, at the window
+        crayon(rng, draw, [(672 + dx, 790), (672 + dx * 1.4, 880)], (12, 10, 12), 6)
+    word(image, "まどのおともだち", 34, (768, 985), red)
+    word(image, "わたしのいえ", 34, (256, 985), ink)
+    for y in (0, 512):
+        draw.line((0, y, 1024, y), fill=(96, 82, 56), width=8)
+    draw.line((512, 0, 512, 1024), fill=(96, 82, 56), width=8)
+    age = Image.effect_noise((128, 128), 60).resize((1024, 1024), Image.BICUBIC).point(lambda v: max(0, v - 128))
+    image.paste(Image.new("RGB", image.size, (110, 86, 50)), (0, 0), age)
+    return image
+
+
 def main():
     for house, texts in TEXTS.items():
         rng = random.Random(house)
@@ -84,6 +138,7 @@ def main():
             atlas.paste(stain(rng), (i * STAIN, 4 * ROW))
         atlas.save(ISLAND / "zones" / house / "writing.png", optimize=True)
     signs(random.Random("signs")).save(ISLAND / "zones" / "school" / "signs.png", optimize=True)
+    board(random.Random("board")).save(ISLAND / "zones" / "school" / "board.png", optimize=True)
 
 
 main()

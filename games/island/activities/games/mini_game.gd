@@ -86,11 +86,6 @@ func set_time_left(seconds: float) -> void:
 	data.left = seconds
 
 
-## Whether this one won the game that just ended; the music asks.
-func won(_peer: int) -> bool:
-	return false
-
-
 ## Host only: true when a member can no longer play, for example because they walked away.
 func gone(peer: int) -> bool:
 	var player: Player = Player.all.get(peer)
