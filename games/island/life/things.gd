@@ -30,6 +30,8 @@ const RADIO := Vector2(-308.9, 497.6)
 const BELL := Vector2(277.0, -292.0)
 const FIREWORKS := Vector2(-29.0, 7.5)
 const GATE := Vector2(-62.0, -1.0)
+const SEEN_FROM := 120.0                 # times its length
+const SHADOW_FROM := 0.8                 # metres
 
 
 func _ready() -> void:
@@ -67,6 +69,18 @@ func _ready() -> void:
 	_stand(TempleBell.new(), "PagodaBell", BELL, -40)
 	_stand(Fireworks.new(), "Fireworks", FIREWORKS, 0)
 	_stand(Gate.new(), "Garden", GATE, 90)
+	await get_tree().process_frame
+	for part: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		_limit(part)
+
+
+## They are built of many small parts: each is drawn only as far as it can be seen, and the smallest cast no shadow.
+func _limit(part: GeometryInstance3D) -> void:
+	var size := (part.global_transform * part.get_aabb()).get_longest_axis_size()
+	var seen := clampf(size * SEEN_FROM, 25.0, 250.0)
+	part.visibility_range_end = minf(part.visibility_range_end, seen) if part.visibility_range_end > 0.0 else seen
+	if size < SHADOW_FROM:
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _at(place: String, x: float, z: float) -> Vector2:
