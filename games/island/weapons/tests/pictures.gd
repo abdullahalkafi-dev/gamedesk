@@ -22,7 +22,6 @@ func _run() -> void:
 	current_scene = _range
 	await _frames(5)
 	var light: Node = root.find_children("*", "Daylight", true, false)[0]
-	light.minutes_per_day = 0.0
 	light.hour = float(_args.hour)
 	light._apply_graphics()
 	_walker = _range.walker

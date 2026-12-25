@@ -17,7 +17,6 @@ const SUN_HEADING := 25.0  # degrees the sun's path is turned
 
 @export_range(0, 24) var hour := 15.5: set = set_hour
 @export_range(0, 1) var rain := 0.0: set = set_rain
-@export var minutes_per_day := 0.0  # 0 stops the clock
 
 var night := 0.0
 var _drift := 0.0
@@ -37,8 +36,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_drift += delta * 0.0006
 	sky.set_shader_parameter("drift", _drift)
-	if minutes_per_day > 0.0:
-		hour = fposmod(hour + delta * 24.0 / (minutes_per_day * 60.0), 24.0)
 	if not is_equal_approx(_wet, rain):
 		_wet = move_toward(_wet, rain, delta / (12.0 if rain > _wet else 60.0))  # the ground dries slowly
 		RenderingServer.global_shader_parameter_set("wetness", _wet)

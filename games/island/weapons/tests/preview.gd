@@ -18,7 +18,6 @@ func _run() -> void:
 	current_scene = scene
 	var light: Node = load("res://world/daylight.tscn").instantiate()
 	scene.add_child(light)
-	light.minutes_per_day = 0.0
 	light.hour = float(_args.hour)
 	light._apply_graphics()
 	scene.add_child(_floor())

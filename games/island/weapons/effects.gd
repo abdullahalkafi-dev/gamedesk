@@ -88,9 +88,9 @@ func sound(sound_name: String, at: Variant = null, volume := 0.0, pitch := 1.0) 
 		return
 	var voice: Node
 	if at == null:
-		voice = _pooled(_flat, "flat", VOICES, AudioStreamPlayer.new)
+		voice = _pooled(_flat, "flat", VOICES, func() -> Node: return AudioStreamPlayer.new())
 	else:
-		voice = _pooled(_voices, "voice", VOICES, AudioStreamPlayer3D.new)
+		voice = _pooled(_voices, "voice", VOICES, func() -> Node: return AudioStreamPlayer3D.new())
 		voice.position = at
 		voice.unit_size = 12.0
 		voice.max_distance = 400.0
@@ -126,7 +126,7 @@ func _pooled(pool: Array, key: String, limit: int, create: Callable) -> Node:
 # --- Light and shake ---
 
 func flash_light(at: Vector3, energy: float, time: float, color := Color(1.0, 0.72, 0.4), reach := 9.0) -> void:
-	var light: OmniLight3D = _pooled(_lights, "light", LIGHTS, OmniLight3D.new)
+	var light: OmniLight3D = _pooled(_lights, "light", LIGHTS, func() -> Node: return OmniLight3D.new())
 	light.position = at
 	light.light_color = color
 	light.light_energy = energy

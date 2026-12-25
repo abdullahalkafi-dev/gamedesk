@@ -4,20 +4,18 @@ extends Control
 signal close_panel
 
 const HUMAN_SCENE := preload("res://characters/human.tscn")
-const FIELDS: Array[String] = ["body", "face", "hair", "skin", "hair_color", "outfit", "outfit_color"]
 const SHEET := Vector2(1100, 820)
 const PREVIEW := Vector2i(490, 565)
 const TURN_RATE := 0.4
 
 var _human: Node3D
 var _look: Dictionary
-var _options: Dictionary
+var _list: VBoxContainer
 
 
 func _ready() -> void:
-	_look = Settings.values.look.duplicate(true)
-	var script: Script = load("res://characters/human.gd")
-	_options = script.get_script_constant_map().get("OPTIONS", {})
+	_look = Human.random_look(Net.my_id())
+	_look.merge(Settings.values.look, true)
 	var box := IslandUI.sheet(self, SHEET.x, SHEET.y)
 	IslandUI.title(box, "Character", "Your island companion")
 	var line := IslandUI.row(box)
@@ -27,16 +25,10 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	if _options.is_empty():
-		IslandUI.label(list, "Preview options coming soon", 20, IslandUI.MUTED)
-		for field: String in FIELDS:
-			_option(list, field, [])
-	else:
-		for field: String in _options:
-			_option(list, field, _options[field])
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_list)
+	_fill()
 	IslandUI.button(box, "Save & close", _save, true)
 	IslandUI.appear(self)
 
@@ -85,30 +77,48 @@ func _process(delta: float) -> void:
 		_human.rotate_y(delta * TURN_RATE)
 
 
-func _option(parent: VBoxContainer, field: String, choices: Array) -> void:
-	IslandUI.label(parent, field.replace("_", " ").capitalize(), 21, IslandUI.MUTED)
+## The choices, made new when the body changes, because faces and hair belong to a body.
+func _fill() -> void:
+	for old in _list.get_children():
+		old.queue_free()
+	_option("body", ["Man", "Woman"], HumanLooks.BODIES)
+	_option("face", _numbered("Face", HumanLooks.FACES[_look.body].size()))
+	_option("hair", HumanLooks.HAIR[_look.body])
+	_option("skin", HumanLooks.SKINS)
+	_option("hair_color", HumanLooks.HAIR_COLORS, HumanLooks.HAIR_COLORS)
+	_option("outfit", ["Casual", "Bangladeshi", "Japanese", "Port team", "Swimming"], HumanLooks.OUTFITS)
+	_option("top_color", HumanLooks.TOP_COLORS, HumanLooks.TOP_COLORS)
+	_option("bottom_color", HumanLooks.BOTTOM_COLORS, HumanLooks.BOTTOM_COLORS)
+	_human.call("set_look", _look)
+
+
+func _numbered(word: String, count: int) -> Array:
+	return range(count).map(func(i: int) -> String: return "%s %d" % [word, i + 1])
+
+
+## `shown` are names or colours. The look stores the entry of `values`, or its number if there are none.
+func _option(field: String, shown: Array, values: Array = range(shown.size())) -> void:
+	IslandUI.label(_list, field.capitalize(), 21, IslandUI.MUTED)
 	var item := OptionButton.new()
 	item.fit_to_longest_item = false
 	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	item.custom_minimum_size.y = IslandUI.ROW
-	parent.add_child(item)
-	if choices.is_empty():
-		item.add_item("Default")
-		item.disabled = true
-		return
-	for choice: Variant in choices:
+	_list.add_child(item)
+	for choice: Variant in shown:
 		if choice is Color:
 			var swatch := Image.create_empty(26, 26, false, Image.FORMAT_RGBA8)
 			swatch.fill(choice)
 			item.add_icon_item(ImageTexture.create_from_image(swatch), "Colour %d" % (item.item_count + 1))
 		else:
-			item.add_item(str(choice).replace("_", " ").capitalize())
-	item.select(maxi(0, choices.find(_look.get(field))))
-	_look[field] = choices[item.selected]
+			item.add_item(str(choice).capitalize())
+	item.select(maxi(0, values.find(_look.get(field))))
+	_look[field] = values[item.selected]
 	item.item_selected.connect(func(index: int) -> void:
-		_look[field] = choices[index]
-		_human.call("set_look", _look))
-	_human.call("set_look", _look)
+		_look[field] = values[index]
+		if field == "body":
+			_fill.call_deferred()
+		else:
+			_human.call("set_look", _look))
 
 
 func _save() -> void:

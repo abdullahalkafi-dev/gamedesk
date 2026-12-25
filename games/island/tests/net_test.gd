@@ -37,13 +37,14 @@ func _run() -> void:
 	var tone := PackedFloat32Array()
 	for i in 640:
 		tone.append(sin(i * 0.2) * 0.4)
-	for i in 50:                                   # two seconds of sound
+	var heard := {}
+	for i in 150:                                  # six seconds of sound, because the copies do not start together
 		me.get_node("Voice").send(tone)
 		await create_timer(0.04).timeout
-	var talking := 0
-	for p: Node3D in players.get_children():
-		talking += int(p.get_node("Voice").level > 0.2)
-	await create_timer(2.0).timeout
+		for p: Node3D in players.get_children():
+			if p.get_node("Voice").level > 0.2:
+				heard[p.name] = true
+	var talking := heard.size()
 	var moved := 0
 	for p: Node3D in players.get_children():
 		if p.global_position.distance_to(before.get(p.name, p.global_position)) > 3.0:

@@ -6,6 +6,7 @@ signal message(text: String)
 
 const CHAT_LIMIT := 100
 const PING_INTERVAL := 3.0
+const GESTURES: Array[StringName] = [&"wave", &"salam", &"bow", &"clap", &"cheer", &"laugh", &"point", &"talk", &"dance_1", &"dance_2"]
 
 var markers: Dictionary = {}
 var pings: Dictionary = {}
@@ -82,16 +83,6 @@ func _reply(sent: int) -> void:
 	pings[multiplayer.get_remote_sender_id()] = maxi(0, Time.get_ticks_msec() - sent)
 
 
-static func gestures() -> Array[StringName]:
-	var script: Script = load("res://characters/human.gd")
-	var offered: Variant = script.get_script_constant_map().get("GESTURES", [])
-	var names: Array[StringName] = []
-	if offered is Array or offered is PackedStringArray or offered is Dictionary:
-		for gesture: Variant in offered:
-			names.append(StringName(gesture))
-	return names
-
-
 func emote(gesture: StringName) -> void:
 	_play(Net.my_id(), gesture)
 	if not multiplayer.get_peers().is_empty():
@@ -105,5 +96,5 @@ func _emote(gesture: StringName) -> void:
 
 func _play(peer: int, gesture: StringName) -> void:
 	var player: Player = Player.all.get(peer)
-	if player and gesture in gestures():
+	if player and gesture in GESTURES:
 		player.human.play_gesture(gesture)

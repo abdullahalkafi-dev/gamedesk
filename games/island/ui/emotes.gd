@@ -5,12 +5,11 @@ const RADIUS := 174.0
 const DEAD_ZONE := 50.0
 
 var social: IslandSocial
-var _names: Array[StringName] = []
+var _names := IslandSocial.GESTURES
 var _selected := -1
 
 
 func _ready() -> void:
-	_names = IslandSocial.gestures()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	IslandUI.appear(self)
 
@@ -18,7 +17,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var offset := get_local_mouse_position() - size / 2.0
 	_selected = -1
-	if offset.length() > DEAD_ZONE and not _names.is_empty():
+	if offset.length() > DEAD_ZONE:
 		_selected = posmod(roundi((offset.angle() + PI / 2) / TAU * _names.size()), _names.size())
 	queue_redraw()
 
@@ -38,6 +37,5 @@ func _draw() -> void:
 		var at := centre + Vector2.from_angle(angle) * RADIUS
 		var tint := IslandUI.PINK if i == _selected else Color.WHITE
 		draw_circle(at, 34, Color(0.22, 0.24, 0.27, 0.95))
-		draw_string(font, at + Vector2(-80, 7), String(_names[i]).replace("_", " ").capitalize(), HORIZONTAL_ALIGNMENT_CENTER, 160, 18, tint)
-	var hint := "No gestures available" if _names.is_empty() else "Release to select"
-	draw_string(font, centre + Vector2(-125, 5), hint, HORIZONTAL_ALIGNMENT_CENTER, 250, 20, IslandUI.PINK)
+		draw_string(font, at + Vector2(-80, 7), String(_names[i]).capitalize(), HORIZONTAL_ALIGNMENT_CENTER, 160, 18, tint)
+	draw_string(font, centre + Vector2(-125, 5), "Release to select", HORIZONTAL_ALIGNMENT_CENTER, 250, 20, IslandUI.PINK)
