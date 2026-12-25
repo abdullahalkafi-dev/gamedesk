@@ -56,7 +56,8 @@ static func entries() -> Array[Dictionary]:
 		entry.players = "-"
 		entry.state = "Coming soon"
 		for activity: Activity in Activity.all:
-			if activity.title.nocasecmp_to(notice.name) == 0:
+			# Two houses share the horror night: the one with players counts.
+			if activity.title.nocasecmp_to(notice.name) == 0 and (entry.players == "-" or not activity.members.is_empty()):
 				entry.players = "%d of %d" % [activity.members.size(), activity.most_members]
 				entry.state = STATES.get(activity.phase, "Open to join")
 		var search := Exploration.current
