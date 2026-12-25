@@ -6,7 +6,7 @@ const STROKE_TIME := 0.35
 const LIFT := 0.5  # radians
 
 @onready var _handle: Node3D = $Handle
-@onready var _water: GeometryInstance3D = $Water
+@onready var _water: Node3D = $Water
 @onready var _use: Interactable = $Use
 
 var _tween: Tween
