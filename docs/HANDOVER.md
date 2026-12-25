@@ -5,8 +5,8 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 ## In short
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
-- `main` runs as a real Windows exe. Last check: 25 s without script errors, 75 frames a second at 1600x900 while seven workers used the PC (95 before on a quiet PC), spawn view, High, GTX 1660 Ti. Size: 1.11 GB.
-- Seven parts are being built at the same time, each on its own branch with its own note (see "Work in progress").
+- `main` runs as a real Windows exe. Last check at 11:50: 20 s without script errors, 93 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.12 GB.
+- Seven parts are being worked on at the same time, each on its own branch (see "Work in progress").
 
 ## Done and on `main`
 
@@ -32,36 +32,37 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Character voices, sounds for each situation, music | done; nobody has listened yet, some sounds are not connected | `audio/`, [sound.md](handover/sound.md) |
 | Camp raid, two modes with guard bots | playable; its test is not stable yet | `activities/camp/`, [camp_rules.md](handover/camp_rules.md) |
 | Sitting, tea stall, notice board, wardrobe, life in the villages | done | `zones/`, [places.md](handover/places.md) |
+| Horror night in the mansion and the old school | playable by hand; `horror_test` hangs, two boards could not be used | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
+| Helicopter with parachutes and helipads | flies, tested | `vehicles/helicopter.gd` |
+| Menus in one style, network checks with lag | done | `ui/`, `tests/router_test.gd` |
 | Speed, first round | done: driving no longer stalls, worst village view from 5,387 to 2,438 draws | `world/zone_merge.gd`, [12-speed.md](12-speed.md) |
 | Server without a screen | works on the real server with 6 test players | `tools/server.py`, [04-server.md](04-server.md) |
 
 ## Work in progress
 
-Started again on 25 December at 08:15, nine parts at the same time; the finished ones are merged and moved to the table above. Each has its own folder and branch, and commits there often. Not merged into `main` yet. Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
+Third round, started on 25 December at 11:45. Everything from the rounds before is merged. Each part commits often on its own branch. Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
 
-| Part | Folder | Starts from | Note |
-|---|---|---|---|
-| Camp raid: stable test, exits with vehicles, better props, balance | `agent-a56cadcf397cf4450` | `main` | [camp_rules.md](handover/camp_rules.md) |
-| Speed, second round: camp views, Low memory, loading picture, people far away | `agent-ab48f20e7c165fb7d` | `main` | [12-speed.md](12-speed.md) |
-| People, second round: hair under hats, hands, clothes, falls | `agent-a35714b433072b46f` | `main` | [people.md](handover/people.md) |
-| Small games: football, race, fishing, board game | `agent-a7e0633d17fddcb6b` | `main` | [places.md](handover/places.md) |
-| Horror night | `agent-a54907db74c22c97d` | `worktree-agent-afc385d2825052c5b` | [horror.md](handover/horror.md) |
-| Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
-| Helicopter with parachutes and helipads | `agent-aa4aaf30064c7b871` | `main` | [10-working-on-a-part.md](10-working-on-a-part.md) |
+| Part | Folder |
+|---|---|
+| Camp raid: logic of both modes, exits, props, guards' look (`camp_test` fails: "the raider bot makes for a secret") | `agent-a56cadcf397cf4450` |
+| Horror night: rules, ghost, whole nights played by test | `agent-a54907db74c22c97d` |
+| Horror houses: rooms, light, hiding places, navigation | `agent-afc385d2825052c5b` |
+| Small games: fishing, race, football, board game | `agent-a7e0633d17fddcb6b` |
+| People: hats, faces, falls, clothes, hands | `agent-a35714b433072b46f` |
+| Menus, first evening, Island Hunt and port over the network | `agent-aa8b8a20dc930bef8` |
+| Living island: vehicles, villagers, things that react, detail pass | `agent-aa4aaf30064c7b871` |
+
+Not started: speed, second round (camp views, Low memory), see [12-speed.md](12-speed.md).
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
 
 ## Next steps, in this order
 
-1. Look at the character menu with the new people, and check how they hold guns seen from outside.
-2. Finish and merge the camp place, then write `activities/camp_raid.gd`. The rules are in [11-activities.md](11-activities.md). `Bot.match_` is typed `PortMatch`: make a small shared base for it, and add patrol, suspicion and alarm.
-3. Finish the horror night, then exploration.
-4. Finish the speed work and run a clean benchmark (`tools/gpu.py --alone`). Target: 60 or more everywhere on High with a GTX 1660 Ti.
-5. Wearable rewards from the exploration.
-6. Connect what exists but does nothing yet: `NoticeBoard` and `Wardrobe` in the bazaar, `TeaStall` in the village, sitting on benches.
-7. Use the size budget (5 to 6 GB installed): sharper textures as an extra step for strong cards, more plant and house variety, better sounds, baked light indoors. Video memory is the real limit, so keep mip levels per preset.
-8. Test with real friends over the internet. Test players already played on the real server, see [04-server.md](04-server.md).
+1. Review and merge the parts above, one after the other, with all tests after each.
+2. Speed, second round, then a clean benchmark (`tools/gpu.py --alone`). Target: 60 or more everywhere on High with a GTX 1660 Ti.
+3. Use the size budget (5 to 6 GB installed): sharper textures as an extra step for strong cards, more variety, baked light indoors. Video memory is the real limit.
+4. Test with real friends over the internet, with real microphones.
 
 ## Known faults
 

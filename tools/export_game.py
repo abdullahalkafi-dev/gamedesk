@@ -24,7 +24,9 @@ log.unlink(missing_ok=True)
 game = [EXE, "--windowed", "--resolution", "1600x900", "--log-file", log, "--", "--alone", f"--quit={seconds}"]
 code = subprocess.run([sys.executable, ROOT / "tools/gpu.py", "--", *game], cwd=EXE.parent).returncode
 text = log.read_text(errors="replace")
-bad = [line for line in text.splitlines() if "ERROR" in line and "still in use at exit" not in line]
+# Harmless: resources at the end, and a PC without a microphone (two lines of the sound driver).
+HARMLESS = ("still in use at exit", "WASAPI: init_input_device", '"hr != ((HRESULT)0x00000000)" is true. Returning: ERR_CANT_OPEN')
+bad = [line for line in text.splitlines() if "ERROR" in line and not any(words in line for words in HARMLESS)]
 print("\n".join(line for line in text.splitlines() if "ran for" in line))
 print("\n".join(bad[:20]) if bad else "the exe ran without errors")
 sys.exit(1 if bad or code else 0)
