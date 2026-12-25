@@ -12,9 +12,12 @@ const TOUR: Array[Array] = [   # menu camera: from, to, look at
 	[Vector3(480, 50, 300), Vector3(560, 40, 290), Vector3(620, 5, 120)],
 ]
 const TOUR_SECONDS := 16.0
+const REST_AFTER := 5.0        # outside activities: quiet seconds before health comes back
+const REST_RATE := 14.0        # health a second
 
 var _tour := 0.0
 var _start_spot := Vector3.INF
+var _rest := {}                # host: peer -> [quiet seconds, health then, healing saved up]
 
 @onready var players: Node3D = $Players
 @onready var tour_camera: Camera3D = $TourCamera
@@ -30,12 +33,33 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Net.online() and multiplayer.is_server():
+		_heal(delta)
 	if not tour_camera.current:
 		return
 	_tour += delta / TOUR_SECONDS
 	var leg: Array = TOUR[int(_tour) % TOUR.size()]
 	tour_camera.global_position = leg[0].lerp(leg[1], smoothstep(-0.2, 1.2, fmod(_tour, 1.0)))
 	tour_camera.look_at(leg[2])
+
+
+## A fall or an accident outside every activity does not stay for ever.
+func _heal(delta: float) -> void:
+	for player: Player in players.get_children():
+		if player.health >= Player.FULL_HEALTH or Activity.of(player.peer) != null:
+			_rest.erase(player.peer)
+			continue
+		var record: Array = _rest.get_or_add(player.peer, [0.0, player.health, 0.0])
+		if player.health < record[1]:
+			record[0] = 0.0
+		record[0] += delta
+		record[1] = player.health
+		if record[0] > REST_AFTER:
+			record[2] += delta * REST_RATE
+			if record[2] >= 5.0:
+				record[2] = 0.0
+				player.set_health(mini(player.health + 5, Player.FULL_HEALTH))
+				record[1] = player.health
 
 
 func _read_command_line() -> void:

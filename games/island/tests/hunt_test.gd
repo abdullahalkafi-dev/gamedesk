@@ -41,6 +41,15 @@ func _run() -> void:
 	hunt.left = 0.05
 	await _seconds(0.3)
 	_check(hunt.phase == &"running" and me.arms.drawn, "the hunt runs and the guns are out")
+	_check(me.arms.gun.guns.size() == 1 and me.arms.gun_id == &"deagle", "everybody starts with a pistol only")
+	_check(hunt.caches.spots.size() >= 10, "%d guns lie on the roads" % hunt.caches.spots.size())
+	me.teleport(hunt.caches.spots[0] + Vector3(0, 0.2, 1.2), 0.0)
+	await _seconds(0.6)
+	_check(me.nearest != null and me.nearest.prompt.begins_with("Take the "), "a gun can be taken: %s" % (me.nearest.prompt if me.nearest else "nothing near"))
+	if me.nearest:
+		me.nearest.use()
+	await _seconds(0.3)
+	_check(me.arms.gun.guns.size() == 2 and me.arms.gun_id == hunt.caches.guns[0] and 0 in hunt.caches.gone, "I hold the gun I found")
 	all[2].hurt(200, 1, &"body")
 	await _seconds(0.1)
 	_check(hunt.members[2].state == &"down" and hunt.members[1].kills == 1, "a kill counts")
@@ -66,7 +75,7 @@ func _run() -> void:
 
 	hunt.left = 100.0
 	me.teleport(Vector3(hunt.centre.x + 300.0, 90.0, hunt.centre.y))
-	_check(absf(hunt.radius() - 140.0) < 1.0, "the circle is small at the end")
+	_check(absf(hunt.radius() - hunt.LAST_RADIUS) < 1.0, "the circle is small at the end")
 	hunt._hurt_wait = 0.0
 	await _seconds(0.2)
 	_check(me.health < 100, "the mist hurts (%d left)" % me.health)
@@ -90,6 +99,22 @@ func _run() -> void:
 	hunt.left = 0.05
 	await _seconds(0.4)
 	_check(hunt.phase == &"open" and hunt.members.is_empty() and not me.ghost and me.health == 100, "everybody is a normal person again")
+	_check(me.arms.loadout.is_empty() and hunt.caches.spots.is_empty(), "the found guns are gone again")
+	# votes while somebody is busy elsewhere or leaves
+	var port: Node = main.get_node("Island/Places").find_child("Match", true, false)
+	port.bots_wanted = false
+	port.add_player(2, 0)
+	hunt.propose()
+	await _seconds(0.1)
+	_check(hunt.vote.of == 3 and hunt.vote.need == 3, "who is in a match does not vote")
+	hunt.count(3, true)
+	net.people.erase(4)
+	net.people_changed.emit()
+	await _seconds(0.2)
+	_check(hunt.phase == &"countdown" and not hunt.members.has(2), "when one leaves, the two yes votes of two are enough")
+	hunt.ask_leave()
+	await _seconds(0.3)
+	_check(hunt.phase == &"results" and not hunt.members.has(1), "who gives up is out, and one friend alone ends the hunt")
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
 	quit(_failed)
 
