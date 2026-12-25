@@ -193,6 +193,11 @@ func _stream(name: String) -> AudioStream:
 	return load(folder + name + ".ogg")
 
 
+func stop_work() -> void:
+	for id: int in _work.keys():
+		working(id, Vector3.INF)
+
+
 ## The sound of a job where somebody works; `at` INF ends it.
 func working(id: int, at: Vector3) -> void:
 	if _work.has(id):

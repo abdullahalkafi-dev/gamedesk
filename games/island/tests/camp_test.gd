@@ -55,6 +55,7 @@ func _run() -> void:
 				await _mission()
 				await _mission_lost()
 				await _leavers()
+				await _faults()
 			"raiders":
 				await _secrets()
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
@@ -497,6 +498,28 @@ func _leavers() -> void:
 	state.left = 0.1
 	await _seconds(0.5)
 	_check(_game.phase == &"open" and _me.health == 100 and not _me.arms.drawn, "back at the gate with own guns and health")
+
+
+## Faults a review found: revival seen by a friend's copy, camera marks, late deliveries, spawn places, guns lent by others.
+func _faults() -> void:
+	await _start_mission()
+	var guard: Node3D = _guards()[0]
+	guard.show_health(0, _me.peer, &"head")
+	guard.show_health(100, 0, &"")
+	_check(guard.stance == &"ground" and guard.collision_layer != 0, "a guard sent back stands up again on a friend's screen")
+	_game.garrison.marked[_me.peer] = [5.0, Vector3(1, 2, 3)]
+	_check(_game.garrison.known_to(guard.peer) == [Vector3(1, 2, 3)], "a camera mark stays where the camera saw it")
+	var places := {}
+	for i in 8:
+		places[_game.camp.raider_starts()[i].global_position] = true
+	_check(places.size() == 8, "eight raiders have eight places")
+	_game.ask_quit()
+	await _seconds(0.5)
+	_me.arms.loadout.assign([&"ump"])
+	_game.share()
+	await _seconds(0.3)
+	_check(_me.arms.loadout.size() == 1, "guns another activity lent stay")
+	_me.arms.loadout.clear()
 
 
 ## Stands beside a secret and takes it.

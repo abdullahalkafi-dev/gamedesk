@@ -181,6 +181,11 @@ func show_health(value: int, by: int, part: StringName) -> void:
 		collision_layer = 0          # nobody bumps into the fallen
 		_boxes.set_active(false)
 		match_.on_death(peer, by, part)
+	elif value > 0 and was <= 0:          # back again, on the PCs that did not place it
+		stance = &"ground"
+		collision_layer = Layers.PLAYER
+		_boxes.set_active(true)
+		_track = RemoteTrack.new()
 
 
 # ---------------------------------------------------------------- thinking, on the host

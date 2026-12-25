@@ -13,6 +13,7 @@ const Props := preload("res://activities/camp/raid_props.gd")
 const CampHud := preload("res://activities/camp/camp_hud.gd")
 
 const SIDES: Array[String] = ["Raiders", "Guards"]
+const SIDE_MOST := 4                  # people and bots a side when sides fight each other
 const COLORS: Array[Color] = [Color(0.20, 0.24, 0.30), Color(0.55, 0.46, 0.24)]
 const SIDE_GUNS: Array = [[&"ump", &"mac10", &"deagle"], [&"m416", &"akm", &"aug", &"shotgun"]]
 const FIRST_BOT := -101              # numbers apart from the bots of other matches
@@ -43,6 +44,7 @@ var _back := {}                      # host: number -> seconds until it returns
 var _jobs := {}                      # host: number -> {"kind", "at", "left", "total", "label"}
 var _noise_left := {}                # host: peer -> noise makers
 var _start_group := 0                # which of the two raider starts this round uses
+var _lent := false                   # this PC's player carries the raid's guns
 var _slow := 0.0
 var _fast := 0.0
 
@@ -140,6 +142,8 @@ func add_player(peer: int, mode: StringName, level: String, side: int) -> void:
 	elif members.has(peer):
 		return
 	var taken := side if state.mode == &"secrets" and side == GUARDS else RAIDERS
+	if state.mode == &"secrets" and side_members(taken).filter(func(id: int) -> bool: return id > 0).size() >= SIDE_MOST:
+		taken = 1 - taken
 	members[peer] = {"team": taken, "squad": _squad_for(taken), "kills": 0, "deaths": 0, "name": Net.people[peer].name}
 	_noise_left[peer] = NOISE_MAKERS
 	_fill()
@@ -168,6 +172,7 @@ func remove_player(peer: int) -> void:
 	_put_back(peer)
 	members.erase(peer)
 	state.disguised.erase(peer)
+	garrison.marked.erase(peer)
 	if people().is_empty():
 		_close()
 		return
@@ -202,7 +207,7 @@ func _fill() -> void:
 		var humans: Array[int] = [0, 0]
 		for id: int in people():
 			humans[team_of(id)] += 1
-		var size := clampi(maxi(humans[0], humans[1]), 2, 4)
+		var size := clampi(maxi(humans[0], humans[1]), 2, SIDE_MOST)
 		for side in 2:
 			wanted[side] = maxi(size - humans[side], 0)
 	for id: int in members.keys():
@@ -261,8 +266,11 @@ func _dress() -> void:
 		elif player.has_meta("camp"):
 			player.remove_meta("camp")
 			player.apply_info()
-		player.arms.quiet = inside and team_of(peer) == RAIDERS
-		_shoes(player, team_of(peer) if inside else -1)
+			player.arms.quiet = false
+			_shoes(player, -1)
+		if inside:
+			player.arms.quiet = team_of(peer) == RAIDERS
+			_shoes(player, team_of(peer))
 	for bot: Bot in _bots.get_children():
 		_shoes(bot, team_of(bot.peer))
 	var mine := Player.mine
@@ -270,10 +278,12 @@ func _dress() -> void:
 		return
 	var wanted: Array = SIDE_GUNS[team_of(mine.peer)] if members.has(mine.peer) and phase in [&"countdown", &"running"] else []
 	if wanted.is_empty():
-		if mine.arms.loadout:
+		if _lent:                    # never the guns another activity handed out
+			_lent = false
 			mine.arms.loadout = []
 			mine.arms.draw(false)
-	elif mine.arms.loadout != Array(wanted, TYPE_STRING_NAME, &"", null):
+	elif not _lent or mine.arms.loadout != Array(wanted, TYPE_STRING_NAME, &"", null):
+		_lent = true
 		mine.arms.draw(false)
 		mine.arms.loadout.assign(wanted)
 		mine.arms.draw(true)
@@ -454,7 +464,11 @@ func _forget_all() -> void:
 	members = {}
 	phase = &"open"
 	rules = null
+	_jobs.clear()
+	_back.clear()
+	props.stop_work()
 	state.merge({"round": 1, "totals": [0, 0], "power": true, "radar": true, "alarm": false, "items": [], "disguised": [], "moods": {}}, true)
+	_dress()
 	_apply_to_camp()
 	_match_bots()
 	props.refresh()
@@ -543,7 +557,7 @@ func _spawn_at(id: int) -> Transform3D:
 	var side := team_of(id)
 	var index := maxi(side_members(side).find(id), 0)
 	if side == RAIDERS:
-		return camp.raider_starts()[_start_group * 4 + index % 4].global_transform
+		return camp.raider_starts()[(_start_group * 4 + index) % 8].global_transform   # two groups of four
 	if id > 0:
 		return camp.guard_starts()[index % camp.guard_starts().size()].global_transform
 	return garrison.station_of(garrison.number_of(id)).at

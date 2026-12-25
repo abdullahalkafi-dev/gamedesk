@@ -43,6 +43,8 @@ func think(delta: float) -> void:
 			continue
 		if item.carrier != 0:
 			_carry(item)
+			if not raid.running():
+				return                   # that delivery ended the round: nothing more counts
 		else:
 			_watch(i, item, delta)
 			for id: int in raid.side_members(CampRaid.RAIDERS):

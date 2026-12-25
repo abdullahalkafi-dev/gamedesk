@@ -9,6 +9,7 @@ const NAMES := {"hq": "Headquarters", "barracks_a": "Barracks", "barracks_b": "B
 const EVERY := 0.5
 
 var _plan: Control
+var _legend: Label
 var _data: Dictionary
 var _wait := 0.0
 
@@ -26,8 +27,11 @@ func build() -> void:
 	_plan.clip_contents = true
 	_plan.draw.connect(_draw_plan)
 	box.add_child(_plan)
-	IslandUI.label(box, "Green: your side.   Red: seen by the radar (only while it works, outdoors)." if raid.state.radar
-			else "Green: your side.   The radar is down.", 19, IslandUI.MUTED)
+	_legend = IslandUI.label(box, _explanation(), 19, IslandUI.MUTED)
+
+
+func _explanation() -> String:
+	return "Green: your side.   " + ("Red: seen by the radar (only while it works, outdoors)." if raid.state.radar else "The radar is down.")
 
 
 func _process(delta: float) -> void:
@@ -35,6 +39,7 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0:
 		_wait = EVERY
 		_plan.queue_redraw()
+		_legend.text = _explanation()
 
 
 func _point(at: Vector3) -> Vector2:
