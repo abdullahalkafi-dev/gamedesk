@@ -10,6 +10,7 @@ const WANTED := 5                    # lost things for the altar way
 const THINGS_LOCKED := 2             # at most this many of them lie behind a lock
 const BATTERIES := 3
 const BATTERY_LIFE := 110.0
+const BATTERY_GRACE := 0.03          # the host lets a torch run so much longer than the own screen, for the delay
 const FOCUS_COST := 4.0              # the battery drains so much faster while the beam is on her
 const SALT_PILES := 4
 const SALT_CARRIED := 2
@@ -62,7 +63,7 @@ const FRIEND := {
 }
 
 const TOOLS: Array[String] = ["crowbar", "pliers", "key", "fuse"]
-const TOOL_NAMES := {"crowbar": "crowbar", "pliers": "pliers", "key": "old key", "fuse": "fuse"}
+const TOOL_NAMES := {"crowbar": "crowbar", "pliers": "bolt cutter", "key": "old keys", "fuse": "fuse"}
 const LOCKS := {"crowbar": "planks", "pliers": "chain", "key": "lock"}
 const BACK_WAY: Array[String] = ["fuse", "pliers", "key"]
 

@@ -3,7 +3,7 @@ extends SceneTree
 ## a friend as ghost, and the night generator. The made-up friends have no PC, so messages meant for them print
 ## "unknown peer ID" errors. The parts run side by side, each about a minute:
 ##
-## godot --headless --path games/island -s tests/horror_test.gd -- part=front      (also back, hide, ghost, weak, friend)
+## godot --headless --path games/island -s tests/horror_test.gd -- part=front      (also back, hide, ghost, weak, friend, review)
 ##   add house=school or house=mansion for one house only; without a part everything runs one after the other
 ## godot --headless --path games/island -s tests/horror_test.gd -- part=host       (then, within 60 s, beside it:)
 ## godot --headless --path games/island -s tests/horror_test.gd -- part=join       (a late joiner and a friend as ghost)
@@ -12,7 +12,7 @@ extends SceneTree
 
 const PORT := 24631
 const SERVER_PORT := 24632
-const PARTS: Array[String] = ["front", "back", "hide", "ghost", "weak", "friend"]
+const PARTS: Array[String] = ["front", "back", "hide", "ghost", "weak", "friend", "review"]
 const PATROL := 0                    # GhostMind moods
 const CHASE := 4
 const STILL := 8                     # GhostWeakness flags
@@ -76,7 +76,7 @@ func _alone(parts: Array, only: String) -> void:
 	_me = load("res://player/player.gd").mine
 	await _seconds(0.5)
 	var run := {"front": _the_front_way, "back": _the_back_way, "hide": _hiding_and_lives, "ghost": _the_ghost,
-			"weak": _weaknesses, "friend": _friend_as_ghost}
+			"weak": _weaknesses, "friend": _friend_as_ghost, "review": _review_faults}
 	for id: String in ["school", "mansion"] if only == "" else [only]:
 		_house = _main.get_node("Island/Places").find_child(id.capitalize(), false, false)
 		_night = _house.get_node("Night")
@@ -513,6 +513,89 @@ func _friend_as_ghost() -> void:
 	_check(_me.motion.pace == 1.0, "back to the usual pace")
 
 
+## Faults found by reading the rules: salt thrown twice, a host who leaves, the friend ghost's waiting times, an
+## empty torch, the view before the night, what a catch says, and who won.
+func _review_faults() -> void:
+	_me.view.set_first_person(true)
+	await _start_night()
+	_night._mind._wait = 1e9
+	_night._mind._call_in = 1e9
+	var door: Node3D = _house.doors().filter(func(d: Node) -> bool: return d.enabled)[0]
+	var middle: Vector3 = _night.door_middle(door)
+	var front: Vector3 = middle + door.global_basis.z * 1.2 + Vector3.DOWN
+	_night.members[1].salt = 2
+	for n in 2:
+		_me.teleport(front, _yaw_to(front, middle))
+		await _seconds(0.2)
+		_night._throw.rpc_id(1)
+		await _seconds(0.2)
+	_check(_night.board.wards.size() == 1 and _night.members[1].salt == 0, "two throws at one doorway make one line of salt")
+	for at: Vector3 in _night._wards:
+		_night._wards[at] = 0.05
+	await _seconds(0.3)
+	_check(_night.board.wards.is_empty(), "and it goes again")
+
+	var told := []
+	var listen := func(text: String, _s: float) -> void: told.append(text)
+	_night.told.connect(listen)
+	for n in 2:
+		_night._weak.rest = 0.0
+		_night.catch(1)
+		await _seconds(0.2)
+	_night.told.disconnect(listen)
+	_check(told.any(func(t: String) -> bool: return "2 lives left" in t) and told.any(func(t: String) -> bool: return "last life" in t), "a catch says rightly how many lives are left")
+
+	_night._charge[1] = 0.0
+	_night._ask_torch.rpc_id(1, true)
+	await _seconds(0.3)
+	_check(not _night.torches.get(1, false), "an empty torch stays dark whatever the screen asks")
+	_night._finish("seekers")
+	await _seconds(0.3)
+	_check(_night.won(1), "who got out has won")
+	await _to_open()
+	_check(_me.view.first_person, "the view from before the night is given back")
+	_me.view.set_first_person(false)
+
+	await _start_night()
+	_night.members[1].role = "ghost"
+	_night.share()
+	await _seconds(0.3)
+	var things: Array = [_night.get_node("Box0"), _night.get_node("Altar"), _night.get_node("Bell")]
+	_check(things.all(func(t: Node) -> bool: return t.enabled and not t.offered and t.collision_layer == 0),
+			"the host as the ghost: chests and the altar are hidden from her and still open to the friends")
+	_night.members[1].role = "seeker"
+	_night.share()
+	_check(_night.board.doors.size() > 0, "a night with locked rooms")
+	_night._forget_all()
+	await _seconds(0.3)
+	_check(_house.doors().all(func(d: Node) -> bool: return d.enabled), "the host leaving unlocks every door")
+
+	await _join_at("Pad_ghost")
+	_night._on_pad(2, "Pad_hunt")
+	_night.left = 0.05
+	await _seconds(0.6)
+	door = _house.doors().filter(func(d: Node) -> bool: return d.enabled)[0]
+	_me.teleport(_night.door_middle(door) + Vector3(0, -1.0, 1.0))
+	_night._power.rpc_id(1, "door")
+	await _seconds(0.2)
+	_check(_night._held.is_empty(), "no powers while blind")
+	_night.left -= 26.0
+	_night._power.rpc_id(1, "door")
+	_night._power.rpc_id(1, "door")
+	await _seconds(0.2)
+	_check(_night._held.size() == 1 and _night._rested.door > 10.0, "a power asked for twice works once")
+	var lives: int = _night.members[2].lives
+	var pair := _clear_line(1.4)
+	_me.teleport(pair[0], _yaw_to(pair[0], pair[1]))
+	_all[2].global_position = pair[1]
+	await _seconds(0.3)
+	_night._grab.rpc_id(1)
+	await _seconds(0.2)
+	_check(_night.members[2].lives == lives and _night.state_of(2) != "spirit", "a grab without the held hand catches nobody")
+	await _to_open()
+	_check(not _night.won(1) or _night.board.winner == "", "nothing is won once the board is free")
+
+
 # ---------------------------------------------------------------- two copies: the host
 func _as_host() -> void:
 	var peer := ENetMultiplayerPeer.new()
@@ -651,6 +734,7 @@ func _start_night() -> void:
 
 func _join_at(pad: String) -> void:
 	_check(await _reach(_night.get_node(pad)), "%s can be used" % pad)
+	await _seconds(0.5)          # the host must hear where one stands
 	_night.get_node(pad).use()
 	await _seconds(0.3)
 

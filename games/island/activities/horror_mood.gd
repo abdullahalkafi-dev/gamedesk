@@ -17,6 +17,7 @@ const HUM := Vector2(18.0, 35.0)
 
 var night: HorrorNight
 var active := false
+var chosen_view := false             # whether the player was in first person before the night, to give it back
 var ghost: Ghost
 
 var _environment: Environment
@@ -136,6 +137,7 @@ func _switch(on: bool) -> void:
 		var found := get_tree().root.find_children("*", "Daylight", true, false)
 		_daylight = found[0] if found else null
 	if on:
+		chosen_view = Player.mine.view.first_person
 		_make_night()
 		Player.mine.view.camera.environment = _environment
 		_far = Player.mine.view.camera.far
@@ -148,7 +150,7 @@ func _switch(on: bool) -> void:
 	if Player.mine:
 		Player.mine.view.camera.environment = null
 		Player.mine.view.camera.far = _far
-		Player.mine.view.set_first_person(false)
+		Player.mine.view.set_first_person(chosen_view)
 	if _moon:
 		_moon.queue_free()
 		_moon = null
@@ -340,8 +342,10 @@ func _scare_step(delta: float) -> void:
 	var near := lerpf(0.4, 1.3, clampf((_scare - CAPTURE + LUNGE) / LUNGE, 0.0, 1.0))
 	Player.mine.view.shake = maxf(Player.mine.view.shake, 0.55)
 	var forward := -camera.global_basis.z
-	var at := camera.global_position + forward * near - camera.global_basis.y * 1.45
-	_face.pose(at, atan2(forward.x, forward.z), 0.0, false, delta)
+	_face.scream(smoothstep(0.0, 0.45, CAPTURE - _scare))
+	_face.pose(camera.global_position + forward * near, atan2(forward.x, forward.z), 0.0, false, delta)
+	# her face in the middle of the view, wherever the head hangs and however the camera tilts
+	_face.human.global_position += camera.global_position + forward * near + camera.global_basis.y * 0.14 - _face.face_point()
 	if _scare <= CAPTURE * 0.5:          # the screen is black by now
 		_face.queue_free()
 		_face = null

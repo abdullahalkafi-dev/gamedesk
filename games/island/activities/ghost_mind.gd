@@ -410,9 +410,10 @@ func _blocked(to: Vector3, move: float) -> bool:
 				or Vector2(middle.x - ahead.x, middle.z - ahead.z).length() >= near:
 			continue
 		if night.door_locked(door):
-			if near < 0.7:
+			if near < 0.7:       # no way through: she turns back at once rather than stand in the doorway
 				calm()
-				_look(1.0)
+				var back := at + Vector3(at.x - middle.x, 0.0, at.z - middle.z).normalized() * 1.5
+				_goal = NavigationServer3D.map_get_closest_point(night.get_world_3d().navigation_map, back)
 				return true
 		else:
 			night.open_as_ghost(door)

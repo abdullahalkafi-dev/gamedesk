@@ -16,6 +16,9 @@ const TOAST_LENGTH := 160
 static var current: Hud
 
 var social: IslandSocial
+## A horror night wants a bare screen: no compass, no key bar and no health.
+var bare := false
+var _compass: PanelContainer
 var _root: Control
 var _game: Control
 var _start: Control
@@ -105,6 +108,7 @@ func _build_game() -> void:
 	compass.custom_minimum_size = Vector2(680, 76)
 	compass.social = social
 	compass_panel.add_child(compass)
+	_compass = compass_panel
 	var status := _panel(Vector2(330, 70), Vector2(0, 1), Vector2(32, -32))
 	var box := IslandUI.padded(status, 18)
 	var stance_row := IslandUI.row(box)
@@ -211,9 +215,10 @@ func _process(delta: float) -> void:
 	if not player or not _game.visible:
 		_status_wait = 0.0
 		return
-	_hints.visible = not player.arms.drawn       # the ammunition stands there
+	_compass.visible = not bare
+	_hints.visible = not bare and not player.arms.drawn       # the ammunition stands there
 	_health.value = player.health
-	_health.get_parent().visible = not player.ghost and (player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null)
+	_health.get_parent().visible = not bare and not player.ghost and (player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null)
 	_breath.value = player.motion.breath
 	_breath.get_parent().visible = player.stance == &"swim" and not player.ghost
 	_prompt.get_parent().visible = is_instance_valid(player.nearest)
