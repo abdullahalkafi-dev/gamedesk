@@ -342,9 +342,10 @@ func _scare_step(delta: float) -> void:
 	var near := lerpf(0.4, 1.3, clampf((_scare - CAPTURE + LUNGE) / LUNGE, 0.0, 1.0))
 	Player.mine.view.shake = maxf(Player.mine.view.shake, 0.55)
 	var forward := -camera.global_basis.z
-	var at := camera.global_position + forward * near - camera.global_basis.y * Ghost.EYE_HEIGHT
 	_face.scream(smoothstep(0.0, 0.45, CAPTURE - _scare))
-	_face.pose(at, atan2(forward.x, forward.z), 0.0, false, delta)
+	_face.pose(camera.global_position + forward * near, atan2(forward.x, forward.z), 0.0, false, delta)
+	# her face in the middle of the view, wherever the head hangs and however the camera tilts
+	_face.human.global_position += camera.global_position + forward * near + camera.global_basis.y * 0.07 - _face.face_point()
 	if _scare <= CAPTURE * 0.5:          # the screen is black by now
 		_face.queue_free()
 		_face = null

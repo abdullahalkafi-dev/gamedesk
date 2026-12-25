@@ -4,7 +4,6 @@ extends Node3D
 ## "onryo" wears her hair over her face and a long white robe; "nishi" an old white sari with a red border.
 
 const CRAWL_REACH := 4.5
-const EYE_HEIGHT := 1.6
 ## Over this pace she goes without stopping.
 const STALKING := 2.4
 const SHADERS := {"SKIN": "ghost_skin", "HAIR": "ghost_hair", "CLOTH": "ghost_cloth"}
@@ -18,6 +17,7 @@ var listening := false               # stands and turns her head
 var reaching := false                # bends towards a hiding place
 var _head: MeshInstance3D
 var _hair: MeshInstance3D
+var _skeleton: Skeleton3D
 var _walk: AnimationTree
 var _crawl := false
 var _shown := Vector3.INF            # where she is seen, a little behind where she is
@@ -35,14 +35,14 @@ func _ready() -> void:
 	human = load("res://characters/human.tscn").instantiate()
 	add_child(human)
 	human.set_look({"body": "f", "hair": 0, "outfit": "bangla"})
-	var skeleton: Skeleton3D = human.find_children("*", "Skeleton3D", true, false)[0]
+	_skeleton = human.find_children("*", "Skeleton3D", true, false)[0]
 	for mesh: MeshInstance3D in human.find_children("*", "MeshInstance3D", true, false):
 		mesh.visible = false
-	_dress(skeleton)
+	_dress(_skeleton)
 	_walk = human.find_children("*", "AnimationTree", true, false)[0]
 	var neck := Neck.new()
 	neck.ghost = self
-	skeleton.add_child(neck)
+	_skeleton.add_child(neck)
 
 
 ## Her own body, hair and clothes, hung on the person's skeleton.
@@ -72,6 +72,12 @@ func _dress(skeleton: Skeleton3D) -> void:
 func scream(amount: float) -> void:
 	for mesh: MeshInstance3D in [_head, _hair]:
 		mesh.set_blend_shape_value(mesh.find_blend_shape_by_name("scream"), amount)
+
+
+## Where the middle of her face is, in the world.
+func face_point() -> Vector3:
+	var head := _skeleton.get_bone_global_pose(_skeleton.find_bone("Head")).origin
+	return _skeleton.global_transform * (head + Vector3(0, 0.035, 0.08))
 
 
 ## Moves it. `speed` is how fast it goes, for the legs.
