@@ -18,6 +18,7 @@ var wheels := {}
 var model: Node3D
 var gear := "N"
 var doors := {"L": 0.0, "R": 0.0}
+const TYRE_HALF := 0.1                              # half the width of a tyre
 const CAR_LAYER := 2                                # render layer of the car meshes
 const DUST_SPEED := 6.0                             # m/s from which wheels raise dust on earth
 const DUST_HEARD := 90.0                            # metres within which dust is worked out
@@ -92,6 +93,7 @@ func _build() -> void:
 		w.position = hub + Vector3.UP * (spec.rest - spec.settle)
 		add_child(w)
 		wheels[key] = w
+		_add_bump_stop(hub)
 		_spin[key] = 0.0
 	for s: float in [1.0, -1.0]:
 		var lamp := SpotLight3D.new()
@@ -193,6 +195,18 @@ func _update_dust(delta: float, camera: Camera3D) -> void:
 		_add_dust()
 	for dust in _dust:
 		dust.emitting = on
+
+
+## The wheels are only rays: with the springs pressed together they would sink into the road after a hard landing.
+## A ball inside each wheel touches the ground just before the tyre would leave its arch.
+func _add_bump_stop(hub: Vector3) -> void:
+	var ball := SphereShape3D.new()
+	ball.radius = hub.y - spec.up
+	var shape := CollisionShape3D.new()
+	shape.name = "BumpStop"
+	shape.shape = ball
+	shape.position = hub - Vector3(signf(hub.x) * maxf(ball.radius - TYRE_HALF, 0.0), 0, 0)
+	add_child(shape, true)
 
 
 func _find_rods() -> void:
