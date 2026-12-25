@@ -31,6 +31,12 @@ How the island is kept fast, what it costs now, and what a new place has to know
 | High, after | 1996 MB (textures 1412, buffers 421) |
 | Low, after | 1503 MB (textures 932) |
 
+| Changing the graphics quality, longest frame, busy PC | before | after |
+|---|---|---|
+| to Low | 2214 ms | 127 ms |
+| to High | 1879 ms | 209 ms |
+| to Ultra, first time | 13329 ms | 1169 ms (bounced light being prepared, once per start) |
+
 Joining the places takes about 0.7 s while the island loads, 2 s on other threads (the game runs meanwhile) and 0.25 s to swap the meshes in.
 
 ## How
@@ -38,6 +44,7 @@ Joining the places takes about 0.7 s while the island loads, 2 s on other thread
 - **Plants** (`nature/plant_field.gd`): copies are sorted into levels on a worker thread, and only blocks whose copies changed are sent to the graphics card. Sending all of them was what stalled driving. Far pictures sit in 384 m blocks that are never sent again.
 - **Places** (`world/zone_merge.gd`): at load, still meshes become one mesh per material and 32 m cell, with lighter levels for the distance, and one shadow mesh per cell. `Places.loading_progress` reports 0 to 1.
 - **Vehicles**: a part is no longer drawn once it is a few pixels (`Vehicle._limit_parts`).
+- **Changing the quality**: plants keep their blocks and only get new distances, grass is filled again a few blocks at a time while the old blocks stay, textures are changed for 3 ms a frame. Never give a filled MultiMesh another mesh: the engine reads its buffer back from the graphics card. Ultra uses SMAA, because FSR2 stalled 1.5 s at its first use and cost 3 ms a frame.
 - **Low**: textures keep at most 1024 pixels in video memory (`Graphics.fit_textures`). Ground maps and the far plant pictures stay whole.
 - **Keep frame rate** (settings, Off, 60, 90 or 120): the 3D scale moves between 0.6 and 1.0 by the graphics card's time.
 
@@ -50,4 +57,5 @@ Nothing has to be prepared. A mesh is joined only if it is a plain `MeshInstance
 ```
 G="C:/Users/<you>/AppData/Local/Programs/Godot/Godot_v4.8-stable_win64_console.exe"
 .venv/Scripts/python tools/gpu.py --alone -- "$G" --path games/island --windowed --resolution 1920x1080 -s tests/bench.gd -- [preset=Low] [only="drive north"] [off=plants,grass,near,shadow] [out=C:/folder]
+.venv/Scripts/python tools/gpu.py -- "$G" --path games/island --windowed --resolution 1600x900 -s tests/preset_test.gd [-- parts]
 ```

@@ -103,6 +103,8 @@ def pictures():
     normal_picture("knit_normal", knit + .3 * smooth_noise(n, 32, 4), .8)
     twill = (np.sin(2 * np.pi * (64 * x + 64 * y)) * .5 + .5) ** 1.5 * (.75 + .25 * smooth_noise(n, 128, 5))
     normal_picture("twill_normal", twill + .35 * smooth_noise(n, 32, 6), .8)
+    plain = np.abs(np.sin(np.pi * 64 * x)) ** .5 * (np.floor(64 * x + 64 * y) % 2) + np.abs(np.sin(np.pi * 64 * y)) ** .5 * (np.floor(64 * x + 64 * y + 1) % 2)
+    normal_picture("plain_normal", plain + .5 * smooth_noise(n, 48, 8), .8)
     save_picture("eye", np.clip(E.eye_picture(512), 0, 1) ** (1 / 2.2))
     # skin as its difference from the middle tone (0.72 means "the tone itself"), so one picture serves every tone
     skin = load_picture(f"skin_{SEX}.jpg")[..., :3]
@@ -118,7 +120,7 @@ def pictures():
         light = np.where(px[..., 3] > .1, light / light[solid].mean() * .45, .45)          # one brightness for every dye
         save_picture("hair_" + style, np.dstack([np.clip(light, 0, 1)] * 3), px[..., 3])
     teeth = load_picture("teeth/teeth_base/teeth_base.png")
-    save_picture("teeth", teeth[..., :3])
+    save_picture("teeth", 1.0 - (1.0 - teeth[..., :3]) * .5)      # dark gaps would make them look like a saw
 
 
 def material(name, painted=True):
@@ -514,10 +516,11 @@ class Pieces:
     """Gathers the pieces of one mesh with their shapes."""
 
     def __init__(self, names):
-        self.geo, self.uv, self.weights = [], [], []
+        self.geo, self.uv, self.weights, self.paint = [], [], [], []
         self.keys = {n: [] for n in names}
 
-    def add(self, v, f, mat, uv, weights, keys):
+    def add(self, v, f, mat, uv, weights, keys, paint=None):
+        self.paint.append(np.ones((len(v), 3)) if paint is None else paint)
         self.geo.append(Geo(v, f, [mat]))
         self.uv.append(uv)
         self.weights.append(weights)
@@ -525,7 +528,7 @@ class Pieces:
             list_.append(keys.get(name, np.zeros_like(v)))
 
     def make(self, name, rig, normals=None):
-        make(name, merge(*self.geo), np.concatenate(self.weights), rig, np.concatenate(self.uv), keys={k: np.concatenate(d) for k, d in self.keys.items()})
+        make(name, merge(*self.geo), np.concatenate(self.weights), rig, np.concatenate(self.uv), np.concatenate(self.paint), keys={k: np.concatenate(d) for k, d in self.keys.items()})
 
 
 def accessory_keys(acc, rest, moves_):
@@ -535,6 +538,19 @@ def accessory_keys(acc, rest, moves_):
     keys = {n: FITS[0].offset(acc.points(CHARS[0] + d) - base_points, w) for n, d in moves_.items()}
     keys.update({f"id_{k}": FITS[k](acc.points(CHARS[k]), w) - rest for k in range(1, len(CHARS))})
     return keys
+
+
+def blush(v):
+    """Where the blood shows through the skin: cheeks, the tip of the nose and the ears."""
+    eye = FITTED[0][EYE_POINTS["Left"]].mean(0)
+    side = np.abs(v[:, 0])
+
+    def spot(x, z, wide, high):
+        return np.exp(-((side - x) / wide) ** 2 - ((v[:, 2] - z) / high) ** 2)
+    front = step(eye[1] - .035, eye[1] - .005, v[:, 1])
+    red = .55 * spot(.045, eye[2] - .042, .018, .016) * front + .8 * spot(0, eye[2] - .045, .012, .012) * front
+    red += .8 * step(.068, .076, side) * spot(.08, eye[2] - .018, .03, .03)
+    return 1.0 - np.clip(red, 0, 1)[:, None] * A([.01, .13, .12])
 
 
 def head_object(rig):
@@ -551,7 +567,7 @@ def head_object(rig):
     weights = blend(R.body_weights(v), W[ids], step(1.45, 1.53, v[:, 2]))
     keys = {n: FITS[0].offset(d[ids], W[ids]) for n, d in moves_.items()}
     keys.update({f"id_{k}": FITTED[k][ids] - v for k in range(1, len(CHARS))})
-    pieces.add(v, faces, "SKIN", uv, weights, keys)
+    pieces.add(v, faces, "SKIN", uv, weights, keys, blush(v))
 
     for name, ids_ in EYE_POINTS.items():
         centres = [f[ids_].mean(0) for f in FITTED]
@@ -580,7 +596,7 @@ def head_object(rig):
         used = np.unique([i for k in keep for i in faces[k]])
         at = {int(i): n for n, i in enumerate(used)}
         sizes = np.cumsum([0] + [len(f) for f in faces])
-        tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 700)
+        tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 900)
         keys = {f"id_{k}": np.tile(FITTED[k][jaw_points].mean(0) - start.mean(0), (len(tv), 1)) for k in range(1, len(CHARS))}
         if low:
             keys.update({n: tv @ rot.T + off - tv for n, (rot, off) in turns.items()})
@@ -602,7 +618,9 @@ def hair_object(rig, style, name):
     head = step(1.46, 1.57, rest[:, 2])
     W_.add("Head", head)
     W_.add("UpperChest", 1 - head)
-    make("HAIR_" + style, Geo(rest, faces, ["HAIR_" + style]), W_.done(), rig, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), keys=keys)
+    # uv2 carries the rest place (forward, height), so the game can hide what a cap or hat covers
+    make("HAIR_" + style, Geo(rest, faces, ["HAIR_" + style]), W_.done(), rig, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), keys=keys,
+         uv2=rest[:, 1:3])
 
 
 # ------------------------------------------------------------------ skin below the head
@@ -692,12 +710,12 @@ def garments(rig):
     arms = (.66, -.21, .21)
     ankle = lambda z: [(A([0, 0, z]), A([0, 0, -1]), lambda c: c.z < z + .12)]
     legs = (.27, -.21, .20)
-    trousers = cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 3600, "BOTTOM", rig, ankle(.047), smooth=False)
-    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 4000, "BOTTOM", rig, ankle(.135), smooth=False)
+    trousers = cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.047), smooth=False)
+    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 3400, "BOTTOM", rig, ankle(.135), smooth=False)
     swim = cloth_object("BOTTOM_swim", C.swim_shorts, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.445), smooth=False)
     if FEMALE:
         salwar = cloth_object("BOTTOM_salwar", C.salwar, (.30, -.23, .22, .0, 1.07), 3600, "BOTTOM", rig, ankle(.082), smooth=False, ease=.004)
-    shirt = cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 4000, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose, ease=.008)
+    shirt = cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 3400, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose, ease=.008)
     cloth_object("TOP_rashguard", C.rashguard, (*arms, .82, 1.70), 4800, "TOP", rig, [neck, bottom(.915)] + sleeves(492), keep=by_neck, over=swim)
     kameez = None
     if not FEMALE:
@@ -705,6 +723,7 @@ def garments(rig):
     else:
         kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
     cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
+    cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1100, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
     cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
     return kameez
 
@@ -725,7 +744,7 @@ def footwear(rig, name, pieces, extra=()):
             v = SKIN.push(v * A([1, 1, 1]), f, .003, reach=.02)
         parts.append(Geo(v, f, [mat]))
     for v, f in extra:
-        parts.append(Geo(v, outward(v, f), ["LACE"]))
+        parts.append(Geo(v, outward(v, f), ["LACE" if name == "SHOES_sneaker" else "CORD"]))
     g = merge(*parts)
     v, f, s = pair(g.v, g.f, g.slot)
     make(name, Geo(v, f, g.mats, s), np.concatenate([R.shoe_weights(g.v, "Left"), R.shoe_weights(g.v, "Right")]), rig)
@@ -733,7 +752,7 @@ def footwear(rig, name, pieces, extra=()):
 
 def cap(rig):
     v, f = sdf.surface(C.cap_form, axis(0, 100, lambda x: 4.4, True), axis(-128, 172, lambda x: 4.4), axis(28, 148, lambda x: 3.0), 4)
-    bm = heal(reduce(heal(to_bm(v / 1000, f), "cap"), 2400), "cap")
+    bm = heal(reduce(heal(to_bm(v / 1000, f), "cap"), 3000), "cap")
     v, f, _ = from_bm(bm)
     bm.free()
     paint = occlusion(C.cap_form, v * 1000, normals_of(v, f), 6.0)
@@ -819,7 +838,7 @@ def main():
     leg_object("BODY_feet", .13, rig)
     under = garments(rig)
     footwear(rig, "SHOES_sneaker", [(C.shoe_sole, -.012, .055, "SOLE", 450, None), (C.shoe_upper, -.012, .140, "SHOE", 800, .098)], C.shoe_laces())
-    footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 500, None), (C.boot, .0, .215, "BOOT", 1100, .172)])
+    footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 500, None), (C.boot, .0, .215, "BOOT", 1100, .172)], C.shoe_laces(C.boot, .040, .105))
     footwear(rig, "SHOES_sandal", [(C.sandal_sole, -.016, .032, "SOLE", 400, None), (C.sandal_straps, -.005, .11, "STRAP", 800, None)])
     cap(rig)
     if FEMALE:

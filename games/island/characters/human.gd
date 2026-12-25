@@ -7,14 +7,20 @@ extends Node3D
 const LOOPS := ["idle", "walk", "run", "sprint", "walk_back", "strafe_left", "strafe_right", "talk", "sit_drive", "turn_wheel", "fall",
 		"crouch_idle", "crouch_walk", "prone_idle", "prone_crawl", "slide", "swim_idle", "swim_forward", "sit_ground", "sit_chair",
 		"rifle_idle", "rifle_aim", "rifle_run", "pistol_aim"]
-const STATES := ["ground", "crouch", "prone", "air", "swim", "sit", "sit_ground", "slide", "drive", "dead_back", "dead_front"]
+const STATES := ["ground", "crouch", "prone", "air", "swim", "sit", "sit_ground", "slide", "drive", "dead_back", "dead_front", "dead_left", "dead_right"]
 ## Gestures that only take the upper body, so the person can keep walking.
 const UPPER := ["wave", "clap", "laugh", "salam", "point", "cheer", "reload", "throw", "hit", "talk"]
 const UPPER_BONES := ["Spine", "Chest", "UpperChest", "Neck", "Head", "Shoulder", "UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"]
-const VISEMES := ["viseme_A", "viseme_E", "viseme_I", "viseme_O", "viseme_U", "viseme_MBP", "viseme_FV", "viseme_L"]
 const BLEND := 8.0
+const WEAPON_CLIPS := ["rifle_idle", "rifle_aim", "rifle_run", "pistol_aim"]
+## Seconds to go over into a state; the others take 0.22.
+const SETTLE := {"sit": 0.55, "sit_ground": 0.6, "crouch": 0.3, "prone": 0.5, "drive": 0.35}
 ## Where a held gun's pistol grip sits in the right hand.
 const HOLD := Vector3(-0.004, 0.05, -0.052)
+## Further from the camera than this the feet are left as the clips put them.
+const FEET_SEEN := 25.0
+## Under 1 the lighter levels of the meshes are taken sooner.
+const LOD_BIAS := 0.7
 
 @export var look: Dictionary = {}:
 	set(value):
@@ -33,9 +39,15 @@ var _parts := {}
 var _player: AnimationPlayer
 var _tree: AnimationTree
 var _pose: SkeletonModifier3D
+var _feet: SkeletonModifier3D
+var _held: Held
+var _held_prop: Node3D
+var _holding := &""
 var _socket: Node3D
 var _speeds: Dictionary = preload("res://characters/speeds.json").data
-var _rng := RandomNumberGenerator.new()
+var _face := HumanFace.new()
+var _watching := true
+var _was_at := Vector3.ZERO
 
 var _state := "ground"
 var _velocity := Vector2.ZERO
@@ -49,15 +61,7 @@ var _weapon_clip := ""
 var _steer := 0.0
 var _gesture := ""
 var _talk := 0.0
-var _mouth := 0.0
-var _viseme := 0
-var _viseme_left := 0.0
-var _blink_in := 2.0
-var _blink := 1.0
-var _saccade_in := 1.0
-var _smile := 0.0
 var _first_person := false
-var _face := {}
 var _head_bone: BoneAttachment3D
 var _hat: Node3D
 var _hat_id := ""
@@ -68,7 +72,7 @@ static func random_look(seed_value: int) -> Dictionary:
 
 
 func _init() -> void:
-	_rng.randomize()
+	add_to_group(&"people")
 
 
 func _ready() -> void:
@@ -98,8 +102,13 @@ func set_look(value: Dictionary) -> void:
 			mesh.set_instance_shader_parameter("trim", colours[1])
 		mesh.set_instance_shader_parameter("skin", HumanLooks.SKINS[int(_look.skin) % HumanLooks.SKINS.size()])
 		mesh.set_instance_shader_parameter("hair", _look.hair_color)
-	_apply_face_identity()
+		if part.begins_with("BOTTOM"):
+			mesh.set_instance_shader_parameter("covered_from", HumanLooks.covered_from(_look.outfit))
+		if part == "TOP_tshirt":
+			mesh.set_surface_override_material(0, HumanLooks.material("TOP", "TOP_uniform" if _look.outfit == "guard" else part, _body))
 	_put_on_hat(str(_look.get("hat", "")))
+	_cover_hair()
+	_apply_face_identity()
 	set_first_person(_first_person)
 
 
@@ -107,13 +116,15 @@ func set_look(value: Dictionary) -> void:
 func set_motion(state: StringName, local_velocity: Vector2, speed_scale := 1.0) -> void:
 	var next := String(state)
 	if next == "dead":
-		next = _state if _state.begins_with("dead") else ("dead_front" if local_velocity.y < -0.1 else "dead_back")
+		next = _state if _state.begins_with("dead") else _fall_way(local_velocity)
 	_velocity = local_velocity
 	_speed_scale = speed_scale
 	if next == _state or _tree == null:
 		return
 	var was := _state
 	_state = next
+	((_tree.tree_root as AnimationNodeBlendTree).get_node("state") as AnimationNodeTransition).xfade_time = \
+			maxf(SETTLE.get(next, 0.22), SETTLE.get(was, 0.22))
 	_tree["parameters/state/transition_request"] = next
 	if next == "air":
 		_play_full("jump_start")
@@ -121,6 +132,38 @@ func set_motion(state: StringName, local_velocity: Vector2, speed_scale := 1.0) 
 		_play_full("land")
 	elif _gesture != "":
 		_stop_gestures()
+
+
+## Away from where the body was moving; standing still, the place decides, so every PC picks the same.
+func _fall_way(velocity: Vector2) -> String:
+	if velocity.length() > 0.1:
+		if absf(velocity.x) > absf(velocity.y):
+			return "dead_right" if velocity.x > 0.0 else "dead_left"
+		return "dead_front" if velocity.y < 0.0 else "dead_back"
+	var at := global_position if is_inside_tree() else position
+	return ["dead_back", "dead_front", "dead_left", "dead_right"][posmod(floori(at.x * 3.0 + at.z * 5.0), 4)]
+
+
+## Puts a thing in the right hand: "torch", "cup", "rod", or "" for nothing.
+func hold(kind: StringName) -> void:
+	if kind == _holding and (_held != null) == (kind != &""):
+		return
+	_holding = kind
+	if _held:
+		_held.queue_free()
+		_held_prop.queue_free()
+		_held = null
+	if kind != &"" and _skeleton:
+		_held = Held.new()
+		_held.kind = kind
+		_skeleton.add_child(_held)
+		_held_prop = Held.prop(kind)
+		_socket.add_child(_held_prop)
+
+
+## How loud the person speaks, 0 to 1.
+func talking() -> float:
+	return _talk
 
 
 ## kind: none, rifle or pistol. With `gun` the left hand goes to that gun's fore end.
@@ -159,13 +202,15 @@ func set_talking(level: float) -> void:
 	_talk = clampf(level, 0.0, 1.0)
 
 
+## Looks at one point until look_ahead(); on its own a person looks at whoever speaks or stands near.
 func look_at_point(point: Vector3) -> void:
+	_watching = false
 	_pose.looking = true
 	_pose.target = point
 
 
 func look_ahead() -> void:
-	_pose.looking = false
+	_watching = true
 
 
 func hand_socket() -> Node3D:
@@ -189,6 +234,18 @@ func set_first_person(on: bool) -> void:
 		for mesh: MeshInstance3D in _hat.find_children("*", "MeshInstance3D", true, false):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on \
 					else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## Under a cap or a straw hat only the hair below its edge is drawn.
+func _cover_hair() -> void:
+	var cover := Vector3(10.0, 0.0, 10.0)
+	if _hat_id == "hat_straw":
+		cover = Vector3((_parts["BODY_head"] as MeshInstance3D).get_aabb().end.y - Hats.STRAW_EDGE, 0.0, 10.0)
+	elif (_parts["CAP"] as MeshInstance3D).visible:
+		cover = Vector3(Hats.CAP_EDGE, Hats.CAP_RISE, Hats.CAP_FRINGE)
+	for part: String in _parts:
+		if part.begins_with("HAIR_"):
+			(_parts[part] as MeshInstance3D).set_instance_shader_parameter("cover", cover)
 
 
 ## A hat takes the place of the cap and sits on the top of the skull.
@@ -224,6 +281,7 @@ func _build(body: String) -> void:
 			var imported := mesh.mesh.surface_get_material(i)
 			mesh.set_surface_override_material(i, HumanLooks.material(imported.resource_name, mesh.name, body))
 		mesh.extra_cull_margin = 1.0
+		mesh.lod_bias = LOD_BIAS
 	_head = _parts["BODY_head"]
 	for clip in _player.get_animation_list():
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if clip in LOOPS else Animation.LOOP_NONE
@@ -232,6 +290,8 @@ func _build(body: String) -> void:
 	_head_bone.bone_name = "Head"
 	_hat = null
 	_hat_id = ""
+	_feet = preload("res://characters/human_feet.gd").new()
+	_skeleton.add_child(_feet)
 	_pose = preload("res://characters/human_pose.gd").new()
 	_skeleton.add_child(_pose)
 	var attach := BoneAttachment3D.new()
@@ -242,6 +302,8 @@ func _build(body: String) -> void:
 	_socket.position = HOLD
 	attach.add_child(_socket)
 	_pose.support = _socket.transform * _support if _support != Vector3.ZERO else Vector3.ZERO
+	_held = null
+	hold(_holding)
 	_build_tree()
 
 
@@ -283,7 +345,8 @@ func _build_tree() -> void:
 	_mover(tree, "prone", "prone_idle", _clip("prone_crawl"))
 	_mover(tree, "swim", "swim_idle", _clip("swim_forward"))
 	for pair: Array in [["air", "fall"], ["sit", "sit_chair"], ["sit_ground", "sit_ground"], ["slide", "slide"],
-			["dead_back", "death_back"], ["dead_front", "death_front"]]:
+			["dead_back", "death_back"], ["dead_front", "death_front"],
+			["dead_left", "death_left"], ["dead_right", "death_right"]]:
 		tree.add_node(pair[0], _clip(pair[1]))
 	tree.add_node("drive_idle", _clip("sit_drive"))
 	tree.add_node("drive_wheel", _clip("turn_wheel"))
@@ -301,10 +364,18 @@ func _build_tree() -> void:
 	tree.add_node("state", state)
 	for i in STATES.size():
 		state.set_input_name(i, STATES[i])
-		state.set_input_reset(i, STATES[i] in ["air", "slide", "dead_back", "dead_front"])
+		state.set_input_reset(i, STATES[i] in ["air", "slide"] or STATES[i].begins_with("dead"))
 		tree.connect_node("state", i, STATES[i])
 
-	tree.add_node("weapon_clip", _clip("rifle_aim"))
+	var held := AnimationNodeTransition.new()
+	held.xfade_time = 0.2
+	held.input_count = WEAPON_CLIPS.size()
+	tree.add_node("weapon_clip", held)
+	for i in WEAPON_CLIPS.size():
+		held.set_input_name(i, WEAPON_CLIPS[i])
+		held.set_input_reset(i, false)
+		tree.add_node(WEAPON_CLIPS[i], _clip(WEAPON_CLIPS[i]))
+		tree.connect_node("weapon_clip", i, WEAPON_CLIPS[i])
 	tree.add_node("weapon", _filtered(AnimationNodeBlend2.new()))
 	tree.connect_node("weapon", 0, "state")
 	tree.connect_node("weapon", 1, "weapon_clip")
@@ -365,7 +436,34 @@ func _process(delta: float) -> void:
 	if _tree == null:
 		return
 	_animate_body(delta)
-	_animate_face(delta)
+	_stand_on_ground(delta)
+	var dead := _state.begins_with("dead")
+	var armed := _weapon_blend > 0.5 and aiming
+	if _watching:
+		_face.watch(self, _pose, delta, not (dead or armed or _state in ["drive", "swim", "prone"]))
+	_face.update(_head, delta, _talk, _gesture, _state, armed)
+	if _held:
+		_held.carry = move_toward(_held.carry, float(_gesture == "" and _weapon == "none" and _state in ["ground", "crouch", "air", "sit"]), delta * 4.0)
+
+
+## Feet on the ground while up, and a fallen body laid along the slope.
+func _stand_on_ground(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var moved := global_position.distance_to(_was_at) / maxf(delta, 0.001)
+	_was_at = global_position
+	_feet.grounded = _state in ["ground", "crouch", "sit"] and _gesture not in ["land", "dive", "climb_up", "dance_1", "dance_2"] \
+			and camera != null and camera.global_position.distance_to(global_position) < FEET_SEEN
+	_feet.seated = _state == "sit"
+	_feet.standing = _state != "sit" and _velocity.length() < 0.15 and moved < 0.3
+	var up := Vector3.UP
+	if _state.begins_with("dead"):
+		var from := global_position + Vector3.UP
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, Layers.WORLD))
+		if hit and (hit.normal as Vector3).y > 0.7:
+			up = (global_basis.inverse() * (hit.normal as Vector3)).normalized()
+	var lean := Basis(Quaternion(Vector3.UP, up))
+	lean = _model.basis.orthonormalized().slerp(lean, 1.0 - exp(-5.0 * delta))
+	_model.basis = lean * Basis.from_scale(Vector3.ONE * float(HumanLooks.HEIGHT[_body]))
 
 
 func _animate_body(delta: float) -> void:
@@ -398,19 +496,24 @@ func _animate_body(delta: float) -> void:
 	var armed := _weapon != "none" and _state in ["ground", "crouch", "air"] and not (_weapon == "pistol" and not aiming)
 	if armed:
 		var clip := "pistol_aim" if _weapon == "pistol" else ("rifle_run" if speed > 4.8 else ("rifle_aim" if aiming else "rifle_idle"))
-		if clip != _weapon_clip and _player.has_animation(clip):
+		if clip != _weapon_clip:
 			_weapon_clip = clip
-			(_tree.tree_root as AnimationNodeBlendTree).get_node("weapon_clip").animation = clip
+			_tree["parameters/weapon_clip/transition_request"] = clip
 	_weapon_blend = lerpf(_weapon_blend, 1.0 if armed else 0.0, blend)
 	_tree["parameters/weapon/blend_amount"] = _weapon_blend
 	# a gesture moves the left arm itself
 	_pose.support_weight = lerpf(_pose.support_weight, _weapon_blend if armed and _gesture == "" else 0.0, blend)
 	_pose.shouldered = _pose.support_weight if _weapon == "rifle" and _weapon_clip == "rifle_aim" else lerpf(_pose.shouldered, 0.0, blend)
 
-	if _gesture != "" and not _tree["parameters/upper/active"] and not _tree["parameters/full/active"]:
+	# a gesture asked for in this frame is not active yet
+	if _gesture != "" and not _playing("upper") and not _playing("full"):
 		_gesture = ""
 	elif _tree["parameters/full/active"] and speed > 0.4 and _state == "ground" and _gesture != "land":
 		_stop_gestures()
+
+
+func _playing(shot: String) -> bool:
+	return _tree["parameters/%s/active" % shot] or _tree["parameters/%s/request" % shot] == AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 
 func _apply_face_identity() -> void:
@@ -421,45 +524,3 @@ func _apply_face_identity() -> void:
 			var shape := String((mesh.mesh as ArrayMesh).get_blend_shape_name(i))
 			if shape.begins_with("id_"):
 				mesh.set_blend_shape_value(i, 1.0 if shape == chosen else 0.0)
-
-
-func _animate_face(delta: float) -> void:
-	_blink_in -= delta
-	if _blink_in <= 0.0:
-		_blink = 0.0
-		_blink_in = _rng.randf_range(1.8, 5.5)
-	_blink = minf(_blink + delta / 0.18, 1.0)
-	var closed := sin(_blink * PI)
-	if _state.begins_with("dead"):
-		closed = 1.0
-
-	_saccade_in -= delta
-	if _saccade_in <= 0.0:
-		_saccade_in = _rng.randf_range(0.6, 2.4)
-		_pose.eye_jitter = Vector2(_rng.randf_range(-0.09, 0.09), _rng.randf_range(-0.04, 0.04))
-
-	_mouth = lerpf(_mouth, _talk, 1.0 - exp(-14.0 * delta))
-	_viseme_left -= delta
-	if _viseme_left <= 0.0:
-		_viseme_left = _rng.randf_range(0.07, 0.15)
-		_viseme = _rng.randi() % VISEMES.size()
-
-	var happy := _gesture in ["wave", "cheer", "laugh", "dance_1", "dance_2", "clap", "salam", "bow"]
-	_smile = lerpf(_smile, 0.75 if happy else 0.12, 1.0 - exp(-5.0 * delta))
-	var laughing := 1.0 if _gesture == "laugh" else 0.0
-	var values := {
-		"eyeBlinkLeft": closed, "eyeBlinkRight": closed,
-		"eyeSquintLeft": laughing * 0.7, "eyeSquintRight": laughing * 0.7,
-		"mouthSmileLeft": _smile, "mouthSmileRight": _smile,
-		"jawOpen": laughing * (0.35 + 0.2 * sin(Time.get_ticks_msec() * 0.022)) + (0.25 if _state.begins_with("dead") else 0.0),
-		"browInnerUp": _mouth * 0.25,
-	}
-	for i in VISEMES.size():
-		values[VISEMES[i]] = _mouth if i == _viseme else 0.0
-	for shape: String in values:
-		var i := _head.find_blend_shape_by_name(shape)
-		if i >= 0:
-			var now: float = _face.get(shape, 0.0)
-			var next: float = values[shape] if shape.begins_with("eyeBlink") else lerpf(now, values[shape], 1.0 - exp(-22.0 * delta))
-			_face[shape] = next
-			_head.set_blend_shape_value(i, next)

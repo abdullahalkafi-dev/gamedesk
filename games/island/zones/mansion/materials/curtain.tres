@@ -1,0 +1,5 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://zones/mansion/curtain.gdshader" id="1"]
+[resource]
+resource_name = "curtain"
+shader = ExtResource("1")

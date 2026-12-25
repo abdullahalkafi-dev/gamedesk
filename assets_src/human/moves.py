@@ -88,7 +88,7 @@ def walk_back(t):
 
 def strafe(t, way):
     """Side steps with a little hop; way +1 moves to the character's left."""
-    p, period, stance = Pose(), 16 / FPS, .30
+    p, period, stance = Pose(), 16 / FPS, .22
     travel = SPEED["strafe"] * period * stance
     c = t / period
     for side, s, ph in (("Left", 1, 0.0), ("Right", -1, .5)):
@@ -97,8 +97,8 @@ def strafe(t, way):
             along, up = travel * (.5 - u / stance), 0.0
         else:
             q = (u - stance) / (1 - stance)
-            along, up = travel * (-.5 + s01(0, 1, q)), .10 * math.sin(math.pi * q)
-        foot_goal(p, side, s, V(s * .235 + way * along, 0 if s * way > 0 else .05, .085 + up), -12 * up / .10, 0, 4)
+            along, up = travel * (-.5 + s01(0, 1, q)), .09 * math.sin(math.pi * q)
+        foot_goal(p, side, s, V(s * .165 + way * along * .8, 0 if s * way > 0 else .07, .085 + up), -12 * up / .09, 0, 4)
         p.poles[side + "Knee"] = V(s * .2, -1.0, .5)
         arm_down(p, side, s, 8 + 6 * wave(t, period, ph), 16, 55)
         rest_hand(p, side, s, 1.3)
@@ -561,6 +561,37 @@ def death_front(t):
     return death(t, 1)
 
 
+def death_side(t, way):
+    """Knees give and the body rolls onto its side; way +1 to the character's left."""
+    p = Pose()
+    buckle = s01(0, .35, t)
+    go = s01(.18, .92, t) ** 1.5
+    still = s01(.95, 1.15, t)
+    bounce = math.sin(math.pi * s01(.92, 1.18, t)) * .022
+    p.hips = V(way * .42 * go, 0, -.18 * buckle * (1 - go) - .795 * go + bounce)
+    p.turn("Hips", Y, way * 84 * go)
+    p.turn("Hips", Z, -way * 6 * go)
+    p.turn("Spine", Y, -way * 6 * math.sin(math.pi * go))
+    p.turn("Head", Y, way * 16 * still)
+    p.lean(14 * buckle, "Spine", "Chest", "Neck")
+    for side, s in SIDES:
+        under = s == way
+        arm_down(p, side, s, (78 if under else 34) * go, 10 + (22 if under else -6) * go, 24 + (30 if under else 55) * go)
+        rest_hand(p, side, s, .8)
+        p.turn(side + "UpperLeg", X, -(30 if under else 58) * go - 22 * buckle * (1 - go))
+        p.turn(side + "LowerLeg", X, (46 if under else 80) * go + 50 * buckle * (1 - go))
+        p.turn(side + "Foot", X, 30 * go)
+    return p
+
+
+def death_left(t):
+    return death_side(t, 1)
+
+
+def death_right(t):
+    return death_side(t, -1)
+
+
 # ------------------------------------------------------------------ gestures
 def around(t, end, rise=.35):
     return s01(0, rise, t) * (1 - s01(end - rise - .05, end, t))
@@ -718,6 +749,7 @@ CLIPS = {  # name: (function, frames, loops)
     "rifle_idle": (rifle_idle, 240, True), "rifle_aim": (rifle_aim, 120, True), "rifle_run": (rifle_run, 20, True), "pistol_aim": (pistol_aim, 120, True),
     "reload": (reload, 66, False), "throw": (throw, 39, False), "hit": (hit, 16, False),
     "death_back": (death_back, 40, False), "death_front": (death_front, 40, False),
+    "death_left": (death_left, 40, False), "death_right": (death_right, 40, False),
     "cheer": (cheer, 78, False), "dance_1": (dance_1, 240, False), "dance_2": (dance_2, 180, False), "clap": (clap, 72, False),
     "laugh": (laugh, 84, False), "bow": (bow, 70, False), "salam": (salam, 66, False), "point": (point, 66, False),
 }

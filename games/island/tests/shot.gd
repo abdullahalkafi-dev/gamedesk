@@ -18,6 +18,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var graphics := root.get_node("Graphics")
 	graphics.apply(_args.preset)
+	if _args.has("out"):
+		DirAccess.make_dir_recursive_absolute(_args.out)
 	var scene: Node = load(_args.scene).instantiate()
 	root.add_child(scene)
 	current_scene = scene

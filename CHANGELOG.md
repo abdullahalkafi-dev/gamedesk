@@ -4,6 +4,13 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Changing the graphics quality no longer freezes the game for seconds. [Numbers](docs/12-speed.md)
+- 2026-12-25: A new player finds the way: short tips, a key page (F1), activities on the map and the notice board. Island Hunt with guns to find and a fairer circle; port bots take cover and throw grenades. The menu test passes. [Notes](docs/handover/flow.md)
+- 2026-12-25: Clothes of real cloth with seams, folds and wear; livelier faces; better side steps, sitting and reloading; hands fit all ten guns, wheel and oar.
+- 2026-12-25: Horror houses furnished room by room, moonlight, candles, name plates and creaks; the mansion stands in an overgrown garden behind an old wall. [Notes](docs/handover/horror-houses.md)
+- 2026-12-25: Fishing with 12 kinds of fish, a car race, a boat race, football and ludo, with records on the notice board. [Notes](docs/handover/games.md)
+- 2026-12-25: People look at who speaks, fall in four directions, stand right on steps, hold torch, cup and rod; hair fits under hats; guard uniform. [Notes](docs/handover/people.md)
+- 2026-12-25: Third round merged so far: horror night in two houses, helicopter, menus in one style; nights and dusk are bright enough to play in the open country.
 - 2026-12-25: The game runs on a real server without a screen, tested over the internet with six test players; friends' moves are seen after 93 ms instead of 147. [Numbers](docs/04-server.md)
 - 2026-12-25: Camp raid: friends against guard bots, or raiders against guards with changed sides; alarm, uniforms, noise makers, map computer.
 - 2026-12-25: Speed: driving no longer stalls, still parts are joined, trees that were wrongly hidden are back. [Details](docs/12-speed.md)

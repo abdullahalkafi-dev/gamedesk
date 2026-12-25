@@ -17,6 +17,18 @@ const REWARD_COLORS := {"colour_indigo": Color(0.10, 0.11, 0.38), "colour_jamdan
 const HATS := ["hat_straw", "hat_fox_mask"]
 const BOTTOM_COLORS := [Color(0.16, 0.18, 0.24), Color(0.30, 0.27, 0.22), Color(0.10, 0.10, 0.11), Color(0.20, 0.30, 0.45), Color(0.80, 0.76, 0.68)]
 
+## Per garment: weave, what is drawn on it (see cloth.gdshader), height of its hem at rest, how far along the arm
+## its sleeve ends, roughness and sheen.
+const CLOTH := {
+	"TOP_tshirt": ["knit", 0, 0.935, 0.188, 0.92, 0.12], "TOP_uniform": ["plain", 8, 0.935, 0.188, 0.88, 0.14],
+	"TOP_rashguard": ["knit", 6, 0.915, 0.49, 0.80, 0.25], "TOP_panjabi": ["plain", 2, 0.505, 0.50, 0.90, 0.20],
+	"TOP_kameez": ["plain", 3, 0.525, 0.42, 0.80, 0.40], "TOP_happi": ["plain", 1, 0.735, 0.33, 0.90, 0.14],
+	"TOP_vest": ["twill", 4, 1.035, 9.0, 0.85, 0.10], "BOTTOM_trousers": ["twill", 7, 0.047, 9.0, 0.88, 0.12],
+	"BOTTOM_cargo": ["twill", 7, 0.135, 9.0, 0.90, 0.10], "BOTTOM_swim": ["knit", 0, 0.445, 9.0, 0.80, 0.25],
+	"BOTTOM_salwar": ["plain", 0, 0.082, 9.0, 0.85, 0.30], "CAP": ["twill", 0, -9.0, 9.0, 0.90, 0.10],
+	"ORNA": ["plain", 5, -9.0, 9.0, 0.80, 0.45],
+}
+
 static var _materials := {}
 
 
@@ -37,6 +49,7 @@ static func random_look(seed_value: int) -> Dictionary:
 	}
 
 
+## "guard" is the camp guards' uniform; it is not offered on the character screen.
 ## Which meshes of the body file an outfit shows, with [tint, trim] for the dyed ones.
 static func wardrobe(look: Dictionary) -> Dictionary:
 	var female: bool = look.body == "f"
@@ -56,54 +69,61 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 		"port":
 			var cloth := Color(0.23, 0.24, 0.18)
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [Color(0.20, 0.20, 0.19), cloth], "TOP_vest": [look.team_color, Color(0.86, 0.84, 0.76)],
-					"BOTTOM_cargo": [cloth, cloth], "SHOES_boot": [], "CAP": [look.team_color, cloth]})
+					"BOTTOM_cargo": [cloth, cloth], "BELT": [], "SHOES_boot": [], "CAP": [look.team_color, cloth]})
+		"guard":
+			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, top.darkened(0.45)], "BOTTOM_cargo": [bottom, bottom], "BELT": [],
+					"SHOES_boot": [], "CAP": [look.team_color, bottom]})
 		"swim":
 			parts.merge({"BODY_hands": [], "TOP_rashguard": [top, top.lightened(0.55)], "BOTTOM_swim": [bottom, top], "BODY_legs": []})
 		_:
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, cream], "BOTTOM_trousers": [bottom, cream], "SHOES_sneaker": []})
 	var style: String = HAIR[look.body][int(look.hair) % 4]
 	if parts.has("CAP"):
-		style = "pony" if female else "undercut"
+		style = "pony" if female else "short"
 	parts["HAIR_" + style] = []
 	return parts
 
 
+## The height of the body at rest above which an outfit's long top hides the trousers.
+static func covered_from(outfit: String) -> float:
+	return {"bangla": 0.68, "japan": 0.88}.get(outfit, 10.0)
+
+
 ## The shared material that replaces the imported one called name on the mesh called part of the body "m" or "f".
 static func material(name: String, part: String, body: String) -> Material:
-	var pattern := 0
-	if name == "TOP":
-		pattern = {"TOP_happi": 1, "TOP_panjabi": 2, "TOP_kameez": 3, "TOP_rashguard": 6}.get(part, 0)
-	elif name == "VEST":
-		pattern = 4
-	elif name == "ORNA":
-		pattern = 5
 	if name in ["SKIN", "BROW", "LASH"]:
 		name += "_" + body
-	var key := "%s%d" % [name, pattern]
+	var cloth := name in ["TOP", "VEST", "CAP", "ORNA", "BOTTOM"]
+	var key := part if cloth else name
 	if not _materials.has(key):
-		_materials[key] = _make(name, pattern)
+		_materials[key] = _cloth(part) if cloth else _make(name)
 	return _materials[key]
 
 
-static func _make(name: String, pattern: int) -> Material:
+static func _cloth(part: String) -> ShaderMaterial:
+	var kind: Array = CLOTH[part]
+	var cloth := _shader("cloth", {"weave": _texture(kind[0] + "_normal"), "shades": _texture("skin_mottle"), "pattern": kind[1],
+			"hem": kind[2], "cuff": kind[3], "roughness": kind[4], "sheen": kind[5]})
+	if kind[1] in [2, 3, 5] or part == "CAP":     # these show their inside too
+		cloth.shader = cloth.shader.duplicate()
+		cloth.shader.code = cloth.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;")
+	return cloth
+
+
+static func _make(name: String) -> Material:
 	if name.begins_with("HAIR_"):
 		return _shader("hair", {"strands": _texture(name.to_lower())})
-	match name:
-		"SKIN_m", "SKIN_f":
-			return _shader("skin", {"face": _texture(name.to_lower()), "mottle": _texture("skin_mottle"), "pores": _texture("skin_normal")})
-		"TOP", "VEST", "CAP", "ORNA", "BOTTOM":
-			var twill := name in ["VEST", "BOTTOM", "CAP"]
-			var cloth := _shader("cloth", {"weave": _texture("twill_normal" if twill else "knit_normal"), "pattern": pattern, "roughness": 0.85 if twill else 0.92})
-			if name == "ORNA":
-				cloth.shader = cloth.shader.duplicate()
-				cloth.shader.code = cloth.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;")
-			return cloth
+	if name.begins_with("SKIN_"):
+		return _shader("skin", {"face": _texture(name.to_lower()), "mottle": _texture("skin_mottle"), "pores": _texture("skin_normal")})
 	var m := StandardMaterial3D.new()
 	match name:
 		"EYE":
 			m.albedo_texture = _texture("eye")
-			m.roughness = 0.06
+			m.roughness = 0.04
 			m.metallic_specular = 0.6
+			m.clearcoat_enabled = true    # the wet film that catches the light
+			m.clearcoat = 1.0
+			m.clearcoat_roughness = 0.03
 		"BROW_m", "BROW_f", "LASH_m", "LASH_f":
 			m.albedo_texture = _texture(FACE_HAIR[name])
 			m.albedo_color = Color(0.32, 0.27, 0.24)
@@ -113,26 +133,35 @@ static func _make(name: String, pattern: int) -> Material:
 			m.metallic_specular = 0.2
 		"TEETH":
 			m.albedo_texture = _texture("teeth")
-			m.roughness = 0.3
+			m.albedo_color = Color(0.90, 0.84, 0.74)
+			m.roughness = 0.35
+			m.metallic_specular = 0.25
 		"TONGUE":
 			m.albedo_color = Color(0.55, 0.22, 0.22)
 			m.roughness = 0.35
 		"SHOE":
-			m.albedo_color = Color(0.74, 0.72, 0.68)
-			m.roughness = 0.6
+			_surface(m, Color(0.74, 0.72, 0.68), 0.88, "twill_normal", 9.0)
 		"BOOT":
-			m.albedo_color = Color(0.09, 0.07, 0.05)
-			m.roughness = 0.65
+			_surface(m, Color(0.09, 0.07, 0.05), 0.62, "skin_normal", 6.0)
 		"SOLE":
-			m.albedo_color = Color(0.20, 0.17, 0.15)
-			m.roughness = 0.75
+			_surface(m, Color(0.20, 0.17, 0.15), 0.85, "knit_normal", 3.0)
 		"LACE":
-			m.albedo_color = Color(0.82, 0.81, 0.78)
-			m.roughness = 0.85
+			_surface(m, Color(0.82, 0.81, 0.78), 0.9, "plain_normal", 2.0)
+		"CORD":
+			_surface(m, Color(0.02, 0.018, 0.015), 0.85, "plain_normal", 2.0)
+		"BELT":
+			_surface(m, Color(0.045, 0.04, 0.035), 0.55, "twill_normal", 4.0)
 		"STRAP":
-			m.albedo_color = Color(0.22, 0.11, 0.06)
-			m.roughness = 0.55
+			_surface(m, Color(0.22, 0.11, 0.06), 0.55, "skin_normal", 4.0)
 	return m
+
+
+static func _surface(m: StandardMaterial3D, colour: Color, roughness: float, grain: String, scale: float) -> void:
+	m.albedo_color = colour
+	m.roughness = roughness
+	m.normal_enabled = true
+	m.normal_texture = _texture(grain)
+	m.uv1_scale = Vector3(scale, scale, 1.0)
 
 
 static func _texture(name: String) -> Texture2D:

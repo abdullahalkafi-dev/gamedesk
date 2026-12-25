@@ -43,6 +43,7 @@ func _ready() -> void:
 
 func set_active(on: bool) -> void:
 	collision_layer = Layers.HIT if on else 0
+	set_physics_process(on)
 
 
 func take_hit(damage: int, part: StringName, direction: Vector3) -> bool:
