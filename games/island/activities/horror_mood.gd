@@ -106,6 +106,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- light
 func _switch(on: bool) -> void:
 	active = on
+	Music.mood(&"silent" if on else &"")          # the night has its own sounds
 	if _daylight == null:
 		var found := get_tree().root.find_children("*", "Daylight", true, false)
 		_daylight = found[0] if found else null

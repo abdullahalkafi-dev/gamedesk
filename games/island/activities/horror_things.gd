@@ -169,9 +169,9 @@ func _show_item(board: Dictionary, i: int, there: bool) -> void:
 	if item.get_meta("id", "") != id:
 		if item.has_node("Model"):
 			item.get_node("Model").free()
-		var model: Node3D = load(Relics.ITEMS[id].model).instantiate()
+		var model := Relics.make(id)
 		model.name = "Model"
-		model.scale = Vector3.ONE * float(Relics.ITEMS[id].scale) * 0.7
+		model.scale = Vector3.ONE * 0.75
 		item.add_child(model)
 		item.set_meta("id", id)
 	if board.items[i].by == -1:

@@ -46,6 +46,7 @@ var _gasped := {}                    # host: peer -> seconds in which the ghost 
 var _held := {}                      # host: door -> seconds it stays shut
 var _wards := {}                     # host: place of salt -> seconds left
 var _bell := 0.0                     # host: seconds until the bell can ring again
+var _cried := {}                     # host: peer -> seconds before their fear is heard again
 var _been_ghost := []                # host: names of those who were the ghost this evening
 var _seeker_count := 1
 var _hidden_here := false
@@ -274,6 +275,7 @@ func _start() -> void:
 	_lay_out()
 	_step.clear()
 	_gasped.clear()
+	_cried.clear()
 	_wards.clear()
 	_weak = GhostWeakness.new()
 	_bell = 0.0
@@ -505,10 +507,17 @@ func _physics_process(delta: float) -> void:
 	for id: int in seekers(["free"]):
 		_listen_to(id, delta)
 		_check_exit(id)
+	for id: int in seekers(["free", "hidden"]):
+		_fear(id, delta)
 	if phase != &"running":
 		return
 	var safe_before := _weak.safe
+	var weak_before := _weak.weak
 	ghost_pace = _weak.step(delta, _beams(), holy_distance(ghost_at))
+	if _weak.weak and not weak_before:
+		_sound.rpc(&"ghost_weak", ghost_at + Vector3.UP * 1.4)
+	if safe_before == 0.0 and _weak.safe > 0.0:          # two torches have frozen her
+		_sound.rpc(&"ghost_stunned", ghost_at + Vector3.UP * 1.4)
 	if _mind:
 		_mind.pace = ghost_pace * HorrorRules.balance(_seeker_count)[3] * (1.0 + _mind.faster)
 		if safe_before == 0.0 and _weak.safe > 0.0:
@@ -523,6 +532,23 @@ func _physics_process(delta: float) -> void:
 	if _send <= 0.0:
 		_send = SEND_GHOST
 		_ghost.rpc(ghost_at, ghost_yaw, ghost_flags, _weak.flags, ghost_pace)
+
+
+## Host only: somebody who is near her says so now and then, in their own voice.
+func _fear(id: int, delta: float) -> void:
+	_cried[id] = maxf(_cried.get(id, 0.0) - delta, 0.0)
+	if _cried[id] > 0.0 or not ghost_flags & GhostMind.SEEN:
+		return
+	var player: Player = Player.all[id]
+	var distance := player.global_position.distance_to(ghost_at)
+	var what := &""
+	if state_of(id) == "hidden":
+		what = &"scared" if distance < 5.0 else &""
+	elif distance < 10.0 and sees(player.global_position, ghost_at):
+		what = &"run" if ghost_flags & GhostMind.CHASING else &"use_salt" if members[id].salt > 0 else &"she_here"
+	if what != &"":
+		_cried[id] = 15.0
+		CharacterVoice.say(player, what)
 
 
 func _check_exit(id: int) -> void:
@@ -633,7 +659,7 @@ func open_box(peer: int, i: int) -> void:
 		say_to(peer, "It is locked. You need the %s." % HorrorRules.TOOL_NAMES[lock])
 		return
 	board.boxes[i].open = true
-	_sound.rpc(&"things/door_open", board.boxes[i].at)
+	_sound.rpc(&"lock_open" if lock != "" else &"drawer_open", board.boxes[i].at)
 	noise(board.boxes[i].at, 12.0 if lock != "" else 7.0, peer)
 	share()
 
@@ -648,7 +674,7 @@ func open_lock(peer: int, i: int) -> void:
 	lock.open = true
 	_hold_door.rpc(NodePath(lock.path), false)
 	var at := (house.get_node(NodePath(lock.path)) as Node3D).global_position
-	_sound.rpc(&"boards_2" if lock.tool == "crowbar" else &"iron_gate" if lock.tool == "pliers" else &"things/door_close", at)
+	_sound.rpc(&"planks_break" if lock.tool == "crowbar" else &"camp/fence_cut" if lock.tool == "pliers" else &"lock_open", at)
 	noise(at, 18.0 if lock.tool != "key" else 9.0, peer)
 	share()
 
@@ -663,7 +689,7 @@ func open_back(peer: int, tool: String) -> void:
 	if tool == "fuse":                   # it stays in the box
 		board.tools.fuse.by = -1
 		members[peer].tool = ""
-	_sound.rpc(&"flicker" if tool == "fuse" else &"iron_gate", _things.back[tool].global_position)
+	_sound.rpc(&"fuse_in" if tool == "fuse" else &"camp/fence_cut" if tool == "pliers" else &"lock_open", _things.back[tool].global_position)
 	noise(_things.back[tool].global_position, 16.0, peer)
 	if board.back.done.values().all(func(done: bool) -> bool: return done):
 		board.back_open = true
@@ -677,6 +703,7 @@ func take_item(peer: int, i: int) -> void:
 		return
 	board.items[i].by = peer
 	_sound.rpc(&"found", _things.items[i].global_position)
+	CharacterVoice.say(Player.all[peer], &"found_it")
 	say_to(peer, "You took the %s. Bring it to the altar." % Relics.ITEMS[board.items[i].id].name.to_lower())
 	noise(_things.items[i].global_position, 7.0, peer)
 	share()
@@ -730,7 +757,7 @@ func _drop_tool() -> void:
 		return
 	var at: Vector3 = Player.all[peer].global_position
 	_put_down(peer, at)
-	_sound.rpc(&"boards_0", at)
+	_sound.rpc(&"tool_drop", at)
 	noise(at, 11.0, peer)
 	share()
 
@@ -759,7 +786,9 @@ func _throw() -> void:
 		say_to(peer, "Throw it at her, or at a doorway.")
 		return
 	members[peer].salt -= 1
-	_sound.rpc(&"incense", player.global_position + forward * 2.0)
+	_sound.rpc(&"salt_throw", player.global_position + forward * 2.0)
+	if there:
+		_sound.rpc(&"ghost_stunned", ghost_at + Vector3.UP * 1.4)
 	share()
 
 
@@ -831,6 +860,8 @@ func use_hide(peer: int, i: int) -> void:
 		members[peer].state = "hidden"
 		members[peer].spot = i
 		torches[peer] = false
+		if seekers(["free"]).any(func(id: int) -> bool: return Player.all[id].global_position.distance_to(Player.all[peer].global_position) < 8.0):
+			CharacterVoice.say(Player.all[peer], &"quiet")
 		share()
 		if _mind:
 			_mind.someone_hid(house.hides()[i].global_position)
@@ -873,6 +904,7 @@ func catch(peer: int) -> void:
 	_drop(peer, at)
 	_score(members[ghost_player()].name if ghost_player() else "The house", "caught")
 	_sound.rpc(&"scream", at)
+	CharacterVoice.say(Player.all[peer], &"help", true)
 	if members[peer].lives > 0:          # few friends: the caught one wakes at the start again
 		members[peer].lives -= 1
 		if _mind and _seeker_count == 1:

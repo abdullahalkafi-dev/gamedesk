@@ -43,6 +43,10 @@ func _run() -> void:
 		await _as_host()
 	elif args.has("join"):
 		await _as_friend()
+	elif args.has("server"):
+		await _as_server()
+	elif args.has("guest"):
+		await _as_guest()
 	else:
 		await _alone()
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
@@ -575,6 +579,46 @@ func _as_friend() -> void:
 	_check(_me.view.camera.environment == null and _me.motion.pace == 1.0, "back to normal")
 
 
+# ---------------------------------------------------------------- two copies: a server without its own player
+func _as_server() -> void:
+	_check(_net.host(true) == OK and _net.people.is_empty(), "a server without a player")
+	_house = _main.get_node("Island/Places").find_child("School", false, false)
+	_night = _house.get_node("Night")
+	_check(await _until(func() -> bool: return _night.phase == &"countdown", 90.0), "somebody joins a night on it")
+	_check(load("res://player/player.gd").mine == null and _night.members.size() == 1, "only they play")
+	var guest: int = _night.members.keys()[0]
+	_night.left = 0.05
+	await _seconds(1.0)
+	_check(_night.phase == &"running" and _night.ghost_at != Vector3.ZERO, "the night runs and the ghost is there")
+	var from: Vector3 = _night.ghost_at
+	_night._weak.rest = 0.0
+	_night._mind._wait = 0.0
+	await _seconds(12.0)
+	_check(_night.ghost_at.distance_to(from) > 2.0, "the ghost walks")
+	_night.members[guest].lives = 0
+	if _night.state_of(guest) != "spirit":
+		_night.catch(guest)
+	_check(await _until(func() -> bool: return _night.phase == &"results", 10.0), "the night ends")
+	_check(_night.board.winner == "ghost", "the ghost wins")
+	await _until(func() -> bool: return _net.people.is_empty(), 60.0)
+
+
+func _as_guest() -> void:
+	_net.join("127.0.0.1:%d" % _net.PORT)
+	_check(await _until(func() -> bool: return load("res://player/player.gd").mine != null, 30.0), "connected")
+	_me = load("res://player/player.gd").mine
+	_house = _main.get_node("Island/Places").find_child("School", false, false)
+	_night = _house.get_node("Night")
+	await _seconds(1.0)
+	await _join_at("Pad_hunt")
+	_check(await _until(func() -> bool: return _night.phase == &"running", 30.0), "the night starts")
+	_check(await _until(func() -> bool: return _night.ghost_at != Vector3.ZERO and _night._mood.ghost != null, 5.0), "sees where the ghost is")
+	_check(_night.board.items.size() == 5 and _night._mood.active, "in the dark house with five things to find")
+	_check(await _until(func() -> bool: return _night.phase == &"results", 40.0), "the night ends")
+	await _until(func() -> bool: return _night.phase == &"open", 25.0)
+	_check(_me.view.camera.environment == null, "back to normal")
+
+
 # ---------------------------------------------------------------- helpers
 func _start_night() -> void:
 	await _join_at("Pad_hunt")
@@ -677,6 +721,7 @@ func _reach(thing: Node3D) -> bool:
 			await _seconds(0.35)
 			if _me.nearest == thing:
 				return true
+	print("   ", thing.name, " at ", thing.global_position, ": player at ", _me.global_position, ", nearest ", _me.nearest.name if _me.nearest else &"nothing")
 	return false
 
 
