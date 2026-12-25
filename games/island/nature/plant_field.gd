@@ -24,7 +24,7 @@ var _bands: Array[Vector2] = []   # from and to distance of each level
 var _sorted := 0   # how many levels the blocks sort; the one past them is the far level
 var _seen := Vector3.INF
 var _task := -1
-var _results: Array[Dictionary] = []   # what the worker found, waiting to be shown
+var _results: Array[Dictionary] = []   # what the worker found to have changed, waiting to be shown
 var _shapes: Array[Shape3D] = []
 var _body: Array[StaticBody3D] = []
 
@@ -149,7 +149,10 @@ func _make_block(members: PackedInt32Array) -> Dictionary:
 		nodes.append(_make_node(level, members.size(), bounds))
 	if Plants.TABLE[id].kind == "tree":
 		nodes.append(_make_shadow_node(members.size(), bounds))
-	return {"members": members, "bounds": bounds, "packed": _pack(members), "nodes": nodes, "whole": [false, false, false]}
+	# "shown" is what each node holds now, so that only changes reach the main thread.
+	var shown: Array[PackedFloat32Array] = []
+	shown.resize(nodes.size())
+	return {"members": members, "bounds": bounds, "packed": _pack(members), "nodes": nodes, "shown": shown, "shadow": true}
 
 
 ## Holds every copy from the start: the shader drops the ones nearer than the far level.
@@ -239,39 +242,37 @@ func _sort(block: Dictionary, eye: Vector3) -> void:
 		var level := k if k < _sorted else 0
 		var from := _bands[level].x - (_blend(level - 1) + STEP if level > 0 else 1.0)
 		var to := _bands[level].y + (_blend(level) + STEP if k < _sorted else 0.0)
-		var result := {"node": block.nodes[k], "shown": -1, "visible": false, "shadow": closest < SHADOW_REACH if level == 1 and k < _sorted else null}
-		var all := closest >= from and farthest <= to
-		if farthest < from or closest > to:
-			block.whole[k] = false
-		elif all and block.whole[k]:
-			result.visible = true
-		else:
-			block.whole[k] = all
-			var buffer := PackedFloat32Array()
-			if all:
+		if level == 1 and k < _sorted and block.shadow != (closest < SHADOW_REACH):
+			block.shadow = closest < SHADOW_REACH
+			_results.append({"node": block.nodes[k], "shadow": block.shadow})
+		var buffer := PackedFloat32Array()
+		if farthest >= from and closest <= to:
+			if closest >= from and farthest <= to:
 				buffer = packed
 			else:
 				for j in members.size():
 					var distance := eye.distance_to(_copies[members[j]].origin)
 					if distance >= from and distance <= to:
 						buffer.append_array(packed.slice(j * stride, (j + 1) * stride))
-			result.shown = buffer.size() / stride
-			result.visible = result.shown > 0
-			if result.shown > 0:
-				buffer.resize(packed.size())
-				result.buffer = buffer
+		if buffer == block.shown[k]:
+			continue
+		block.shown[k] = buffer
+		var result := {"node": block.nodes[k], "count": buffer.size() / stride}
+		if result.count > 0:
+			result.buffer = buffer.duplicate()
+			result.buffer.resize(packed.size())
 		_results.append(result)
 
 
 func _show(result: Dictionary) -> void:
 	var node: MultiMeshInstance3D = result.node
-	if result.shadow != null:
+	if result.has("shadow"):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if result.shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if result.has("buffer"):
+		return
+	if result.count > 0:
 		node.multimesh.buffer = result.buffer
-	if result.shown >= 0:
-		node.multimesh.visible_instance_count = result.shown
-	node.visible = result.visible
+		node.multimesh.visible_instance_count = result.count
+	node.visible = result.count > 0
 
 
 ## Collision is the same on every PC, wherever its camera is: the host's bots walk into far trunks too.

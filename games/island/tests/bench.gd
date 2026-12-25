@@ -3,6 +3,8 @@ extends SceneTree
 ##
 ## python tools/gpu.py --alone -- godot --path games/island --windowed --resolution 1920x1080
 ##     -s tests/bench.gd -- [preset=High] [res=1920x1080] [scale=] [hour=15.5] [only=bazaar,port] [out=C:/folder]
+##     [off=plants,grass,near,shadow]
+## "off" stops plant sorting, grass filling, the places' "Near" switching or the sun's shadow, to find what costs.
 ## "out" also saves one picture from the middle of every part and every frame time (frames.csv).
 
 ## name, seconds, from, to, look at. Points are [x, height above the ground, z].
@@ -27,7 +29,7 @@ const ROUTE: Array[Array] = [
 const WARM_SECONDS := 3.0
 const HITCH_MS := 25.0
 
-var _args := {"preset": "High", "res": "1920x1080", "scale": "", "hour": "15.5", "only": "", "out": ""}
+var _args := {"preset": "High", "res": "1920x1080", "scale": "", "hour": "15.5", "only": "", "out": "", "off": ""}
 var _marks := {"process": 0, "tick": 0}
 var _sums := {"process": 0.0, "physics": 0.0}
 var _camera: Camera3D
@@ -92,6 +94,9 @@ func _run() -> void:
 
 	_pose(ROUTE[0], 0.0)
 	await _wait(WARM_SECONDS)
+	while main.get_node("Island/Places").loading:
+		await process_frame
+	_switch_off(main, String(_args.off).split(",", false))
 	var only: PackedStringArray = String(_args.only).split(",", false)
 	var rows: Array[String] = []
 	var all: Array[float] = []
@@ -111,6 +116,20 @@ func _run() -> void:
 	if _args.out != "":
 		FileAccess.open(String(_args.out).path_join("frames.csv"), FileAccess.WRITE).store_string("\n".join(_frames))
 	quit()
+
+
+func _switch_off(main: Node, parts: PackedStringArray) -> void:
+	var stopped: Array[Node] = []
+	for field in main.get_node("Island/Planting").get_children():
+		if ("grass" if String(field.name).begins_with("grass_") else "plants") in parts:
+			stopped.append(field)
+	if "near" in parts:
+		stopped.append_array(main.get_node("Island/Places").get_children())
+	for node in stopped:
+		node.set_process(false)
+	if "shadow" in parts:
+		main.get_node("Island/Daylight").find_children("*", "DirectionalLight3D", true, false).map(func(sun: DirectionalLight3D) -> void:
+			sun.shadow_enabled = false)
 
 
 func _add_stamps() -> void:
