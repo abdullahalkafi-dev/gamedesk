@@ -218,6 +218,7 @@ class Shell:
 
     def __init__(self):
         self.points, self.faces, self.weights, self.colours = [], [], [], []
+        self.flung = {}             # vertex number to where the scream throws it
 
     def add(self, point, weights, colour=(0, 0, 0, 1)):
         self.points.append(point)
@@ -246,6 +247,11 @@ class Shell:
         use_colour(mesh, "Col")
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(obj)
+        if self.flung:
+            obj.shape_key_add(name="Basis")
+            shape = obj.shape_key_add(name="scream", from_mix=False)
+            for i, offset in self.flung.items():
+                shape.data[i].co = self.points[i] + offset
         groups = {}
         for i, weights in enumerate(self.weights):
             total = sum(weights.values())
@@ -319,6 +325,11 @@ def strands(shell, tree, rng, kind, guide, count, spread, shade):
         last = int(len(guide) * cut)
         rows = []
         tone = shade * rng.uniform(0.6, 1.4)
+        front = [q.x + offset.x - 0.008 for q in guide[:last] if q.y < -0.03 and 1.46 < q.z < 1.72]
+        aside = Vector()        # the whole strand goes to its own side of the face, so none is torn in two
+        if front:
+            mean = sum(front) / len(front)
+            aside.x = math.copysign(max(0.075 - abs(mean), 0.0), mean)
         for i in range(last):
             t = i / max(last - 1, 1)
             swell = math.sin(min(t * 1.25, 1.0) * math.pi) * 0.9 + 0.25 * t
@@ -332,6 +343,8 @@ def strands(shell, tree, rng, kind, guide, count, spread, shade):
             weights = hair_weights(p.z)
             colour = (t, tone, 0.0, 1.0)
             rows.append([shell.add(p - side, weights, colour), shell.add(p + side, weights, colour)])
+            for vertex in rows[-1]:
+                shell.flung[vertex] = aside * smooth(0.08, 0.4, t)
         shell.grid(rows, closed=False)
 
 
@@ -622,7 +635,7 @@ def build(kind):
     os.makedirs(OUT, exist_ok=True)
     total = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "ghost_%s.glb" % kind), export_format="GLB", export_animations=False,
-                              export_morph=True, export_skins=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False,
+                              export_morph=True, export_morph_normal=False, export_skins=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False,
                               export_apply=False, export_materials="EXPORT", export_image_format="NONE")
     print("ghost", kind, total, "triangles")
 

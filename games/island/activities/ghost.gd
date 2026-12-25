@@ -70,8 +70,8 @@ func _dress(skeleton: Skeleton3D) -> void:
 
 ## Opens the mouth, from shut (0) to far too wide (1), and throws the hair off it.
 func scream(amount: float) -> void:
-	_head.set_blend_shape_value(_head.find_blend_shape_by_name("scream"), amount)
-	_hair.set_instance_shader_parameter("flung", amount)
+	for mesh: MeshInstance3D in [_head, _hair]:
+		mesh.set_blend_shape_value(mesh.find_blend_shape_by_name("scream"), amount)
 
 
 ## Moves it. `speed` is how fast it goes, for the legs.
