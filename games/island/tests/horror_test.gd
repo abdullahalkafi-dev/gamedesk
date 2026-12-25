@@ -133,7 +133,7 @@ func _hiding_and_caught() -> void:
 	mind._goal = mind.at
 	await _seconds(0.5)
 	_check(_night.state_of(1) == "hidden", "the ghost does not see into a hiding place")
-	_check(_night.ghost_at.distance_to(_me.global_position) < 3.0 and _night._mood._loops.heartbeat.playing, "the ghost is close and the heart beats")
+	_check(_night.ghost_at.distance_to(_me.global_position) < 3.0 and _night._mood._loops.heart.playing, "the ghost is close and the heart beats")
 	mind._wait = 1e9
 	hide.use()
 	await _seconds(0.5)
