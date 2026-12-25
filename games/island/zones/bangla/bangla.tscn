@@ -961,14 +961,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_1" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(1, 0, -0.0077, 0, 1, 0, 0.0077, 0, 1, -5.434, 2, -121.0712)
+transform = Transform3D(1, 0, -0.0077, 0, 1, 0, 0.0077, 0, 1, -5.284, 2, -121.07)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_1"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_2_1" parent="Near/Furniture" instance=ExtResource("17")]
-transform = Transform3D(1, 0, -0.0077, 0, 1, 0, 0.0077, 0, 1, -2.5841, 2.2, -121.0491)
+transform = Transform3D(1, 0, -0.0077, 0, 1, 0, 0.0077, 0, 1, -1.6841, 2.2, -121.0421)
 
 [node name="furn_poster_2" parent="Near/Furniture/furn_poster_2_1"]
 visibility_range_end = 40.0
@@ -1575,14 +1575,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_2" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(0.9392, 0, 0.3433, 0, 1, 0, -0.3433, 0, 0.9392, -109.6259, 2, -59.21)
+transform = Transform3D(0.9392, 0, 0.3433, 0, 1, 0, -0.3433, 0, 0.9392, -109.438, 2, -59.2786)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_2"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_2_2" parent="Near/Furniture" instance=ExtResource("17")]
-transform = Transform3D(0.9392, 0, 0.3433, 0, 1, 0, -0.3433, 0, 0.9392, -107.0805, 2.2, -60.1402)
+transform = Transform3D(0.9392, 0, 0.3433, 0, 1, 0, -0.3433, 0, 0.9392, -106.2446, 2.2, -60.4457)
 
 [node name="furn_poster_2" parent="Near/Furniture/furn_poster_2_2"]
 visibility_range_end = 40.0
@@ -2181,14 +2181,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_3" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(0.9968, 0, 0.0794, 0, 1, 0, -0.0794, 0, 0.9968, -41.6169, 2, 22.4619)
+transform = Transform3D(0.9968, 0, 0.0794, 0, 1, 0, -0.0794, 0, 0.9968, -41.5172, 2, 22.454)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_3"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_2_3" parent="Near/Furniture" instance=ExtResource("17")]
-transform = Transform3D(0.9968, 0, 0.0794, 0, 1, 0, -0.0794, 0, 0.9968, -38.7061, 2.2, 22.2301)
+transform = Transform3D(0.9968, 0, 0.0794, 0, 1, 0, -0.0794, 0, 0.9968, -37.8289, 2.2, 22.1603)
 
 [node name="furn_poster_2" parent="Near/Furniture/furn_poster_2_3"]
 visibility_range_end = 40.0
@@ -2502,14 +2502,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_4" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(-0.0095, 0, 1, 0, 1, 0, -1, 0, -0.0095, -53.5667, 2, 34.971)
+transform = Transform3D(-0.0095, 0, 1, 0, 1, 0, -1, 0, -0.0095, -53.5405, 2, 37.7209)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_4"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_3_1" parent="Near/Furniture" instance=ExtResource("41")]
-transform = Transform3D(-0.0095, 0, 1, 0, 1, 0, -1, 0, -0.0095, -53.5396, 2.2, 37.8209)
+transform = Transform3D(-0.0095, 0, 1, 0, 1, 0, -1, 0, -0.0095, -53.5748, 2.2, 34.1211)
 
 [node name="furn_poster_3" parent="Near/Furniture/furn_poster_3_1"]
 visibility_range_end = 40.0
@@ -3065,14 +3065,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_5" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(-0.9961, 0, -0.088, 0, 1, 0, 0.088, 0, -0.9961, -31.2718, 2, 121.0801)
+transform = Transform3D(-0.9961, 0, -0.088, 0, 1, 0, 0.088, 0, -0.9961, -28.5823, 2, 120.8423)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_5"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_3_2" parent="Near/Furniture" instance=ExtResource("41")]
-transform = Transform3D(-0.9961, 0, -0.088, 0, 1, 0, 0.088, 0, -0.9961, -28.5723, 2.2, 120.8415)
+transform = Transform3D(-0.9961, 0, -0.088, 0, 1, 0, 0.088, 0, -0.9961, -31.9691, 2.2, 121.1417)
 
 [node name="furn_poster_3" parent="Near/Furniture/furn_poster_3_2"]
 visibility_range_end = 40.0
@@ -3711,14 +3711,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_6" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(-0.0943, 0, 0.9955, 0, 1, 0, -0.9955, 0, -0.0943, 5.7129, 2, 78.7602)
+transform = Transform3D(-0.0943, 0, 0.9955, 0, 1, 0, -0.9955, 0, -0.0943, 5.9769, 2, 81.5477)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_6"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_3_3" parent="Near/Furniture" instance=ExtResource("41")]
-transform = Transform3D(-0.0943, 0, 0.9955, 0, 1, 0, -0.9955, 0, -0.0943, 5.9882, 2.2, 81.6671)
+transform = Transform3D(-0.0943, 0, 0.9955, 0, 1, 0, -0.9955, 0, -0.0943, 5.628, 2.2, 77.8642)
 
 [node name="furn_poster_3" parent="Near/Furniture/furn_poster_3_3"]
 visibility_range_end = 40.0
@@ -4246,14 +4246,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_7" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(0.998, 0, 0.0627, 0, 1, 0, -0.0627, 0, 0.998, 104.43, 2, -33.8653)
+transform = Transform3D(0.998, 0, 0.0627, 0, 1, 0, -0.0627, 0, 0.998, 104.6296, 2, -33.8778)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_7"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_1_1" parent="Near/Furniture" instance=ExtResource("43")]
-transform = Transform3D(0.998, 0, 0.0627, 0, 1, 0, -0.0627, 0, 0.998, 107.1347, 2.2, -34.0351)
+transform = Transform3D(0.998, 0, 0.0627, 0, 1, 0, -0.0627, 0, 0.998, 108.023, 2.2, -34.0909)
 
 [node name="furn_poster_1" parent="Near/Furniture/furn_poster_1_1"]
 visibility_range_end = 40.0
@@ -5671,14 +5671,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_8" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 54.5554, 2.05, 114.7136)
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 55.777, 2.05, 115.1582)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_8"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_2_4" parent="Near/Furniture" instance=ExtResource("17")]
-transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 51.6141, 2.25, 113.6431)
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 50.6087, 2.25, 113.2771)
 
 [node name="furn_poster_2" parent="Near/Furniture/furn_poster_2_4"]
 visibility_range_end = 40.0
@@ -6050,14 +6050,14 @@ visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_calendar_9" parent="Near/Furniture" instance=ExtResource("16")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.45, 2, -15.86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.7, 2, -15.86)
 
 [node name="furn_calendar" parent="Near/Furniture/furn_calendar_9"]
 visibility_range_end = 40.0
 visibility_range_end_margin = 4.0
 
 [node name="furn_poster_3_4" parent="Near/Furniture" instance=ExtResource("41")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.04, 2.2, -15.86)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.3, 2.2, -15.86)
 
 [node name="furn_poster_3" parent="Near/Furniture/furn_poster_3_4"]
 visibility_range_end = 40.0

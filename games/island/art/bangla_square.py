@@ -7,8 +7,8 @@ from bangla_lib import Asset, TAU
 import bangla_parts as P
 import bangla_layout as L
 from bangla_houses import bench
-from bangla_village import ribbon, yard, railing
-from bangla_shops import lantern, poster_on_wall, japanese_roof
+from bangla_village import ribbon, yard
+from bangla_shops import lantern, poster_on_wall
 
 PICTURE = [(0, 0), (1, 0), (1, 1), (0, 1)]
 

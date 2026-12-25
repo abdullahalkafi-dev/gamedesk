@@ -1,5 +1,5 @@
 """Writes Godot scene files: models with their colliders, doors, lamps and markers."""
-import json, math, pathlib
+import json, math, pathlib, re
 
 ISLAND = pathlib.Path(__file__).resolve().parent.parent
 DOOR_SIZE = (1.1, 2.14, 0.07)
@@ -161,7 +161,8 @@ def write_imports():
             names = json.loads(glb.with_suffix(".json").read_text())["materials"]
             mats = {n: {"use_external/enabled": True, "use_external/path": f"res://zones/bangla/materials/{n}.tres"} for n in names}
             target = glb.with_name(glb.name + ".import")
-            if target.exists() and all(f'"res://zones/bangla/materials/{n}.tres"' in target.read_text() for n in names):
+            old = target.read_text() if target.exists() else ""
+            if set(re.findall(r'use_external/path": "res://zones/bangla/materials/(\w+)\.tres"', old)) == set(names):
                 continue
             target.write_text('[remap]\n\nimporter="scene"\ntype="PackedScene"\n\n[params]\n\n_subresources=' + json.dumps({"materials": mats}) + "\n")
             changed += 1
