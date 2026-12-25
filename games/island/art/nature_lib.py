@@ -60,7 +60,8 @@ class Surface:
 class Plant:
     """One detail level of one plant: a wood surface and a leaf surface."""
 
-    def __init__(self, merged=False):
+    def __init__(self, merged=False, leaf_name="leaf", bark_name="bark"):
+        self.names = (bark_name, "mid" if merged and leaf_name == "leaf" else leaf_name)
         self.bark = Surface()
         self.leaf = self.bark if merged else Surface()
         self.merged = merged
@@ -69,8 +70,8 @@ class Plant:
     @property
     def surfaces(self):
         if self.merged:
-            return [("mid", self.bark)]
-        return [(n, s) for n, s in (("bark", self.bark), ("leaf", self.leaf)) if s.pos]
+            return [(self.names[1], self.bark)]
+        return [(n, s) for n, s in zip(self.names, (self.bark, self.leaf)) if s.pos]
 
     @property
     def triangles(self):
@@ -132,6 +133,26 @@ class Plant:
         middle = add(0, 0, bulge * 0.5, 0.15)
         for i in range(4):
             s.tri(corners[i], corners[(i + 1) % 4], middle)
+
+    def dome(self, centre, face, radius, layer, tint=0, rand=0.0, around=9):
+        """A rounded flower head: the picture stretched over a cap."""
+        s = self.leaf
+        right = side_of(face)
+        up = face.cross(right)
+        rings = []
+        for tilt, reach in ((0.0, 0.0), (0.75, 0.62), (1.55, 0.98)):
+            ring = []
+            for i in range(1 if tilt == 0.0 else around):
+                a = i * TAU / around + rand * TAU
+                flat = right * math.cos(a) + up * math.sin(a)
+                n = face * math.cos(tilt) + flat * math.sin(tilt)
+                uv = (0.5 + 0.48 * reach * math.cos(a), 0.5 - 0.48 * reach * math.sin(a))
+                ring.append(s.vertex(centre + n * radius, n + UP * 0.3, uv, layer, tint, 0.2 * reach, rand))
+            rings.append(ring)
+        for i in range(around):
+            j = (i + 1) % around
+            s.tri(rings[0][0], rings[1][i], rings[1][j])
+            s.quad(rings[1][i], rings[2][i], rings[2][j], rings[1][j])
 
     def strip(self, path, widths, sides_axis, layer, fold=0.0, tint=0, rand=0.0, droop_edge=0.0, flutter=0.5, normal_up=0.5):
         """A long leaf or frond along `path`: the picture's bottom is at the start, its rib in the middle."""

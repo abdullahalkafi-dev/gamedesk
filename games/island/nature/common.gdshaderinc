@@ -8,8 +8,8 @@ uniform vec2 fade_out = vec2(100000.0, 200000.0);
 
 // The order is shared with art/nature_lib.py.
 const vec3 TINTS[8] = {
-	vec3(1.0), vec3(0.62, 0.055, 0.03), vec3(0.20, 0.36, 0.055), vec3(2.6, 2.7, 2.6),
-	vec3(1.25, 0.62, 0.82), vec3(1.4, 0.55, 0.2), vec3(1.5, 1.45, 0.7), vec3(0.45, 0.45, 0.45)
+	vec3(1.0), vec3(0.62, 0.055, 0.03), vec3(0.20, 0.36, 0.055), vec3(1.25, 1.35, 1.45),
+	vec3(1.25, 0.62, 0.82), vec3(0.9, 0.42, 0.2), vec3(1.5, 1.45, 0.7), vec3(0.45, 0.45, 0.45)
 };
 
 // Bends the upper and outer parts with the wind and lets leaf edges tremble. Returns the new local position.

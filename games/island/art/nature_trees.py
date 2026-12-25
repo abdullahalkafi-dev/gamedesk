@@ -207,9 +207,9 @@ def banyan(seed):
                          4.0 if i % 4 == 0 else rng.uniform(5.6, 7.2), 9, 0.25, 0.35, -0.15)
         limb = t.limb(1, path, 0.3, 0.04)
         for branch in t.branches(2, limb, 6, (1.3, 2.6), (0.6, 1.2), 0.4, -0.05, 0.55, 0.2, 0.98, 4, 0.3, 0.2):
-            t.dress(branch, 5, 0.3, 0.85, layers, 0.3)
+            t.dress(branch, 6, 0.3, 1.05, layers, 0.35)
             for twig in t.branches(3, branch, 2, (0.5, 0.9), (0.6, 1.2), 0.2, -0.1, 0.5, 0.3, 0.9, 2, 0.3):
-                t.dress(twig, 2, 0.5, 0.8, layers, 0.15)
+                t.dress(twig, 3, 0.4, 0.95, layers, 0.2)
         t.dress(limb, 8, 0.45, 0.9, layers, 0.3)
         for _ in range(4):
             p = along(path, rng.uniform(0.3, 0.8))[0]
@@ -324,12 +324,12 @@ TREES = {
                      {"sides": (9, 6, 4, 3), "flare": 0.3, "mid_every": 3, "mid_grow": 1.65, "mid_sides": (6, 4, 3, 3)}),
     "sakura_weep": (lambda: weeping(411), {"lumps": 0.15, "twist": 0.7, "flare": 0.7, "sides": (14, 7, 4, 3), "mid_depth": 1,
                                           "mid_every": 6, "mid_grow": 2.0}),
-    "mango_a": (lambda: broad(511, 8.0, 0.36, 2.2, 6, 3.4, (("mango", 0.8), ("broad", 0.2)), 0.8, 5, 2), {"mid_every": 4}),
-    "mango_b": (lambda: broad(523, 6.4, 0.27, 1.7, 5, 2.8, (("mango", 0.8), ("broad", 0.2)), 0.75, 5, 2), {"mid_every": 4}),
-    "maple_green": (lambda: broad(601, 5.2, 0.19, 1.2, 5, 2.7, (("maple", 1),), 0.62, 5, 2, "bark_sakura", TINTS["maple_green"],
-                                  (0.6, 1.3), 0.55, 1.4, 0.35), {"lumps": 0.1, "sides": (10, 7, 4, 3)}),
-    "maple_red": (lambda: broad(617, 4.6, 0.17, 1.0, 5, 2.5, (("maple", 1),), 0.58, 5, 2, "bark_sakura", TINTS["maple_red"],
-                                (0.6, 1.3), 0.55, 1.4, 0.35), {"lumps": 0.1, "sides": (10, 7, 4, 3)}),
+    "mango_a": (lambda: broad(511, 8.0, 0.36, 2.2, 6, 3.4, (("mango", 0.8), ("broad", 0.2)), 0.85, 6, 3), {"mid_every": 5, "mid_grow": 2.0}),
+    "mango_b": (lambda: broad(523, 6.4, 0.27, 1.7, 5, 2.8, (("mango", 0.8), ("broad", 0.2)), 0.8, 6, 3), {"mid_every": 5, "mid_grow": 2.0}),
+    "maple_green": (lambda: broad(601, 5.2, 0.19, 1.2, 5, 2.7, (("maple", 1),), 0.66, 6, 3, "bark_sakura", TINTS["maple_green"],
+                                  (0.6, 1.3), 0.55, 1.4, 0.35), {"lumps": 0.1, "sides": (10, 7, 4, 3), "mid_every": 6, "mid_grow": 2.1}),
+    "maple_red": (lambda: broad(617, 4.6, 0.17, 1.0, 5, 2.5, (("maple", 1),), 0.62, 6, 3, "bark_sakura", TINTS["maple_red"],
+                                (0.6, 1.3), 0.55, 1.4, 0.35), {"lumps": 0.1, "sides": (10, 7, 4, 3), "mid_every": 6, "mid_grow": 2.1}),
     "banyan": (lambda: banyan(701), {"sides": (12, 8, 4, 3), "flare": 1.0, "lumps": 0.2, "mid_every": 7, "mid_grow": 2.3,
                                      "mid_depth": 1, "shade": 0.035, "sway": 0.5, "mid_sides": (7, 4, 3, 3)}),
     "pine_cloud": (lambda: pine_cloud(801), {"lumps": 0.12, "twist": 0.6, "sides": (14, 8, 4, 3), "shade": 0.05, "sway": 0.6,

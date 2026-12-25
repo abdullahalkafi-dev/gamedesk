@@ -277,15 +277,15 @@ def frond(g):
     rng = random.Random(21)
     rachis = [Vector((0, -1 + 2 * i / 10, 0.02)) for i in range(11)]
     g.stem(rachis, 0.035, 0.008, (0.55, 0.58, 0.22))
-    for i in range(62):
-        t = i / 62
+    for i in range(36):
+        t = i / 36
         for side in (-1, 1):
             y = -0.86 + 1.80 * t + rng.uniform(-0.012, 0.012)
             reach = 1.05 * math.sin(math.pi * (0.14 + 0.80 * t)) ** 0.5
             d = Vector((side * 1.0, 0.42 + 0.9 * t * t, rng.uniform(-0.12, 0.12)))
             c = mix((0.17, 0.33, 0.07), (0.50, 0.62, 0.17), rng.random() * 0.7 + 0.3 * t)
             ln = min(reach, 0.95 / abs(d.normalized().x))
-            leaf(g, Vector((0, y, 0)), d, ln, 0.034, c, Vector((side * rng.uniform(0, 0.5), 0, 1)), 0.35, 0.05, 0.45, 1.35)
+            leaf(g, Vector((0, y, 0)), d, ln, 0.021, c, Vector((side * rng.uniform(0, 0.5), 0, 1)), 0.35, 0.05, 0.45, 1.35)
 
 
 def fern(g):

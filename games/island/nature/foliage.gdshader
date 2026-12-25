@@ -35,7 +35,8 @@ void fragment() {
 	vec2 dx = dFdx(UV * TEXELS);
 	vec2 dy = dFdy(UV * TEXELS);
 	float mip = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
-	ALPHA = tex.a * (1.0 + mip * 0.28);
+	// The palm frond's gaps are its shape, so it gets less.
+	ALPHA = tex.a * (1.0 + mip * (abs(UV2.x - 8.0) < 0.5 ? 0.1 : 0.28));
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 
 	vec3 color = tex.rgb * TINTS[int(round(UV2.y))];
@@ -46,6 +47,9 @@ void fragment() {
 	}
 	bool blossom = UV2.x < 2.5;
 	color *= mix(1.0, shade, blossom ? 0.4 : 0.55) * (1.0 - 0.22 * wetness);
+	if (!blossom && !wood) {
+		color *= 0.82;
+	}
 	if (blossom) {
 		color *= vec3(0.97, 0.89, 0.91);
 		// Petals pass light around, so their shaded side stays warm and not sky blue.
