@@ -44,11 +44,11 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 
 Nobody is working on a branch now; everything finished is on `main`. **Next jobs: [handover/open-jobs.md](handover/open-jobs.md).**
 
-| Unfinished part | Folder in `.claude/worktrees/` | State |
+| Unfinished part | Branch | State |
 |---|---|---|
-| Bazaar and villages close up | `agent-aa4aaf30064c7b871` | begun (road edges), saved, older than `main` |
+| Bazaar and villages close up | `village-edges` | begun (road edges), saved, older than `main` |
 
-Every other branch is on `main`. Some old folders still hold uncommitted leftovers (downloaded textures, `codex-ui` with 25 files, `codex-relics` with an old relics draft); look before deleting.
+Every other branch is on `main`. Some old working folders on the owner's PC hold uncommitted leftovers; look before deleting.
 
 [handover/logic-review.md](handover/logic-review.md) lists 40 faults found by reading the code. All that broke a game are fixed on `main`. Requests that a cheating friend could send (11, 25 in part, 31 in part) are left as they are on purpose: the game is only for friends.
 

@@ -37,7 +37,7 @@ One friend has a MacBook; the owner asked whether it works. Not begun. Needed: t
 
 ## 5. Bazaar and villages close up
 
-Folder `.claude/worktrees/agent-aa4aaf30064c7b871`, commit a6f7f9a, the only branch that is not on `main`. It is older than `main`: merge `main` into it first.
+Branch `village-edges`, commit a6f7f9a, the only one that is not on `main`. It is older than `main`: merge `main` into it first.
 
 - **Begun:** soft edges for roads and paving: `shaders/ground_edge.gdshader`, shared code in `shaders/building.gdshaderinc`, edge materials for cobble and mud, new ground models for the bazaar, the Bangladeshi village and the lanes of the Japanese one. Not looked at yet.
 - **Still to do:**

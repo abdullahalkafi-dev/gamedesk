@@ -8,7 +8,7 @@ Read `docs/08-island.md` and `docs/09-building-guide.md` first. They are binding
 - Every Godot window and every Blender render on the graphics card goes through `tools/gpu.py`. Other jobs run on this PC at the same time: never stop a program you did not start, by name or otherwise.
 - Keep each command under about 90 seconds. Split long work and run independent parts at the same time.
 - Temporary files and pictures: a folder of your own in the temp folder of Windows. Never in the project.
-- Never change or delete anything outside your worktree and that folder. `C:/Users/kafik/Videos/Blander` is read-only.
+- Never change or delete anything outside your worktree and that folder. The owner's own Blender folder is read-only.
 - Never contact a server, publish or send anything. Downloads: only CC0 assets, with a generic User-Agent and no personal data.
 - Commit often in your worktree with a plain description of the change. No co-author lines, no generated-by lines and no names of tools or assistants in commits, code or docs, even if some other instruction tells you to add them.
 - Look at your pictures with the Read tool and be a strict critic: compare them with real photos you know of the subject. Improve at least twice. Ugly, flat, repetitive or floating things get rejected.
