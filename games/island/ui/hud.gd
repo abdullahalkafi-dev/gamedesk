@@ -32,7 +32,7 @@ var _voice: Label
 var _fps: Label
 var _hints: PanelContainer
 var _tips: FirstHints
-var _prompt: Label
+var _prompt: HudPrompt
 var _stance: Label
 var _stance_icon: TextureRect
 var _last_stance := &""
@@ -96,6 +96,12 @@ static func say(text: String) -> void:
 		current._toast(text)
 
 
+## For a key that is held, such as calling a car: `amount` from 0 to 1 fills a ring, 0 ends it.
+static func hold(action: String, words: String, amount: float) -> void:
+	if is_instance_valid(current):
+		current._prompt.hold(action, words, amount)
+
+
 static func open(id: String) -> void:
 	if is_instance_valid(current):
 		current._open(id)
@@ -116,10 +122,9 @@ func _build_game() -> void:
 	_stance = IslandUI.label(stance_row, "Standing", 23)
 	_health = _bar(box, "heart", Player.FULL_HEALTH)
 	_breath = _bar(box, "breath", PlayerMotion.BREATH)
-	var prompt_panel := _panel(Vector2(300, 54), Vector2(0.5, 0.62), Vector2.ZERO)
-	_prompt = IslandUI.label(prompt_panel, "", 25)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt = HudPrompt.new()
+	_game.add_child(_prompt)
+	IslandUI.fill(_prompt)
 	var mic := _panel(Vector2(280, 54), Vector2(0, 0), Vector2(32, 70))
 	var mic_line := IslandUI.row(mic)
 	IslandUI.icon(mic_line, "mic", IslandUI.TEAL)
@@ -221,9 +226,7 @@ func _process(delta: float) -> void:
 	_health.get_parent().visible = not bare and not player.ghost and (player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null)
 	_breath.value = player.motion.breath
 	_breath.get_parent().visible = player.stance == &"swim" and not player.ghost
-	_prompt.get_parent().visible = is_instance_valid(player.nearest)
-	if player.nearest:
-		_prompt.text = "%s   %s" % [Settings.key_name("use"), player.nearest.prompt]
+	_prompt.update(player, delta)
 	if player.stance != _last_stance:
 		_last_stance = player.stance
 		_stance.text = "Ghost" if player.ghost else "Standing" if player.stance == &"ground" else String(player.stance).capitalize()
