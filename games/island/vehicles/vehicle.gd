@@ -24,6 +24,7 @@ var handbrake := false
 var lights_on := false
 var speed := 0.0
 var submerged := false
+var held := false                      # no throttle: a race has not started
 
 var _owners: Array[int] = []
 var _revision := 0
@@ -121,6 +122,17 @@ func ask_board(index: int) -> void:
 
 func ask_exit() -> void:
 	_exit.rpc_id(1)
+
+
+## Host only: seats a player as driver from anywhere, for a race grid.
+func put_driver(peer: int) -> void:
+	_owners[0] = peer
+	_share_seats()
+
+
+## Host only: sets the vehicle down somewhere else.
+func put_back(at: Transform3D) -> void:
+	_reset.rpc_id(driver_id(), at)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -308,6 +320,9 @@ func _physics_process(delta: float) -> void:
 	steer_input = Input.get_axis("right", "left") if driving else 0.0
 	handbrake = driving and Input.is_action_pressed("handbrake")
 	_horn_down = driving and Input.is_action_pressed("horn")
+	if held:
+		throttle = 0.0
+		handbrake = true
 	if driving and Input.is_action_just_pressed("torch"):
 		set_lights(not lights_on)
 	if driving:

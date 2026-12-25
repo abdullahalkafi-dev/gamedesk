@@ -49,7 +49,7 @@ func _alone() -> void:
 	_check(_me.global_position.distance_to(stood) < 1.0, "stands where it stood before")
 
 	var entries: Array = load("res://zones/bazaar/notice_panel.gd").entries()
-	_check(entries.size() == 5, "the notice board lists five activities")
+	_check(entries.size() == 10, "the notice board lists ten activities")
 	var by_name := {}
 	for entry: Dictionary in entries:
 		by_name[entry.name] = entry
