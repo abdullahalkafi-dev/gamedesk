@@ -1,0 +1,225 @@
+class_name Player
+extends CharacterBody3D
+## One person on the island. The owner's PC moves it; the others show it a moment later, smoothly.
+## The host decides about health. The body never turns: `yaw` is where the player looks, `facing` where the model points.
+
+signal health_changed(value: int)
+signal died(by: int)
+signal stance_changed(stance: StringName)
+
+const SEND_RATE := 30.0
+const FULL_HEALTH := 100
+const REACH := 2.3
+
+static var mine: Player
+static var all := {}                   # peer id -> Player
+
+var peer := 1
+var yaw := 0.0
+var pitch := 0.0
+var facing := 0.0
+var stance := &"ground": set = set_stance   # ground, crouch, prone, air, swim, sit, drive, dead
+var health := FULL_HEALTH
+var seat: Node3D                       # the seat or vehicle place the player sits on
+var aiming := false
+var talking := 0.0                     # voice level 0-1
+var nearest: Interactable              # what F would use now
+
+var _send_wait := 0.0
+var _look_wait := 0.0
+var _track := RemoteTrack.new()
+
+@onready var shape: CollisionShape3D = $Shape
+@onready var motion: PlayerMotion = $Motion
+@onready var view: PlayerView = $View
+@onready var human: Node3D = $Human
+@onready var tag: Label3D = $Human/Tag
+
+
+func _enter_tree() -> void:
+	peer = name.to_int()
+	set_multiplayer_authority(peer)
+	all[peer] = self
+	if is_mine():
+		mine = self
+
+
+func _exit_tree() -> void:
+	all.erase(peer)
+	if mine == self:
+		mine = null
+
+
+func _ready() -> void:
+	collision_layer = Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.VEHICLE
+	add_to_group("shared_state")
+	shape.shape = shape.shape.duplicate()
+	human.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	motion.set_physics_process(is_mine())
+	view.set_active(is_mine())
+	tag.visible = not is_mine()
+	if not is_mine():
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	apply_info()
+
+
+func is_mine() -> bool:
+	return peer == multiplayer.get_unique_id()
+
+
+## Name and look, after they changed.
+func apply_info() -> void:
+	var info: Dictionary = Net.people.get(peer, Net.me)
+	tag.text = info.name
+	human.set_look(info.look if info.look else Human.random_look(peer))
+
+
+func set_stance(value: StringName) -> void:
+	if stance != value:
+		stance = value
+		stance_changed.emit(value)
+
+
+func eye_height() -> float:
+	return {&"crouch": 1.15, &"prone": 0.38, &"swim": 0.25, &"sit": 1.15, &"dead": 0.4}.get(stance, 1.65)
+
+
+func teleport(at: Vector3, look_yaw := yaw) -> void:
+	global_position = at
+	velocity = Vector3.ZERO
+	yaw = look_yaw
+	facing = look_yaw
+	reset_physics_interpolation()
+	view.snap()
+
+
+# ---------------------------------------------------------------- every frame
+func _process(delta: float) -> void:
+	if is_mine():
+		_send(delta)
+		_look_around(delta)
+	else:
+		_track.sample(self)
+	var turn_speed := 14.0
+	if stance in [&"ground", &"air", &"crouch", &"prone", &"swim"]:
+		var flat := Vector2(velocity.x, velocity.z)
+		var target := yaw
+		if not aiming and not view.first_person and flat.length() > 0.4:   # in third person the body turns to where it walks
+			target = atan2(-flat.x, -flat.y)
+			turn_speed = 9.0
+		elif not aiming and not view.first_person:
+			target = facing
+		facing = lerp_angle(facing, target, 1.0 - exp(-turn_speed * delta))
+	_show_human()
+
+
+func _show_human() -> void:
+	if seat:
+		human.global_transform = seat.global_transform
+	else:
+		var at := get_global_transform_interpolated().origin if is_mine() else global_position
+		human.global_transform = Transform3D(Basis(Vector3.UP, facing + PI), at)     # the model looks along +Z
+	var local := velocity.rotated(Vector3.UP, -facing)
+	human.set_motion(stance, Vector2(local.x, -local.z))
+	human.set_aim(pitch if aiming or view.first_person else 0.0)
+	human.set_talking(talking)
+
+
+func _look_around(delta: float) -> void:
+	_look_wait -= delta
+	if _look_wait > 0.0:
+		return
+	_look_wait = 0.1
+	nearest = null
+	if stance == &"dead" or seat:
+		return
+	var ask := PhysicsShapeQueryParameters3D.new()
+	ask.shape = SphereShape3D.new()
+	ask.shape.radius = REACH
+	ask.transform.origin = global_position + Vector3.UP
+	ask.collision_mask = Layers.INTERACT
+	ask.collide_with_areas = true
+	ask.collide_with_bodies = false
+	var forward := -view.camera.global_basis.z
+	var best := 0.35
+	for hit in get_world_3d().direct_space_state.intersect_shape(ask, 12):
+		var thing := hit.collider as Interactable
+		if thing and thing.enabled:
+			var score := forward.dot((thing.global_position - view.camera.global_position).normalized())
+			if score > best:
+				best = score
+				nearest = thing
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_mine() and event.is_action_pressed("use") and Controls.active() and nearest:
+		nearest.use()
+
+
+# ---------------------------------------------------------------- network
+func _send(delta: float) -> void:
+	_send_wait -= delta
+	if _send_wait > 0.0:
+		return
+	_send_wait = 1.0 / SEND_RATE
+	if multiplayer.get_peers().is_empty():
+		return
+	_receive.rpc(global_position, Vector3(yaw, pitch, facing), velocity, stance, aiming, talking)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _receive(at: Vector3, turn: Vector3, speed: Vector3, stance_: StringName, aiming_: bool, talking_: float) -> void:
+	_track.add(at, turn, speed)
+	stance = stance_
+	aiming = aiming_
+	talking = talking_
+
+
+# ---------------------------------------------------------------- health, decided by the host
+## Called by weapons, on the PC of whoever fired.
+func take_hit(damage: int, part: StringName, _direction := Vector3.ZERO) -> void:
+	_ask_hit.rpc_id(1, damage, part)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ask_hit(damage: int, _part: StringName) -> void:
+	var by := multiplayer.get_remote_sender_id()
+	if health > 0 and Activity.may_hurt(by, peer):
+		_set_health.rpc(maxi(health - clampi(damage, 0, 200), 0), by)
+
+
+func take_fall(speed: float) -> void:
+	_ask_fall.rpc_id(1, int((speed - 12.0) * 9.0))
+
+
+@rpc("authority", "call_local", "reliable")
+func _ask_fall(damage: int) -> void:
+	if multiplayer.is_server() and health > 0:
+		_set_health.rpc(maxi(health - maxi(damage, 0), 1), 0)          # a fall hurts but never kills
+
+
+## Host only.
+func set_health(value: int, by := 0) -> void:
+	_set_health.rpc(value, by)
+
+
+func send_state_to(to: int) -> void:
+	if health != FULL_HEALTH:
+		_set_health.rpc_id(to, health, 0)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _set_health(value: int, by: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	var was := health
+	health = value
+	health_changed.emit(value)
+	if value <= 0 and was > 0:
+		died.emit(by)
+	if is_mine():
+		if value <= 0:
+			stance = &"dead"
+		elif stance == &"dead":
+			stance = &"ground"
