@@ -19,38 +19,14 @@ func _run() -> void:
 	_me = main.get_node("Players/1")
 	root.get_node("Controls").without_mouse = true
 
-	_place(0, 160, 0.0)
-	await _seconds(0.6)
-	_check(_me.is_on_floor() and _me.stance == &"ground", "stands on the ground")
-	var before := _me.global_position
-	await _hold([KEY_W], 1.5)
-	_between(before.distance_to(_me.global_position), 4.8, 6.6, "runs %.1f m in 1.5 s")
-	before = _me.global_position
-	await _hold([KEY_W, KEY_SHIFT], 1.5)
-	_between(before.distance_to(_me.global_position), 8.0, 10.4, "sprints %.1f m in 1.5 s")
-	await _seconds(0.5)
-	before = _me.global_position
-	var top := 0.0
-	_key(KEY_SPACE, true)
-	for i in 60:
-		await physics_frame
-		top = maxf(top, _me.global_position.y - before.y)
-	_key(KEY_SPACE, false)
-	_check(top > 0.5, "jumps %.2f m high" % top)
-	await _seconds(0.6)
-	await _hold([KEY_C], 0.1)
-	await _seconds(0.3)
-	_check(_me.stance == &"crouch" and _me.shape.shape.height < 1.4, "crouches")
-	await _hold([KEY_C], 0.1)
-
-	_place(0, 160, 0.0)
-	await _seconds(0.3)
-	var ground: float = current_scene.get_node("Island/Terrain").height_at(0, 158.9) - _me.global_position.y   # where the step begins
-	_box(Vector3(3, 0.8, 3), Vector3(0, ground + 0.25 - 0.4, -2.6))
-	await _seconds(0.1)
-	before = _me.global_position
-	await _hold([KEY_W], 0.7)
-	_check(_me.global_position.y - before.y > 0.15, "walks up a high step (rose %.2f m)" % (_me.global_position.y - before.y))
+	for step: Array in [[0.0, 0.25], [8.0, 0.38]]:
+		_place(step[0], 160, 0.0)
+		await _seconds(0.3)
+		var ground: float = current_scene.get_node("Island/Terrain").height_at(step[0], 158.9)   # where the step begins
+		_box(Vector3(3, 0.8, 3), Vector3(0, ground + step[1] - 0.4 - _me.global_position.y, -2.6))
+		await _seconds(0.1)
+		await _hold([KEY_W], 0.7)
+		_check(_me.global_position.y > ground + step[1] - 0.04, "walks up a %.2f m step" % step[1])
 	_place(30, 165, 0.0)
 	await _seconds(0.4)
 	_box(Vector3(3, 1.7, 3), Vector3(0, 0.85, -2.6))

@@ -11,6 +11,7 @@ const SWIM := 1.8
 const SWIM_FAST := 2.8
 const JUMP := 4.7
 const STEP_HEIGHT := 0.42              # house plinths and stairs
+const STEP_ONTO := 0.16                # metres past the edge, or the round body slips back down
 const SLIDE_START := 8.2
 const SWIM_DEPTH := 1.35               # deeper than this and the player floats
 const FLOAT := -1.42                   # feet below the surface while floating
@@ -174,9 +175,9 @@ func _step_up(rest: Vector3, speed: Vector3) -> void:
 		return
 	var lift: Vector3 = Vector3.UP * (hit.position.y - player.global_position.y + 0.01)
 	var start := player.global_transform
-	if player.test_move(start, lift) or player.test_move(start.translated(lift), ahead * 0.08):
+	if player.test_move(start, lift) or player.test_move(start.translated(lift), ahead * STEP_ONTO):
 		return
-	player.global_position += lift + ahead * 0.08
+	player.global_position += lift + ahead * STEP_ONTO
 	player.velocity = Vector3(speed.x, 0, speed.z)
 
 
