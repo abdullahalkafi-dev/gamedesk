@@ -44,6 +44,7 @@ Started again on 25 December at 08:15, nine parts at the same time. Each has its
 | Port, villages, sitting, notice board | `agent-a7e0633d17fddcb6b` | `main` | "Known faults" below |
 | Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
 | Character voices, sounds for each situation, music | `agent-a4b7f5d9a2c0458ec` | `main` | `assets_src/sounds/list.json` |
+| Helicopter with parachutes and helipads | `agent-aa4aaf30064c7b871` | `main` | [10-working-on-a-part.md](10-working-on-a-part.md) |
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
