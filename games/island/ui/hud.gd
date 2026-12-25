@@ -29,16 +29,11 @@ var _toasts: VBoxContainer
 var _friends: PanelContainer
 var _friend_text: Label
 var _voice: Label
-var _fps: Label
-var _hints: PanelContainer
+var _keys: HudKeys
 var _tips: FirstHints
-var _prompt: Label
-var _stance: Label
-var _stance_icon: TextureRect
-var _last_stance := &""
+var _prompt: HudPrompt
+var _state: HudState
 var _status_wait := 0.0
-var _health: ProgressBar
-var _breath: ProgressBar
 
 
 func _ready() -> void:
@@ -96,55 +91,45 @@ static func say(text: String) -> void:
 		current._toast(text)
 
 
+## For a key that is held, such as calling a car: `amount` from 0 to 1 fills a ring, 0 ends it.
+static func hold(action: String, words: String, amount: float) -> void:
+	if is_instance_valid(current):
+		current._prompt.hold(action, words, amount)
+
+
 static func open(id: String) -> void:
 	if is_instance_valid(current):
 		current._open(id)
 
 
 func _build_game() -> void:
-	var compass_panel := _panel(Vector2(760, 88), Vector2(0.5, 0), Vector2(0, 28))
-	compass_panel.clip_contents = true
+	var compass_panel := _panel(Vector2(780, 94), Vector2(0.5, 0), Vector2(0, 16))
 	var compass := COMPASS.new()
-	compass.custom_minimum_size = Vector2(680, 76)
+	compass.custom_minimum_size = Vector2(700, 82)
 	compass.social = social
+	compass.clip_contents = true
 	compass_panel.add_child(compass)
 	_compass = compass_panel
-	var status := _panel(Vector2(330, 70), Vector2(0, 1), Vector2(32, -32))
-	var box := IslandUI.padded(status, 18)
-	var stance_row := IslandUI.row(box)
-	_stance_icon = IslandUI.icon(stance_row, "person", IslandUI.PINK)
-	_stance = IslandUI.label(stance_row, "Standing", 23)
-	_health = _bar(box, "heart", Player.FULL_HEALTH)
-	_breath = _bar(box, "breath", PlayerMotion.BREATH)
-	var prompt_panel := _panel(Vector2(300, 54), Vector2(0.5, 0.62), Vector2.ZERO)
-	_prompt = IslandUI.label(prompt_panel, "", 25)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var mic := _panel(Vector2(280, 54), Vector2(0, 0), Vector2(32, 70))
+	_prompt = HudPrompt.new()
+	_game.add_child(_prompt)
+	IslandUI.fill(_prompt)
+	var mic := _panel(Vector2(280, 54), Vector2(0, 0), Vector2(24, 100))
 	var mic_line := IslandUI.row(mic)
 	IslandUI.icon(mic_line, "mic", IslandUI.TEAL)
-	_voice = IslandUI.label(mic_line, "", 21)
+	_voice = IslandUI.label(mic_line, "", 24)
 	_voice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fps = IslandUI.label(_game, "", 21, IslandUI.TEAL)
-	_fps.position = Vector2(32, 30)
-	_hints = _panel(Vector2(0, 48), Vector2(1, 1), Vector2(-32, -32))
-	var help := IslandUI.row(IslandUI.padded(_hints, 8))
-	_update_hints(help)
-	Settings.changed.connect(func(key: String) -> void:
-		if key == "keys":
-			_update_hints(help))
+	var perf := HudPerf.new()
+	perf.social = social
+	_game.add_child(perf)
+	_state = HudState.new()
+	_game.add_child(_state)
+	_keys = HudKeys.new()
+	_game.add_child(_keys)
 	_tips = FirstHints.new()
-	_tips.anchor_left = 0.5
-	_tips.anchor_right = 0.5
-	_tips.anchor_top = 1.0
-	_tips.anchor_bottom = 1.0
-	_tips.offset_top = -168.0
-	_tips.offset_bottom = -108.0
-	_tips.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_tips.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_game.add_child(_tips)
-	var messages := _panel(Vector2(560, 70), Vector2(0, 1), Vector2(32, -250))
+	compass.hints = _tips
+	var messages := _panel(Vector2(560, 70), Vector2(0, 1), Vector2(24, -240))
 	messages.self_modulate.a = 0.0
 	var message_box := IslandUI.padded(messages, 8)
 	_toasts = VBoxContainer.new()
@@ -155,13 +140,14 @@ func _build_game() -> void:
 	_friends = _panel(Vector2(420, 380), Vector2(1, 0.5), Vector2(-32, 0))
 	var friends_box := IslandUI.padded(_friends, 24)
 	IslandUI.title(friends_box, "Friends", "Who is on the island", 30)
-	_friend_text = IslandUI.label(friends_box, "", 22)
+	_friend_text = IslandUI.label(friends_box, "", 26)
 	_friends.hide()
 
 
 func _panel(dimensions: Vector2, anchor: Vector2, offset: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.theme_type_variation = &"HudPlate"
 	_game.add_child(panel)
 	panel.anchor_left = anchor.x
 	panel.anchor_right = anchor.x
@@ -176,66 +162,20 @@ func _panel(dimensions: Vector2, anchor: Vector2, offset: Vector2) -> PanelConta
 	return panel
 
 
-func _bar(box: VBoxContainer, icon: String, maximum: float) -> ProgressBar:
-	var line := IslandUI.row(box)
-	IslandUI.icon(line, icon, IslandUI.TEAL if icon == "breath" else IslandUI.PINK)
-	var bar := ProgressBar.new()
-	bar.max_value = maximum
-	bar.show_percentage = false
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.custom_minimum_size.y = 12
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if icon == "heart":
-		var fill := IslandUI.THEME.get_stylebox("fill", "ProgressBar").duplicate() as StyleBoxFlat
-		fill.bg_color = IslandUI.PINK
-		bar.add_theme_stylebox_override("fill", fill)
-	line.add_child(bar)
-	line.hide()
-	return bar
-
-
-## A key cap with what it does, close together.
-func _update_hints(line: HBoxContainer) -> void:
-	for old: Node in line.get_children():
-		line.remove_child(old)
-		old.queue_free()
-	for hint: Array in [["map", "Map"], ["journal", "Journal"], ["scores", "Friends"], ["emote", "Gestures"], ["help", "Keys"], ["menu", "Menu"]]:
-		var cap := IslandUI.label(line, Settings.key_name(hint[0]).replace("Escape", "Esc"), IslandUI.SMALL, IslandUI.INK)
-		var box := StyleBoxFlat.new()
-		box.bg_color = IslandUI.CREAM
-		box.set_corner_radius_all(6)
-		box.content_margin_left = 8
-		box.content_margin_right = 8
-		cap.add_theme_stylebox_override("normal", box)
-		IslandUI.label(line, hint[1] + "  ", IslandUI.SMALL)
-
-
 func _process(delta: float) -> void:
 	var player := Player.mine
 	if not player or not _game.visible:
 		_status_wait = 0.0
 		return
 	_compass.visible = not bare
-	_hints.visible = not bare and not player.arms.drawn       # the ammunition stands there
-	_health.value = player.health
-	_health.get_parent().visible = not bare and not player.ghost and (player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null)
-	_breath.value = player.motion.breath
-	_breath.get_parent().visible = player.stance == &"swim" and not player.ghost
-	_prompt.get_parent().visible = is_instance_valid(player.nearest)
-	if player.nearest:
-		_prompt.text = "%s   %s" % [Settings.key_name("use"), player.nearest.prompt]
-	if player.stance != _last_stance:
-		_last_stance = player.stance
-		_stance.text = "Ghost" if player.ghost else "Standing" if player.stance == &"ground" else String(player.stance).capitalize()
-		var icon: String = {&"swim": "wave", &"crouch": "crouch", &"prone": "prone"}.get(player.stance, "person")
-		_stance_icon.texture = load("res://ui/icons/%s.svg" % icon)
-	_fps.visible = Settings.values.show_fps
+	_state.update(player, bare, delta)
+	_keys.update(player, bare, delta)
+	_tips.update(player, bare, delta)
+	_prompt.update(player, delta)
 	_status_wait -= delta
 	if _status_wait > 0.0:
 		return
 	_status_wait = STATUS_EVERY
-	if _fps.visible:
-		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	var speakers: PackedStringArray = []
 	for peer: int in Player.all:
 		if Player.all[peer].talking > 0.05:
@@ -263,8 +203,9 @@ func _toast(text: String) -> void:
 		oldest.queue_free()
 	IslandUI.sound("message")
 	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"HudPlate"
 	_toasts.add_child(panel)
-	var label := IslandUI.label(IslandUI.padded(panel, 10), text.left(TOAST_LENGTH), 21)
+	var label := IslandUI.label(panel, text.left(TOAST_LENGTH), 24)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.max_lines_visible = 3
 	label.custom_minimum_size.x = 490
@@ -341,6 +282,8 @@ func _pop() -> void:
 	if _stack.is_empty():
 		return
 	var screen: Control = _stack.pop_back()
+	if screen.get_meta("screen") == "help":
+		_keys.ask()
 	screen.hide()
 	screen.queue_free()
 	if not _stack.is_empty():

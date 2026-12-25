@@ -17,6 +17,8 @@ const FULL_DAMAGE_RADIUS := 1.5
 const FLASH_RANGE := 20.0
 const RADIUS := 0.035
 
+static var _models := {}
+
 var kind: StringName = &"frag"
 var live := true
 var _time := 0.0
@@ -53,12 +55,20 @@ static func throw(parent: Node, grenade_kind: StringName, from: Vector3, velocit
 	return grenade
 
 
+static func prepare() -> void:
+	if not _models.is_empty():
+		return
+	for grenade_kind in KINDS:
+		_models[grenade_kind] = load(model_path(grenade_kind))
+
+
 static func model_path(grenade_kind: StringName) -> String:
 	return "res://gear/grenade_%s.glb" % grenade_kind
 
 
 static func model_of(grenade_kind: StringName) -> Node3D:
-	return load(model_path(grenade_kind)).instantiate()
+	prepare()
+	return (_models[grenade_kind] as PackedScene).instantiate()
 
 
 func _ready() -> void:

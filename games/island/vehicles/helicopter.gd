@@ -48,6 +48,7 @@ var _strike_wait := 0.0
 var _float_time := 0.0
 var _wreck_time := 0.0
 var _hud: HelicopterHud
+var _visual_idle := 0.0
 
 
 func _init() -> void:
@@ -218,7 +219,7 @@ func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		_last_velocity = current_velocity()
 		airborne = height_above_ground() > 0.35
-	if multiplayer.is_server():
+	if multiplayer.is_server() and (riders() > 0 or condition <= 0.0):
 		_host_rules(delta)
 
 
@@ -435,7 +436,10 @@ func _apply_parts(parts: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	effects.update(delta)
+	var idle := _parked() and rotor == 0.0 and stick.is_zero_approx() and condition >= 100.0 and not lights_on
+	_visual_idle = _visual_idle + delta if idle else 0.0
+	if _visual_idle < 1.0:
+		effects.update(delta)
 	var riding := aboard()
 	if riding and not _hud:
 		_hud = HelicopterHud.new()

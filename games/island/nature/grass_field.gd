@@ -9,6 +9,8 @@ extends Node3D
 const RINGS: Array[Dictionary] = [{"block": 10.0, "spread": 1.0, "level": 0}, {"block": 24.0, "spread": 3.0, "level": 1}]
 ## Blocks being filled at the same time.
 const BLOCKS_AT_ONCE := 3
+const UPLOADS_PER_FRAME := 2
+const PLAN_STEP := 1.0
 const NEAR_REACH := 22.0
 const BLEND := 4.0
 
@@ -23,6 +25,8 @@ var _stale: Array[Dictionary] = [{}, {}]   # blocks of the last graphics level, 
 var _round := 0   # grows with every graphics level; jobs of an older round are thrown away
 var _tasks := {}   # task id -> job
 var _filled := false
+var _planned := Vector2.INF
+var _missing := false
 
 
 func _ready() -> void:
@@ -45,12 +49,14 @@ func refresh() -> void:
 	_spare = [[], []]
 	_stale = [{}, {}]
 	_filled = false
+	_planned = Vector2.INF
 
 
 ## The blocks are filled again a few at a time, and each old one stays until its new one is ready, so the game
 ## neither stands still nor loses its grass for a moment.
 func _change_level() -> void:
 	_round += 1
+	_planned = Vector2.INF
 	for ring in RINGS.size():
 		for cell: Vector2i in _used[ring]:
 			if _used[ring][cell]:
@@ -82,16 +88,32 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or id.is_empty():
 		return
-	for task: int in _tasks.keys():
-		if WorkerThreadPool.is_task_completed(task):
-			WorkerThreadPool.wait_for_task_completion(task)
-			_show(_tasks[task])
-			_tasks.erase(task)
 	var eye := Vector2(camera.global_position.x, camera.global_position.z)
-	for ring in RINGS.size():
-		_update_ring(ring, eye)
-	# The first fill is finished in one go, behind the loading screen or the menu.
-	if not _filled:
+	var moved := eye.distance_to(_planned)
+	var full := not _filled or (_planned.is_finite() and moved > _ring_range(1).y)
+	if full:
+		_drop_tasks()
+		for ring in RINGS.size():
+			for cell: Vector2i in _used[ring].keys():
+				if _used[ring][cell] == null:
+					_used[ring].erase(cell)
+		_filled = false
+	else:
+		var uploads := 0
+		for task: int in _tasks.keys():
+			if WorkerThreadPool.is_task_completed(task):
+				WorkerThreadPool.wait_for_task_completion(task)
+				_show(_tasks[task])
+				_tasks.erase(task)
+				uploads += 1
+				if uploads >= UPLOADS_PER_FRAME:
+					break
+	if full or moved >= PLAN_STEP or (_missing and _tasks.size() < BLOCKS_AT_ONCE):
+		_planned = eye
+		_missing = false
+		for ring in RINGS.size():
+			_update_ring(ring, eye)
+	if full:
 		_filled = true
 		for task: int in _tasks:
 			WorkerThreadPool.wait_for_task_completion(task)
@@ -133,6 +155,7 @@ func _update_ring(ring: int, eye: Vector2) -> void:
 	missing.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return wanted[a] < wanted[b])
 	for cell: Vector2i in missing:
 		if _filled and _tasks.size() >= BLOCKS_AT_ONCE:
+			_missing = true
 			return
 		# A null entry means the block is being filled.
 		_used[ring][cell] = null

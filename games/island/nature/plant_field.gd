@@ -9,6 +9,7 @@ const FAR_BLOCK := 384.0
 const FAR_END := 1500.0
 ## Metres the camera moves before the copies are sorted into levels again.
 const STEP := 3.0
+const UPLOAD_USEC := 1000
 ## Half the width of the dissolve between near and middle, and between later levels.
 const NEAR_BLEND := 3.0
 const LATE_BLEND := 8.0
@@ -28,7 +29,7 @@ var _seen := Vector3.INF
 var _new_reach := false   # the graphics level changed; the distances follow when the worker is free
 var _again := false   # the distances changed: sort again, but on the worker
 var _task := -1
-var _results: Array[Dictionary] = []   # what the worker found to have changed, waiting to be shown
+var _results: Array[Array] = []   # what the worker found to have changed, waiting to be shown
 var _shapes: Array[Shape3D] = []
 var _body: Array[StaticBody3D] = []
 
@@ -54,31 +55,39 @@ func _process(_delta: float) -> void:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
 		_finish()
-	_show_results()
-	if _new_reach:
-		_change_reach()
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or _blocks.is_empty():
+		_show_results()
 		return
 	var eye := to_local(camera.global_position)
 	var moved := eye.distance_to(_seen)
+	var jump := moved > BLOCK and not _again
+	_show_results(jump)
+	if not _results.is_empty():
+		return
+	if _new_reach:
+		_change_reach()
+		moved = INF
 	if moved < STEP:
 		return
+	var previous := _seen
 	_seen = eye
-	# The first sort and a jump to another place must be right in the same frame.
-	if moved > BLOCK and not _again:
-		_sort_all(eye)
-		_show_results()
+	if jump and not _again:
+		_sort_all(eye, Vector3.INF)
+		_show_results(true)
 	else:
 		_again = false
-		_task = WorkerThreadPool.add_task(_sort_all.bind(eye))
+		_task = WorkerThreadPool.add_task(_sort_all.bind(eye, previous))
 
 
-## All levels change in the same frame, so no copy is ever shown twice or not at all.
-func _show_results() -> void:
-	for result in _results:
-		_show(result)
-	_results.clear()
+## All levels of one block change together, so copies never disappear between uploads.
+func _show_results(full := false) -> void:
+	var until := Time.get_ticks_usec() + UPLOAD_USEC
+	while not _results.is_empty():
+		for result: Dictionary in _results.pop_back():
+			_show(result)
+		if not full and Time.get_ticks_usec() >= until:
+			break
 
 
 func _finish() -> void:
@@ -263,17 +272,28 @@ func _set_reach(node: MultiMeshInstance3D, level: int, bounds: AABB) -> void:
 
 ## Puts each copy of each block into the levels its distance calls for. Runs on a worker thread, so it
 ## touches no node: it only notes what _show has to change.
-func _sort_all(eye: Vector3) -> void:
+func _sort_all(eye: Vector3, previous: Vector3) -> void:
+	var moved := eye.distance_to(previous)
 	for block in _blocks:
-		_sort(block, eye)
+		_sort(block, eye, moved)
 
 
-func _sort(block: Dictionary, eye: Vector3) -> void:
+func _sort(block: Dictionary, eye: Vector3, moved: float) -> void:
 	var bounds: AABB = block.bounds
 	var closest := eye.distance_to(eye.clamp(bounds.position, bounds.end))
-	var farthest := 0.0
-	for corner in 8:
-		farthest = maxf(farthest, eye.distance_to(bounds.get_endpoint(corner)))
+	var farthest := ((eye - bounds.get_center()).abs() + bounds.size * 0.5).length()
+	# Distances can change by at most the eye's movement.
+	var low := closest - moved
+	var high := farthest + moved
+	var crosses := low <= SHADOW_REACH and high >= SHADOW_REACH
+	for k: int in block.nodes.size():
+		var level := k if k < _sorted else 0
+		var from := _bands[level].x - (_blend(level - 1) + STEP if level > 0 else 1.0)
+		var to := _bands[level].y + (_blend(level) + STEP if k < _sorted else 0.0)
+		crosses = crosses or (low <= from and high >= from) or (low <= to and high >= to)
+	if not crosses:
+		return
+	var results: Array[Dictionary] = []
 	var members: PackedInt32Array = block.members
 	var packed: PackedFloat32Array = block.packed
 	var stride := packed.size() / members.size()
@@ -284,7 +304,7 @@ func _sort(block: Dictionary, eye: Vector3) -> void:
 		var to := _bands[level].y + (_blend(level) + STEP if k < _sorted else 0.0)
 		if level == 1 and k < _sorted and block.shadow != (closest < SHADOW_REACH):
 			block.shadow = closest < SHADOW_REACH
-			_results.append({"node": block.nodes[k], "shadow": block.shadow})
+			results.append({"node": block.nodes[k], "shadow": block.shadow})
 		var buffer := PackedFloat32Array()
 		if farthest >= from and closest <= to:
 			if closest >= from and farthest <= to:
@@ -301,7 +321,9 @@ func _sort(block: Dictionary, eye: Vector3) -> void:
 		if result.count > 0:
 			result.buffer = buffer.duplicate()
 			result.buffer.resize(packed.size())
-		_results.append(result)
+		results.append(result)
+	if not results.is_empty():
+		_results.append(results)
 
 
 func _show(result: Dictionary) -> void:

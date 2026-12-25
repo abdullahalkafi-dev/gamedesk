@@ -165,11 +165,9 @@ func _build_ui() -> void:
 	_ui.add_child(root)
 	IslandUI.fill(root)
 	_headline = IslandUI.headline(root, 34, 130)
-	_hint = IslandUI.headline(root, 23, 0)
+	_hint = IslandUI.headline(root, 28, 0)
 	_hint.anchor_top = 0.83
 	_hint.anchor_bottom = 0.83
-	_hint.add_theme_constant_override("outline_size", 6)
-	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 	for i in 2:
 		var bar := ProgressBar.new()
 		bar.max_value = 1.0
@@ -188,9 +186,9 @@ func _build_ui() -> void:
 		bar.offset_right = 220.0
 		bar.offset_top = -36.0 * i
 		bar.offset_bottom = -36.0 * i + 24.0
-		var caption := IslandUI.label(bar, "", 18)
-		caption.position = Vector2(-150, -1)
-		caption.custom_minimum_size.x = 138
+		var caption := IslandUI.label(bar, "", 22)
+		caption.position = Vector2(-182, -4)
+		caption.custom_minimum_size.x = 170
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		caption.add_theme_constant_override("outline_size", 6)
 		caption.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))

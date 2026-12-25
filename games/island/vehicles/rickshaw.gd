@@ -90,6 +90,8 @@ func _simulate(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _parked() and speed == 0.0 and _steer == steer_input * MAX_LOCK:
+		return
 	_steer = move_toward(_steer, steer_input * MAX_LOCK, delta * 2.4)
 	_front.rotation.y = _steer
 	_wheel_angle = fposmod(_wheel_angle + speed * delta / WHEEL_RADIUS, TAU)
