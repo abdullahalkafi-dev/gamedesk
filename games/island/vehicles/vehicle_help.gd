@@ -30,14 +30,16 @@ func _ready() -> void:
 	_meter.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_meter.offset_left = -130
 	_meter.offset_right = 130
-	_meter.offset_top = -104
+	_meter.offset_top = -118
 	_meter.offset_bottom = -88
 	for part: Array in [["background", Color(0.05, 0.07, 0.1, 0.7)], ["fill", IslandUI.GOLD]]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = part[1]
 		box.set_corner_radius_all(6)
 		_meter.add_theme_stylebox_override(part[0], box)
-	var words := IslandUI.label(_meter, "", 15, IslandUI.CREAM)
+	var words := IslandUI.label(_meter, "", 20, IslandUI.CREAM)
+	words.add_theme_constant_override("outline_size", 6)
+	words.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	words.name = "Words"
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

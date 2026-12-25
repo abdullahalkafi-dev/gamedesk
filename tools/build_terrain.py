@@ -15,6 +15,8 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 
+import clear_roads
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "games/island/world"
 LAYOUT = json.loads((ROOT / "layout.json").read_text())
 SIZE, CELL = LAYOUT["size"], LAYOUT["cell"]
@@ -192,6 +194,8 @@ for road in LAYOUT["roads"]:
                   "points": [[round(float(v), 3) for v in (p[0], h, p[1])] for p, h in zip(line, y)],
                   "bridge": [int(a), int(b)] if on_bridge.any() else None})
 
+height = clear_roads.clear(height, roads, SIZE, CELL)  # later paths may have raised the ground over a road
+
 # ---------- masks and files
 slope = np.hypot(*np.gradient(height, CELL))
 forest = np.clip(0.5 + layers(150, 4, 100) * 0.9 + north * 0.35, 0, 1)
@@ -205,9 +209,7 @@ out.mkdir(exist_ok=True)
 height.astype("<f4").tofile(out / "height.r32")
 save = lambda name, *bands: Image.fromarray((np.clip(np.dstack(bands), 0, 1) * 255 + 0.5).astype("uint8")).save(out / name)
 save("mask.png", paint, paddy, forest, free)
-gz, gx = np.gradient(height, CELL)
-length = np.sqrt(gx ** 2 + gz ** 2 + 1)
-save("shape.png", 0.5 - gx / length / 2, 0.5 - gz / length / 2, stone)
+save("shape.png", *clear_roads.normals(height, CELL), stone)
 flow = gaussian_filter(flow, (4, 4, 0))
 save("flow.png", flow[..., 0] / 2 + 0.5, flow[..., 1] / 2 + 0.5, gaussian_filter(current, 3))
 (out / "roads.json").write_text(json.dumps({"roads": roads, "stream": stream}, separators=(",", ":")))
