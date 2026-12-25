@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zones/camp/camp.gd" id="camp"]
+
+[node name="Camp" type="Node3D"]
+script = ExtResource("camp")
+title = "Mountain camp"
+near_distance = 150.0
+
+[node name="Near" type="Node3D" parent="."]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
