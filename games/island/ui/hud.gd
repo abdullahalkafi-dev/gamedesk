@@ -5,9 +5,10 @@ extends CanvasLayer
 const START := preload("res://ui/start_menu.tscn")
 const PAUSE := preload("res://ui/pause_menu.tscn")
 const PANELS := {"character": preload("res://ui/character_menu.tscn"), "settings": preload("res://ui/settings_menu.tscn"), "map": preload("res://ui/map.tscn"),
-	"journal": preload("res://ui/journal.tscn"), "notices": preload("res://zones/bazaar/notice_panel.tscn")}
+	"journal": preload("res://ui/journal.tscn"), "help": preload("res://ui/help.tscn"), "notices": preload("res://zones/bazaar/notice_panel.tscn")}
 const COMPASS := preload("res://ui/compass.gd")
 const EMOTES := preload("res://ui/emotes.gd")
+const STATUS_EVERY := 0.1
 const TOAST_TIME := 6.0
 const MAX_TOASTS := 4
 const TOAST_LENGTH := 160
@@ -27,10 +28,12 @@ var _friend_text: Label
 var _voice: Label
 var _fps: Label
 var _hints: PanelContainer
+var _tips: FirstHints
 var _prompt: Label
 var _stance: Label
 var _stance_icon: TextureRect
 var _last_stance := &""
+var _status_wait := 0.0
 var _health: ProgressBar
 var _breath: ProgressBar
 
@@ -38,6 +41,8 @@ var _breath: ProgressBar
 func _ready() -> void:
 	current = self
 	layer = 10
+	# Build the terrain picture while the island loads, before the map is requested.
+	IslandMapCanvas.prepare()
 	social = IslandSocial.new()
 	social.name = "Social"
 	add_child(social)
@@ -78,6 +83,11 @@ func open_relic(id: String) -> void:
 		_stack.back().call("show_relic", id)
 
 
+## Whether a full screen is open, so that activity texts make room for it.
+static func covered() -> bool:
+	return is_instance_valid(current) and not current._stack.is_empty()
+
+
 static func say(text: String) -> void:
 	if is_instance_valid(current):
 		current._toast(text)
@@ -92,7 +102,7 @@ func _build_game() -> void:
 	var compass_panel := _panel(Vector2(760, 88), Vector2(0.5, 0), Vector2(0, 28))
 	compass_panel.clip_contents = true
 	var compass := COMPASS.new()
-	compass.custom_minimum_size = Vector2(720, 76)
+	compass.custom_minimum_size = Vector2(680, 76)
 	compass.social = social
 	compass_panel.add_child(compass)
 	var status := _panel(Vector2(330, 70), Vector2(0, 1), Vector2(32, -32))
@@ -106,7 +116,7 @@ func _build_game() -> void:
 	_prompt = IslandUI.label(prompt_panel, "", 25)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var mic := _panel(Vector2(280, 54), Vector2(1, 0), Vector2(-32, 32))
+	var mic := _panel(Vector2(280, 54), Vector2(0, 0), Vector2(32, 70))
 	var mic_line := IslandUI.row(mic)
 	IslandUI.icon(mic_line, "mic", IslandUI.TEAL)
 	_voice = IslandUI.label(mic_line, "", 21)
@@ -120,6 +130,16 @@ func _build_game() -> void:
 	Settings.changed.connect(func(key: String) -> void:
 		if key == "keys":
 			_update_hints(help))
+	_tips = FirstHints.new()
+	_tips.anchor_left = 0.5
+	_tips.anchor_right = 0.5
+	_tips.anchor_top = 1.0
+	_tips.anchor_bottom = 1.0
+	_tips.offset_top = -168.0
+	_tips.offset_bottom = -108.0
+	_tips.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_tips.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_game.add_child(_tips)
 	var messages := _panel(Vector2(560, 70), Vector2(0, 1), Vector2(32, -250))
 	messages.self_modulate.a = 0.0
 	var message_box := IslandUI.padded(messages, 8)
@@ -175,7 +195,7 @@ func _update_hints(line: HBoxContainer) -> void:
 	for old: Node in line.get_children():
 		line.remove_child(old)
 		old.queue_free()
-	for hint: Array in [["map", "Map"], ["journal", "Journal"], ["scores", "Friends"], ["emote", "Gestures"], ["menu", "Menu"]]:
+	for hint: Array in [["map", "Map"], ["journal", "Journal"], ["scores", "Friends"], ["emote", "Gestures"], ["help", "Keys"], ["menu", "Menu"]]:
 		var cap := IslandUI.label(line, Settings.key_name(hint[0]).replace("Escape", "Esc"), IslandUI.SMALL, IslandUI.INK)
 		var box := StyleBoxFlat.new()
 		box.bg_color = IslandUI.CREAM
@@ -186,13 +206,14 @@ func _update_hints(line: HBoxContainer) -> void:
 		IslandUI.label(line, hint[1] + "  ", IslandUI.SMALL)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var player := Player.mine
 	if not player or not _game.visible:
+		_status_wait = 0.0
 		return
 	_hints.visible = not player.arms.drawn       # the ammunition stands there
 	_health.value = player.health
-	_health.get_parent().visible = player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null
+	_health.get_parent().visible = not player.ghost and (player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null)
 	_breath.value = player.motion.breath
 	_breath.get_parent().visible = player.stance == &"swim" and not player.ghost
 	_prompt.get_parent().visible = is_instance_valid(player.nearest)
@@ -204,7 +225,12 @@ func _process(_delta: float) -> void:
 		var icon: String = {&"swim": "wave", &"crouch": "crouch", &"prone": "prone"}.get(player.stance, "person")
 		_stance_icon.texture = load("res://ui/icons/%s.svg" % icon)
 	_fps.visible = Settings.values.show_fps
-	_fps.text = "%d FPS" % Engine.get_frames_per_second()
+	_status_wait -= delta
+	if _status_wait > 0.0:
+		return
+	_status_wait = STATUS_EVERY
+	if _fps.visible:
+		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	var speakers: PackedStringArray = []
 	for peer: int in Player.all:
 		if Player.all[peer].talking > 0.05:
@@ -291,6 +317,8 @@ func _open(id: String) -> void:
 		_start.hide()
 		_game.hide()
 	IslandUI.sound("open")
+	if id in ["map", "help", "notices"]:
+		FirstHints.done("board" if id == "notices" else id)
 	var scene: PackedScene = PAUSE if id == "pause" else PANELS[id]
 	var screen: Control = scene.instantiate()
 	screen.set_meta("screen", id)
@@ -344,11 +372,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			_open("pause")
 		get_viewport().set_input_as_handled()
 		return
-	for screen: String in ["map", "journal"]:
+	for screen: String in ["map", "journal", "help"]:
 		if event.is_action_pressed(screen) and not _stack.is_empty() and _stack.back().get_meta("screen") == screen:
 			_pop()
 			get_viewport().set_input_as_handled()
 			return
+	# The key page opens from the game and from the pause menu.
+	if event.is_action_pressed("help") and Net.online() and not _chat.visible and (Controls.active() if _stack.is_empty() else _stack.back().get_meta("screen") == "pause"):
+		_open("help")
+		get_viewport().set_input_as_handled()
+		return
 	if not Net.online() or not Controls.active() or not _stack.is_empty() or _chat.visible:
 		return
 	if event.is_action_pressed("map"):
@@ -356,6 +389,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("journal"):
 		_open("journal")
 	elif event.is_action_pressed("scores") and Activity.of(Net.my_id()) == null:
+		_update_friends()
 		_friends.show()
 	elif event.is_action_pressed("chat"):
 		_chat.show()

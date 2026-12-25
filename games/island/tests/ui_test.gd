@@ -1,5 +1,6 @@
 extends SceneTree
 ## Opens every screen with input events, checks layout and saves windowed views (-- out=<folder>).
+## "-- size=1280x720" does one window size only, so the three can run side by side, about a minute each.
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 
@@ -8,6 +9,7 @@ var _hud: CanvasLayer
 var _windowed := false
 var _output := ""
 var _resolution: Vector2i
+var sizes := SIZES
 
 
 func _initialize() -> void:
@@ -26,10 +28,13 @@ func _run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("out="):
 			_output = argument.trim_prefix("out=")
+		elif argument.begins_with("size="):
+			var parts := argument.trim_prefix("size=").split("x")
+			sizes = [Vector2i(parts[0].to_int(), parts[1].to_int())]
 	DirAccess.make_dir_recursive_absolute(_output)
 	if _windowed:
 		root.mode = Window.MODE_WINDOWED
-	for dimensions: Vector2i in SIZES:
+	for dimensions: Vector2i in sizes:
 		_resolution = dimensions
 		root.size = dimensions
 		await _settle()
@@ -70,12 +75,34 @@ func _exercise() -> void:
 		await _key(KEY_W)
 	await _key(KEY_ESCAPE)
 	_check(_top() == null, "Esc closed settings")
+	# a new player's mistakes: no address, a wrong one, and giving up
+	var address: LineEdit = start.get("_address")
+	address.text = ""
+	await _click_text(start, "Join")
+	_check(start.get("_notice").text.begins_with("Type your friend"), "an empty address says what to do")
+	address.text = "127.0.0.1:25149"
+	await _click_text(start, "Join")
+	_check(start.get("_cancel").visible, "joining can be cancelled")
+	await _screen(start, "joining")
+	await _click_text(start, "Cancel connection")
+	_check(start.get("_actions").visible and not root.get_node("Net").online(), "back at the start after cancelling")
 	await _click_text(start, "Play alone")
 	_check(root.get_node("Net").online(), "play alone from start")
 	_check(root.get_node("Net").me.name == "মেঘ さくら", "name preserved in both scripts")
 	root.get_node("Controls").without_mouse = true
 	var game: Control = _hud.get("_game")
+	root.get_node("Settings").values.hints = []
+	await _settle()
+	var tips: Control = _hud.get("_tips")
+	_check(tips.visible and tips.get("_text").text.begins_with("W A S D walk"), "the first tip tells how to walk")
 	await _screen(game, "hud")
+	await _key(KEY_F1)
+	await _screen(_top(), "help")
+	await _key(KEY_F1)
+	_check(_top() == null and "help" in root.get_node("Settings").values.hints, "F1 opens and closes the keys, and its tip is done")
+	load("res://ui/hud.gd").open("notices")
+	await _screen(_top(), "notices")
+	await _key(KEY_ESCAPE)
 	await _key(KEY_M)
 	await _screen(_top(), "map")
 	var map := _top()
@@ -87,6 +114,7 @@ func _exercise() -> void:
 		_check(canvas.get("zoom") > 1.0, "scroll zoomed map")
 	await _key(KEY_M)
 	_check(_top() == null, "M closed map")
+	_check("map" in root.get_node("Settings").values.hints, "the map tip is done")
 	await _key_down(KEY_TAB)
 	_check(_hud.get("_friends").visible, "Tab showed friends")
 	await _screen(game, "friends")

@@ -16,6 +16,8 @@ static var all: Array[Activity] = []
 @export var most_members := 8
 @export var allows_flying := false      # whether members may use a helicopter while it runs
 
+var can_quit := false                  # whether a member may give up from the pause menu
+
 var members := {}                      # peer id -> shared details, such as {"team": 0, "score": 0}
 var phase := &"open"                   # open, countdown, running, results
 
@@ -114,8 +116,28 @@ func _join() -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _leave() -> void:
-	if members.erase(multiplayer.get_remote_sender_id()):
-		share()
+	var peer := multiplayer.get_remote_sender_id()
+	if members.has(peer):
+		quit_member(peer)
+
+
+## Host only: takes one member out. Activities that hand out things take them back here.
+func quit_member(peer: int) -> void:
+	members.erase(peer)
+	share()
+
+
+## Host only: a short message for one friend.
+func tell(peer: int, text: String) -> void:
+	if peer == multiplayer.get_unique_id():
+		Hud.say(text)
+	elif peer in multiplayer.get_peers():
+		_told.rpc_id(peer, text)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _told(text: String) -> void:
+	Hud.say(text)
 
 
 ## Host only: sends members and phase to everybody after a change.

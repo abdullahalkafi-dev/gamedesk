@@ -4,15 +4,18 @@ extends Control
 
 signal marker_placed(at: Vector2)
 
+const REFRESH := 0.1
 const SIDE := 512
 const FOG_SIDE := 128
 const FOG_EDGE := 40.0
-const FOG := Color(0.33, 0.35, 0.37, 0.94)
+const FOG := Color(0.33, 0.35, 0.37, 0.82)
 const LAND := Color("bfc3a0")
 const FOREST := Color("829e83")
 const FIELD := Color("d9ca91")
 const WATER := Color("7caca9")
 const INK := Color("414c48")
+## Where things with friends start; these show on the map from the first day.
+const ACTIVITY_PLACES := {"bazaar": "Notice board", "port": "Port arena", "camp": "Camp raid", "school": "Horror night", "mansion": "Horror night", "lighthouse": "Relics"}
 const PLACE_NAMES := {
 	"bazaar": "Bazaar", "japan": "Japanese village", "shrine": "Shrine", "bangla": "Bangladeshi village",
 	"paddy": "Rice fields", "port": "River port", "mansion": "Mansion", "school": "Old school",
@@ -21,19 +24,20 @@ const PLACE_NAMES := {
 
 static var _picture: ImageTexture
 static var _roads: Array = []
+static var _cached_circles: Array = []
+static var _cached_fog: ImageTexture
 
 var social: IslandSocial
 var zoom := 1.0
 var pan := Vector2.ZERO
 var _dragging := false
 var _fog: ImageTexture
+var _wait := 0.0
 
 
 func _ready() -> void:
 	clip_contents = true
-	if not _picture:
-		_make_picture()
-		_roads = JSON.parse_string(FileAccess.get_file_as_string(Terrain.FOLDER + "roads.json")).roads
+	prepare()
 	if Exploration.current:
 		Exploration.current.changed.connect(_make_fog)
 		_make_fog()
@@ -42,6 +46,9 @@ func _ready() -> void:
 ## Covers what no lookout has shown yet.
 func _make_fog() -> void:
 	var circles := Exploration.current.known_circles()
+	if _cached_fog and circles == _cached_circles:
+		_fog = _cached_fog
+		return
 	var image := Image.create_empty(FOG_SIDE, FOG_SIDE, false, Image.FORMAT_RGBA8)
 	for y: int in FOG_SIDE:
 		for x: int in FOG_SIDE:
@@ -50,14 +57,20 @@ func _make_fog() -> void:
 			for circle: Array in circles:
 				hidden = minf(hidden, smoothstep(circle[1] - FOG_EDGE, circle[1] + FOG_EDGE, at.distance_to(circle[0])))
 			image.set_pixel(x, y, Color(FOG, hidden * FOG.a))
-	_fog = ImageTexture.create_from_image(image)
+	_cached_circles = circles
+	_cached_fog = ImageTexture.create_from_image(image)
+	_fog = _cached_fog
+	queue_redraw()
 
 
 func _known(at: Vector2) -> bool:
 	return Exploration.current == null or Exploration.current.known_circles().any(func(c: Array) -> bool: return at.distance_to(c[0]) < c[1])
 
 
-func _make_picture() -> void:
+static func prepare() -> void:
+	if _picture:
+		return
+	_roads = JSON.parse_string(FileAccess.get_file_as_string(Terrain.FOLDER + "roads.json")).roads
 	var heights := FileAccess.get_file_as_bytes(Terrain.FOLDER + "height.r32").to_float32_array()
 	var mask := (load(Terrain.FOLDER + "mask.png") as Texture2D).get_image()
 	var shape := (load(Terrain.FOLDER + "shape.png") as Texture2D).get_image()
@@ -81,8 +94,13 @@ func _make_picture() -> void:
 	_picture = ImageTexture.create_from_image(image)
 
 
-func _process(_delta: float) -> void:
-	if is_visible_in_tree():
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		_wait = 0.0
+		return
+	_wait -= delta
+	if _wait <= 0.0:
+		_wait = REFRESH
 		queue_redraw()
 
 
@@ -109,6 +127,7 @@ func _gui_input(event: InputEvent) -> void:
 			var at := _world(event.position)
 			if _map_rect().has_point(event.position):
 				marker_placed.emit(at)
+				queue_redraw()
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			var before := _world(event.position)
 			zoom = clampf(zoom * (1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.2), 1.0, 4.0)
@@ -124,6 +143,7 @@ func _gui_input(event: InputEvent) -> void:
 func _limit_pan() -> void:
 	var range_ := size * (zoom - 1.0) * 0.5
 	pan = pan.clamp(-range_, range_)
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -143,11 +163,17 @@ func _draw() -> void:
 	_draw_finds()
 	for id: String in Places.layout.zones:
 		var place := Places.position_of(id)
-		if not _known(Vector2(place.x, place.z)):
+		if not _known(Vector2(place.x, place.z)) and not ACTIVITY_PLACES.has(id):
 			continue
 		var at := _point(Vector2(place.x, place.z))
 		draw_circle(at, 4.0, INK)
-		_caption(at + Vector2(0, -9), PLACE_NAMES.get(id, id.capitalize()), INK, 16)
+		var title: String = PLACE_NAMES.get(id, id.capitalize())
+		if ACTIVITY_PLACES.has(id):
+			draw_arc(at, 9.0, 0, TAU, 24, IslandUI.GOLD, 3.0, true)
+			_tag(at + Vector2(0, -16), title, IslandUI.CREAM)
+			_tag(at + Vector2(0, 46 if id == "bazaar" else 30), ACTIVITY_PLACES[id], IslandUI.GOLD)
+		else:
+			_caption(at + Vector2(0, -11), title, INK, 17)
 	_draw_hunt()
 	_draw_helicopters()
 	for peer: int in Player.all:
@@ -209,6 +235,14 @@ func _draw_hunt() -> void:
 	if Player.mine and Player.mine.ghost:
 		for light in hunt.lights():
 			draw_circle(_point(light), 7.0, Color("fff3b0"))
+
+
+## A dark plate with light words, readable also over the fog.
+func _tag(at: Vector2, text: String, tint: Color) -> void:
+	var font := get_theme_default_font()
+	var span := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+	draw_rect(Rect2(at - Vector2(span / 2 + 7, 18), Vector2(span + 14, 25)), Color(INK, 0.88))
+	draw_string(font, at - Vector2(span / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, tint)
 
 
 func _caption(at: Vector2, text: String, color: Color, points: int) -> void:

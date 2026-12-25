@@ -22,6 +22,7 @@ func _ready() -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var frame := Control.new()
 	frame.custom_minimum_size = MAP_SIZE
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.clip_contents = true
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(frame)
@@ -50,6 +51,7 @@ func _ready() -> void:
 	IslandUI.icon(pin, "pin", IslandUI.PINK)
 	IslandUI.label(pin, "Shared pin", 22, IslandUI.MUTED)
 	IslandUI.label(legend, "◆  Relics found", 22, Color("f2c14e"))
+	IslandUI.label(legend, "○  Things to do with friends", 22, IslandUI.GOLD)
 	IslandUI.label(legend, "Climb high places to clear the map.", 19, IslandUI.MUTED)
 	IslandUI.label(legend, "2 km × 2 km", 20, IslandUI.MUTED)
 	IslandUI.appear(self)

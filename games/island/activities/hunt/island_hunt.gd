@@ -1,6 +1,7 @@
 class_name IslandHunt
 extends Activity
 ## Everybody against everybody on the whole island. It starts when 70 % of the friends vote for it.
+## All begin with a pistol; better guns lie on the roads.
 ## The dead become fast ghosts who look for hiders; at a light on the map they can come back to life.
 ## The host runs the vote, the clock, the safe circle and the points.
 
@@ -14,10 +15,10 @@ const WAIT := 45.0                     # seconds as a ghost before that
 const NO_RETURN := 180.0               # nobody comes back when only this much time is left
 const DOWN := 3.0                      # seconds between death and ghost
 const SAFE := 4.0
-const FIRST_RADIUS := 1700.0
-const LAST_RADIUS := 140.0
+const FIRST_RADIUS := 1100.0
+const LAST_RADIUS := 60.0
 const SHRINK_FROM := 150.0             # seconds after the start
-const SHRINK_TO := 700.0
+const SHRINK_TO := 720.0
 const OUTSIDE_DAMAGE := 6              # every 2 seconds
 const DRUM_EVERY := 60.0
 const DRUM_SIZE := 90.0                # radius of the rough place on the map
@@ -27,6 +28,7 @@ const SPOT_WAIT := 8.0
 const SPOT_SHOWN := 10.0
 const SPOT_HELP := 15.0                # seconds a good ghost waits less
 const REACH := 5.0                     # metres around a light
+const FIRST_GUN := &"deagle"
 const POINTS := {"kill": 100, "spot": 20, "minute": 10}
 const CENTRES: Array[String] = ["bazaar", "japan", "bangla", "pagoda"]
 ## Open places, on or beside a road, where ghosts come back: x and z.
@@ -40,6 +42,7 @@ var left := 0.0
 var centre := Vector2.ZERO
 var clues: Array[Dictionary] = []      # {"at": Vector2, "size": metres, "left": seconds}
 var vote := {}                         # {"by", "yes": [], "no": [], "of", "need", "left"}
+var caches := GunCaches.new()
 
 var _timers := {}                      # host: number -> {"down", "safe", "spot"}
 var _drum := DRUM_EVERY
@@ -48,6 +51,9 @@ var _spot_wait := 0.0                  # own ghost
 var _wall: MeshInstance3D
 var _lights: Array[Node3D] = []
 var _sound: AudioStreamPlayer
+var _out := {}                         # host: peer -> true once somebody has given up
+var _armed := false                    # whether this PC's guns are the hunt's
+var _warned := {}                      # host: which news have been told
 
 
 func _enter_tree() -> void:
@@ -57,6 +63,10 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	title = "Island Hunt"
+	can_quit = true
+	caches.name = "Guns"
+	add_child(caches)
+	caches.taken.connect(_on_gun)
 	members_changed.connect(_dress)
 	phase_changed.connect(_on_phase)
 	multiplayer.peer_disconnected.connect(_on_left)
@@ -114,6 +124,9 @@ func open_vote(by: int) -> void:
 	if phase != &"open" or not vote.is_empty() or not Player.all.has(by):
 		return
 	var free := voters()
+	if not by in free:
+		tell(by, "Leave what you are in first, then ask for a hunt.")
+		return
 	if free.size() < least:
 		_say.rpc("An Island Hunt needs %d free friends." % least)
 		return
@@ -129,12 +142,22 @@ func count(peer: int, yes: bool) -> void:
 	vote.yes.erase(peer)
 	vote.no.erase(peer)
 	vote["yes" if yes else "no"].append(peer)
-	if vote.yes.size() >= vote.need:
-		vote = {}
-		_begin()
-	elif vote.no.size() > vote.of - vote.need:
+	_tally()
+
+
+## Host only: who may vote can change while a vote is open, so it is counted again each time.
+func _tally() -> void:
+	var free := voters()
+	vote.yes = vote.yes.filter(func(id: int) -> bool: return id in free)
+	vote.no = vote.no.filter(func(id: int) -> bool: return id in free)
+	vote.of = free.size()
+	vote.need = ceili(free.size() * SHARE - 0.001)
+	if free.size() < least or vote.no.size() > vote.of - vote.need:
 		vote = {}
 		_say.rpc("The vote for an Island Hunt did not pass.")
+	elif vote.yes.size() >= vote.need:
+		vote = {}
+		_begin()
 	_show_vote.rpc(vote)
 
 
@@ -153,14 +176,20 @@ func _begin() -> void:
 	var place := Places.position_of(CENTRES.pick_random())
 	centre = Vector2(place.x, place.z)
 	_timers.clear()
+	_warned.clear()
+	_out.clear()
 	for id: int in voters():
 		members[id] = _fresh(id, &"alive", LIVES)
+	var spots := GunCaches.pick(centre, members.size())
+	var ids := Gun.IDS.filter(func(id: StringName) -> bool: return id != FIRST_GUN)
+	ids.shuffle()
+	_laid.rpc(spots, range(spots.size()).map(func(i: int) -> StringName: return ids[i % ids.size()]), [])
 	share()
 	_go(&"countdown", HIDE)
 
 
 func _fresh(id: int, state: StringName, lives: int) -> Dictionary:
-	return {"name": Net.people.get(id, {}).get("name", "Player"), "state": state, "lives": lives, "wait": WAIT, "kills": 0, "spots": 0, "lived": 0.0}
+	return {"name": Net.people.get(id, {}).get("name", "Player"), "state": state, "lives": lives, "wait": WAIT, "kills": 0, "spots": 0, "lived": 0.0, "guns": [FIRST_GUN]}
 
 
 func _go(to: StringName, seconds: float) -> void:
@@ -177,6 +206,8 @@ func _phase(to: StringName, seconds: float, centre_: Vector2) -> void:
 
 func send_state_to(peer: int) -> void:
 	super.send_state_to(peer)
+	if not caches.spots.is_empty():
+		_laid.rpc_id(peer, caches.spots, caches.guns, caches.gone)
 	_phase.rpc_id(peer, phase, left, centre)
 	_show_vote.rpc_id(peer, vote)
 
@@ -187,6 +218,8 @@ func _on_phase(to: StringName) -> void:
 	_drum = DRUM_EVERY
 	if to == &"running" and Player.mine and Player.mine.arms.drawn:
 		Player.mine.arms.refill()
+	if to in [&"results", &"open"]:
+		caches.clear()
 	if to != &"open":
 		_play(&"horn")
 	if to == &"open" and multiplayer.is_server():
@@ -201,23 +234,62 @@ func _forget_all() -> void:
 	members = {}
 	vote = {}
 	phase = &"open"
+	clues.clear()
+	caches.clear()
+	_out.clear()
+	_timers.clear()
 	_dress()
 
 
 func _on_left(peer: int) -> void:
 	if not multiplayer.is_server():
 		return
-	if members.erase(peer):
-		share()
-		if phase in [&"countdown", &"running"] and members.size() < least:
-			_say.rpc("Not enough friends are left, so the Island Hunt ends.")
-			_finish()
+	_take_out(peer)
 	if not vote.is_empty():
-		vote.yes.erase(peer)
-		vote.no.erase(peer)
-		vote.of = voters().size()
-		vote.need = ceili(vote.of * SHARE - 0.001)
-		_show_vote.rpc(vote)
+		_tally.call_deferred()
+
+
+## Host only: somebody gives up and is not taken back into this hunt.
+func quit_member(peer: int) -> void:
+	if not members.has(peer):
+		return
+	_out[peer] = true
+	if Player.all.has(peer):
+		Player.all[peer].set_health(Player.FULL_HEALTH)
+	_say.rpc("%s left the hunt." % members[peer].name)
+	_take_out(peer)
+
+
+func _take_out(peer: int) -> void:
+	if not members.erase(peer):
+		return
+	share()
+	if phase in [&"countdown", &"running"] and members.size() < least:
+		_say.rpc("Not enough friends are left, so the Island Hunt ends.")
+		_finish()
+
+
+@rpc("authority", "call_local", "reliable")
+func _laid(spots: PackedVector3Array, guns: Array, gone: Array) -> void:
+	caches.lay(spots, guns, gone)
+
+
+@rpc("authority", "call_local", "reliable")
+func _gun_gone(index: int) -> void:
+	caches.take(index)
+
+
+## Every PC hears of it; the host decides.
+func _on_gun(index: int, peer: int) -> void:
+	if not multiplayer.is_server() or state_of(peer) != &"alive" or index in caches.gone:
+		return
+	var gun: StringName = caches.guns[index]
+	if gun in members[peer].guns:
+		tell(peer, "You already carry that gun.")
+		return
+	members[peer].guns.append(gun)
+	_gun_gone.rpc(index)
+	share()
 
 
 ## Guns and ghosts follow the members list on every PC.
@@ -226,12 +298,28 @@ func _dress() -> void:
 		Player.all[id].set_ghost(phase in [&"countdown", &"running"] and members.get(id, {}).get("state", &"") == &"ghost")
 	var mine := Player.mine
 	if mine:
-		var armed: bool = phase == &"running" and state_of(mine.peer) in [&"alive", &"down"]
-		if members.has(mine.peer) or Activity.of(mine.peer) == null:
-			mine.arms.draw(armed)
+		_arm(mine)
 	_wall.visible = phase == &"running"
 	for i in _lights.size():
 		_lights[i].visible = mine != null and mine.ghost
+
+
+## This PC's guns are the ones its player carries in the hunt, and none while hiding or dead.
+func _arm(mine: Player) -> void:
+	if phase == &"running" and state_of(mine.peer) in [&"alive", &"down"]:
+		var carried: Array = members[mine.peer].guns
+		if _armed and mine.arms.drawn and mine.arms.loadout.size() == carried.size():
+			return
+		mine.arms.draw(false)
+		mine.arms.loadout.assign(carried)
+		mine.arms.draw(true)
+		mine.arms.gun.select(carried.size() - 1)
+		_armed = true
+	elif _armed or members.has(mine.peer):
+		mine.arms.draw(false)
+		if _armed:
+			mine.arms.loadout.clear()
+		_armed = false
 
 
 # ---------------------------------------------------------------- every frame
@@ -266,17 +354,21 @@ func points(id: int) -> int:
 func _process(delta: float) -> void:
 	if not vote.is_empty():
 		vote.left = maxf(vote.left - delta, 0.0)
-		if vote.left <= 0.0 and multiplayer.is_server():
-			vote = {}
-			_show_vote.rpc(vote)
-			_say.rpc("The vote for an Island Hunt did not pass.")
+		if multiplayer.is_server():
+			if vote.left <= 0.0:
+				vote = {}
+				_show_vote.rpc(vote)
+				_say.rpc("The vote for an Island Hunt did not pass.")
+			elif voters().size() != vote.of:
+				_tally()
 	if phase == &"open":
 		return
 	left = maxf(left - delta, 0.0)
 	_spot_wait -= delta
-	for clue in clues:
-		clue.left -= delta
-	clues.assign(clues.filter(func(clue: Dictionary) -> bool: return clue.left > 0.0))
+	for i in range(clues.size() - 1, -1, -1):
+		clues[i].left -= delta
+		if clues[i].left <= 0.0:
+			clues.remove_at(i)
 	for id: int in members:
 		if members[id].state == &"ghost":
 			members[id].wait = maxf(members[id].wait - delta, 0.0)
@@ -307,6 +399,8 @@ func _host(delta: float) -> void:
 func _let_newcomers_in() -> void:
 	var added := false
 	for id: int in voters():
+		if _out.has(id):
+			continue
 		members[id] = _fresh(id, &"alive" if phase == &"countdown" else &"ghost", 1)
 		added = true
 	if added:
@@ -315,7 +409,9 @@ func _let_newcomers_in() -> void:
 
 func _run(delta: float) -> void:
 	for id: int in members:
-		var timer: Dictionary = _timers.get_or_add(id, {"down": 0.0, "safe": 0.0, "spot": 0.0})
+		if not _timers.has(id):
+			_timers[id] = {"down": 0.0, "safe": 0.0, "spot": 0.0}
+		var timer: Dictionary = _timers[id]
 		timer.safe -= delta
 		timer.spot -= delta
 		if members[id].state == &"alive":
@@ -343,6 +439,12 @@ func _run(delta: float) -> void:
 		for id: int in alive():
 			places.append(_flat(Activity.position_of(id)) + Vector2.from_angle(randf() * TAU) * randf() * DRUM_SIZE * 0.7)
 		_beat.rpc(places)
+	if not _warned.has("mist") and LENGTH - left >= SHRINK_FROM:
+		_warned.mist = true
+		_say.rpc("The mist is closing in. The safe circle is on the map.")
+	if not _warned.has("two") and members.size() > 2 and alive().size() == 2:
+		_warned.two = true
+		_say.rpc("Only two are left alive!")
 	var hopeful := members.keys().any(func(id: int) -> bool: return members[id].state != &"alive" and can_return(id))
 	if alive().size() <= 1 and members.size() >= least and not hopeful:
 		_finish()

@@ -42,7 +42,7 @@ const SPOTS: Dictionary = {
 
 	"torch": {"at": Vector3(-665, 15.94, 58), "area": "Forest and mansion", "night": true, "clue": "At night a flame burns where the forest path meets the mansion."},
 	"oil_lamp": {"at": Vector3(-740, 16.0, 97), "area": "Forest and mansion", "night": true, "clue": "A lamp is lit at the mansion gate when the sun is gone."},
-	"photo": {"at": Vector3(-751, 16.12, 67.5), "area": "Forest and mansion", "clue": "Inside the mansion somebody still remembers a family."},
+	"photo": {"at": Vector3(-751, 16.0, 67.5), "area": "Forest and mansion", "clue": "Inside the mansion somebody still remembers a family."},
 	"doll": {"at": Vector3(-700, 16.28, -20), "area": "Forest and mansion", "clue": "Among the trees north of the mansion a child lost a friend."},
 	"diary": {"at": Vector3(-600, 9.92, 150), "area": "Forest and mansion", "clue": "A traveller stopped to write beside the path to the swamp."},
 

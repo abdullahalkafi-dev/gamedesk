@@ -251,7 +251,7 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 		place.occupant = _owners[place.index]
 		place.enabled = place.occupant == 0
 	for player: Player in Player.all.values():
-		if is_instance_valid(player) and player.seat in seats and not _owners.has(player.peer):
+		if is_instance_valid(player) and player.seat is VehicleSeat and player.seat in seats and not _owners.has(player.peer):
 			player.set_vehicle_seat(null)
 			if exits.has(player.peer):
 				player.teleport(exits[player.peer])

@@ -4,6 +4,10 @@ extends Node3D
 
 const FALL := 17.0   # metres a second
 
+var _strength := -1.0
+var _crowd := -1.0
+
+@onready var _roofs: Node3D = $Roofs
 @onready var _drops: GPUParticles3D = $Drops
 @onready var _daylight: Daylight = get_parent()
 
@@ -24,7 +28,12 @@ func _process(_delta: float) -> void:
 
 func _update() -> void:
 	var strength := _daylight.rain
+	var crowd := minf(Graphics.now.crowd, 1.0)
+	if strength == _strength and crowd == _crowd:
+		return
+	_strength = strength
+	_crowd = crowd
 	visible = strength > 0.05
 	_drops.emitting = visible
-	$Roofs.visible = visible
-	_drops.amount_ratio = clampf(strength * minf(Graphics.now.crowd, 1.0), 0.05, 1.0)
+	_roofs.visible = visible
+	_drops.amount_ratio = clampf(strength * crowd, 0.05, 1.0)

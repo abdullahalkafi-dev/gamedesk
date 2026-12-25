@@ -5,8 +5,9 @@ extends RefCounted
 
 const STRAW := Color(0.80, 0.66, 0.36)
 ## Body height of the soft cap's lower edge at the middle of the head, and how much higher it is per metre forwards.
-const CAP_EDGE := 1.722
-const CAP_RISE := 0.16
+const CAP_EDGE := 1.714
+const CAP_RISE := 0.07
+const CAP_FRINGE := 1.662
 ## How far under the top of the skull the straw hat's crown ends.
 const STRAW_EDGE := 0.026
 
