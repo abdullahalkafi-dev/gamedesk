@@ -2,20 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4cmmysrjj2lx"
-path.s3tc="res://.godot/imported/human_01_human_hair_normal.png-87f3319d22e580921b8bfc70bb5c7aab.s3tc.ctex"
+uid="uid://dc863fw683d3s"
+path.s3tc="res://.godot/imported/skin_mottle.png-e6a26b3efab8f9bc26809680b61ee4e7.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "89d10647dc78e53d5694fadac8f072ab"
-}
 
 [deps]
 
-source_file="res://characters/models/human_01_human_hair_normal.png"
-dest_files=["res://.godot/imported/human_01_human_hair_normal.png-87f3319d22e580921b8bfc70bb5c7aab.s3tc.ctex"]
+source_file="res://characters/textures/skin_mottle.png"
+dest_files=["res://.godot/imported/skin_mottle.png-e6a26b3efab8f9bc26809680b61ee4e7.s3tc.ctex"]
 
 [params]
 
@@ -26,14 +23,14 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
-roughness/mode=1
-roughness/src_normal="res://characters/models/human_01_human_hair_normal.png"
+roughness/mode=0
+roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
@@ -44,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

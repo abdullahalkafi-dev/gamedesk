@@ -1,6 +1,7 @@
 """Eyes, teeth, tongue, lashes, brows and hair. Millimetres in the head's own frame, see head.py."""
 import numpy as np
 import head
+from spec import V
 from head import EYE, R, LID, side, shape
 from sdf import A, axis, bump, ellipsoid, fine, length, smax, smin, step, surface
 
@@ -31,7 +32,7 @@ def tube_faces(rings, n, close=True):
     return f
 
 
-def eyeball(sgn, seg=28, rings=16):
+def eyeball(sgn, seg=24, rings=15):
     ang = np.radians(np.concatenate([[0], np.linspace(5, 34, 7), np.linspace(44, 168, rings - 8), [180]]))
     v, uv = [], []
     for t in ang[1:-1]:
@@ -75,7 +76,7 @@ def eye_picture(n=512):
 
 def teeth(upper):
     """One arch swept along the jaw, with a notch between neighbours."""
-    n, m = 85, 8
+    n, m = 43, 6
     s = np.linspace(-1, 1, n)
     x = 24.5 * np.sin(s * np.pi / 2) ** 1 * (1 - .06 * np.abs(s) ** 3)
     f = 79.0 - 40 * (1 - np.cos(s * np.pi / 2)) ** 1.05
@@ -106,7 +107,7 @@ def teeth(upper):
     return np.array(v), faces if upper else [q[::-1] for q in faces], np.array(c)
 
 
-def tongue(seg=16, rings=14):
+def tongue(seg=10, rings=8):
     v = []
     for i in range(rings):
         t = (i + .5) / rings
@@ -136,192 +137,68 @@ def skin_from(origin, d, fn, start=220.0):
     return origin + d * t[:, None]
 
 
-def hair_strip(path, widths, normal, flat=.45, sides=3):
-    """A closed tapered strand along path."""
+def ribbon(path, widths, normal):
+    """A flat tapered strand along path, seen from both sides by the material."""
     path = np.asarray(path, float)
-    n = len(path)
     t = np.gradient(path, axis=0)
-    t /= length(t)[:, None]
-    normal = np.broadcast_to(normal, path.shape)
-    b = np.cross(t, normal)
+    b = np.cross(t, np.broadcast_to(normal, path.shape))
     b /= np.maximum(length(b), 1e-6)[:, None]
-    u = np.cross(b, t)
-    v, uv = [], []
-    for i in range(n):
-        for j in range(sides):
-            a = j * 2 * np.pi / sides + np.pi / 2
-            v.append(path[i] + (b[i] * np.cos(a) + u[i] * np.sin(a) * flat) * widths[i])
-            uv.append((j / sides, i / (n - 1)))
-    return np.array(v), tube_faces(n, sides), np.array(uv)
+    v = np.stack([path - b * np.asarray(widths)[:, None], path + b * np.asarray(widths)[:, None]], 1).reshape(-1, 3)
+    f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(path) - 1)]
+    u = np.linspace(0, 1, len(path))
+    uv = np.stack([np.tile(A([.3, .7]), len(path)), np.repeat(u, 2)], 1)
+    return v, f, uv
 
 
-def brows(part, count=210):
+def brows(part, count=130):
     rng = np.random.default_rng(8)
+    thick, lift = V["brow_thick"], V["brow_up"]
     for sgn in (1, -1):
         s = np.sort(rng.random(count)) ** .95
         x = 11.5 + 38 * s
-        line = head.brow_line(s)
-        z = line + rng.normal(0, .42, count) * (2.7 * (1 - s) ** .5 + .7)
-        lean = np.radians(np.interp(s, [0, .2, .6, 1], [56, 28, 8, -18]) + rng.uniform(-6, 6, count))
+        line = head.brow_line(s) + lift * np.sin(np.pi * np.clip(s * .8 + .2, 0, 1))
+        z = line + rng.normal(0, .42, count) * (2.7 * (1 - s) ** .5 + .7) * thick
+        lean = np.radians(np.interp(s, [0, .2, .6, 1], [48, 24, 8, -18]) + rng.uniform(-6, 6, count))
         n = rng.uniform(5.0, 8.0, count) * (1 - .25 * s)
         x1, z1 = x + np.cos(lean) * n * .5, z + np.sin(lean) * n * .5
         x2, z2 = x + np.cos(lean - .25) * n, z + np.sin(lean - .25) * n * .93
         f0, f1, f2 = front_of(x, z), front_of(x1, z1), front_of(x2, z2)
         for i in range(count):
-            path = A([(x[i], f0[i] - .35, z[i]), (x1[i], f1[i] + .45, z1[i]), (x2[i], f2[i] + .3, z2[i])]) * A([sgn, 1, 1])
-            v, f, uv = hair_strip(path, [.62, .58, .10], A([.35 * sgn, 1, .2]), .45)
-            part.add(v, f if sgn > 0 else [q[::-1] for q in f], (.62 + .3 * rng.random(),) * 3, uv * .3, path[0])
+            path = A([(x[i], f0[i] - .2, z[i]), (x1[i], f1[i] + .45, z1[i]), (x2[i], f2[i] + .3, z2[i])]) * A([sgn, 1, 1])
+            v, f, uv = ribbon(path, A([.55, .50, .08]) * (.8 + .2 * thick), A([.0, 1, .0]))
+            part.add(v, f, (.62 + .3 * rng.random(),) * 3, uv, path[0])
 
 
 def lashes(part):
     """Returns the blink turn of every lash vertex so whole lashes swing with the lid."""
     rng = np.random.default_rng(2)
     for sgn in (1, -1):
-        for upper, count, size, thick in ((True, 40, 4.6, .34), (False, 12, 1.5, .17)):
+        for upper, count, size, thick in ((True, 26, 4.6, .42), (False, 9, 1.5, .2)):
             for dx in np.linspace(-11.0, 12.8, count):
                 z = (head.lid_upper(dx) if upper else head.lid_lower(dx)) + (.25 if upper else -.35)
                 rr = R + LID * .80
                 f = np.sqrt(max(rr ** 2 - dx ** 2 - z ** 2, 4))
                 root = A([dx, f, z])
                 fan = (dx + 1) / 14 + rng.uniform(-.07, .07)
-                n = size * (.62 + .38 * step(-12, 6, dx)) * rng.uniform(.85, 1.1)
+                n = size * V["lash"] * (.62 + .38 * step(-12, 6, dx)) * rng.uniform(.85, 1.1)
                 up = 1 if upper else -1
                 p1 = root + A([fan * .38, .92, (.08 if upper else -.35)]) * n * .5
                 p2 = root + A([fan * .75, 1.10, up * (.50 if upper else .55)]) * n * .8
                 path = (A([root - A([0, .5, 0]), p1, p2]) + EYE) * A([sgn, 1, 1])
-                v, f_, uv = hair_strip(path, [thick, thick * .75, .04], A([0, 0, 1.0]), .7)
-                part.add(v, f_ if sgn > 0 else [q[::-1] for q in f_], (.16, .14, .13), uv * .3, (root + EYE) * A([sgn, 1, 1]))
-
-
-# ------------------------------------------------------------------ hair
-def hairline(p):
-    """Height of the lower hair edge at this place around the head."""
-    az = np.degrees(np.arctan2(np.abs(p[..., 0]), p[..., 1] - 4))
-    return np.interp(az, [0, 18, 34, 44, 52, 60, 68, 76, 84, 90, 100, 112, 122, 132, 150, 180],
-                     [71, 70.5, 68, 60, 47, 35, 15, -12, -15, 13, 25, 21, -4, -34, -60, -64])
-
-
-def scalp_shade(p):
-    """Darkens the skin under and just below the hair, so the hair ends softly."""
-    above = p[..., 2] - hairline(p)
-    w = step(-7.0, 4.0, above) * step(-72, -55, p[..., 2]) * (1 - step(70, 75, np.abs(p[..., 0])) * step(34, 20, p[..., 2]))
-    return 1 - w[..., None] * (1 - A([.30, .22, .19]))
-
-
-def skull(p):
-    q = side(p)
-    d = ellipsoid(q, (0, -10, 38), (75.5, 97, 79))
-    d = smin(d, ellipsoid(q, (0, 34, 42), (62, 52, 46)), 24)
-    d = smin(d, ellipsoid(q, (0, 32, -34), (55, 50, 58)), 30)
-    n = smax(np.sqrt(q[..., 0] ** 2 + (q[..., 1] + 30) ** 2) - 50.5, q[..., 2] + 20, 20)
-    return smin(d, n, 16)
-
-
-def hair_thick(p):
-    z, above = p[..., 2], p[..., 2] - hairline(p)
-    top = step(58, 104, z + .10 * p[..., 1])
-    quiff = step(20, 80, p[..., 1]) * step(48, 72, z)
-    return (2.0 + 9.0 * top + 4.5 * quiff) * step(-2, 18, above) + .45
-
-
-def hair_body(p):
-    return skull(p) - hair_thick(p)
-
-
-def hair_cap():
-    def fn(p):
-        return smax(hair_body(p), -(p[..., 2] - hairline(p)), 3)
-    xs = axis(0, 114, lambda x: 4.6, True)
-    fs = axis(-140, 122, lambda x: 4.6)
-    zs = axis(-92, 156, lambda x: 4.6)
-    v, f = surface(fn, xs, fs, zs, 4)
-    return v, f
-
-
-WHORL = A([8.0, -62.0, 60.0])
-CENTRE = A([0, -6.0, 34.0])
-
-
-def hair_uv(v):
-    q = v - A([8, -20, 30])
-    return np.stack([np.arctan2(q[:, 0], q[:, 1]) / (2 * np.pi) * 7, length(v - A([10, -50, 118])) / 90], 1)
-
-
-def unit(v):
-    return v / np.maximum(length(v), 1e-9)[..., None]
-
-
-def locks(part, count=1900):
-    """Fine strands that all follow one combed direction: swept forward and across on top, down at the sides."""
-    rng = np.random.default_rng(12)
-    i = np.arange(count)
-    zc = 1 - 2 * (i + .5) / count
-    a = i * np.pi * (3 - np.sqrt(5))
-    d = np.stack([np.sqrt(1 - zc * zc) * np.sin(a), np.sqrt(1 - zc * zc) * np.cos(a), zc], 1)
-    d = unit(d + rng.normal(0, .012, d.shape))
-    root = skin_from(CENTRE, d, skull)
-    keep = root[:, 2] - hairline(root) > .8
-    root, d = root[keep], d[keep]
-    n = len(root)
-    x, f, z = root[:, 0], root[:, 1], root[:, 2]
-    above = z - hairline(root)
-    top = step(46, 98, z + .10 * f)
-    front = step(35, 75, f) * step(34, 8, above)
-    back = step(-48, -86, f)
-
-    def mix(a, b, w):
-        return a * (1 - w[:, None]) + b * w[:, None]
-    flow = mix(np.tile(A([0, -.55, -1.0]), (n, 1)), np.tile(A([-.62, 1.0, .0]), (n, 1)), top)
-    flow = mix(flow, np.stack([.22 * np.sign(x - 8), np.full(n, -.25), np.full(n, -1.0)], 1), back)
-    flow = mix(flow, np.tile(A([-.66, .82, .30]), (n, 1)), front)                     # the fringe is brushed up and across
-    wave_ = np.stack([np.sin(x / 17 + f / 23), np.sin(f / 19 + z / 29), np.sin(z / 15 + x / 27)], 1)
-    flow = flow + wave_ * .10 + rng.normal(0, .035, (n, 3))                             # neighbours bend together
-    long_ = (9.0 + 27.0 * top + 8.0 * front) * rng.uniform(.78, 1.22, n) * (.55 + .45 * step(0, 11, above))
-    lift = (.5 + 2.9 * top + 3.6 * front) * rng.uniform(.45, 1.35, n) * step(-1, 9, above)
-    path, out = [root - d * 1.6], [d]
-    p = root.copy()
-    steps = 3
-    for s in range(steps):
-        u = (s + 1) / steps
-        nn = unit(p - CENTRE)
-        g = flow - nn * (flow * nn).sum(1)[:, None]
-        p = p + unit(g) * (long_ / steps)[:, None]
-        nn = unit(p - CENTRE)
-        base = skin_from(CENTRE, nn, hair_body)
-        p = base + nn * (.35 + lift * u ** .8 * (1 - .35 * u))[:, None]
-        path.append(p.copy())
-        out.append(nn)
-    path, out = np.stack(path, 1), np.stack(out, 1)                                    # strand, ring, xyz
-    along = np.gradient(path, axis=1)
-    side_ = unit(np.cross(unit(along), out))
-    up = np.cross(side_, unit(along))
-    wide = (1.2 + 1.28 * top) * rng.uniform(.75, 1.25, n)
-    taper = A([.75, 1.0, .72])
-    ang = np.arange(3) * 2 * np.pi / 3 + np.pi / 2
-    ring = path[:, :steps, None, :] + (side_[:, :steps, None, :] * np.cos(ang)[None, None, :, None] + up[:, :steps, None, :] * np.sin(ang)[None, None, :, None] * .34) * (wide[:, None] * taper)[:, :, None, None]
-    tip, m_ = path[:, steps], steps * 3 + 1                                            # points a strand
-    v = np.concatenate([ring.reshape(n, steps * 3, 3), tip[:, None]], 1)
-    faces = [(j * 3 + k, (j + 1) * 3 + k, (j + 1) * 3 + (k + 1) % 3, j * 3 + (k + 1) % 3) for j in range(steps - 1) for k in range(3)]
-    faces += [(steps * 3 - 3 + k, steps * 3, steps * 3 - 3 + (k + 1) % 3) for k in range(3)] + [(0, 1, 2)]
-    shade = rng.uniform(.72, .88, n)[:, None] * A([.90, .97, 1.02, 1.08])[None]        # darker at the root
-    shade = np.clip(np.concatenate([np.repeat(shade[:, :steps], 3, 1), shade[:, steps:]], 1), 0, 1)
-    u_ = np.tile(A([0, .33, .66]), steps)
-    uv = np.stack([np.concatenate([u_, [.5]]), np.concatenate([np.repeat(np.arange(steps) / steps, 3), [1.0]])], 1)
-    shift = rng.random((n, 1, 2))
-    uvs = uv[None] * A([.12, .5]) + shift
-    all_faces = [tuple(int(q) + m_ * m for q in fc) for m in range(n) for fc in faces]
-    part.add(v.reshape(-1, 3), all_faces, np.repeat(shade.reshape(-1, 1), 3, 1), uvs.reshape(-1, 2))
-    return n
+                v, f_, uv = ribbon(path, [thick, thick * .75, .04], A([0, 0, 1.0]))
+                part.add(v, f_, (.16, .14, .13), uv, (root + EYE) * A([sgn, 1, 1]))
 
 
 def hair_picture(n=256):
-    """Fine strands running along v: brightness and height."""
+    """Strands running along v for hair ribbons: brightness, and coverage that thins towards the tip."""
     rng = np.random.default_rng(9)
-    x = np.zeros((n, n))
-    u = np.arange(n) / n * 2 * np.pi
-    v = np.arange(n) / n * 2 * np.pi
-    for k in range(70):
-        f = rng.integers(8, 90)
-        x += np.sin(u[None] * f + rng.uniform(0, 6.3) + .9 * np.sin(v[:, None] * rng.integers(1, 3) + rng.uniform(0, 6.3)))
-    x = (x - x.min()) / (x.max() - x.min())
-    return x
+    v, u = np.mgrid[0:n, 0:n] / (n - 1)
+    lum, cover = np.zeros((n, n)), np.zeros((n, n))
+    for _ in range(190):
+        at, w, end, start = rng.uniform(0, 1), rng.uniform(.004, .011), rng.uniform(.55, 1.08), rng.uniform(0, .16)
+        path = at + .012 * np.sin(v * rng.uniform(2, 7) + rng.uniform(0, 6.3))
+        line = np.exp(-((u - path) / w) ** 2) * step(end, end - .28, v) * step(start - .01, start + .10, v)
+        lum = np.where(line > cover, rng.uniform(.55, 1.0), lum)
+        cover = np.maximum(cover, line)
+    cover = np.clip(cover * 1.6 + .6 * step(.04, .20, v) * step(.6, .2, v), 0, 1) * step(0, .16, u) * step(1, .84, u)
+    return np.where(lum > 0, lum, .7), cover

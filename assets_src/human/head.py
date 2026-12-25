@@ -2,12 +2,13 @@
 Units here are millimetres: x to the character's left, f forward, z up; the origin is between the eyes on the
 line through the ears. All functions take points as an N x 3 array."""
 import numpy as np
+from spec import V
 from sdf import (A, bump, box, capsule, chain, cut, ellipsoid, fine, axis, length, relax, rot, smax, smin, sphere, step, surface)
 
 EYE = A([31.5, 66.5, 0.0])
 R = 12.6                       # eyeball radius
 LID = 3.3                      # eyelid thickness
-MOUTH = 25.5                   # half width of the mouth
+MOUTH = 25.5 * (.97 if V["female"] else 1.0)      # half width of the mouth
 
 
 def side(p):
@@ -49,12 +50,14 @@ def lip_bottom(x):
 
 def neck_form(q):
     """Neck, shoulder slope and upper chest; clothes use the same shape so that collars follow it."""
-    neck = smin(capsule(q, (0, -26, -60), (0, -34, -175), 46.5, 50), capsule(q, (12, -8, -80), (6, -10, -165), 35, 37), 20)
-    neck = smin(neck, capsule(q, (62, -34, -40), (12, 12, -182), 6, 7), 30)               # neck muscle
-    neck = smin(neck, ellipsoid(q, (0, 18, -128), (6, 8, 12)), 18)
-    neck = smin(neck, capsule(q, (22, -58, -120), (115, -44, -212), 26, 27), 40)           # shoulder slope
-    neck = smin(neck, ellipsoid(q, (0, -25, -235), (150, 62, 52)), 34)
-    neck = smin(neck, capsule(q, (18, 18, -190), (115, -4, -180), 9, 9), 30)                  # collar bone
+    n, wide = V["neck"], .86 if V["female"] else 1.0
+    neck = smin(capsule(q, (0, -24, -55), (0, -32, -178), 46.0 * n, 52 * n), capsule(q, (12, -8, -80), (6, -10, -165), 35 * n, 38 * n), 24)
+    neck = smin(neck, capsule(q, (54 * n, -30, -42), (10, 13, -184), 5.5 * n, 6), 34)        # neck muscle
+    if not V["female"]:
+        neck = smin(neck, ellipsoid(q, (0, 16, -128), (5, 7, 11)), 20)
+    neck = smin(neck, capsule(q, (20, -55, -122), (118 * wide, -40, -212), 27 * n, 27), 46)   # shoulder slope
+    neck = smin(neck, ellipsoid(q, (0, -25, -238), (150 * wide, 62 * wide, 52)), 40)
+    neck = smin(neck, capsule(q, (18, 17, -192), (112 * wide, -4, -184), 7, 8), 30)           # collar bone
     return neck
 
 
@@ -65,18 +68,21 @@ def shape(p):
     d = ellipsoid(q, (0, -10, 38), (75.5, 97, 79))
     d = smin(d, ellipsoid(q, (0, 34, 42), (62, 52, 46)), 24)
     d = smin(d, ellipsoid(q, (0, 32, -34), (55, 50, 58)), 30)
-    d = smin(d, chain(q, [(54, 6, -44), (50, 14, -70), (29, 54, -96), (9.5, 71, -101)], [15, 13.6, 12.8, 13.4]), 24)       # jaw line
-    d = smin(d, ellipsoid(q, (35, 39, -55), (19.5, 29, 25)), 26)                            # soft cheek
-    d = smin(d, ellipsoid(q, (0, 73.2, -100.5), (20, 13, 13)), 13)                        # chin
+    jx, jr, ch, cz = V["jaw_x"], V["jaw_r"], V["chin"], V["chin_z"]
+    d = smin(d, chain(q, [(54 * jx, 6, -44), (50 * jx, 14, -70 + cz), (29 * jx, 54, -96 + cz), (9.5 * jx, 71, -101 + cz)], [15 * jr, 13.6 * jr, 12.8 * jr, 13.4 * jr]), 26)   # jaw line
+    d = smin(d, ellipsoid(q, (35, 39, -55), (19.5 * V["cheek"], 29, 25 * V["cheek"])), 26)                            # soft cheek
+    d = smin(d, ellipsoid(q, (0, 73.2, -100.5 + cz), (20 * ch, 13 * ch, 13 * ch)), 15)                        # chin
     d = smin(d, ellipsoid(q, (43, 52.5, -24), (18.5, 21.5, 14), rot(0, 0, 25)), 22)          # cheekbone
-    d = smin(d, chain(q, [(7, 85, 15), (24, 82.5, 19), (43, 69, 16)], [7, 7.5, 7]), 16)  # brow ridge
+    b = V["brow"]
+    d = smin(d, chain(q, [(7, 82.5 + b, 15), (24, 79.5 + 1.6 * b, 19), (43, 66 + 1.5 * b, 16)], [6.0, 6.2, 6.0]), 22)  # brow ridge
     # eye sockets, then the lids as a thin shell around the eyeball
     d = cut(d, ellipsoid(q, (32, 91, 0), (19, 15.5, 12.5)), 14)
     d = smin(d, sphere(q, EYE, R + LID), 5)
     # nose
-    n = capsule(q, (0, 78.5, 10), (0, 99, -29), 6.4, 7.6)
-    n = smin(n, ellipsoid(q, (0, 102.5, -33), (9.4, 9.8, 8.8)), 6)
-    n = smin(n, ellipsoid(q, (11.2, 89.5, -37), (5.5, 10, 7.0), rot(0, 0, 12)), 9)
+    k = V["nose"]
+    n = capsule(q, (0, 78.5, 10), (0, 97.5 + 1.5 * k, -29), 6.4 * k, 7.6 * k)
+    n = smin(n, ellipsoid(q, (0, 101 + 1.5 * k, -33), (9.4 * k, 9.8 * k, 8.8 * k)), 6)
+    n = smin(n, ellipsoid(q, (11.2 * k, 89.5, -37), (5.5 * k, 10 * k, 7.0 * k), rot(0, 0, 12)), 9)
     d = smin(d, n, 11)
     d = cut(d, ellipsoid(q, (15.5, 102, -25), (3, 6, 6)), 10)                              # above the nostril wing
     d = cut(d, ellipsoid(q, (6.3, 95.5, -45.5), (3.7, 6.2, 7.0), rot(-20, 0, 10)), 2.4)     # nostril
@@ -86,10 +92,10 @@ def shape(p):
     zs = slit(x)
     s = np.clip(x / MOUTH, 0, 1.2)
     front = 87.8 - 15.5 * s ** 2.2                                                        # lip line seen from above
-    up = np.sqrt(((z - zs - 3.4 * (1 - s ** 2) - .7) / 1.15) ** 2 + (f - front + 1.0) ** 2) - (5.7 * (1 - .74 * s ** 2.4))
-    lo = np.sqrt(((z - zs + 4.7 * (1 - s ** 2) + .9) / 1.2) ** 2 + (f - front + 1.4) ** 2) - (6.3 * (1 - .76 * s ** 2.4))
+    up = np.sqrt(((z - zs - 3.4 * (1 - s ** 2) - .7) / 1.15) ** 2 + (f - front + 1.0) ** 2) - (5.25 * V["lip"] * (1 - .74 * s ** 2.4))
+    lo = np.sqrt(((z - zs + 4.7 * (1 - s ** 2) + .9) / 1.2) ** 2 + (f - front + 1.4) ** 2) - (5.85 * V["lip"] * (1 - .76 * s ** 2.4))
     ends = (x - MOUTH + .5)
-    d = smin(d, smax(np.minimum(up, lo), ends, 3), 4.5)
+    d = smin(d, smax(np.minimum(up, lo), ends, 3), 5.5)
     d = cut(d, ellipsoid(q, (0, 90, -86), (17, 6, 4.0)), 7)                                # below the lower lip
     d = cut(d, sphere(q, (29.5, 81, -69.5), 3.2), 7)                                       # mouth corner
     # ear
@@ -151,16 +157,16 @@ def tint(p):
         w = np.clip(w, 0, 1)[:, None]
         c = c * (1 - w) + c * A(col) * w
     front = step(60, 75, f)
-    mix((1.0, .80, .76), .55 * np.exp(-length((q - A([42, 66, -30])) / A([19, 30, 16])) ** 2))       # cheeks
+    mix((1.0, .78, .74), (.65 if V["female"] else .55) * np.exp(-length((q - A([42, 66, -30])) / A([19, 30, 16])) ** 2))       # cheeks
     mix((1.0, .78, .74), .55 * np.exp(-length((q - A([0, 105, -34])) / A([14, 14, 12])) ** 2))       # nose tip
     mix((1.0, .74, .70), .6 * step(70, 78, x) * step(-60, -20, f) * step(25, 5, f) * step(-45, -30, z) * step(35, 20, z))
     mix((.90, .84, .84), .5 * np.exp(-length((q - A([31, 80, -9])) / A([17, 14, 6])) ** 2))          # under the eyes
     beard = step(-40, -60, z) * step(-20, 20, f) * step(-122, -104, z) * (1 - .5 * step(-58, -50, z) * step(20, 30, x))
-    mix((.79, .78, .80), .50 * beard)
+    mix((.79, .78, .80), (0 if V["female"] else .38) * beard)
     mix((.82, .80, .82), .45 * np.exp(-((z - slit(x) - 12.5) / 4.5) ** 2) * step(34, 18, x) * step(76, 84, f))   # upper lip shadow
     top, bot, zs = lip_top(x), lip_bottom(x), slit(x)
     lip = step(1.0, -.7, z - top) * step(1.2, -1.0, bot - z) * step(MOUTH + 1, MOUTH - 2.5, x) * step(66, 72, f)
-    mix((.80, .50, .49), lip)
+    mix((.80, .42, .44) if V["female"] else (.82, .53, .51), lip * .95)
     mix((.90, .84, .86), lip * step(.5, -1.5, z - zs))                                            # the upper lip is darker
     mix((.42, .24, .24), step(1.3, .1, np.abs(z - zs)) * step(MOUTH + 2, MOUTH - 1, x) * front * .75)
     cave = step(84, 78, f + .35 * x) * step(1.25, .95, length((q - A([0, 58, -70])) / A([25, 25, 15])))
@@ -175,9 +181,9 @@ def tint(p):
     lash_line = bump(z, lid_upper(np.clip(dx, -12, 13)) + .7, 1.0) * step(15.5, 11, np.abs(dx)) * step(70, 76, f)
     mix((.45, .30, .27), lash_line * .8)
     s = np.clip((x - 11.5) / 38.0, 0, 1)
-    soft = (2.6 * (1 - s) ** .5 + .9)
-    brow_at = step(1.5, -.3, np.abs(z - brow_line(s)) - soft) * step(9, 14, x) * step(51.5, 46, x) * step(55, 68, f)
-    mix((.50, .39, .34), brow_at * .72)
+    soft = (2.6 * (1 - s) ** .5 + .9) * V["brow_thick"]
+    brow_at = step(1.5, -.3, np.abs(z - brow_line(s) - V["brow_up"]) - soft) * step(9, 14, x) * step(51.5, 46, x) * step(55, 68, f)
+    mix((.50, .39, .34), brow_at * .72 * V["brow_thick"])
     mix((.28, .15, .13), step(3.8, 2.2, length((q - A([6.3, 95.5, -46])) / A([1, 1.6, 1.6]))))          # nostrils
     mix((.62, .42, .38), .7 * np.exp(-length((q - A([79, -8, -14])) / A([6, 6, 9])) ** 2))
     return c
