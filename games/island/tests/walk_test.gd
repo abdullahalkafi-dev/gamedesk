@@ -45,7 +45,8 @@ func _run() -> void:
 
 	_place(0, 160, 0.0)
 	await _seconds(0.3)
-	_box(Vector3(3, 0.8, 3), Vector3(0, -0.15, -2.6))
+	var ground: float = current_scene.get_node("Island/Terrain").height_at(0, 158.9) - _me.global_position.y   # where the step begins
+	_box(Vector3(3, 0.8, 3), Vector3(0, ground + 0.25 - 0.4, -2.6))
 	await _seconds(0.1)
 	before = _me.global_position
 	await _hold([KEY_W], 0.7)

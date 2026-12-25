@@ -24,8 +24,7 @@ func _ready() -> void:
 	Net.people_changed.connect(_match_people)
 	Net.joined.connect(_on_joined)
 	Net.closed.connect(func(_reason: String) -> void:
-		tour_camera.make_current()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
+		tour_camera.make_current())
 	_read_command_line()
 
 
@@ -77,7 +76,6 @@ func _on_joined() -> void:
 		if _start_spot != Vector3.INF:
 			Player.mine.teleport(_start_spot)
 		Player.mine.view.camera.make_current()
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _spot_for(id: int) -> Vector3:

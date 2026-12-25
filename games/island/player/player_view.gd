@@ -3,7 +3,6 @@ extends Node3D
 ## The own player's camera: over the shoulder or first person, on foot, swimming and in vehicles.
 
 const SENSITIVITY := 0.0021
-const FOV := 74.0
 const DISTANCE := 3.1
 const AIM_DISTANCE := 1.35
 const SHOULDER := 0.55
@@ -43,7 +42,7 @@ func snap() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Controls.active():
-		var speed := SENSITIVITY * tan(deg_to_rad(camera.fov / 2)) / tan(deg_to_rad(FOV / 2))
+		var speed: float = SENSITIVITY * Settings.values.sensitivity * tan(deg_to_rad(camera.fov / 2)) / tan(deg_to_rad(Settings.values.fov / 2))
 		player.yaw = wrapf(player.yaw - event.relative.x * speed, -PI, PI)
 		player.pitch = clampf(player.pitch - event.relative.y * speed, -1.45, 1.4)
 	elif event.is_action_pressed("view") and Controls.active():
@@ -74,7 +73,7 @@ func _process(delta: float) -> void:
 		turn = Basis(Vector3.UP, place.get("yaw", 0.0)) * turn
 		if first_person and place.has("eye"):
 			camera.global_transform = Transform3D(turn, place.eye)
-			camera.fov = FOV
+			camera.fov = Settings.values.fov
 			camera.near = 0.03
 			return
 		elif not first_person:
@@ -93,7 +92,7 @@ func _process(delta: float) -> void:
 		var over := turn.x * SHOULDER * lerpf(0.75, 1.0, _aim) * (-1.0 if _lean < -0.3 else 1.0)
 		var shoulder := _push(pivot, pivot + over)
 		camera.global_transform = Transform3D(turn, _push(shoulder, shoulder + turn.z * _distance))
-	var target_fov := rad_to_deg(2.0 * atan(tan(deg_to_rad(FOV / 2)) / zoom)) if zoom > 1.0 else lerpf(FOV, FOV * 0.78, _aim)
+	var target_fov := rad_to_deg(2.0 * atan(tan(deg_to_rad(Settings.values.fov / 2)) / zoom)) if zoom > 1.0 else lerpf(Settings.values.fov, Settings.values.fov * 0.78, _aim)
 	target_fov += 5.0 * float(speed > 6.0 and zoom <= 1.0)
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-12.0 * delta))
 	camera.near = 0.03 if first_person else 0.08
@@ -118,4 +117,4 @@ func _follow_vehicle(place: Dictionary, turn: Basis, delta: float) -> void:
 	var at := _push(pivot, pivot + turn.z * place.distance)
 	at.y = maxf(at.y, Terrain.current.height_at(at.x, at.z) + 0.4)
 	camera.global_transform = Transform3D(turn, at)
-	camera.fov = lerpf(camera.fov, FOV - 8.0 + clampf(absf(place.speed), 0.0, 45.0) * 0.4, 1.0 - exp(-4.0 * delta))
+	camera.fov = lerpf(camera.fov, Settings.values.fov - 8.0 + clampf(absf(place.speed), 0.0, 45.0) * 0.4, 1.0 - exp(-4.0 * delta))

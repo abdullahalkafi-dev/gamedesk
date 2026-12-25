@@ -8,7 +8,6 @@ const RANGE := 45.0                    # metres a near voice carries
 const HOLD := 0.35                     # seconds the gate stays open after the last sound
 const LATE := 0.09                     # seconds kept in reserve against uneven arrival
 
-static var open_mic := true            # false: hold the talk key
 static var radio := true
 static var gate := 0.012               # quieter than this is background noise
 static var muted := false
@@ -80,7 +79,7 @@ func _record(delta: float) -> void:
 		_at += _step
 	_at -= frames.size()
 	_open = maxf(_open - delta, 0.0)
-	var allowed := not muted and (open_mic or Input.is_action_pressed("talk"))
+	var allowed := not muted and (_open_mic() or Input.is_action_pressed("talk"))
 	while _waiting.size() >= PACKET:
 		var part := _waiting.slice(0, PACKET)
 		_waiting = _waiting.slice(PACKET)
@@ -131,3 +130,7 @@ func hear(data: PackedByteArray, by_radio: bool) -> void:
 	if _playback.can_push_buffer(frames.size()):
 		_playback.push_buffer(frames)
 	level = maxf(level, clampf(sqrt(power / samples.size()) * 9.0, 0.0, 1.0))
+
+
+func _open_mic() -> bool:
+	return Settings.values.voice_mode == "Open mic"

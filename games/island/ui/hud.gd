@@ -97,7 +97,7 @@ func _build_game() -> void:
 	_voice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fps = IslandUI.label(_game, "", 21, IslandUI.TEAL)
 	_fps.position = Vector2(32, 30)
-	var hints := _panel(Vector2(320, 48), Vector2(1, 1), Vector2(-32, -32))
+	var hints := _panel(Vector2(430, 48), Vector2(1, 1), Vector2(-32, -32))
 	var help := IslandUI.label(hints, "", 19, IslandUI.MUTED)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.name = "Hints"

@@ -27,7 +27,7 @@ func _draw() -> void:
 		var tick := 12.0 if i % 15 == 0 else 6.0
 		draw_line(Vector2(x, 30), Vector2(x, 30 + tick), IslandUI.MUTED, 1.5)
 		if i % 45 == 0:
-			draw_string(font, Vector2(x - 15, 25), CARDINALS[int(i / 45.0)], HORIZONTAL_ALIGNMENT_CENTER, 30, 22)
+			draw_string(font, Vector2(x - 30, 25), CARDINALS[int(i / 45.0)], HORIZONTAL_ALIGNMENT_CENTER, 60, 22)
 	var taken: Array[float] = []
 	if social:
 		for peer: int in social.markers:
