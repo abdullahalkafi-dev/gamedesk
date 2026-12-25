@@ -3,10 +3,12 @@ extends Node3D
 ## Grass (or any small plant) around the camera: blocks of copies that are refilled as the camera moves.
 ## The sampler is asked func(point: Vector2) -> Array [height, normal, density 0..1, ground colour].
 ## The colour is optional; its alpha is how strongly the roots take it. Points are world x and z.
+## Blocks are filled on worker threads, so the sampler must only read data: it may not touch nodes.
 
 ## Each ring: block size in metres, spacing as a multiple of `spacing`, mesh level.
 const RINGS: Array[Dictionary] = [{"block": 10.0, "spread": 1.0, "level": 0}, {"block": 24.0, "spread": 3.0, "level": 1}]
-const BLOCKS_PER_FRAME := 3
+## Blocks being filled at the same time.
+const BLOCKS_AT_ONCE := 3
 const NEAR_REACH := 22.0
 const BLEND := 4.0
 
@@ -17,6 +19,7 @@ var spacing := 0.38
 var _sample: Callable
 var _used: Array[Dictionary] = [{}, {}]
 var _spare: Array[Array] = [[], []]
+var _tasks := {}   # task id -> job
 var _filled := false
 
 
@@ -33,6 +36,7 @@ func setup(plant_id: String, sample: Callable, tuft_spacing := 0.38) -> void:
 
 ## Fills everything anew; call it after the ground changed.
 func refresh() -> void:
+	_drop_tasks()
 	for child in get_children():
 		child.queue_free()
 	_used = [{}, {}]
@@ -40,15 +44,35 @@ func refresh() -> void:
 	_filled = false
 
 
+func _exit_tree() -> void:
+	_drop_tasks()
+
+
+func _drop_tasks() -> void:
+	for task: int in _tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
+	_tasks.clear()
+
+
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or id.is_empty():
 		return
+	for task: int in _tasks.keys():
+		if WorkerThreadPool.is_task_completed(task):
+			WorkerThreadPool.wait_for_task_completion(task)
+			_show(_tasks[task])
+			_tasks.erase(task)
 	var eye := Vector2(camera.global_position.x, camera.global_position.z)
-	var budget := 100000 if not _filled else BLOCKS_PER_FRAME
 	for ring in RINGS.size():
-		budget = _update_ring(ring, eye, budget)
-	_filled = true
+		_update_ring(ring, eye)
+	# The first fill is finished in one go, behind the loading screen or the menu.
+	if not _filled:
+		_filled = true
+		for task: int in _tasks:
+			WorkerThreadPool.wait_for_task_completion(task)
+			_show(_tasks[task])
+		_tasks.clear()
 
 
 func _ring_range(ring: int) -> Vector2:
@@ -57,7 +81,7 @@ func _ring_range(ring: int) -> Vector2:
 	return Vector2(0.0, near) if ring == 0 else Vector2(near - BLEND, far)
 
 
-func _update_ring(ring: int, eye: Vector2, budget: int) -> int:
+func _update_ring(ring: int, eye: Vector2) -> void:
 	var size: float = RINGS[ring].block
 	var reach := _ring_range(ring)
 	var wanted := {}
@@ -74,19 +98,31 @@ func _update_ring(ring: int, eye: Vector2, budget: int) -> int:
 	for cell: Vector2i in _used[ring].keys():
 		if not wanted.has(cell):
 			var node: MultiMeshInstance3D = _used[ring][cell]
-			node.visible = false
-			_spare[ring].append(node)
+			if node:
+				node.visible = false
+				_spare[ring].append(node)
 			_used[ring].erase(cell)
 	var missing: Array = wanted.keys().filter(func(c: Vector2i) -> bool: return not _used[ring].has(c))
 	missing.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return wanted[a] < wanted[b])
 	for cell: Vector2i in missing:
-		if budget <= 0:
-			break
-		budget -= 1
-		var node: MultiMeshInstance3D = _spare[ring].pop_back() if not _spare[ring].is_empty() else _make_node(ring)
-		_fill(node, ring, cell)
-		_used[ring][cell] = node
-	return budget
+		if _filled and _tasks.size() >= BLOCKS_AT_ONCE:
+			return
+		# A null entry means the block is being filled.
+		_used[ring][cell] = null
+		var job := {"ring": ring, "cell": cell}
+		_tasks[WorkerThreadPool.add_task(_fill.bind(job))] = job
+
+
+func _show(job: Dictionary) -> void:
+	var ring: int = job.ring
+	if not _used[ring].has(job.cell) or _used[ring][job.cell] != null:
+		return
+	var node: MultiMeshInstance3D = _spare[ring].pop_back() if not _spare[ring].is_empty() else _make_node(ring)
+	node.visible = job.count > 0
+	node.multimesh.instance_count = job.count
+	if job.count > 0:
+		node.multimesh.buffer = job.buffer
+	_used[ring][job.cell] = node
 
 
 func _make_node(ring: int) -> MultiMeshInstance3D:
@@ -106,15 +142,17 @@ func _make_node(ring: int) -> MultiMeshInstance3D:
 	return node
 
 
-func _fill(node: MultiMeshInstance3D, ring: int, cell: Vector2i) -> void:
+func _fill(job: Dictionary) -> void:
+	var ring: int = job.ring
+	var cell: Vector2i = job.cell
 	var size: float = RINGS[ring].block
 	var gap: float = spacing * RINGS[ring].spread / sqrt(maxf(Graphics.now.grass, 0.1))
 	var count := ceili(size / gap)
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(Vector3i(cell.x, cell.y, ring))
 	var sizes: Vector2 = Plants.TABLE[id].scale
-	var copies: Array[Transform3D] = []
-	var tints: Array[Color] = []
+	var buffer := PackedFloat32Array()
+	var copies := 0
 	for x in count:
 		for z in count:
 			var point := (Vector2(cell) + (Vector2(x, z) + Vector2(random.randf(), random.randf())) / count) * size
@@ -127,10 +165,9 @@ func _fill(node: MultiMeshInstance3D, ring: int, cell: Vector2i) -> void:
 			var up := Vector3.UP.lerp(ground[1], 0.7).normalized()
 			var basis := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, turn)
 			basis = basis.scaled_local(Vector3.ONE * grown * lerpf(0.65, 1.0, ground[2]))
-			copies.append(Transform3D(basis, Vector3(point.x, ground[0], point.y)))
-			tints.append(ground[3] if ground.size() > 3 else Color(0, 0, 0, 0))
-	node.visible = not copies.is_empty()
-	node.multimesh.instance_count = copies.size()
-	for i in copies.size():
-		node.multimesh.set_instance_transform(i, copies[i])
-		node.multimesh.set_instance_custom_data(i, tints[i])
+			var tint: Color = ground[3] if ground.size() > 3 else Color(0, 0, 0, 0)
+			buffer.append_array([basis.x.x, basis.y.x, basis.z.x, point.x, basis.x.y, basis.y.y, basis.z.y, ground[0],
+				basis.x.z, basis.y.z, basis.z.z, point.y, tint.r, tint.g, tint.b, tint.a])
+			copies += 1
+	job.buffer = buffer
+	job.count = copies
