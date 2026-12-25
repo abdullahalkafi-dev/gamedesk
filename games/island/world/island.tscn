@@ -10,6 +10,7 @@
 [ext_resource type="ArrayMesh" path="res://world/horizon.res" id="8"]
 [ext_resource type="PackedScene" path="res://world/rainfall.tscn" id="9"]
 [ext_resource type="Script" path="res://audio/ambience.gd" id="10"]
+[ext_resource type="PackedScene" path="res://vehicles/parking.tscn" id="11"]
 
 [sub_resource type="PlaneMesh" id="plane"]
 size = Vector2(9000, 9000)
@@ -46,3 +47,5 @@ script = ExtResource("6")
 
 [node name="Ambience" type="Node" parent="."]
 script = ExtResource("10")
+
+[node name="Parking" parent="." instance=ExtResource("11")]

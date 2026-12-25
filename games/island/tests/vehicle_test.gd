@@ -1,11 +1,13 @@
 extends SceneTree
-## Vehicle checks in one copy, or a host and two local joining copies.
+## Vehicle checks in one copy, or a host and two local joining copies ("-- host", "-- join").
+## The game's classes are loaded at run time: they need the autoloads, which do not exist yet when this file compiles.
 
 var _failed := 0
-var _car: Car
-var _boat: Boat
-var _me: Player
-var _parking: Parking
+var _car: Node3D
+var _boat: Node3D
+var _me: Node3D
+var _parking: Node3D
+var _people: GDScript
 
 
 func _initialize() -> void:
@@ -13,12 +15,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_people = load("res://player/player.gd")
 	var main: Node = load("res://core/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
 	_parking = main.get_node_or_null("Island/Parking")
 	if not _parking:
-		_parking = Parking.new()
+		_parking = load("res://vehicles/parking.gd").new()
 		_parking.name = "Parking"
 		main.get_node("Island").add_child(_parking)
 	_car = _parking.get_node("PortCoupe")
@@ -36,7 +39,7 @@ func _run() -> void:
 func _alone() -> void:
 	var net := root.get_node("Net")
 	net.play_alone()
-	_me = Player.mine
+	_me = _people.mine
 	await _seconds(1.0)
 	_at_seat(_car, 0)
 	await _seconds(0.15)
@@ -47,7 +50,7 @@ func _alone() -> void:
 	_car.ask_board(1)
 	await _seconds(0.2)
 	_check(_car.seats[1].occupant == 0 and _me.seat == _car.seats[0], "one person cannot occupy two seats")
-	var before := _car.global_position
+	var before: Vector3 = _car.global_position
 	await _hold("forward", 5.0)
 	var span := before.distance_to(_car.global_position)
 	_check(span > 12.0 and _car.speed > 4.0, "drives %.1f m on the port road" % span)
@@ -62,7 +65,7 @@ func _alone() -> void:
 			break
 	Input.action_release("back")
 	await _hold("handbrake", 1.0)
-	_check(_car.current_velocity().length() < Vehicle.EXIT_SPEED, "brakes below exit speed")
+	_check(_car.current_velocity().length() < 15.0 / 3.6, "brakes below exit speed")
 	_use_key()
 	await _seconds(0.4)
 	_check(_me.seat == null and _me.global_position.distance_to(_car.global_position) < 5.0, "F gets out beside the car")
@@ -79,9 +82,9 @@ func _alone() -> void:
 	await _hold("forward", 5.0)
 	_check(before.distance_to(_boat.global_position) > 4.0, "nouka moves under oar power")
 	_check(_boat.global_basis.y.y > 0.94 and absf(_boat.global_position.y) < 0.35, "nouka stays afloat underway")
-	var motor: Boat = _parking.get_node("JettyMotor")
+	var motor: Node3D = _parking.get_node("JettyMotor")
 	_check(motor.seats.size() == 4 and _boat.seats.size() == 5, "boat capacities")
-	var truck: Car = _parking.get_node("PortTruck")
+	var truck: Node3D = _parking.get_node("PortTruck")
 	_check(truck.seats.size() == 4 and _car.seats.size() == 2, "car capacities")
 
 
@@ -91,10 +94,10 @@ func _network(role: String) -> void:
 	if error != OK:
 		_check(false, "network starts: %s" % error)
 		return
-	if not await _until(func() -> bool: return Player.all.size() == 3 and Player.mine != null):
+	if not await _until(func() -> bool: return _people.all.size() == 3 and _people.mine != null):
 		_check(false, "three players connected")
 		return
-	_me = Player.mine
+	_me = _people.mine
 	if role == "host":
 		_me.teleport(_car.global_position + Vector3(0, 1, 12))
 	else:
@@ -106,26 +109,30 @@ func _network(role: String) -> void:
 		_check(false, "a driver won the seat")
 		return
 	await create_timer(1.0).timeout
-	var driver := _car.seats[0].occupant
+	var driver: int = _car.seats[0].occupant
 	_check(driver != 1 and _car.get_multiplayer_authority() == driver, "driver owns the simulation")
 	_check(_car.seats[1].occupant == 0, "simultaneous requests gave only one driver seat")
 	if role == "join" and _me.peer != driver:
-		_at_seat(_car, 1)
-		await create_timer(1.0).timeout
-		_car.ask_board(1)
+		for attempt in 5:      # on a busy PC the host may not know the new position yet
+			_at_seat(_car, 1)
+			await create_timer(1.0).timeout
+			_car.ask_board(1)
+			await create_timer(0.5).timeout
+			if _me.seat:
+				break
 	if not await _until(func() -> bool: return _car.seats[1].occupant != 0):
 		_check(false, "second client became passenger")
 		return
-	var passenger := _car.seats[1].occupant
+	var passenger: int = _car.seats[1].occupant
 	_check(passenger != driver and passenger != 1, "seats have distinct owners")
 	await create_timer(1.0).timeout
-	var before := _car.global_position
+	var before: Vector3 = _car.global_position
 	if _me.peer == driver:
 		Input.action_press("forward")
 	await create_timer(5.0).timeout
 	Input.action_release("forward")
 	_check(_car.global_position.distance_to(before) > 8.0, "sees the driven car move")
-	var person: Player = Player.all.get(passenger)
+	var person: Node3D = _people.all.get(passenger)
 	_check(is_instance_valid(person) and person.seat == _car.seats[1] and person.stance == &"sit", "passenger is seated on this copy")
 	if is_instance_valid(person):
 		_check(person.global_position.distance_to(_car.seats[1].global_position) < 0.35, "passenger follows the driver")
@@ -137,9 +144,9 @@ func _network(role: String) -> void:
 		await create_timer(1.0).timeout
 
 
-func _at_seat(vehicle: Vehicle, index: int) -> void:
-	var at := vehicle.to_global(vehicle.seats[index].entry)
-	at.y = maxf(Terrain.current.height_at(at.x, at.z) + 0.08, Water.LEVEL - 0.7)
+func _at_seat(vehicle: Node3D, index: int) -> void:
+	var at: Vector3 = vehicle.to_global(vehicle.seats[index].entry)
+	at.y = maxf(load("res://world/terrain.gd").current.height_at(at.x, at.z) + 0.08, load("res://world/water.gd").LEVEL - 0.7)
 	_me.teleport(at)
 
 
