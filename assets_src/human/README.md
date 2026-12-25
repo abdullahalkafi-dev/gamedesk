@@ -44,7 +44,7 @@ person.set_talking(0.8)
 ```
 
 - States: `ground`, `crouch`, `prone`, `air`, `swim`, `sit` (chair), `sit_ground`, `slide`, `drive`, `dead`.
-- `dead` falls forwards when the velocity given with it points backwards, else backwards.
+- `dead` falls away from the velocity given with it (four ways); with none, the place picks one.
 - Gestures: `wave`, `clap`, `laugh`, `salam`, `point`, `cheer`, `bow`, `dance_1`, `dance_2`, `reload`, `throw`,
   `hit`, `talk`, `dive`, `climb_up`, `stand_up`.
 - Swimming: the water surface is 1.40 m above the person's origin.

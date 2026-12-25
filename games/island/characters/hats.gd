@@ -1,9 +1,14 @@
 class_name Hats
 extends RefCounted
-## The hats that finding relics unlocks, made in code. Each sits with its origin on the top of the skull.
+## The hats that finding relics unlocks, made in code, each with its origin on the top of the skull,
+## and how much of the hair a cap or hat covers.
 
 const STRAW := Color(0.80, 0.66, 0.36)
-
+## Body height of the soft cap's lower edge at the middle of the head, and how much higher it is per metre forwards.
+const CAP_EDGE := 1.722
+const CAP_RISE := 0.16
+## How far under the top of the skull the straw hat's crown ends.
+const STRAW_EDGE := 0.026
 
 static func make(id: String) -> Node3D:
 	return _straw() if id == "hat_straw" else _fox_mask()

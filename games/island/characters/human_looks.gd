@@ -37,6 +37,7 @@ static func random_look(seed_value: int) -> Dictionary:
 	}
 
 
+## "guard" is the camp guards' uniform; it is not offered on the character screen.
 ## Which meshes of the body file an outfit shows, with [tint, trim] for the dyed ones.
 static func wardrobe(look: Dictionary) -> Dictionary:
 	var female: bool = look.body == "f"
@@ -56,7 +57,10 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 		"port":
 			var cloth := Color(0.23, 0.24, 0.18)
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [Color(0.20, 0.20, 0.19), cloth], "TOP_vest": [look.team_color, Color(0.86, 0.84, 0.76)],
-					"BOTTOM_cargo": [cloth, cloth], "SHOES_boot": [], "CAP": [look.team_color, cloth]})
+					"BOTTOM_cargo": [cloth, cloth], "BELT": [], "SHOES_boot": [], "CAP": [look.team_color, cloth]})
+		"guard":
+			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, top.darkened(0.45)], "BOTTOM_cargo": [bottom, bottom], "BELT": [],
+					"SHOES_boot": [], "CAP": [look.team_color, bottom]})
 		"swim":
 			parts.merge({"BODY_hands": [], "TOP_rashguard": [top, top.lightened(0.55)], "BOTTOM_swim": [bottom, top], "BODY_legs": []})
 		_:
@@ -68,11 +72,18 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 	return parts
 
 
+## The height of the body at rest above which an outfit's long top hides the trousers.
+static func covered_from(outfit: String) -> float:
+	return {"bangla": 0.68, "japan": 0.88}.get(outfit, 10.0)
+
+
 ## The shared material that replaces the imported one called name on the mesh called part of the body "m" or "f".
 static func material(name: String, part: String, body: String) -> Material:
 	var pattern := 0
 	if name == "TOP":
-		pattern = {"TOP_happi": 1, "TOP_panjabi": 2, "TOP_kameez": 3, "TOP_rashguard": 6}.get(part, 0)
+		pattern = {"TOP_happi": 1, "TOP_panjabi": 2, "TOP_kameez": 3, "TOP_rashguard": 6, "TOP_uniform": 8}.get(part, 0)
+	elif name == "BOTTOM" and part in ["BOTTOM_trousers", "BOTTOM_cargo"]:
+		pattern = 7
 	elif name == "VEST":
 		pattern = 4
 	elif name == "ORNA":
@@ -94,7 +105,7 @@ static func _make(name: String, pattern: int) -> Material:
 		"TOP", "VEST", "CAP", "ORNA", "BOTTOM":
 			var twill := name in ["VEST", "BOTTOM", "CAP"]
 			var cloth := _shader("cloth", {"weave": _texture("twill_normal" if twill else "knit_normal"), "pattern": pattern, "roughness": 0.85 if twill else 0.92})
-			if name == "ORNA":
+			if name == "ORNA" or pattern in [2, 3]:     # the scarf and the long tops show their inside too
 				cloth.shader = cloth.shader.duplicate()
 				cloth.shader.code = cloth.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;")
 			return cloth
@@ -113,7 +124,9 @@ static func _make(name: String, pattern: int) -> Material:
 			m.metallic_specular = 0.2
 		"TEETH":
 			m.albedo_texture = _texture("teeth")
-			m.roughness = 0.3
+			m.albedo_color = Color(0.72, 0.64, 0.55)    # or they shine blue from the sky in shade
+			m.roughness = 0.45
+			m.metallic_specular = 0.2
 		"TONGUE":
 			m.albedo_color = Color(0.55, 0.22, 0.22)
 			m.roughness = 0.35
@@ -129,6 +142,9 @@ static func _make(name: String, pattern: int) -> Material:
 		"LACE":
 			m.albedo_color = Color(0.82, 0.81, 0.78)
 			m.roughness = 0.85
+		"BELT":
+			m.albedo_color = Color(0.045, 0.04, 0.035)
+			m.roughness = 0.5
 		"STRAP":
 			m.albedo_color = Color(0.22, 0.11, 0.06)
 			m.roughness = 0.55

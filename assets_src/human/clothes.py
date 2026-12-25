@@ -175,6 +175,19 @@ def swim_shorts(p):
     return trousers(p, False, (.084, .075, .064, .055, .055), .008)
 
 
+def belt(p):
+    """A duty belt over the shirt, with a radio on the right hip and two pouches."""
+    body = tshirt(p)
+    d = smax(smax(body - .008, -(body + .006), .002), np.abs(p[..., 2] - 1.0) - .022, .004)
+    side_ = .172 * V["pelvis_w"]
+    radio = box(p, (-side_, .012, .985), (.020, .031, .062), .008)
+    radio = np.minimum(radio, capsule(p, (-side_ - .006, -.006, 1.04), (-side_ - .008, -.006, 1.13), .0065, .0055))
+    for x, f in ((side_ - .006, .045), (.075, .128 * V["depth"])):
+        radio = np.minimum(radio, box(p, (x, f, .992), (.026, .022, .034), .008))
+    buckle = box(p, (0, .122 * V["depth"], 1.0), (.028, .016, .020), .004)
+    return np.minimum(d, np.minimum(radio, buckle))
+
+
 def _outline(q, grow=0.0):
     """Shoe print seen from above."""
     p2 = np.stack([q[..., 0], q[..., 1], 0 * q[..., 2]], -1)
