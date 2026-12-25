@@ -1,5 +1,6 @@
 [gd_scene load_steps=245 format=3]
 
+[ext_resource type="Script" path="res://zones/life/life.gd" id="life"]
 [ext_resource type="Script" path="res://zones/seats.gd" id="seats"]
 [ext_resource type="Script" path="res://zones/tea_stall.gd" id="tea"]
 [ext_resource type="Script" path="res://zones/zone.gd" id="1"]
@@ -7957,3 +7958,6 @@ transform = Transform3D(-0.4794, 0, 0.8776, 0, 1, 0, -0.8776, 0, -0.4794, 12.877
 
 [node name="Seats" type="Node3D" parent="."]
 script = ExtResource("seats")
+
+[node name="Life" type="Node3D" parent="."]
+script = ExtResource("life")

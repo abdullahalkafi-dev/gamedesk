@@ -1,5 +1,6 @@
 [gd_scene load_steps=135 format=3]
 
+[ext_resource type="Script" path="res://zones/life/life.gd" id="life"]
 [ext_resource type="Script" path="res://zones/seats.gd" id="seats"]
 [ext_resource type="Script" path="res://zones/wardrobe.gd" id="wardrobe"]
 [ext_resource type="Script" path="res://zones/notice_board.gd" id="notices"]
@@ -1738,7 +1739,11 @@ shape = SubResource("box61")
 transform = Transform3D(0, 0.4888, 0.8724, 0, 0.8724, -0.4888, -1, 0, 0, 110.0061, -2.3372, 19)
 shape = SubResource("box65")
 
-[node name="Shape8" parent="Buildings/promenade_1_body" type="CollisionShape3D"]
+[node name="Jetty" type="StaticBody3D" parent="Buildings"]
+collision_mask = 0
+metadata/surface = &"wood"
+
+[node name="Shape" type="CollisionShape3D" parent="Buildings/Jetty"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.66, -4.66, 19)
 shape = SubResource("box66")
 
@@ -3070,3 +3075,6 @@ transform = Transform3D(-0.1071, 0, 0.9942, 0, 1, 0, -0.9942, 0, -0.1071, -52, 0
 
 [node name="Seats" type="Node3D" parent="."]
 script = ExtResource("seats")
+
+[node name="Life" type="Node3D" parent="."]
+script = ExtResource("life")

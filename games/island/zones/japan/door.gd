@@ -51,5 +51,7 @@ func _move(value: int, instant: bool) -> void:
 	if instant:
 		_leaf.set_indexed(property, target)
 		return
+	var sound := "shoji" if not swing else "door_open" if value else "door_close"
+	ThingSound.play(self, sound, -6.0, Vector3.UP)
 	_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(_leaf, property, target, SECONDS)

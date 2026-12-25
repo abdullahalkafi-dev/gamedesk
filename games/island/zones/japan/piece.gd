@@ -9,6 +9,7 @@ const Bell := preload("res://zones/japan/bell.gd")
 const INSIDE_RANGE := 65.0
 const ROOM_LAMP := Vector2(3.2, 1.35)     # energy and reach, times what the model asks for
 const STREET_LAMP := Vector2(1.8, 1.35)
+const WOODEN := ["bridge", "cabin", "dojo", "farmhouse", "machiya_bath", "machiya_tea", "manor", "minka_a", "minka_b", "stage", "teahouse"]
 
 @export var model := "japan/minka_a"
 @export var copies: Array[Transform3D] = []
@@ -59,6 +60,8 @@ func _solid(boxes: Array) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD
 	body.collision_mask = 0
+	if model.get_slice("/", 1) in WOODEN:
+		body.set_meta("surface", &"wood")
 	for place in (copies if not copies.is_empty() else [Transform3D.IDENTITY]):
 		for box: Array in boxes:
 			var shape := CollisionShape3D.new()

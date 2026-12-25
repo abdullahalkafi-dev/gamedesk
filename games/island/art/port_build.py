@@ -13,6 +13,7 @@ GROUP = "Apron"
 mesh_data = defaultdict(list)
 instances = []
 colliders = []
+metal = set()                                # colliders that sound like steel underfoot
 occluders = []
 markers = []
 labels = []
@@ -98,6 +99,8 @@ def cylinder(mat, center, radius, height, sides=24, top_radius=None):
 
 def floor(mat,x0,x1,z0,z1,top=.10,thick=.22):
     box(mat,((x0+x1)/2,top-thick/2,(z0+z1)/2),(x1-x0,thick,z1-z0),solid=True)
+    if mat=="steel":
+        metal.add(len(colliders)-1)
 
 def wall(mat, x0,z0,x1,z1,height,base=.1,thick=.24,solid=True,occlude=False):
     length=math.hypot(x1-x0,z1-z0)
@@ -129,6 +132,8 @@ def ramp(mat,start,end,width,steps=False,rails=True):
     normal=vec((math.sin(angle)*math.sin(pitch),math.cos(pitch),math.cos(angle)*math.sin(pitch)))
     center=(a+b)/2-normal*.10
     colliders.append((center,(width,.20,length),(pitch,angle,0)))
+    if mat=="steel":
+        metal.add(len(colliders)-1)
     if steps:
         n=max(2,math.ceil(abs(d[1])/.19))
         for i in range(n):
@@ -244,6 +249,7 @@ def container(x,z,color,level=0,rotation=0):
     y=.10+2.59*level
     repeat("Repeat_container_"+color,(x,y,z),rotation)
     colliders.append(((x,y+1.295,z),(12.12,2.59,2.44),(0,rotation,0)))
+    metal.add(len(colliders)-1)
     occluders.append(((x,y+1.295,z),(11.95,2.45,2.32),(0,rotation,0)))
 
 # Stack rows leave wide truck aisles at the unfenced edge and little pockets for cover.
@@ -885,6 +891,7 @@ def export_scene():
            '[node name="Structures" parent="." instance=ExtResource("model")]',
            '[node name="Near" type="Node3D" parent="."]',
            '[node name="Collision" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0',
+           '[node name="Metal" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0\nmetadata/surface = &"metal"',
            '[node name="Markers" type="Node3D" parent="."]']
     shapes={}
     for i,(pos,size,rotation) in enumerate(colliders):
@@ -893,7 +900,7 @@ def export_scene():
             shape=f"Shape_{len(shapes)}"
             shapes[key]=shape
             resources.append(f'[sub_resource type="BoxShape3D" id="{shape}"]\nsize = {v3(size)}')
-        nodes.append(f'[node name="Box_{i}" type="CollisionShape3D" parent="Collision"]\nposition = {v3(pos)}\nrotation = {v3(rotation)}\nshape = SubResource("{shapes[key]}")')
+        nodes.append(f'[node name="Box_{i}" type="CollisionShape3D" parent="{"Metal" if i in metal else "Collision"}"]\nposition = {v3(pos)}\nrotation = {v3(rotation)}\nshape = SubResource("{shapes[key]}")')
     for i,(pos,size,rotation) in enumerate(occluders):
         name=f"Occluder_{i}"
         resources.append(f'[sub_resource type="BoxOccluder3D" id="{name}"]\nsize = {v3(size)}')
@@ -913,6 +920,7 @@ def export_scene():
     nodes.append('[node name="Barrels" type="Node3D" parent="."]')
     for i,pos in enumerate(BARRELS):
         nodes.append(f'[node name="Barrel_{i}" parent="Barrels" instance=ExtResource("barrel")]\nposition = {v3(pos)}\nrotation = {v3((0,i*2.4,0))}')
+    nodes.append('[node name="Life" type="Node3D" parent="."]\nscript = ExtResource("life")')
     nodes.append('[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]\nnavigation_mesh = ExtResource("nav")')
     nodes.append('[node name="Match" type="Node3D" parent="."]\nscript = ExtResource("match")')
     header='''[gd_scene format=3]
@@ -921,6 +929,7 @@ def export_scene():
 [ext_resource type="Script" path="res://zones/port/port.gd" id="port"]
 [ext_resource type="PackedScene" path="res://zones/port/yard/yard.tscn" id="yard"]
 [ext_resource type="PackedScene" path="res://zones/port/models/port.glb" id="model"]
+[ext_resource type="Script" path="res://zones/life/life.gd" id="life"]
 [ext_resource type="NavigationMesh" path="res://zones/port/navigation.tres" id="nav"]
 [ext_resource type="Script" path="res://core/interactable.gd" id="use"]
 [ext_resource type="PackedScene" path="res://weapons/explosive_barrel.tscn" id="barrel"]

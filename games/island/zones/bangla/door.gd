@@ -19,4 +19,5 @@ func _on_state_changed(state: int, instant: bool) -> void:
 	if instant:
 		_hinge.rotation.y = angle
 		return
+	ThingSound.play(self, "door_open" if state == 1 else "door_close", -6.0, _use.position)
 	create_tween().tween_property(_hinge, "rotation:y", angle, SWING_TIME).set_trans(Tween.TRANS_SINE)
