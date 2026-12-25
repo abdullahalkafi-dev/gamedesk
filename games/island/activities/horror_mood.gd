@@ -17,6 +17,7 @@ const HUM := Vector2(18.0, 35.0)
 
 var night: HorrorNight
 var active := false
+var chosen_view := false             # whether the player was in first person before the night, to give it back
 var ghost: Ghost
 
 var _environment: Environment
@@ -136,6 +137,7 @@ func _switch(on: bool) -> void:
 		var found := get_tree().root.find_children("*", "Daylight", true, false)
 		_daylight = found[0] if found else null
 	if on:
+		chosen_view = Player.mine.view.first_person
 		_make_night()
 		Player.mine.view.camera.environment = _environment
 		_far = Player.mine.view.camera.far
@@ -148,7 +150,7 @@ func _switch(on: bool) -> void:
 	if Player.mine:
 		Player.mine.view.camera.environment = null
 		Player.mine.view.camera.far = _far
-		Player.mine.view.set_first_person(false)
+		Player.mine.view.set_first_person(chosen_view)
 	if _moon:
 		_moon.queue_free()
 		_moon = null

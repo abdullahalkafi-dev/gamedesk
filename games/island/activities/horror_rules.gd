@@ -10,6 +10,7 @@ const WANTED := 5                    # lost things for the altar way
 const THINGS_LOCKED := 2             # at most this many of them lie behind a lock
 const BATTERIES := 3
 const BATTERY_LIFE := 110.0
+const BATTERY_GRACE := 0.03          # the host lets a torch run so much longer than the own screen, for the delay
 const FOCUS_COST := 4.0              # the battery drains so much faster while the beam is on her
 const SALT_PILES := 4
 const SALT_CARRIED := 2

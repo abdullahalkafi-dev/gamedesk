@@ -270,8 +270,8 @@ func _fill_panel(peer: int) -> void:
 	var hand: String = "empty" if mine.tool == "" else "%s (%s drops)" % [HorrorRules.TOOL_NAMES[mine.tool], Controls.key_name("reload")]
 	lines.append("Hands: %s" % hand)
 	lines.append("%s: %d%s" % [night.house.ward_name().capitalize(), mine.salt, "  (click throws)" if mine.salt > 0 else ""])
-	if mine.lives > 0:
-		lines.append("Chances left: %d" % (mine.lives + 1))
+	if mine.lives > 0 or mine.day > 1:
+		lines.append("Lives: %d" % (mine.lives + 1))
 	lines.append("%s: torch   %s: walk quietly" % [Controls.key_name("torch"), Controls.key_name("crouch")])
 	_help.text = "\n".join(lines)
 
