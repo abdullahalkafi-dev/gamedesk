@@ -1,0 +1,7 @@
+.godot/
+build/
+temp/
+__pycache__/
+CLAUDE.md
+.claude/
+*.blend1

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://scripts/gun_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://weapons/m416.glb" id="2"]
+[ext_resource type="Texture2D" path="res://weapons/m416_albedo.png" id="3"]
+[ext_resource type="Texture2D" path="res://weapons/m416_normal.png" id="4"]
+[ext_resource type="Texture2D" path="res://weapons/m416_orm.png" id="5"]
+
+[resource]
+script = ExtResource("1")
+display_name = "M416"
+model = ExtResource("2")
+albedo = ExtResource("3")
+normal = ExtResource("4")
+orm = ExtResource("5")
+shots_per_minute = 700.0
+kick = 0.7
+aim_position = Vector3(0, -0.147, -0.27)
+muzzle = Vector3(0, 0.06, -0.5)

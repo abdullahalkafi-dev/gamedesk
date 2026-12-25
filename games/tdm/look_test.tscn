@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/look_test.gd" id="main"]
+[ext_resource type="PackedScene" path="res://maps/yard/yard.tscn" id="yard"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="player"]
+[ext_resource type="Script" path="res://scripts/gun.gd" id="gun"]
+[ext_resource type="Resource" path="res://weapons/m416.tres" id="m416"]
+[ext_resource type="Resource" path="res://weapons/shotgun.tres" id="shotgun"]
+[ext_resource type="Texture2D" path="res://textures/fx/muzzle_flash.png" id="flash"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="flash_mat"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_texture = ExtResource("flash")
+albedo_color = Color(6, 4.6, 3.2, 1)
+billboard_mode = 0
+cull_mode = 2
+
+[sub_resource type="QuadMesh" id="flash_mesh"]
+material = SubResource("flash_mat")
+size = Vector2(0.34, 0.34)
+
+[sub_resource type="LabelSettings" id="text"]
+font_size = 22
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.06, 0.07, 0.08, 0.92)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="SystemFont" id="mono"]
+font_names = PackedStringArray("Consolas")
+
+[node name="LookTest" type="Node3D"]
+script = ExtResource("main")
+
+[node name="Yard" parent="." instance=ExtResource("yard")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.1, 13)
+script = ExtResource("player")
+
+[node name="Shape" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body")
+
+[node name="Camera" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+fov = 78.0
+near = 0.03
+far = 250.0
+current = true
+
+[node name="Gun" type="Node3D" parent="Player/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -0.15, -0.42)
+script = ExtResource("gun")
+guns = Array[Resource]([ExtResource("m416"), ExtResource("shotgun")])
+
+[node name="Flash" type="MeshInstance3D" parent="Player/Camera/Gun"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("flash_mesh")
+
+[node name="FlashLight" type="OmniLight3D" parent="Player/Camera/Gun"]
+visible = false
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 3.0
+omni_range = 7.0
+
+[node name="GunFill" type="OmniLight3D" parent="Player/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.45, 0.1)
+light_color = Color(0.8, 0.88, 1, 1)
+light_energy = 2.5
+light_cull_mask = 2
+omni_range = 1.6
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Stats" type="Label" parent="UI"]
+offset_left = 28.0
+offset_top = 22.0
+label_settings = SubResource("text")
+
+[node name="Help" type="Label" parent="UI"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -190.0
+offset_bottom = -22.0
+text = "Click to start, Esc to release the mouse, Esc again to quit
+WASD move, Shift sprint, Space jump, mouse to aim and fire
+1 M416, 2 shotgun
+F1 Low, F2 Medium, F3 High, F4 Ultra, F5 light renderer for weak PCs (restarts)
+B benchmark (40 seconds), H hide this"
+label_settings = SubResource("text")
+vertical_alignment = 2
+
+[node name="Crosshair" type="Label" parent="UI"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "·"
+label_settings = SubResource("text")
+
+[node name="Report" type="Label" parent="UI"]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("panel")
+theme_override_fonts/font = SubResource("mono")
+theme_override_font_sizes/font_size = 22
