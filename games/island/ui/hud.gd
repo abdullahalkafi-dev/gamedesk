@@ -29,7 +29,6 @@ var _toasts: VBoxContainer
 var _friends: PanelContainer
 var _friend_text: Label
 var _voice: Label
-var _fps: Label
 var _hints: PanelContainer
 var _tips: FirstHints
 var _prompt: HudPrompt
@@ -109,10 +108,10 @@ static func open(id: String) -> void:
 
 func _build_game() -> void:
 	var compass_panel := _panel(Vector2(760, 88), Vector2(0.5, 0), Vector2(0, 28))
-	compass_panel.clip_contents = true
 	var compass := COMPASS.new()
 	compass.custom_minimum_size = Vector2(680, 76)
 	compass.social = social
+	compass.clip_contents = true
 	compass_panel.add_child(compass)
 	_compass = compass_panel
 	var status := _panel(Vector2(330, 70), Vector2(0, 1), Vector2(32, -32))
@@ -125,14 +124,15 @@ func _build_game() -> void:
 	_prompt = HudPrompt.new()
 	_game.add_child(_prompt)
 	IslandUI.fill(_prompt)
-	var mic := _panel(Vector2(280, 54), Vector2(0, 0), Vector2(32, 70))
+	var mic := _panel(Vector2(280, 54), Vector2(0, 0), Vector2(24, 100))
 	var mic_line := IslandUI.row(mic)
 	IslandUI.icon(mic_line, "mic", IslandUI.TEAL)
 	_voice = IslandUI.label(mic_line, "", 21)
 	_voice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_fps = IslandUI.label(_game, "", 21, IslandUI.TEAL)
-	_fps.position = Vector2(32, 30)
+	var perf := HudPerf.new()
+	perf.social = social
+	_game.add_child(perf)
 	_hints = _panel(Vector2(0, 48), Vector2(1, 1), Vector2(-32, -32))
 	var help := IslandUI.row(IslandUI.padded(_hints, 8))
 	_update_hints(help)
@@ -167,6 +167,7 @@ func _build_game() -> void:
 func _panel(dimensions: Vector2, anchor: Vector2, offset: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.theme_type_variation = &"HudPlate"
 	_game.add_child(panel)
 	panel.anchor_left = anchor.x
 	panel.anchor_right = anchor.x
@@ -232,13 +233,10 @@ func _process(delta: float) -> void:
 		_stance.text = "Ghost" if player.ghost else "Standing" if player.stance == &"ground" else String(player.stance).capitalize()
 		var icon: String = {&"swim": "wave", &"crouch": "crouch", &"prone": "prone"}.get(player.stance, "person")
 		_stance_icon.texture = load("res://ui/icons/%s.svg" % icon)
-	_fps.visible = Settings.values.show_fps
 	_status_wait -= delta
 	if _status_wait > 0.0:
 		return
 	_status_wait = STATUS_EVERY
-	if _fps.visible:
-		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	var speakers: PackedStringArray = []
 	for peer: int in Player.all:
 		if Player.all[peer].talking > 0.05:
