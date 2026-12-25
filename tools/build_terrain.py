@@ -215,7 +215,7 @@ print(f"heights {height.min():.1f} to {height.max():.1f} m, land {(height > 0).m
       "steepest:", ", ".join(f"{r['id']} {np.abs(np.diff([p[1] for p in r['points']])).max() * 50:.0f} %" for r in roads))
 
 # ---------- ground materials: colours balanced to fit together, stacked for a texture array
-GROUND = [("forrest_ground_01", (80, 104, 44)), ("brown_mud_leaves_01", (104, 106, 58)), ("mud_forest", (74, 58, 40)), ("rock_face_03", (122, 116, 107)),
+GROUND = [("forrest_ground_01", (80, 104, 44)), ("brown_mud_leaves_01", (104, 106, 58)), ("mud_forest", (64, 60, 38)), ("rock_face_03", (122, 116, 107)),
           ("coast_sand_01", (204, 186, 148)), ("brown_mud_02", (88, 73, 54)), ("brown_mud_dry", (146, 118, 84)), ("cobblestone_floor_08", (140, 138, 132))]
 source, colours, bumps = ROOT.parents[2] / "assets_src/polyhaven", [], []
 for name, tone in GROUND:

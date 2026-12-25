@@ -76,6 +76,10 @@ night={
 "type": "float",
 "value": 0.0
 }
+haze={
+"type": "color",
+"value": Color(0.6, 0.7, 0.8, 1)
+}
 wind={
 "type": "vec2",
 "value": Vector2(0.8, 0.45)
