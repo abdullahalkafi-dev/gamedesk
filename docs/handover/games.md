@@ -35,6 +35,7 @@ Code in `games/island/activities/games/`. Each game is an `Activity` (through `m
 - Fish strength, bite times, rival speeds and hide-and-seek times were tuned with scripts only, not by people.
 - Kick, cast and reel poses move hands and feet to targets; they are not animation clips.
 - The keeper dive tilts the whole figure.
+- Race vehicles are kept for their racers only once `player.release_seat()` and `vehicle.reserved_for` are in the shared scripts; the races already call both.
 - Race boats cannot be painted, so computer boats look like the players' boats.
 - Ludo draws a thick board over the pieces that belong to the table model.
 - A player who joins late may print one "node not found" line while the players appear.
