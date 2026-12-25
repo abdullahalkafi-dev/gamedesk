@@ -22,6 +22,7 @@ var breath := BREATH
 var slide := 0.0                       # speed left in a slide
 var climb_time := 0.0
 var control := true                    # off while a menu, a seat or a cutscene has the player
+var pace := 1.0                        # activities slow somebody down with it
 
 var _climb_from := Vector3.ZERO
 var _climb_to := Vector3.ZERO
@@ -88,6 +89,7 @@ func _walk(direction: Vector3, wish: Vector2, delta: float) -> void:
 		speed = CROUCH
 	elif stance == &"prone":
 		speed = PRONE
+	speed *= pace
 	speed *= lerpf(1.0, 0.55, clampf((Water.LEVEL - player.global_position.y) / 1.2, 0.0, 1.0))   # wading
 
 	var flat := Vector3(player.velocity.x, 0, player.velocity.z)
