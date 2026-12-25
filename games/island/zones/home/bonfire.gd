@@ -21,6 +21,7 @@ func _ready() -> void:
 	var crackle := _crackle()
 	add_child(crackle)
 	state_changed.connect(func(value: int, _instant: bool) -> void:
+		set_process(value == 0)
 		_fire.visible = value == 0
 		_lamp.visible = value == 0
 		crackle.playing = value == 0

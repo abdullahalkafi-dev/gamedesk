@@ -22,7 +22,11 @@ var _tints: Array[Color] = []
 var _blocks: Array[Dictionary] = []
 var _bands: Array[Vector2] = []   # from and to distance of each level
 var _sorted := 0   # how many levels the blocks sort; the one past them is the far level
+var _far: Array[MultiMeshInstance3D] = []
+var _meshes: Array[Mesh] = []   # one for each level, whose materials know the level's distances
 var _seen := Vector3.INF
+var _new_reach := false   # the graphics level changed; the distances follow when the worker is free
+var _again := false   # the distances changed: sort again, but on the worker
 var _task := -1
 var _results: Array[Dictionary] = []   # what the worker found to have changed, waiting to be shown
 var _shapes: Array[Shape3D] = []
@@ -30,7 +34,7 @@ var _body: Array[StaticBody3D] = []
 
 
 func _ready() -> void:
-	Graphics.changed.connect(_rebuild)
+	Graphics.changed.connect(func() -> void: _new_reach = true)
 
 
 ## Positions are in this node's space. Colours tint single copies; their alpha is the strength.
@@ -51,6 +55,8 @@ func _process(_delta: float) -> void:
 			return
 		_finish()
 	_show_results()
+	if _new_reach:
+		_change_reach()
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or _blocks.is_empty():
 		return
@@ -60,10 +66,11 @@ func _process(_delta: float) -> void:
 		return
 	_seen = eye
 	# The first sort and a jump to another place must be right in the same frame.
-	if moved > BLOCK:
+	if moved > BLOCK and not _again:
 		_sort_all(eye)
 		_show_results()
 	else:
+		_again = false
 		_task = WorkerThreadPool.add_task(_sort_all.bind(eye))
 
 
@@ -80,6 +87,23 @@ func _finish() -> void:
 		_task = -1
 
 
+## Another graphics level only moves the distances between the levels. Blocks, copies and meshes stay, so the
+## game does not stand still: giving a filled MultiMesh another mesh would read its buffer back from the card.
+func _change_reach() -> void:
+	_new_reach = false
+	if _blocks.is_empty():
+		return
+	_bands = _level_bands()
+	_fade_meshes()
+	for block in _blocks:
+		for k: int in block.nodes.size():
+			_set_reach(block.nodes[k], k if k < _sorted else 0, block.bounds)
+	for node in _far:
+		_set_reach(node, _sorted, node.get_meta("bounds"))
+	_seen = Vector3.INF
+	_again = true
+
+
 func _rebuild() -> void:
 	_finish()
 	_results.clear()
@@ -87,11 +111,18 @@ func _rebuild() -> void:
 		if child is not StaticBody3D:
 			child.queue_free()
 	_blocks.clear()
+	_far.clear()
+	_new_reach = false
 	_seen = Vector3.INF
 	if id.is_empty():
 		return
 	_bands = _level_bands()
 	_sorted = _bands.size() - (1 if _bands.back().y == FAR_END else 0)
+	_meshes.clear()
+	for level in _bands.size():
+		# Rocks have no far mesh: their far level is the middle one.
+		_meshes.append(Plants.own_mesh(id, mini(level, 1) if Plants.TABLE[id].kind == "rock" else level))
+	_fade_meshes()
 	var cells := _cells(BLOCK)
 	for cell: Vector2i in cells:
 		_blocks.append(_make_block(cells[cell]))
@@ -157,7 +188,10 @@ func _make_block(members: PackedInt32Array) -> Dictionary:
 
 ## Holds every copy from the start: the shader drops the ones nearer than the far level.
 func _make_far(members: PackedInt32Array) -> void:
-	var node := _make_node(_sorted, members.size(), _bounds(members))
+	var bounds := _bounds(members)
+	var node := _make_node(_sorted, members.size(), bounds)
+	node.set_meta("bounds", bounds)
+	_far.append(node)
 	node.multimesh.buffer = _pack(members)
 	node.multimesh.visible_instance_count = members.size()
 	node.visible = true
@@ -191,26 +225,18 @@ func _make_shadow_node(count: int, bounds: AABB) -> MultiMeshInstance3D:
 
 
 func _make_node(level: int, count: int, bounds: AABB) -> MultiMeshInstance3D:
-	var fade_in := Vector2(-2.0, -1.0)
-	if level > 0:
-		fade_in = Vector2.ONE * _bands[level].x + Vector2(-1, 1) * _blend(level - 1)
-	var fade_out := Vector2.ONE * _bands[level].y + Vector2(-1, 1) * _blend(level)
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_custom_data = not _tints.is_empty()
-	# Rocks have no far mesh: their far level is the middle one.
-	var mesh_level := mini(level, 1) if Plants.TABLE[id].kind == "rock" else level
-	multimesh.mesh = Plants.banded_mesh(id, mesh_level, fade_in, fade_out)
 	multimesh.instance_count = count
 	multimesh.visible_instance_count = 0
+	var node := MultiMeshInstance3D.new()
+	multimesh.mesh = _meshes[level]
+	node.multimesh = multimesh
+	_set_reach(node, level, bounds)
 	# Given here so that an upload does not work it out, from the unused end of the buffer as well.
 	var reach := multimesh.mesh.get_aabb()
 	multimesh.custom_aabb = bounds.grow(Plants.TABLE[id].scale.y * maxf(reach.position.length(), reach.end.length()))
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = multimesh
-	var span := bounds.size.length() * 0.5 + _blend(level) + STEP + 10.0
-	node.visibility_range_begin = maxf(0.0, _bands[level].x - span)
-	node.visibility_range_end = _bands[level].y + span
 	var kind: String = Plants.TABLE[id].kind
 	if level == 2 or kind in ["grass", "flat"] or (level == 0 and kind == "tree"):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -219,6 +245,20 @@ func _make_node(level: int, count: int, bounds: AABB) -> MultiMeshInstance3D:
 	node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(node)
 	return node
+
+
+func _fade_meshes() -> void:
+	for level in _bands.size():
+		var fade_in := Vector2(-2.0, -1.0)
+		if level > 0:
+			fade_in = Vector2.ONE * _bands[level].x + Vector2(-1, 1) * _blend(level - 1)
+		Plants.set_fade(_meshes[level], fade_in, Vector2.ONE * _bands[level].y + Vector2(-1, 1) * _blend(level))
+
+
+func _set_reach(node: MultiMeshInstance3D, level: int, bounds: AABB) -> void:
+	var span := bounds.size.length() * 0.5 + _blend(level) + STEP + 10.0
+	node.visibility_range_begin = maxf(0.0, _bands[level].x - span)
+	node.visibility_range_end = _bands[level].y + span
 
 
 ## Puts each copy of each block into the levels its distance calls for. Runs on a worker thread, so it

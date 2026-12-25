@@ -1,11 +1,13 @@
 class_name HorrorMood
 extends Node
 ## What the night looks and sounds like on the own PC: darkness and fog only here and only for those who play,
-## torches, the ghost, stuttering lamps, heartbeat and breath by distance, and the one scare.
+## torches, the ghost, stuttering lamps, heartbeat and breath by distance, the capture and the glimpses.
 
 const BREATH_REACH := 9.0
 const FLICKER_REACH := 8.0
-const SCARE_SECONDS := 0.9
+const CAPTURE := 2.4                 # seconds: she comes at the eyes, then it is black
+const LUNGE := 0.3
+const GLIMPSE_SECONDS := 1.3
 const MOON := 0.16
 const SIGHT := 100.0                 # the fog hides what is further; the ghost sees further
 const GHOST_SIGHT := 160.0
@@ -23,6 +25,9 @@ var _daylight: Daylight
 var _lamps := {}                     # lamp -> its usual energy
 var _torches := {}                   # peer -> SpotLight3D
 var _wisps := {}                     # peer -> Node3D
+var _holding := {}                   # peer -> whether their hand holds the torch
+var _arms: GunArms                   # the own hand with the torch, in first person
+var _bodiless := false               # the own body is only a shadow
 var _loops := {}                     # name -> AudioStreamPlayer
 var _hum: AudioStreamPlayer3D
 var _hum_in := 6.0
@@ -36,6 +41,8 @@ var _hush := 0.0
 var _flickers: Array[Array] = []     # [place, seconds left]
 var _face: Ghost
 var _scare := 0.0
+var _far_figure: Ghost
+var _far_left := 0.0
 var _last_ghost := Vector3.ZERO
 var _ghost_speed := 0.0
 
@@ -53,11 +60,12 @@ func _ready() -> void:
 		_loops[id] = player
 
 
-func jump_scare() -> void:
-	if not active:
+## The short scene for the caught one: her face, and then the dark. Nothing bloody.
+func capture() -> void:
+	if not active or _face:
 		return
 	var camera := Player.mine.view.camera
-	_scare = SCARE_SECONDS
+	_scare = CAPTURE
 	_face = Ghost.new(night.house.ghost_kind)
 	camera.add_child(_face)
 	var light := OmniLight3D.new()
@@ -68,6 +76,22 @@ func jump_scare() -> void:
 	_face.add_child(light)
 	Player.mine.view.shake = 1.0
 	_once("shock", 4.0)
+
+
+func capturing() -> bool:
+	return _scare > 0.0
+
+
+## She stands far off for a moment, and is gone when the lamps stutter.
+func glimpse(at: Vector3) -> void:
+	if not active or _far_figure:
+		return
+	_far_figure = Ghost.new(night.house.ghost_kind)
+	add_child(_far_figure)
+	_far_left = GLIMPSE_SECONDS
+	var to := Player.mine.global_position - at
+	_far_figure.pose(at, atan2(-to.x, -to.z), 0.0, false, 0.0)
+	_once("whisper", -8.0)
 
 
 func hush(seconds: float) -> void:
@@ -97,6 +121,7 @@ func _process(delta: float) -> void:
 	_show_ghost(delta)
 	_show_others()
 	_scare_step(delta)
+	_glimpse_step(delta)
 	if active:
 		_dark(delta)
 		_lamp_step(delta)
@@ -202,6 +227,7 @@ func _show_others() -> void:
 			lit = lit or night.torch_on
 		if lit and not _torches.has(peer):
 			_torches[peer] = _torch()
+		_hold_torch(peer, player, lit)
 		if _torches.has(peer):
 			var torch: SpotLight3D = _torches[peer]
 			torch.visible = lit
@@ -216,6 +242,27 @@ func _show_others() -> void:
 		if _wisps.has(peer):
 			_wisps[peer].visible = spirit
 			_wisps[peer].global_position = player.global_position + Vector3.UP * (1.35 + 0.12 * sin(Time.get_ticks_msec() * 0.003 + peer))
+
+
+## Others hold it in their own hand; the own player sees an arm before the eyes.
+func _hold_torch(peer: int, player: Player, lit: bool) -> void:
+	if player.is_mine():
+		var shown := lit and player.view.first_person
+		# Looking down at a chest, the own shoulders would be all one sees.
+		var bare: bool = active and player.view.first_person
+		if bare != _bodiless:
+			_bodiless = bare
+			player.show_body(not bare)
+		if shown and not is_instance_valid(_arms):
+			_arms = GunArms.new()
+			player.view.camera.add_child(_arms)
+			_arms.setup(Net.people[peer].look)
+		if is_instance_valid(_arms) and shown != _holding.get(peer, false):
+			_arms.hold_thing(&"torch" if shown else &"")
+			_holding[peer] = shown
+	elif lit != _holding.get(peer, false):
+		player.human.hold(&"torch" if lit else &"")
+		_holding[peer] = lit
 
 
 func _torch() -> SpotLight3D:
@@ -269,6 +316,8 @@ func _show_ghost(delta: float) -> void:
 	_ghost_speed = lerpf(_ghost_speed, minf(moved, 5.0), 1.0 - exp(-4.0 * delta))
 	_last_ghost = night.ghost_at
 	var still := bool(night.ghost_flags & (GhostWeakness.STILL | GhostWeakness.STUNNED | GhostWeakness.RESTING))
+	ghost.listening = bool(night.ghost_flags & GhostMind.LOOKING)
+	ghost.reaching = bool(night.ghost_flags & GhostMind.SEARCHING)
 	ghost.pose(night.ghost_at, night.ghost_yaw, 0.0 if still else _ghost_speed, bool(night.ghost_flags & GhostMind.CRAWLING), delta)
 	_hum.position = night.ghost_at + Vector3.UP * 1.4 - ghost.global_position
 	_hum_in -= delta
@@ -284,17 +333,28 @@ func _show_ghost(delta: float) -> void:
 
 
 func _scare_step(delta: float) -> void:
+	_scare = maxf(_scare - delta, 0.0)
 	if _face == null:
 		return
-	_scare -= delta
 	var camera := _face.get_parent() as Camera3D
-	var near := lerpf(0.42, 0.75, maxf(_scare - 0.6, 0.0) / 0.3)
+	var near := lerpf(0.4, 1.3, clampf((_scare - CAPTURE + LUNGE) / LUNGE, 0.0, 1.0))
+	Player.mine.view.shake = maxf(Player.mine.view.shake, 0.55)
 	var forward := -camera.global_basis.z
 	var at := camera.global_position + forward * near - camera.global_basis.y * 1.45
 	_face.pose(at, atan2(forward.x, forward.z), 0.0, false, delta)
-	if _scare <= 0.0:
+	if _scare <= CAPTURE * 0.5:          # the screen is black by now
 		_face.queue_free()
 		_face = null
+
+
+func _glimpse_step(delta: float) -> void:
+	if _far_figure == null:
+		return
+	_far_left -= delta
+	if _far_left <= 0.0 or not active:
+		flicker(_far_figure.human.global_position)
+		_far_figure.queue_free()
+		_far_figure = null
 
 
 # ---------------------------------------------------------------- sound

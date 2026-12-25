@@ -7,6 +7,8 @@ const CRAWL_REACH := 4.5
 
 var kind := "onryo"
 var human: Human
+var listening := false               # stands and turns her head
+var reaching := false                # bends towards a hiding place
 var _crawl := false
 var _twitch := 0.0
 
@@ -23,6 +25,9 @@ func _ready() -> void:
 	human.set_look({"body": "f", "face": 1, "hair": 0, "skin": 0, "outfit": "bangla", "hair_color": Color(0.01, 0.01, 0.012),
 			"top_color": Color(0.6, 0.62, 0.6), "bottom_color": Color(0.45, 0.45, 0.44), "team_color": Color.WHITE})
 	_dress()
+	var neck := Neck.new()
+	neck.ghost = self
+	human.find_children("*", "Skeleton3D", true, false)[0].add_child(neck)
 
 
 ## Moves it. `speed` is how fast it goes, for the legs.
@@ -45,6 +50,34 @@ func pose(at: Vector3, yaw: float, speed: float, crawling: bool, delta: float) -
 		var jerk := 0.09 if _twitch < 0.0 else 0.0
 		human.global_transform = Transform3D(turn * Basis(Vector3.BACK, jerk), at)
 		human.set_motion(&"ground", Vector2(0, speed))
+
+
+## Moves the head after the walk has posed the body: she searches the dark, tilts it and listens.
+class Neck extends SkeletonModifier3D:
+	const TURN := 0.95
+	const TILT := 0.38
+	const BEND := 0.45
+	var ghost: Ghost
+	var _turn := 0.0
+	var _tilt := 0.0
+	var _bend := 0.0
+	var _time := 0.0
+
+	func _process_modification_with_delta(delta: float) -> void:
+		_time += delta
+		var k := 1.0 - exp(-3.0 * delta)
+		_turn = lerpf(_turn, TURN * sin(_time * 1.3) if ghost.listening else 0.0, k)
+		_tilt = lerpf(_tilt, TILT if ghost.listening or ghost.reaching else 0.0, k * 0.6)
+		_bend = lerpf(_bend, BEND if ghost.reaching else 0.0, k)
+		var skeleton := get_skeleton()
+		for part: Array in [["Head", Basis.from_euler(Vector3(0, _turn, _tilt))], ["Spine", Basis(Vector3.RIGHT, _bend)]]:
+			var bone := skeleton.find_bone(part[0])
+			if bone < 0:
+				continue
+			# Turned about the model's own axes, whatever way the bone lies.
+			var rest := skeleton.get_bone_global_pose(bone)
+			rest.basis = part[1] * rest.basis
+			skeleton.set_bone_global_pose(bone, rest)
 
 
 func _dress() -> void:
@@ -187,7 +220,7 @@ static func _cloth(red_edge: bool, loose: bool) -> ShaderMaterial:
 		material.set_shader_parameter("noise_tex", load("res://textures/fx/noise.png"))
 		material.set_shader_parameter("loose", 1.0 if loose else 0.0)
 		if red_edge:
-			material.set_shader_parameter("colour", Color(0.66, 0.64, 0.58))
+			material.set_shader_parameter("colour", Color(0.48, 0.46, 0.41))
 			material.set_shader_parameter("stain", Color(0.24, 0.045, 0.035))
 		_made[id] = material
 	return _made[id]

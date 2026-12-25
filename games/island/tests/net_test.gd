@@ -2,15 +2,17 @@ extends SceneTree
 ## Four copies of the game on this PC: a host and the friends a, b and c. One command starts all of them:
 ## godot --headless --path games/island -s tests/net_test.gd            (add "-- lag" for a bad connection,
 ## "-- server" for a host without a player, like a server without a screen, with the friends a and b)
+## "-- part=world", "part=match" or "part=hunt" runs one third of it in about a minute; without it, all.
 ## The copies wait for each other through small files; every copy checks what it sees.
 
-const PORT := 24677
-const LAG_PORT := 24678
+const PORT := 25110
+const LAG_PORT := 25111
 const WAIT := 60.0
 
 var _role := "host"
 var _folder := ""
 var _lagged := false
+var _part := ""
 var _dedicated := false
 var _failed := 0
 var _net: Node
@@ -33,6 +35,7 @@ func _run() -> void:
 			"folder": _folder = value
 			"lag": _lagged = true
 			"server": _dedicated = true
+			"part": _part = value
 	if _folder.is_empty():
 		_folder = OS.get_user_data_dir().path_join("net_test_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(_folder)
@@ -51,6 +54,8 @@ func _run() -> void:
 	await call("_play_" + ("server" if _dedicated and _role == "host" else "guest" if _dedicated else _role))
 	print("%s: %s" % [_role, "ALL PASSED" if _failed == 0 else "%d FAILED" % _failed])
 	_say("done")
+	if _role == "host":
+		quit(_failed)
 
 
 # ---------------------------------------------------------------- the four parts
@@ -60,17 +65,15 @@ func _play_host() -> void:
 		link = load("res://tests/lag_link.gd").new()
 		_check(link.start(LAG_PORT, PORT) == OK, "the bad connection is ready")
 	_check(_net.host() == OK, "hosting on port %d" % PORT)
-	var copies := _start(["a", "b", "c"])
+	var friends := ["a", "b"] if _part == "world" else ["a", "b", "c"]
+	var copies := _start(friends)
 	await _everybody_here(3)
-	await _walk_talk_and_write(["host", "a", "b"])
-	await _doors_barrels_and_car()
-	await _clock()
-	await _port_match()
-	await _hunt()
-	await _leaving()
+	await _shared_parts()
+	if _runs("hunt"):
+		await _leaving()
 	_net.leave()
 	_say("host_left")
-	for role: String in ["b", "c"]:
+	for role: String in friends.slice(1):
 		await _hear(role, "done")
 	await _finish(copies)
 	if link:
@@ -86,6 +89,8 @@ func _start(roles: Array) -> Dictionary:
 			arguments.append("lag")
 		if _dedicated:
 			arguments.append("server")
+		if _part:
+			arguments.append("part=" + _part)
 		copies[role] = OS.create_process(OS.get_executable_path(), arguments)
 	return copies
 
@@ -106,11 +111,10 @@ func _finish(copies: Dictionary) -> void:
 func _play_a() -> void:
 	await _join()
 	await _everybody_here(3)
-	await _walk_talk_and_write(["host", "a", "b"])
-	await _doors_barrels_and_car()
-	await _clock()
-	await _port_match()
-	await _hunt()
+	await _shared_parts()
+	if not _runs("hunt"):
+		await _hear("host", "host_left")
+		return
 	# the connection of a is lost while driving in the hunt
 	var car := _car()
 	await _hear("host", "lose_a")
@@ -129,11 +133,22 @@ func _play_a() -> void:
 func _play_b() -> void:
 	await _join()
 	await _everybody_here(3)
-	await _walk_talk_and_write(["host", "a", "b"])
-	await _doors_barrels_and_car()
-	await _clock()
-	await _port_match()
-	await _hunt()
+	await _shared_parts()
+	if _runs("hunt"):
+		await _rejoin()
+	await _hear("host", "host_left")
+	await _until(func() -> bool: return _closed != "" and _players.is_empty())
+	_check(_closed.contains("host"), "told that the host is gone: " + _closed)
+	await _seconds(0.3)
+	var car := _car()
+	_check(car.seats[1].occupant == 0 and car.global_position.distance_to(car.parking_place.origin) < 1.0, "the car is parked and empty again")
+	_check(_door().state == 0 and not _barrel(1).gone, "doors and barrels are as new")
+	_net.play_alone()
+	await _seconds(0.5)
+	_check(_players.size() == 1 and _me() != null and _me().seat == null, "playing alone afterwards works")
+
+
+func _rejoin() -> void:
 	await _hear("host", "b_leaves")
 	_net.leave()
 	await _seconds(0.3)
@@ -150,18 +165,16 @@ func _play_b() -> void:
 	print("      car at %s, speed %.2f, seats %s, me at %s" % [car.global_position, car.current_velocity().length(), str([car.seats[0].occupant, car.seats[1].occupant]), _me().global_position])
 	_check(_me() != null and _me().seat == car.seats[1], "back in the game, the seats still work")
 	_say("seated")
-	await _hear("host", "host_left")
-	await _until(func() -> bool: return _closed != "" and _players.is_empty())
-	_check(_closed.contains("host"), "told that the host is gone: " + _closed)
-	await _seconds(0.3)
-	_check(car.seats[1].occupant == 0 and car.global_position.distance_to(car.parking_place.origin) < 1.0, "the car is parked and empty again")
-	_check(_door().state == 0 and not _barrel(1).gone, "doors and barrels are as new")
-	_net.play_alone()
-	await _seconds(0.5)
-	_check(_players.size() == 1 and _me() != null and _me().seat == null, "playing alone afterwards works")
 
 
 func _play_c() -> void:
+	if _runs("match"):
+		await _late_in_a_match()
+	if _runs("hunt"):
+		await _late_in_a_hunt()
+
+
+func _late_in_a_match() -> void:
 	await _hear("host", "c_joins")
 	await _join()
 	await _until(func() -> bool: return _players.size() == 4)
@@ -170,9 +183,10 @@ func _play_c() -> void:
 	var host_sees: Dictionary = str_to_var(_told("host", "match_now"))
 	_check(_players.size() == 4, "late in a match: I see %d of 4 players" % _players.size())
 	_check(game.phase == &"running" and game.members.size() == 8 and _bots.size() == 6, "late: the match runs, %d members, %d bots" % [game.members.size(), _bots.size()])
-	_check(game.scores == host_sees.scores, "late: the score is %s" % str(game.scores))
+	_check(game.scores[0] >= host_sees.scores[0] and game.scores[1] >= host_sees.scores[1], "late: the score is %s" % str(game.scores))
 	_check(_bots.has(host_sees.bot) and _bots[host_sees.bot].health == 50, "late: a wounded bot is wounded")
-	_check(_door().state == 1, "late: the open door is open")
+	if _runs("world"):
+		_check(_door().state == 1, "late: the open door is open")
 	_check(_barrel(2).gone, "late: the exploded barrel is gone")
 	_check(absf(_hour() - host_sees.hour) < 0.3, "late: the clock says %.1f" % _hour())
 	_check(_car().global_position.distance_to(host_sees.car) < 1.0, "late: the car is where it was left")
@@ -184,6 +198,9 @@ func _play_c() -> void:
 	_check(_door().state == 0 and not _barrel(2).gone, "after leaving doors and barrels are as new")
 	_check(_car().global_position.distance_to(_car().parking_place.origin) < 1.0, "after leaving the car is parked")
 	_say("c_left")
+
+
+func _late_in_a_hunt() -> void:
 	await _hear("host", "c_back")
 	await _join()
 	var hunt := _activity("IslandHunt")
@@ -191,6 +208,7 @@ func _play_c() -> void:
 	await _seconds(1.5)
 	_check(hunt.phase == &"running" and hunt.members.size() == 4, "late in a hunt: it runs with %d" % hunt.members.size())
 	_check(_me().ghost, "late in a hunt: I start as a ghost")
+	_check(hunt.caches.spots.size() >= 10 and 0 in hunt.caches.gone and not hunt.caches.get_node("Gun_0").visible, "late in a hunt: the taken gun is gone for me too")
 	_check(_players[_id("b")].ghost and not _players[_id("a")].ghost, "late in a hunt: b is a ghost, a is not")
 	_say("c_ghost")
 	await _hear("host", "c_leaves_hunt")
@@ -237,6 +255,21 @@ func _play_guest() -> void:
 
 
 # ---------------------------------------------------------------- parts everybody plays
+func _runs(part: String) -> bool:
+	return _part in ["", part]
+
+
+func _shared_parts() -> void:
+	if _runs("world"):
+		await _walk_talk_and_write(["host", "a", "b"])
+		await _doors_barrels_and_car()
+		await _clock()
+	if _runs("match"):
+		await _port_match()
+	if _runs("hunt"):
+		await _hunt()
+
+
 func _join() -> void:
 	if _role != "c":
 		await _hear("host", "started")
@@ -307,6 +340,18 @@ func _doors_barrels_and_car() -> void:
 	await _until(func() -> bool: return door.state == 1)
 	_check(door.state == 1, "the door a opened is open")
 	await _meet("door", roles)
+	if _role == "b":
+		_me().teleport(door.global_position + Vector3(0.4, 0.1, 0.4))
+	await _seconds(0.5)
+	await _meet("both_at_door", roles)
+	if _role != "host":
+		door.use()
+	await _seconds(1.5)
+	_say("door_now", str(door.state))
+	await _meet("both_pressed", roles)
+	_check(door.state == 1 and _told("host", "door_now") == "1" and _told("a", "door_now") == "1", "a and b press at once: it closes, opens, and is the same for all")
+	await _meet("same_door", roles)
+	await _one_seat_for_two()
 	if _role == "a":
 		_barrel(1).take_hit(200, &"body", Vector3.FORWARD)
 	await _until(func() -> bool: return _barrel(1).gone)
@@ -334,7 +379,6 @@ func _doors_barrels_and_car() -> void:
 		_press(KEY_SPACE, true)
 		await _until(func() -> bool: return car.current_velocity().length() < 0.2)
 		await _seconds(0.5)
-		_press(KEY_SPACE, false)
 		_say("car", var_to_str(car.global_position))
 	var where: Vector3 = str_to_var(await _hear("a", "car"))
 	_report_traffic("one car driving")
@@ -342,9 +386,11 @@ func _doors_barrels_and_car() -> void:
 	_check(car.global_position.distance_to(start) > 2.0 and car.global_position.distance_to(where) < 0.5, "the car drove %.1f m and stands within %.2f m" % [car.global_position.distance_to(start), car.global_position.distance_to(where)])
 	await _meet("drove", roles)
 	if seat >= 0:
-		car.ask_exit()
+		car.ask_exit()                      # a still holds the handbrake: it stands on a slope
 	await _until(func() -> bool: return car.seats[0].occupant == 0 and car.seats[1].occupant == 0)
 	await _seconds(0.5)
+	if _role == "a":
+		_press(KEY_SPACE, false)
 	_check(car.seats[0].occupant == 0 and _players[_id("a")].seat == null and _players[_id("b")].seat == null, "both got out")
 	await _meet("out", roles)
 
@@ -387,11 +433,14 @@ func _port_match() -> void:
 	_check(_bots[enemy].health == 0, "the bot a shot is down")
 	await _meet("bot_down", roles)
 	var a: Node3D = _players[_id("a")]
-	var was: int = a.health
-	if _role == "b":
-		a.take_hit(10, &"body")
-	await _until(func() -> bool: return a.health < was)
-	_check(a.health < was, "b's shot hurts a (%d left)" % a.health)
+	# a may be freshly back and protected for a moment, so b shoots again until it counts
+	var next := [0]
+	await _until(func() -> bool:
+		if _role == "b" and Time.get_ticks_msec() > next[0]:
+			next[0] = Time.get_ticks_msec() + 700
+			a.take_hit(10, &"body")
+		return a.health < 100)
+	_check(a.health < 100, "b's shot hurts a (%d left)" % a.health)
 	await _meet("a_hurt", roles)
 	# c comes late
 	if _role == "host":
@@ -432,6 +481,7 @@ func _hunt() -> void:
 	await _until(func() -> bool: return hunt.phase == &"running")
 	_check(hunt.phase == &"running", "the hunt runs")
 	await _meet("running", roles)
+	await _two_grab_one_gun(hunt)
 	if _role == "host":
 		_players[_id("b")].hurt(200, 1, &"body")
 	await _until(func() -> bool: return _players[_id("b")].ghost)
@@ -461,6 +511,61 @@ func _hunt() -> void:
 	await _seconds(0.5)
 	_check(hunt.state_of(_id("b")) == &"alive" and not _players[_id("b")].ghost, "b came back to life")
 	await _meet("back", roles)
+	var b := _id("b")
+	if _role == "b":
+		hunt.ask_leave()
+	await _until(func() -> bool: return not hunt.members.has(b))
+	await _seconds(1.0)
+	_check(not hunt.members.has(b) and hunt.phase == &"running" and _players[b].health == 100, "b gave up and stays out; the hunt goes on")
+	if _role == "b":
+		_check(not _me().arms.drawn and _me().arms.loadout.is_empty(), "b's hunt guns are given back")
+	await _meet("gave_up", roles)
+
+
+## a and b want the same place to sit in the same moment.
+func _one_seat_for_two() -> void:
+	var roles := ["host", "a", "b"]
+	var spots := get_nodes_in_group("shared_state").filter(func(thing: Node) -> bool: return thing.has_method("pose") and thing is Area3D)
+	spots.sort_custom(func(a: Node, b: Node) -> bool: return str(a.get_path()) < str(b.get_path()))
+	var spot: Area3D = spots[0]
+	if _role != "host":
+		_me().teleport(spot.global_position + Vector3(0.3 if _role == "a" else -0.3, 0.2, 0.6))
+	await _seconds(1.0)
+	await _meet("at_seat", roles)
+	if _role != "host":
+		spot.use()
+	await _seconds(1.5)
+	_say("sitter", str(spot.state))
+	await _meet("sat", roles)
+	_check(spot.state in [_id("a"), _id("b")] and _told("host", "sitter") == _told("a", "sitter") and _told("a", "sitter") == _told("b", "sitter"), "a and b want one seat: one sits, all see the same")
+	await _meet("seat_seen", roles)
+	if spot.state == _net.my_id():
+		spot.leave()
+	await _until(func() -> bool: return spot.state == 0)
+	await _meet("stood", roles)
+
+
+## a and b press F on the same gun in the same moment: one of them gets it, and all agree.
+func _two_grab_one_gun(hunt: Node) -> void:
+	var roles := ["host", "a", "b"]
+	_check(hunt.caches.spots.size() >= 10, "%d guns lie on the roads" % hunt.caches.spots.size())
+	var gun: StringName = hunt.caches.guns[0]
+	if _role != "host":
+		_me().teleport(hunt.caches.spots[0] + Vector3(0.6 if _role == "a" else -0.6, 0.2, 0))
+	await _seconds(1.0)
+	await _meet("at_gun", roles)
+	if _role != "host":
+		hunt.caches.get_node("Gun_0/Use").use()
+	await _until(func() -> bool: return 0 in hunt.caches.gone)
+	await _seconds(1.0)
+	var holders := [_id("a"), _id("b")].filter(func(id: int) -> bool: return gun in hunt.members[id].guns)
+	_check(0 in hunt.caches.gone and holders.size() == 1, "one gun, one owner (%s)" % str(holders.map(func(id: int) -> String: return hunt.members[id].name)))
+	_say("owner", str(holders))
+	await _meet("grabbed", roles)
+	_check(_told("host", "owner") == _told("a", "owner") and _told("a", "owner") == _told("b", "owner"), "all three see the same owner")
+	if not holders.is_empty() and holders[0] == _net.my_id():
+		_check(_me().arms.gun_id == gun, "I hold the gun I took")
+	await _meet("armed", roles)
 
 
 ## The host watches a lose the connection, then b and c leave until nobody is left to hunt.

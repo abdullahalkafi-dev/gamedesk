@@ -81,8 +81,8 @@ static func headline(root: Control, points: int, top: float) -> Label:
 	item.offset_top = top
 	item.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	item.add_theme_constant_override("outline_size", 8)
-	item.add_theme_color_override("font_outline_color", Color(INK, 0.7))
+	item.add_theme_constant_override("outline_size", 10)
+	item.add_theme_color_override("font_outline_color", INK)
 	return item
 
 

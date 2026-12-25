@@ -47,6 +47,8 @@ func _ready() -> void:
 	IslandUI.clicks(_recent)
 	_actions.add_child(_recent)
 	_refresh_recent()
+	if not Settings.values.addresses.is_empty():
+		_address.text = Settings.values.addresses[0]
 	var lower := IslandUI.row(_actions)
 	IslandUI.button(lower, "Character", _open.bind("character"))
 	IslandUI.button(lower, "Settings", _open.bind("settings"))

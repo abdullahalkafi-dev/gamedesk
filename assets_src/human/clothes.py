@@ -222,18 +222,20 @@ def shoe_upper(p):
     return smax(d, .018 - z, .004)
 
 
-def shoe_laces():
+def shoe_laces(form=None, first=.048, last=.122):
+    """Five crossing laces laid on the top of a shoe or boot form."""
+    form = form or _shoe_form
     out = []
     q = lambda x, f: A([x, f])
     for k in range(5):
-        f0 = .048 + k * .0185
+        f0 = first + k * (last - first) / 4
         pts = []
         for s in np.linspace(-1, 1, 11):
             x = .1155 + s * (.021 - .0008 * k)
             f = f0 + .006 * s * (1 if k % 2 else -1)
             z = np.full(1, .16)
             for _ in range(50):
-                z -= np.minimum(_shoe_form(A([[x, f, z[0]]])), .03) * .8
+                z -= np.minimum(form(A([[x, f, z[0]]])), .03) * .8
             pts.append((x, f, z[0] + .0022 - .004 * (abs(s) > .95)))
         pts = np.array(pts)
         ring = []
@@ -288,8 +290,8 @@ def cap_form(p):
     dome = ellipsoid(q, (0, -9, 44), (87, 108, 86))
     edge = 50 + .16 * f
     d = smax(dome, edge - z, 5)
-    d = smax(d, -(dome + 7), 2)
-    peak = smax(np.sqrt((x / 66) ** 2 + ((f - 72) / 84) ** 2) * 66 - 66, np.abs(z - (66 + .02 * (f - 60) - .0045 * x ** 2)) - 3.2, 3)
+    d = smax(d, -(dome + 9), 2)
+    peak = smax(np.sqrt((x / 66) ** 2 + ((f - 72) / 84) ** 2) * 66 - 66, np.abs(z - (66 + .02 * (f - 60) - .0045 * x ** 2)) - 4.5, 3)
     peak = smax(peak, 70 - f, 4)
     d = smin(d, peak, 5)
     return smin(d, ellipsoid(q, (0, -9, 130), (8, 8, 5)), 3)

@@ -9,6 +9,7 @@ var _bar: Label
 var _clock: Label
 var _big: Label
 var _table: PanelContainer
+var _best: Label
 var _rows: Array[Label] = [null, null]
 
 
@@ -19,8 +20,8 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	IslandUI.fill(root)
-	_bar = IslandUI.headline(root, 34, 118)
-	_clock = IslandUI.headline(root, 22, 160)
+	_bar = IslandUI.headline(root, 34, 122)
+	_clock = IslandUI.headline(root, 22, 174)
 	_big = IslandUI.headline(root, 54, 300)
 	_table = PanelContainer.new()
 	_table.set_anchors_preset(Control.PRESET_CENTER)
@@ -29,9 +30,12 @@ func _ready() -> void:
 	_table.custom_minimum_size = Vector2(980, 380)
 	_table.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_table)
+	var sheet := IslandUI.padded(_table, 30)
+	_best = IslandUI.label(sheet, "", 28, IslandUI.GOLD)
+	_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 48)
-	IslandUI.padded(_table, 30).add_child(columns)
+	sheet.add_child(columns)
 	for team in 2:
 		var box := VBoxContainer.new()
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -45,13 +49,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var mine := Player.mine
 	var inside := mine != null and match_.members.has(mine.peer)
-	var watching := mine != null and mine.global_position.distance_to(match_.global_position) < WATCH_DISTANCE
-	visible = match_.phase != &"open" and (inside or watching)
+	var watching := mine != null and Activity.of(mine.peer) == null and mine.global_position.distance_to(match_.global_position) < WATCH_DISTANCE
+	visible = match_.phase != &"open" and (inside or watching) and not Hud.covered()
 	if not visible:
 		return
 	_bar.text = "%s  %d   –   %d  %s" % [PortMatch.TEAMS[0], match_.scores[0], match_.scores[1], PortMatch.TEAMS[1]]
 	_clock.text = "%d:%02d     first to %d" % [int(match_.left) / 60, int(match_.left) % 60, PortMatch.GOAL]
 	_table.visible = match_.phase == &"results" or (inside and Controls.active() and Input.is_action_pressed("scores"))
+	_best.visible = match_.phase == &"results"
 	match match_.phase:
 		&"countdown":
 			_big.text = "Match starts in %d" % ceili(match_.left)
@@ -73,3 +78,8 @@ func _update_table() -> void:
 			var m: Dictionary = match_.members[id]
 			lines.append("%2d  /  %-2d     %s%s" % [m.kills, m.deaths, m.name, "" if id > 0 else "  (bot)"])
 		_rows[team].text = "\n".join(lines)
+	var best := {}
+	for m: Dictionary in match_.members.values():
+		if best.is_empty() or m.kills > best.kills or m.kills == best.kills and m.deaths < best.deaths:
+			best = m
+	_best.text = "" if best.get("kills", 0) == 0 else "Best player: %s, %d %s" % [best.name, best.kills, "kill" if best.kills == 1 else "kills"]

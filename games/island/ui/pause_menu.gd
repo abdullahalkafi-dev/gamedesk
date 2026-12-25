@@ -19,15 +19,31 @@ func _ready() -> void:
 	else:
 		_invite_address(invite)
 	invite.hide()
-	IslandUI.button(box, "Vote for an Island Hunt", func() -> void:
-		IslandHunt.current.propose()
-		close_panel.emit())
+	_activity(box)
+	IslandUI.button(box, "Keys and help", func() -> void: open_panel.emit("help"))
 	IslandUI.button(box, "Character", func() -> void: open_panel.emit("character"))
 	IslandUI.button(box, "Settings", func() -> void: open_panel.emit("settings"))
 	box.add_child(IslandMotif.new(IslandMotif.Kind.DIVIDER))
 	IslandUI.button(box, "Leave island", func() -> void: Net.leave())
 	IslandUI.focus_on(self, resume)
 	IslandUI.appear(self)
+
+
+## Leaving what one is in, or else asking the others for a hunt.
+func _activity(box: VBoxContainer) -> void:
+	var mine := Activity.of(Net.my_id())
+	if mine == null:
+		if IslandHunt.current.phase == &"open":
+			IslandUI.button(box, "Vote for an Island Hunt", func() -> void:
+				IslandHunt.current.propose()
+				close_panel.emit())
+	elif mine.can_quit or mine.has_method("ask_quit"):
+		IslandUI.button(box, "Leave %s" % mine.title, func() -> void:
+			if mine.has_method("ask_quit"):
+				mine.call("ask_quit")
+			else:
+				mine.ask_leave()
+			close_panel.emit())
 
 
 func _invite_address(parent: Control) -> void:

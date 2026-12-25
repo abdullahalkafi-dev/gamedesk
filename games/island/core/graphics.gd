@@ -26,7 +26,7 @@ const PRESETS := {
 		"ao_quality": 2, "ssr_steps": 32, "fog_size": 64, "grass": 1.0, "grass_range": 90.0, "tree_range": 200.0, "crowd": 1.0, "local_shadows": true, "texture_size": 0,
 	},
 	"Ultra": {
-		"scale": 1.0, "upscaler": Viewport.SCALING_3D_MODE_FSR2, "aa": Viewport.SCREEN_SPACE_AA_DISABLED,
+		"scale": 1.0, "upscaler": Viewport.SCALING_3D_MODE_BILINEAR, "aa": Viewport.SCREEN_SPACE_AA_SMAA,
 		"shadow_size": 8192, "shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "shadow_distance": 220.0, "shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH,
 		"ssao": true, "ssil": true, "ssr": true, "volumetric": true, "gi": true, "anisotropy": Viewport.ANISOTROPY_16X, "lod": 0.6,
 		"ao_quality": 3, "ssr_steps": 80, "fog_size": 96, "grass": 1.5, "grass_range": 130.0, "tree_range": 320.0, "crowd": 1.5, "local_shadows": true, "texture_size": 0,
@@ -35,6 +35,8 @@ const PRESETS := {
 
 ## The 3D scale stays between these while it follows the target frame rate.
 const AUTO_SCALE := Vector2(0.6, 1.0)
+## Milliseconds of a frame that changing textures may take; at least one is changed each frame.
+const TEXTURE_TIME := 3.0
 const KEEP_FPS: Array[String] = ["Off", "60", "90", "120"]
 
 var preset := "High"
@@ -49,6 +51,7 @@ var target_fps := 0:
 var _files: Array[String] = []   # every texture of the game
 var _limited := {}   # path -> the side it was cut to
 var _wait := 0.0
+var _fitting := 0   # grows with every new round of fitting, which ends the one before
 
 
 func _ready() -> void:
@@ -89,14 +92,27 @@ func apply(preset_name: String) -> void:
 
 
 ## Cuts the textures that are loaded to the preset's size, or gives them their full size back.
-## The smaller mip levels are kept as they are, so nothing is compressed again.
+## The smaller mip levels are kept as they are, so nothing is compressed again. Spread over many frames.
 func fit_textures() -> void:
 	var side: int = now.texture_size
+	_fitting += 1
+	var mine := _fitting
 	if side == 0 and _limited.is_empty():
 		return
 	if _files.is_empty():
-		_list_textures("res://")
+		var found: Array[String] = []
+		var listing := WorkerThreadPool.add_task(_list_textures.bind("res://", found))
+		while not WorkerThreadPool.is_task_completed(listing):
+			await get_tree().process_frame
+		WorkerThreadPool.wait_for_task_completion(listing)
+		_files = found
+	var start := Time.get_ticks_usec()
 	for path in _files:
+		if Time.get_ticks_usec() - start > TEXTURE_TIME * 1000.0:
+			await get_tree().process_frame
+			start = Time.get_ticks_usec()
+		if mine != _fitting:
+			return
 		if not ResourceLoader.has_cached(path) or _limited.get(path, 0) == side:
 			continue
 		var texture := load(path) as CompressedTexture2D
@@ -119,15 +135,15 @@ func fit_textures() -> void:
 			_limited.erase(path)
 
 
-func _list_textures(folder: String) -> void:
+static func _list_textures(folder: String, found: Array[String]) -> void:
 	for file in ResourceLoader.list_directory(folder):
 		# The maps of the ground are data, and the far pictures of the plants are read by their size in pixels.
 		if folder + file == "res://world/" or file.begins_with("nature_far"):
 			continue
 		if file.ends_with("/"):
-			_list_textures(folder + file)
+			_list_textures(folder + file, found)
 		elif file.get_extension() in ["png", "jpg", "jpeg", "webp"]:
-			_files.append(folder + file)
+			found.append(folder + file)
 
 
 func apply_to(environment: Environment, sun: DirectionalLight3D) -> void:

@@ -1,41 +1,51 @@
 # Horror night: handover
 
-## Built and checked
-- `games/island/art/school.py`, `school_furniture.py` -> `zones/school/` (house 258k, hall 33k, yard 82k triangles). Models build.
-- `zones/school/school.gd`, `zones/haunted_house.gd` (markers, creaking boards, sounds, gate), `zones/mansion/mansion.gd`.
-- `art/mansion.py`: house raised 3.15 m on a plinth (cellar now at ground level), front steps, dust sheets, webs, frames, photographs, toys, prayer room, noisy boards. Models rebuilt.
-- Mansion navigation baked: 59/59 markers reachable.
-- `tools/make_horror_sounds.py` -> `audio/horror/*.wav` (17 sounds, not yet listened to).
+The rules and the ghost. The two houses are described in [horror-houses.md](horror-houses.md); the rules of play are in
+[../11-activities.md](../11-activities.md).
 
-## Half done
-- School navigation: last full check 77/79 (Item_10, Hide_10 in the second upper room with desks, world (-30, 3.82, 14..16)). Fix applied (rooms under 6 m get 2 desk columns) and the house rebuilt, but the import and re-bake were stopped, so `navigation.tres` is older than the model.
-- Rules and look are written and import without the errors seen, but were never played or tested: `activities/horror_night.gd`, `ghost_mind.gd`, `ghost.gd`, `ghost_cloth.gdshader`, `horror_mood.gd`, `ui/horror_hud.gd`, `ui/horror_grain.gdshader`.
-- Hook in `player/player_motion.gd`: `var pace` (slows the friend who is the ghost).
+## Works
+- Board at each gate: the house hunts you, one of you is the ghost, I will be the ghost, difficulty, how to play (two
+  pages with the real key names). Countdown 20 s, night 15 min (a friend as ghost: 6 to 20 min by house and number),
+  results 15 s, then back to the gate. 1 to 8 players. Leaving: pause menu or disconnect; what was carried stays in the
+  house. A late friend is told to wait for dawn.
+- Locks, tools, chests and drawers, both ways out, batteries, salt or nails, bell, holy ground, extra chances for one or
+  two friends, spirits, incense, hiding with the breath game, "F: come out" whichever way one looks.
+- Computer ghost (`ghost_mind.gd`): patrols nearby places, listens (head turns), goes to sounds, opens hiding places
+  (rattles first; a quiet hider is not seen), hunts after 1.8 s of silence, loses, searches, goes back. She sees
+  somebody go into a cupboard only if she is hunting them and can see them. Onryo: sight and torch light, rough hearing,
+  crawls on ceilings. Nishi: sharp ears, poor sight, searches three places, calls names. Floors muffle sound. She opens
+  shut doors (heard), never locked ones, and never waits in a doorway. After a catch she is far from the start.
+- Two frights a night out of six (`horror_moments.gd`): lamps out, knocking, steps above, a figure far ahead, a door
+  falling shut, the music box. None hurts or blocks.
+- Capture: her face for a moment, black, waking by the gate facing the house. No blood.
+- HUD: what to do next, things home, time, battery, back gate, hands, salt, chances; a red edge that beats when she is near.
+- Difficulty (`HorrorRules.LEVELS`): her pace, hearing, quiet start, how long she hunts, extra chances, breath, battery.
+- Own view: the arm with the torch (`GunArms.hold_thing`), own body as shadow only. Others hold the torch in their hand.
 
-## Missing
-- `tests/horror_test.gd`; all pictures (school and ghosts, night with torch and day; mansion after the change) and two rounds of improvement.
-- Triangle, draw call and GPU time measurements (budget 0.6 M in view, 700 draw calls).
-- Spirit "whisper" and lamp flicker are untried. A list of the 8 sounds that would gain most from a better source.
+## Files
+`activities/horror_night.gd` (host rules), `horror_rules.gd` (all numbers and the layout of a night), `horror_things.gd`,
+`horror_mood.gd` (own screen: dark, lights, sounds, capture), `horror_moments.gd`, `ghost_mind.gd`, `ghost.gd`,
+`ghost_weakness.gd`, `ui/horror_hud.gd`.
 
-## Rules as designed
-- Board at each gate: "The house hunts you", "One of you is the ghost", "I will be the ghost". 1-8 players; all who join within 20 s play. 15 min, 15 s results, then back to the gate.
-- Seekers: torch (L), 3 batteries, crouch to be quiet, no guns. Bring 5 lost things to the altar, then leave by an exit. Hiding places have a breath timing game (jump key in the green zone).
-- Caught: spirit; flickers lamps, quiet voice. A friend frees each spirit once with incense at the altar.
-- Onryo (school): hunts by sight and torch light, stands still while watched up to 3 s, sometimes crawls on the ceiling. Nishi (mansion): hunts by sound, calls a name twice (harmless); walking to the voice is the trap.
-- Friend as ghost: 0.8 speed while seen, unseen 6 s (G), slam a door (1), call (2), catch (click), sees sounds as rings.
+## Checks
+G = the Godot console exe. Each command takes about a minute or less; different parts may run side by side.
 
-## How it fits together
-`HauntedHouse.open_for_play()` adds `HorrorNight` (host runs rules; board state by RPC). It owns `GhostMind` (host), `HorrorMood` (local light, torches, ghost, sounds; uses `Ghost`) and `HorrorHud`.
+    G --headless --path games/island -s tests/horror_test.gd -- part=front|back|hide|ghost|weak|friend [house=school]
+    G ... -s tests/horror_test.gd -- part=host   beside part=join      (port 24631)
+    G ... -s tests/horror_test.gd -- part=server beside part=guest     (port 24632)
+    G ... -s tests/horror_nights.gd -- house=school|mansion part=house|friend|haunt
+    G ... -s tests/horror_nights.gd -- part=host, part=first, part=second      (three copies on the LAN address, port 24633)
+    G ... -s tests/horror_balance.gd [-- level=calm|nightmare]
 
-## Commands (G = Godot 4.8 console exe, B = Blender 5.3 exe)
-    python tools/make_horror_sounds.py            (project venv python)
-    B -b --factory-startup -P games/island/art/school.py        ("-- scene" rewrites only the .tscn)
-    B -b --factory-startup -P games/island/art/mansion.py
-    python tools/gpu.py -- G --path games/island --import
-    G --headless --path games/island -s zones/mansion/check_navigation.gd -- house=school   (or mansion)
+The made-up friends have no PC, so "unknown peer ID" errors are expected. `horror_nights.gd` runs four times as fast as
+play; its haunt is random, so a fright or a mood may be missed now and then.
 
-## Next steps, in order
-1. Import, re-bake the school, then `school.py -- scene`; all markers must pass.
-2. Write `tests/horror_test.gd` like `match_test.gd` (join, five items, exit, hide, caught, freed, results, both modes, routes); fix what it finds.
-3. Take pictures with `tests/shot.gd` and in play, improve twice, measure counts and GPU time.
-4. Lead: run `tools/build_cover.py` and `tools/place_plants.py` (the school road passes just east of the school fence).
+## Balance
+The model covers a friend as the ghost only. The computer ghost's numbers were not measured with real players.
+
+## Weak or open
+- No real friends have played it; the sounds have not been judged by ear.
+- The mansion has few hiding places, far apart, so she seldom has one to search there.
+- The chests, tools and locks are simple box shapes.
+- The torch in the own hand is dark and easy to miss; her face in the capture is mostly hair.
+- Not measured: GPU time in the house during a night.

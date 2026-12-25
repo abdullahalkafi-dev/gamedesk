@@ -38,6 +38,12 @@ var _mind: GhostMind
 var _mood: HorrorMood
 var _hud: HorrorHud
 var _things: HorrorThings
+var _moments := HorrorMoments.new(self)
+var _level := "normal"               # host: the difficulty chosen at the board
+var _quiet_door := false             # a door the ghost moves is not heard by herself
+var _level_label: Label3D
+var _frozen := false                 # held still while the capture is shown
+var _shut := {}                      # host: place -> whether a lock keeps it, until a lock is opened
 var _weak := GhostWeakness.new()
 var _state_flags := 0                # the weakness flags the host last sent
 var _send := 0.0
@@ -55,8 +61,10 @@ var _free_spot := Vector3.ZERO       # friend ghost: the last place that was not
 
 func _ready() -> void:
 	title = "Horror night"
+	can_quit = true
 	_build_gate()
 	_things = HorrorThings.new(self)
+	_make_reachable()
 	_mood = HorrorMood.new()
 	_mood.night = self
 	add_child(_mood)
@@ -65,17 +73,25 @@ func _ready() -> void:
 	add_child(_hud)
 	phase_changed.connect(_on_phase)
 	members_changed.connect(_refresh)
+	_refresh.call_deferred()             # before the first night, nothing of it may show
 	house.creak.connect(func(at: Vector3) -> void:
-		if multiplayer.is_server():
+		if multiplayer.is_server() and not _quiet_door:
 			noise(at, 14.0))
-	multiplayer.peer_disconnected.connect(_on_left)
+	multiplayer.peer_disconnected.connect(func(peer: int) -> void:
+		torches.erase(peer)
+		if multiplayer.is_server():
+			quit_member(peer))
 	Net.closed.connect(func(_reason: String) -> void: _forget_all())
 
 
 static func _empty_board() -> Dictionary:
 	return {"mode": "house", "volunteer": 0, "winner": "", "seekers": 1, "items": [], "batteries": [], "salt": [], "tools": {},
 			"boxes": [], "doors": [], "back": {}, "wards": [], "exit_open": false, "back_open": false, "score": {},
-			"length": HorrorRules.LENGTH}
+			"length": HorrorRules.LENGTH, "level": "normal"}
+
+
+func level() -> Dictionary:
+	return HorrorRules.LEVELS[board.level]
 
 
 # ---------------------------------------------------------------- what is where
@@ -128,18 +144,22 @@ func blind_left() -> float:
 func _build_gate() -> void:
 	var wood := HorrorThings._material(Color(0.19, 0.11, 0.06), 0.85, 0.0)
 	var paper := HorrorThings._material(Color(0.62, 0.54, 0.38), 0.95, 0.0)
-	for x: float in [-1.9, 1.9]:
+	for x: float in [-2.35, 2.35]:
 		_post(Vector3(x, 1.05, 0), Vector3(0.14, 2.1, 0.14), wood)
-	_post(Vector3(0, 1.38, 0), Vector3(3.8, 1.25, 0.08), wood)
-	HorrorThings._box(self, Vector3(0, 2.17, 0), Vector3(4.2, 0.09, 0.4), wood)
+	_post(Vector3(0, 1.38, 0), Vector3(4.7, 1.25, 0.08), wood)
+	HorrorThings._box(self, Vector3(0, 2.17, 0), Vector3(5.1, 0.09, 0.4), wood)
 	_words(Vector3(0, 1.86, 0.06), "HORROR NIGHT\nget out before she gets you", 26)
-	var choices := [["Pad_hunt", -1.41, "The house\nhunts you", "Play: the house hunts you"],
-			["Pad_friend", -0.47, "One of you\nis the ghost", "Play: one of you is the ghost"],
-			["Pad_ghost", 0.47, "I will be\nthe ghost", "Play: be the ghost"],
-			["Pad_help", 1.41, "How to\nplay", "Read how to play"]]
+	var choices := [["Pad_hunt", -1.84, "The house\nhunts you", "Play: the house hunts you"],
+			["Pad_friend", -0.92, "One of you\nis the ghost", "Play: one of you is the ghost"],
+			["Pad_ghost", 0.0, "I will be\nthe ghost", "Play: be the ghost"],
+			["Pad_level", 0.92, "", "Change the difficulty"],
+			["Pad_help", 1.84, "How to\nplay", "Read how to play"]]
 	for choice: Array in choices:
 		HorrorThings._box(self, Vector3(choice[1], 1.22, 0.05), Vector3(0.82, 0.8, 0.02), paper)
-		_words(Vector3(choice[1], 1.22, 0.075), choice[2], 24, Color(0.1, 0.05, 0.03))
+		var label := _words(Vector3(choice[1], 1.22, 0.075), choice[2], 24, Color(0.1, 0.05, 0.03))
+		if choice[0] == "Pad_level":
+			_level_label = label
+			label.text = "Difficulty\n%s" % level().name
 		var pad := thing(choice[0], choice[3], Vector3(0.85, 1.0, 0.5))
 		pad.position = Vector3(choice[1], 1.2, 0.3)
 		pad.enabled = true
@@ -150,6 +170,14 @@ func _build_gate() -> void:
 	light.light_energy = 0.7
 	light.omni_range = 3.5
 	add_child(light)
+
+
+## What cannot be used now must not be found at all: the player looks at only a few things near by, and every thing
+## of the night lies at the board until it has its place.
+func _make_reachable() -> void:
+	for child in get_children():
+		if child is Interactable:
+			child.collision_layer = Layers.INTERACT if child.enabled else 0
 
 
 ## A thing of the night that F uses. Its name must be the same on every PC.
@@ -178,7 +206,7 @@ func _post(at: Vector3, size: Vector3, material: Material) -> void:
 	add_child(body)
 
 
-func _words(at: Vector3, text: String, size: int, tint := Color(0.95, 0.86, 0.66)) -> void:
+func _words(at: Vector3, text: String, size: int, tint := Color(0.95, 0.86, 0.66)) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.position = at
@@ -189,6 +217,7 @@ func _words(at: Vector3, text: String, size: int, tint := Color(0.95, 0.86, 0.66
 	label.shaded = false
 	label.visibility_range_end = 25.0
 	add_child(label)
+	return label
 
 
 # ---------------------------------------------------------------- joining, on the host
@@ -197,10 +226,19 @@ func _on_pad(peer: int, pad: String) -> void:
 		if peer == own_peer():
 			_hud.help_pressed()
 		return
-	if not multiplayer.is_server() or phase not in [&"open", &"countdown"] or not Player.all.has(peer):
+	if not multiplayer.is_server() or not Player.all.has(peer):
+		return
+	if phase not in [&"open", &"countdown"]:
+		say_to(peer, "A night is running. Wait here for the dawn.")
 		return
 	var other := Activity.of(peer)
 	if other != null and other != self:
+		return
+	if pad == "Pad_level":
+		var names := HorrorRules.LEVELS.keys()
+		_level = names[(names.find(_level) + 1) % names.size()]
+		board.level = _level
+		share()
 		return
 	if phase == &"open":
 		board.mode = "house" if pad == "Pad_hunt" else "friend"
@@ -210,19 +248,26 @@ func _on_pad(peer: int, pad: String) -> void:
 		board.volunteer = peer
 	if not members.has(peer):
 		members[peer] = {"name": Net.people[peer].name, "role": "seeker", "state": "free", "freed": false, "found": 0, "spot": -1,
-				"unseen": false, "tool": "", "salt": 0, "lives": 0}
+				"unseen": false, "gasped": false, "tool": "", "salt": 0, "lives": 0, "day": 1}
 	if phase == &"open":
 		_go(&"countdown", HorrorRules.COUNTDOWN)
 	share()
 
 
-func _on_left(peer: int) -> void:
-	torches.erase(peer)
-	if not multiplayer.is_server() or not members.has(peer):
+## Host only: somebody gives up or is gone. What they carried stays in the house and they are back at the gate.
+func quit_member(peer: int) -> void:
+	if not members.has(peer):
 		return
 	var was_ghost := is_ghost(peer)
-	_drop(peer, Player.all[peer].global_position if Player.all.has(peer) else house.altar().global_position)
+	var at_gate := members.keys().find(peer)
+	if phase == &"running":
+		_drop(peer, Player.all[peer].global_position if Player.all.has(peer) else house.altar().global_position)
 	members.erase(peer)
+	torches.erase(peer)
+	_gasped.erase(peer)
+	if Player.all.has(peer) and Net.people.has(peer):
+		Player.all[peer].set_health(Player.FULL_HEALTH)
+		_place.rpc(peer, _gate_place(at_gate))
 	if phase == &"running" and was_ghost:
 		_finish("seekers")
 	elif phase == &"running":
@@ -261,6 +306,7 @@ func send_state_to(peer: int) -> void:
 func _board(board_: Dictionary, torches_: Dictionary) -> void:
 	board = board_.duplicate(true)
 	torches = torches_.duplicate()
+	_level_label.text = "Difficulty\n%s" % level().name
 
 
 func _start() -> void:
@@ -268,17 +314,21 @@ func _start() -> void:
 	if board.mode == "friend" and ids.size() > 1:
 		members[_pick_ghost(ids)].role = "ghost"
 	else:
+		if board.mode == "friend":
+			say_all("Only one of you: the house hunts.", 6.0)
 		board.mode = "house"
+	board.level = _level
 	_seeker_count = ids.size() - int(board.mode == "friend")
 	board.seekers = _seeker_count
 	for id: int in ids:
-		members[id].lives = _friend_rules()[4] if board.mode == "friend" else HorrorRules.EXTRA_LIVES.get(_seeker_count, 0)
+		members[id].lives = _friend_rules()[4] if board.mode == "friend" else HorrorRules.extra_lives(_seeker_count, board.level)
 	_lay_out()
 	_step.clear()
 	_gasped.clear()
 	_cried.clear()
 	_wards.clear()
 	_weak = GhostWeakness.new()
+	_moments.plan()
 	_bell = 0.0
 	board.length = _friend_rules()[3] * 60.0 if board.mode == "friend" else HorrorRules.LENGTH
 	_go(&"running", board.length)
@@ -289,7 +339,7 @@ func _start() -> void:
 		if is_ghost(id):
 			_place.rpc(id, _far_spawn().global_transform)
 		else:
-			_place.rpc(id, starts[i % starts.size()].global_transform)
+			_place.rpc(id, _facing_house(starts[i % starts.size()]))
 			i += 1
 	_mind = null if board.mode == "friend" else GhostMind.new(self)
 
@@ -307,11 +357,35 @@ func _pick_ghost(ids: Array) -> int:
 
 func _far_spawn() -> Marker3D:
 	var from: Vector3 = house.starts()[0].global_position
-	var best: Marker3D = house.ghost_spawns()[0]
+	var best: Marker3D
 	for spawn: Marker3D in house.ghost_spawns():
-		if spawn.global_position.distance_to(from) > best.global_position.distance_to(from):
+		if not shut_off(spawn.global_position) and (best == null or spawn.global_position.distance_to(from) > best.global_position.distance_to(from)):
 			best = spawn
 	return best
+
+
+## Whether a locked door stands between the start and this place tonight. She must not be shut in there, and what
+## lies there is out of her reach too.
+func shut_off(at: Vector3) -> bool:
+	if not _shut.has(at):
+		var map := get_world_3d().navigation_map
+		var way := NavigationServer3D.map_get_path(map, house.starts()[0].global_position, NavigationServer3D.map_get_closest_point(map, at), true)
+		var shut := false
+		for lock: Dictionary in board.doors:
+			if lock.open:
+				continue
+			var middle := door_middle(house.get_node(NodePath(lock.path)) as Interactable)
+			for n in way.size() - 1:
+				var near := Geometry3D.get_closest_point_to_segment(middle, way[n], way[n + 1])
+				shut = shut or (Vector2(near.x - middle.x, near.z - middle.z).length() < 0.6 and absf(near.y - middle.y) < 1.5)
+		_shut[at] = shut
+	return _shut[at]
+
+
+## A start, turned so that one looks at the house and not away into the night.
+func _facing_house(start: Marker3D) -> Transform3D:
+	var to := house.altar().global_position - start.global_position
+	return Transform3D(Basis(Vector3.UP, atan2(-to.x, -to.z)), start.global_position)
 
 
 ## Host only: where everything lies tonight.
@@ -329,15 +403,15 @@ func _lay_out() -> void:
 	for place: String in night.boxes:
 		box_of[place] = board.boxes.size()
 		board.boxes.append({"at": at.call(place), "yaw": places[place].global_rotation.y, "drawer": rng.randf() < 0.4, "open": false, "lock": ""})
+	for door: Interactable in house.doors():
+		if door.state != 0:
+			door.set_shared_state(0, true)
 	board.doors = []
 	for lock: Dictionary in night.locks:
 		if lock.door == "":
 			board.boxes[box_of[lock.places[0]]].lock = lock.tool
 		else:
 			board.doors.append({"path": lock.door, "tool": lock.tool, "open": false})
-			var door := house.get_node(NodePath(lock.door)) as Interactable
-			if door.state != 0:
-				door.set_shared_state(0)
 			_hold_door.rpc(NodePath(lock.door), true)
 	var ids := LOST.duplicate()
 	ids.shuffle()
@@ -358,6 +432,7 @@ func _lay_out() -> void:
 	board.exit_open = false
 	board.back_open = false
 	board.winner = ""
+	_shut.clear()
 
 
 ## How high a thing lies in a chest or a drawer.
@@ -368,12 +443,16 @@ func _lift(box: int) -> float:
 func _finish(winner: String) -> void:
 	board.winner = winner
 	_mind = null
+	_unlock_all()
+	_go(&"results", HorrorRules.RESULTS)
+	share()
+
+
+func _unlock_all() -> void:
 	_release_doors(1e9)
 	for lock: Dictionary in board.doors:
 		if not lock.open:
 			_hold_door.rpc(NodePath(lock.path), false)
-	_go(&"results", HorrorRules.RESULTS)
-	share()
 
 
 func _on_phase(to: StringName) -> void:
@@ -400,11 +479,14 @@ func _on_phase(to: StringName) -> void:
 		if Player.all.has(id):
 			_place.rpc(id, _gate_place(i))
 			i += 1
+	_unlock_all()                        # everybody may have left in the middle
+	_mind = null
 	members.clear()
 	torches.clear()
 	var score: Dictionary = board.score
 	board = _empty_board()
 	board.score = score
+	board.level = _level
 	share()
 
 
@@ -428,6 +510,15 @@ func _forget_all() -> void:
 func _place(id: int, at: Transform3D) -> void:
 	if own_peer() == id:
 		_leave_hiding()
+		var seat := Player.mine.seat
+		if seat and seat.has_method("leave"):      # out of the car or off the bench first, or that would pull back
+			seat.leave()
+			for n in 60:
+				if Player.mine == null or Player.mine.seat == null:
+					break
+				await get_tree().physics_frame
+			if Player.mine == null:
+				return
 		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
 		_free_spot = Player.mine.global_position
 
@@ -467,6 +558,7 @@ func _process(delta: float) -> void:
 	grab_wait = maxf(grab_wait - delta, 0.0)
 	ringer_left = maxf(ringer_left - delta, 0.0)
 	_own_torch(delta)
+	_own_body()
 	var friend := ghost_player()
 	if friend > 0 and Player.all.has(friend):
 		var player: Player = Player.all[friend]
@@ -500,6 +592,9 @@ func _physics_process(delta: float) -> void:
 		_gasped[id] -= delta
 		if _gasped[id] <= 0.0:
 			_gasped.erase(id)
+			if members.has(id):
+				members[id].gasped = false
+				share()
 	for at: Vector3 in _wards.keys():
 		_wards[at] -= delta
 		if _wards[at] <= 0.0:
@@ -511,6 +606,7 @@ func _physics_process(delta: float) -> void:
 		_check_exit(id)
 	for id: int in seekers(["free", "hidden"]):
 		_fear(id, delta)
+	_moments.step(delta)
 	if phase != &"running":
 		return
 	var safe_before := _weak.safe
@@ -521,7 +617,7 @@ func _physics_process(delta: float) -> void:
 	if safe_before == 0.0 and _weak.safe > 0.0:          # two torches have frozen her
 		_sound.rpc(&"ghost_stunned", ghost_at + Vector3.UP * 1.4)
 	if _mind:
-		_mind.pace = ghost_pace * HorrorRules.COMPUTER_PACE[clampi(_seeker_count, 1, 5)] * (1.0 + _mind.faster)
+		_mind.pace = ghost_pace * HorrorRules.COMPUTER_PACE[clampi(_seeker_count, 1, 5)] * level().pace * (1.0 + _mind.faster)
 		if safe_before == 0.0 and _weak.safe > 0.0:
 			_mind.break_free()
 		_mind.step(delta)
@@ -674,6 +770,7 @@ func open_lock(peer: int, i: int) -> void:
 		say_to(peer, "It is shut. You need the %s." % HorrorRules.TOOL_NAMES[lock.tool])
 		return
 	lock.open = true
+	_shut.clear()
 	_hold_door.rpc(NodePath(lock.path), false)
 	var at := (house.get_node(NodePath(lock.path)) as Node3D).global_position
 	_sound.rpc(&"planks_break" if lock.tool == "crowbar" else &"camp/fence_cut" if lock.tool == "pliers" else &"lock_open", at)
@@ -698,6 +795,84 @@ func open_back(peer: int, tool: String) -> void:
 		_sound.rpc(&"iron_gate", board.back.at)
 		say_all("The back way is open. Run!", 5.0)
 	share()
+
+
+## The point on the floor before a hiding place.
+func front_of(spot: int) -> Vector3:
+	var pose := house.hides()[spot]
+	var out := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, pose.global_position + pose.global_basis.z * 0.9)
+	if out.distance_to(pose.global_position) > 2.0:
+		out = pose.global_position
+	return Vector3(out.x, pose.global_position.y, out.z)
+
+
+## She stands before a hiding place and tries its door: a hider has to keep their nerve now.
+func rattle_hide(spot: int) -> void:
+	_sound.rpc(&"door_creak", house.hides()[spot].global_position + Vector3.UP)
+
+
+## She opens it and looks. Somebody who kept their breath is not seen in the dark.
+func open_hide(spot: int) -> void:
+	_sound.rpc(&"drawer_open", house.hides()[spot].global_position + Vector3.UP)
+	for id: int in seekers(["hidden"]):
+		if members[id].spot != spot:
+			continue
+		if gave_away(id):
+			catch(id)
+		else:
+			say_to(id, "She looks in, and does not see you.")
+
+
+# ---------------------------------------------------------------- what the scripted moments use, on the host
+func sound_for(peer: int, id: StringName, at: Vector3) -> void:
+	_sound.rpc_id(peer, id, at)
+
+
+func knock(at: Vector3) -> void:
+	for n in 3:
+		get_tree().create_timer(n * 0.45).timeout.connect(func() -> void:
+			if phase == &"running":
+				_sound.rpc(&"things/door_close", at + Vector3.UP))
+
+
+## A door falls shut, but is not held.
+func slam(door: Interactable) -> void:
+	_quiet_door = true
+	door.set_shared_state(0)
+	_quiet_door = false
+	_sound.rpc(&"door_slam", door_middle(door))
+
+
+func glimpse(peer: int, at: Vector3) -> void:
+	_glimpse.rpc_id(peer, at)
+
+
+@rpc("authority", "call_local", "reliable")
+func _glimpse(at: Vector3) -> void:
+	_mood.glimpse(at)
+
+
+func lost_sight(at: Vector3) -> void:
+	_sound.rpc(&"whisper", at + Vector3.UP * 1.4)
+
+
+## The middle of a door leaf: some doors have their origin at the hinge.
+func door_middle(door: Interactable) -> Vector3:
+	for child in door.get_children():
+		if child is CollisionShape3D:
+			return door.global_transform * Vector3(child.position.x, 0, child.position.z)
+	return door.global_position
+
+
+func door_locked(door: Interactable) -> bool:
+	var path := String(house.get_path_to(door))
+	return board.doors.any(func(lock: Dictionary) -> bool: return lock.path == path and not lock.open)
+
+
+func open_as_ghost(door: Interactable) -> void:
+	_quiet_door = true
+	door.set_shared_state(1)
+	_quiet_door = false
 
 
 func take_item(peer: int, i: int) -> void:
@@ -757,7 +932,7 @@ func _drop_tool() -> void:
 	var peer := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or phase != &"running" or state_of(peer) != "free" or members[peer].tool == "":
 		return
-	var at: Vector3 = Player.all[peer].global_position
+	var at := _floor_at(Player.all[peer].global_position)
 	_put_down(peer, at)
 	_sound.rpc(&"tool_drop", at)
 	noise(at, 11.0, peer)
@@ -782,8 +957,9 @@ func _throw() -> void:
 			_mind.calm()
 		say_all("The %s hit her" % house.ward_name())
 	elif door:
-		board.wards.append(door.global_position)
-		_wards[door.global_position] = HorrorRules.WARD
+		var across := door_middle(door)
+		board.wards.append(across)
+		_wards[across] = HorrorRules.WARD
 	else:
 		say_to(peer, "Throw it at her, or at a doorway.")
 		return
@@ -859,14 +1035,19 @@ func use_hide(peer: int, i: int) -> void:
 	if state_of(peer) == "hidden" and members[peer].spot == i:
 		come_out(peer)
 	elif state_of(peer) == "free" and not members.values().any(func(m: Dictionary) -> bool: return m.spot == i and m.state == "hidden"):
+		var watched: bool = _mind != null and _mind.mood in [GhostMind.CHASE, GhostMind.HUSH] and _mind.notices(peer)
 		members[peer].state = "hidden"
 		members[peer].spot = i
 		torches[peer] = false
 		if seekers(["free"]).any(func(id: int) -> bool: return Player.all[id].global_position.distance_to(Player.all[peer].global_position) < 8.0):
 			CharacterVoice.say(Player.all[peer], &"quiet")
 		share()
-		if _mind:
-			_mind.someone_hid(house.hides()[i].global_position)
+		if watched:
+			say_to(peer, "She saw you go in!")
+			_give_away(peer, 8.0)
+			_mind.saw_hide(i)
+		else:
+			noise(front_of(i), 4.0, peer)
 
 
 ## Host only.
@@ -874,12 +1055,10 @@ func come_out(peer: int) -> void:
 	var spot: int = members[peer].spot
 	members[peer].state = "free"
 	members[peer].spot = -1
-	var pose := house.hides()[spot]
-	var out := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, pose.global_position)
-	if out.distance_to(pose.global_position) > 2.0:
-		out = pose.global_position
+	_gasped.erase(peer)
+	members[peer].gasped = false
 	share()
-	_place.rpc(peer, Transform3D(pose.global_basis, Vector3(out.x, pose.global_position.y, out.z)))
+	_place.rpc(peer, Transform3D(house.hides()[spot].global_basis, front_of(spot)))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -894,7 +1073,7 @@ func _score(who: String, what: String) -> void:
 
 # ---------------------------------------------------------------- caught
 func _friend_rules() -> Array:
-	return HorrorRules.friend(house.ghost_kind, board.seekers)
+	return HorrorRules.friend(house.ghost_kind, board.seekers, board.level)
 
 
 ## Host only.
@@ -915,15 +1094,35 @@ func catch(peer: int) -> void:
 		members[peer].lives -= 1
 		if _mind and _seeker_count == 1:
 			_mind.faster += HorrorRules.FASTER_EACH_LIFE
-		_caught.rpc_id(peer, members[peer].lives + 1)
-		_place.rpc(peer, house.starts().pick_random().global_transform)
+		members[peer].day += 1
+		_caught.rpc_id(peer, members[peer].lives + 1, members[peer].day)
+		_place.rpc(peer, _facing_house(house.starts().pick_random()))
+		_withdraw()
 		share()
 		return
 	members[peer].state = "spirit"
-	_caught.rpc_id(peer, 0)
+	_caught.rpc_id(peer, 0, members[peer].day)
+	_withdraw()
 	say_all("%s was caught" % members[peer].name)
 	_check_end()
 	share()
+
+
+## The computer ghost goes far from the start after a catch: the caught one is not waited for.
+func _withdraw() -> void:
+	if _mind:
+		_mind.withdraw(_far_spawn().global_position)
+		ghost_at = _mind.at
+
+
+## The floor by a place where somebody can stand: what is dropped there can be picked up again.
+func _floor_at(at: Vector3) -> Vector3:
+	var near := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at)
+	if Vector2(near.x - at.x, near.z - at.z).length() > 3.0:
+		near = at
+	var ask := PhysicsRayQueryParameters3D.create(near + Vector3.UP * 0.6, near + Vector3.DOWN * 1.5, Layers.WORLD)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ask)
+	return hit.position if hit else near
 
 
 func _drop(peer: int, at: Vector3) -> void:
@@ -932,17 +1131,18 @@ func _drop(peer: int, at: Vector3) -> void:
 		if item.by == peer:
 			item.by = 0
 			item.box = -1
-			item.at = Vector3(at.x + i * 0.35, at.y, at.z)
+			item.at = _floor_at(at + Vector3(i * 0.35, 0, 0))
 			i += 1
-	_put_down(peer, at + Vector3(0, 0, 0.4))
+	_put_down(peer, _floor_at(at + Vector3(0, 0, 0.4)))
 
 
 @rpc("authority", "call_local", "reliable")
-func _caught(chances: int) -> void:
+func _caught(chances: int, day: int) -> void:
 	torch_on = false
-	_mood.jump_scare()
+	_mood.capture()
+	_hud.capture()
 	if chances > 0:
-		told.emit("She had you. You wake at the start. %d more %s." % [chances, "chance" if chances == 1 else "chances"], 6.0)
+		told.emit("Day %d. You wake by the gate. %d more %s." % [day, chances, "chance" if chances == 1 else "chances"], 8.0)
 	else:
 		told.emit("You are a spirit now. You can whisper, and flicker lamps with %s.\nA friend can call you back with incense at the altar." % Controls.key_name("torch"), 7.0)
 
@@ -963,9 +1163,15 @@ func gasp() -> void:
 func _gasp() -> void:
 	var peer := multiplayer.get_remote_sender_id()
 	if multiplayer.is_server() and state_of(peer) == "hidden":
-		_gasped[peer] = 4.0
+		_give_away(peer, 4.0)
 		_sound.rpc(&"gasp", Player.all[peer].global_position)
 		noise(Player.all[peer].global_position, 12.0, peer)
+
+
+func _give_away(peer: int, seconds: float) -> void:
+	_gasped[peer] = seconds
+	members[peer].gasped = true
+	share()
 
 
 func gave_away(peer: int) -> bool:
@@ -980,10 +1186,25 @@ func _own_torch(delta: float) -> void:
 		return
 	if torch_on:
 		focusing = bool(ghost_flags & GhostMind.SEEN) and beam_on(mine, ghost_at)
-		battery = maxf(battery - delta / HorrorRules.BATTERY_LIFE * (HorrorRules.FOCUS_COST if focusing else 1.0), 0.0)
+		battery = maxf(battery - delta / (HorrorRules.BATTERY_LIFE * level().battery) * (HorrorRules.FOCUS_COST if focusing else 1.0), 0.0)
 		if battery == 0.0:
 			_set_torch(false)
 			told.emit("The torch is empty. Find a battery.", 3.0)
+
+
+## While the capture is shown the caught one stands still; while hidden, "Come out" stays in front of the eyes,
+## wherever they look.
+func _own_body() -> void:
+	var mine := Player.mine
+	if mine == null or not members.has(mine.peer) or is_ghost(mine.peer):
+		return
+	var held := phase == &"running" and _mood.capturing()
+	if held != _frozen:
+		_frozen = held
+		mine.motion.pace = 0.0 if held else 1.0
+	if _hidden_here and members[mine.peer].spot >= 0:
+		var camera := mine.view.camera
+		_things.hides[members[mine.peer].spot].global_position = camera.global_position - camera.global_basis.z * 0.5
 
 
 func _set_torch(on: bool) -> void:
@@ -1062,7 +1283,7 @@ func _victim(ghost: Player) -> int:
 	var forward := Vector3.FORWARD.rotated(Vector3.UP, ghost.yaw)
 	for id: int in seekers():
 		var other: Player = Player.all[id]
-		if state_of(id) == "hidden" and multiplayer.is_server() and not gave_away(id):
+		if state_of(id) == "hidden" and not members[id].gasped:
 			continue
 		var way := other.global_position - ghost.global_position
 		if way.length() < HorrorRules.GRAB_REACH and forward.dot(Vector3(way.x, 0, way.z).normalized()) > 0.4 \
@@ -1107,8 +1328,8 @@ func _power(power: String) -> void:
 func nearest_door(at: Vector3, reach: float) -> Interactable:
 	var best: Interactable
 	for door: Interactable in house.doors():
-		if door.global_position.distance_to(at) < reach:
-			reach = door.global_position.distance_to(at)
+		if door_middle(door).distance_to(at) < reach:
+			reach = door_middle(door).distance_to(at)
 			best = door
 	return best
 
@@ -1118,7 +1339,9 @@ func shut_door(door: Interactable) -> void:
 	if not door.enabled:
 		return
 	if door.state != 0:
+		_quiet_door = true
 		door.set_shared_state(0)
+		_quiet_door = false
 	_held[door] = HorrorRules.DOOR_HELD
 	_hold_door.rpc(house.get_path_to(door), true)
 	_sound.rpc(&"door_slam", door.global_position)
@@ -1211,6 +1434,7 @@ func _refresh() -> void:
 	var running := phase in [&"running", &"results"]
 	var own: Dictionary = members.get(own_peer(), {})
 	_things.show(board, running, is_seeking(), own)
+	_make_reachable()
 	_apply_own_state()
 
 
@@ -1266,4 +1490,4 @@ func _leave_hiding() -> void:
 	_hidden_here = false
 	Player.mine.motion.set_physics_process(true)
 	Player.mine.stance = &"ground"
-	Player.mine.view.set_first_person(false)
+	Player.mine.view.set_first_person(_mood.active and phase == &"running")     # the night stays in first person

@@ -88,7 +88,7 @@ def walk_back(t):
 
 def strafe(t, way):
     """Side steps with a little hop; way +1 moves to the character's left."""
-    p, period, stance = Pose(), 16 / FPS, .30
+    p, period, stance = Pose(), 16 / FPS, .22
     travel = SPEED["strafe"] * period * stance
     c = t / period
     for side, s, ph in (("Left", 1, 0.0), ("Right", -1, .5)):
@@ -97,8 +97,8 @@ def strafe(t, way):
             along, up = travel * (.5 - u / stance), 0.0
         else:
             q = (u - stance) / (1 - stance)
-            along, up = travel * (-.5 + s01(0, 1, q)), .10 * math.sin(math.pi * q)
-        foot_goal(p, side, s, V(s * .235 + way * along, 0 if s * way > 0 else .05, .085 + up), -12 * up / .10, 0, 4)
+            along, up = travel * (-.5 + s01(0, 1, q)), .09 * math.sin(math.pi * q)
+        foot_goal(p, side, s, V(s * .165 + way * along * .8, 0 if s * way > 0 else .07, .085 + up), -12 * up / .09, 0, 4)
         p.poles[side + "Knee"] = V(s * .2, -1.0, .5)
         arm_down(p, side, s, 8 + 6 * wave(t, period, ph), 16, 55)
         rest_hand(p, side, s, 1.3)
