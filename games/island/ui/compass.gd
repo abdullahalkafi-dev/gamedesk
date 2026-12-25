@@ -34,7 +34,7 @@ func _draw() -> void:
 			_marker(social.markers[peer], "Pin" if peer == Net.my_id() else str(Net.people.get(peer, {}).get("name", "Friend")) + "'s pin", player, IslandUI.PINK, taken)
 	for peer: int in Player.all:
 		var friend: Player = Player.all[peer]
-		if friend != player:
+		if friend != player and Activity.knows_place(peer):
 			_marker(Vector2(friend.global_position.x, friend.global_position.z), Net.people.get(peer, {}).get("name", "Friend"), player, IslandUI.TEAL, taken)
 	for id: String in Places.layout.zones:
 		var at := Places.position_of(id)

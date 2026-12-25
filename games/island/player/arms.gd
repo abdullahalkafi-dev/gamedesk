@@ -40,9 +40,15 @@ func draw(on: bool) -> void:
 		gun = null
 		player.view.set_first_person(false)
 		_show_gun.rpc(&"", 0, &"iron")
+	player.show_body(not on)
 	player.aiming = on
 	set_process(on)
 	set_process_unhandled_input(on)
+
+
+## True while the gun is held to the eye.
+func aims() -> bool:
+	return gun != null and gun.aiming
 
 
 func refill() -> void:
@@ -72,7 +78,8 @@ func _make_gun() -> void:
 
 
 func _process(delta: float) -> void:
-	var free := Controls.active() and player.stance != &"dead"
+	var free := Controls.active() and player.stance != &"dead" and not player.seat
+	gun.visible = player.seat == null
 	var flat := Vector2(player.velocity.x, player.velocity.z)
 	gun.update(delta, {
 		"trigger": free and Input.is_action_pressed("fire"), "aim": free and Input.is_action_pressed("aim"),
@@ -84,7 +91,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not Controls.active() or player.stance == &"dead":
+	if not Controls.active() or player.stance == &"dead" or player.seat:
 		return
 	if event is InputEventMouseMotion:
 		_look += event.relative

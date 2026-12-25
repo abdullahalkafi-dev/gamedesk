@@ -46,7 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.yaw = wrapf(player.yaw - event.relative.x * speed, -PI, PI)
 		player.pitch = clampf(player.pitch - event.relative.y * speed, -1.45, 1.4)
 	elif event.is_action_pressed("view") and Controls.active():
-		if not player.arms.drawn:
+		if not player.arms.drawn or player.seat:
 			set_first_person(not first_person)
 
 
@@ -98,7 +98,7 @@ func _process(delta: float) -> void:
 		var shoulder := _push(pivot, pivot + over)
 		camera.global_transform = Transform3D(turn, _push(shoulder, shoulder + turn.z * _distance))
 	camera.near = 0.03 if first_person else 0.08
-	if player.arms.drawn:       # the gun sets the view angle, because of its sights
+	if player.arms.drawn and not player.ghost:       # the gun sets the view angle, because of its sights
 		return
 	var target_fov := rad_to_deg(2.0 * atan(tan(deg_to_rad(Settings.values.fov / 2)) / zoom)) if zoom > 1.0 else lerpf(Settings.values.fov, Settings.values.fov * 0.78, _aim)
 	target_fov += 5.0 * float(speed > 6.0 and zoom <= 1.0)

@@ -14,8 +14,6 @@ const COUNTDOWN := 6.0
 const RESULTS := 12.0
 const RESPAWN := 3.0
 const SAFE := 2.0                    # seconds nobody can hurt a fresh spawn
-const HEAL_AFTER := 5.0
-const HEAL_RATE := 14.0
 const SEND_BOTS := 1.0 / 15.0
 
 var scores: Array[int] = [0, 0]
@@ -26,7 +24,6 @@ var _bots: Node3D
 var _port: Node3D
 var _back := {}                      # host: number -> seconds until it returns
 var _safe := {}                      # host: number -> seconds of protection left
-var _hurt := {}                      # host: number -> [seconds since the last hit, health then]
 var _send := 0.0
 
 
@@ -215,7 +212,7 @@ func _run_match(delta: float) -> void:
 			if members.has(id):
 				_spawn(id)
 	for id: int in people():
-		_heal(Player.all.get(id), delta)
+		heal(Player.all.get(id), delta)
 	_send -= delta
 	if _send <= 0.0 and not multiplayer.get_peers().is_empty():
 		_send = SEND_BOTS
@@ -225,23 +222,6 @@ func _run_match(delta: float) -> void:
 		_bot_states.rpc(states)
 	if maxi(scores[0], scores[1]) >= GOAL:
 		_go(&"results", RESULTS)
-
-
-## Health comes back after some quiet seconds.
-func _heal(player: Player, delta: float) -> void:
-	if player == null or player.health <= 0 or player.health >= Player.FULL_HEALTH:
-		return
-	var record: Array = _hurt.get_or_add(player.peer, [0.0, player.health, 0.0])
-	if player.health < record[1]:
-		record[0] = 0.0
-	record[1] = player.health
-	record[0] += delta
-	if record[0] > HEAL_AFTER:
-		record[2] += delta * HEAL_RATE
-		if record[2] >= 5.0:
-			record[2] = 0.0
-			record[1] = mini(player.health + 5, Player.FULL_HEALTH)
-			player.set_health(record[1])
 
 
 # ---------------------------------------------------------------- spawns
@@ -293,6 +273,10 @@ func roam_point() -> Vector3:
 # ---------------------------------------------------------------- fighting
 func allows_hit(by: int, victim: int) -> bool:
 	return phase == &"running" and team_of(by) != team_of(victim) and not _safe.has(victim)
+
+
+func shows_place(peer: int, to: int) -> bool:
+	return phase != &"running" or not members.has(to) or team_of(peer) == team_of(to)
 
 
 func on_death(victim: int, by: int, part: StringName) -> void:

@@ -4,7 +4,7 @@ extends Control
 signal close_panel
 signal open_panel(panel: String)
 
-const SHEET := Vector2(520, 610)
+const SHEET := Vector2(520, 670)
 
 
 func _ready() -> void:
@@ -20,6 +20,9 @@ func _ready() -> void:
 	else:
 		_invite_address(invite)
 	invite.hide()
+	IslandUI.button(box, "Vote for an Island Hunt", func() -> void:
+		IslandHunt.current.propose()
+		close_panel.emit())
 	IslandUI.button(box, "Character", func() -> void: open_panel.emit("character"))
 	IslandUI.button(box, "Settings", func() -> void: open_panel.emit("settings"))
 	IslandUI.spacer(box)

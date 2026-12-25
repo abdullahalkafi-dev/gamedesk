@@ -113,6 +113,7 @@ func hear(data: PackedByteArray, by_radio: bool) -> void:
 	if samples.is_empty():
 		return
 	var speaker: Node = _radio_speaker if by_radio else _speaker
+	speaker.bus = &"Ghosts" if player.ghost else &"Voice"
 	if not speaker.playing or by_radio != _by_radio:
 		_speaker.stop()
 		_radio_speaker.stop()

@@ -14,6 +14,9 @@ const STEP_HEIGHT := 0.42              # house plinths and stairs
 const STEP_ONTO := 0.16                # metres past the edge, or the round body slips back down
 const SLIDE_START := 8.2
 const SWIM_DEPTH := 1.35               # deeper than this and the player floats
+const GHOST := 11.0
+const GHOST_FAST := 20.0
+const GHOST_HEIGHT := 60.0             # metres above the ground
 const FLOAT := -1.42                   # feet below the surface while floating
 const BREATH := 45.0
 const HEIGHTS := {&"crouch": 1.25, &"prone": 0.75, &"swim": 1.2}
@@ -46,6 +49,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if player.ghost:
+		_drift(delta)
+		return
 	if player.stance == &"dead":
 		player.velocity = Vector3(0, player.velocity.y - 9.8 * delta, 0)
 		player.move_and_slide()
@@ -77,7 +83,7 @@ func _walk(direction: Vector3, wish: Vector2, delta: float) -> void:
 	if stance == &"ground" and player.stance in [&"crouch", &"prone"] and not _has_room(1.8):
 		stance = &"crouch"
 	var speed := RUN
-	if player.aiming:
+	if player.arms.aims() or player.aiming and not player.arms.drawn:
 		speed = 2.4
 	elif Input.is_action_pressed("sprint") and wish.y < -0.3 and control:
 		speed = SPRINT
@@ -152,6 +158,26 @@ func _swim(direction: Vector3, wish: Vector2, delta: float) -> void:
 	if control and Input.is_action_just_pressed("jump") and at_surface and _try_climb():
 		return
 	_move(delta)
+
+
+## Ghosts fly where they look, through walls but not into the ground.
+func _drift(delta: float) -> void:
+	var wish := Vector2.ZERO
+	var rise := 0.0
+	if control and Controls.active():
+		wish = Input.get_vector("left", "right", "forward", "back")
+		rise = Input.get_axis("crouch", "jump")
+	var way := Basis.from_euler(Vector3(player.pitch, player.yaw, 0)) * Vector3(wish.x, 0, wish.y) + Vector3.UP * rise
+	player.velocity = player.velocity.lerp(way.limit_length() * (GHOST_FAST if Input.is_action_pressed("sprint") else GHOST), 1.0 - exp(-5.0 * delta))
+	var at := player.global_position + player.velocity * delta
+	var edge := Terrain.SIZE / 2 - 20.0
+	at.x = clampf(at.x, -edge, edge)
+	at.z = clampf(at.z, -edge, edge)
+	var ground := maxf(Terrain.current.height_at(at.x, at.z), Water.LEVEL - 1.0)
+	at.y = clampf(at.y, ground + 0.1, ground + GHOST_HEIGHT)
+	player.global_position = at
+	player.stance = &"swim"
+	breath = BREATH
 
 
 func _move(delta: float) -> void:

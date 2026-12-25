@@ -51,6 +51,21 @@ static func label(parent: Node, content: String, points := 23, tint := Color.WHI
 	return item
 
 
+## A line of text in the middle of the screen, readable on any background.
+static func headline(root: Control, points: int, top: float) -> Label:
+	var item := label(root, "", points)
+	item.anchor_left = 0.5
+	item.anchor_right = 0.5
+	item.offset_left = 0.0
+	item.offset_right = 0.0
+	item.offset_top = top
+	item.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	item.add_theme_constant_override("outline_size", 8)
+	item.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	return item
+
+
 static func title(parent: Node, text: String, subtitle: String) -> void:
 	label(parent, text, HEADING, PINK)
 	label(parent, subtitle, 22, MUTED)

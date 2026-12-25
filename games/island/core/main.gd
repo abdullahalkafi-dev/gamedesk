@@ -79,7 +79,7 @@ func _on_joined() -> void:
 
 
 func _spot_for(id: int) -> Vector3:
-	var spots := get_tree().root.find_children("Spawn_*", "Marker3D", true, false)
+	var spots := $Island/Places.find_children("Spawn_?", "Marker3D", true, false)
 	if not spots.is_empty():
 		return spots[absi(id) % spots.size()].global_position + Vector3.UP * 0.1
 	var centre := Places.position_of("bazaar")

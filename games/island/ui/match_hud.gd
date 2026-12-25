@@ -19,9 +19,9 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	IslandUI.fill(root)
-	_bar = _centred(root, 34, 118)
-	_clock = _centred(root, 22, 160)
-	_big = _centred(root, 54, 300)
+	_bar = IslandUI.headline(root, 34, 118)
+	_clock = IslandUI.headline(root, 22, 160)
+	_big = IslandUI.headline(root, 54, 300)
 	_table = PanelContainer.new()
 	_table.set_anchors_preset(Control.PRESET_CENTER)
 	_table.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -42,17 +42,6 @@ func _ready() -> void:
 	match_.phase_changed.connect(func(_phase: StringName) -> void: _update_table())
 
 
-func _centred(root: Control, font_size: int, top: float) -> Label:
-	var label := IslandUI.label(root, "", font_size)
-	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	label.position.y = top
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_constant_override("outline_size", 8)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
-	return label
-
-
 func _process(_delta: float) -> void:
 	var mine := Player.mine
 	var inside := mine != null and match_.members.has(mine.peer)
@@ -69,9 +58,9 @@ func _process(_delta: float) -> void:
 		&"results":
 			var lead := match_.scores[0] - match_.scores[1]
 			_big.text = "" if _table.visible and lead == 0 else "Draw" if lead == 0 else "%s team wins" % PortMatch.TEAMS[0 if lead > 0 else 1]
-			_big.position.y = 210.0
+			_big.offset_top = 210.0
 		_:
-			_big.position.y = 300.0
+			_big.offset_top = 300.0
 			_big.text = "Back in a moment" if inside and mine.health <= 0 else ""
 
 

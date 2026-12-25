@@ -1,0 +1,16 @@
+[gd_resource type="CylinderMesh" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://activities/hunt/light.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="2"]
+shader = ExtResource("1")
+
+[resource]
+material = SubResource("2")
+top_radius = 2.2
+bottom_radius = 2.2
+height = 180.0
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false

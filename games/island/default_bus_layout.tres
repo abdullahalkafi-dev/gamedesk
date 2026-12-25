@@ -6,6 +6,15 @@ buffer_length = 0.2
 [sub_resource type="AudioEffectLimiter" id="2"]
 ceiling_db = -0.5
 
+[sub_resource type="AudioEffectReverb" id="3"]
+room_size = 0.9
+damping = 0.35
+wet = 0.45
+dry = 0.7
+
+[sub_resource type="AudioEffectChorus" id="4"]
+wet = 0.35
+
 [resource]
 bus/0/name = &"Master"
 bus/0/solo = false
@@ -47,3 +56,13 @@ bus/5/volume_db = 0.0
 bus/5/send = &"Master"
 bus/5/effect/0/effect = SubResource("1")
 bus/5/effect/0/enabled = true
+bus/6/name = &"Ghosts"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"Voice"
+bus/6/effect/0/effect = SubResource("4")
+bus/6/effect/0/enabled = true
+bus/6/effect/1/effect = SubResource("3")
+bus/6/effect/1/enabled = true

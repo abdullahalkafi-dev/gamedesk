@@ -10,6 +10,7 @@ signal stance_changed(stance: StringName)
 const SEND_RATE := 30.0
 const FULL_HEALTH := 100
 const REACH := 2.3
+const GHOST_LOOK := preload("res://player/ghost.tres")
 
 static var mine: Player
 static var all := {}                   # peer id -> Player
@@ -25,6 +26,7 @@ var aiming := false
 var talking := 0.0                     # voice level 0-1
 var nearest: Interactable              # what F would use now
 var hit_boxes: HitBoxes
+var ghost := false                     # flies through walls and cannot be hurt
 
 var _send_wait := 0.0
 var _look_wait := 0.0
@@ -85,7 +87,7 @@ func set_stance(value: StringName) -> void:
 
 
 func eye_height() -> float:
-	return {&"crouch": 1.15, &"prone": 0.38, &"swim": 0.25, &"sit": 1.15, &"dead": 0.4}.get(stance, 1.65)
+	return {&"crouch": 1.15, &"prone": 0.38, &"swim": 1.62, &"sit": 1.15, &"dead": 0.4}.get(stance, 1.65)
 
 
 func teleport(at: Vector3, look_yaw := yaw) -> void:
@@ -102,8 +104,10 @@ func _process(delta: float) -> void:
 	if is_mine():
 		_send(delta)
 		_look_around(delta)
-	elif not seat:
-		_track.sample(self)
+	else:
+		tag.visible = Activity.knows_place(peer)
+		if not seat:
+			_track.sample(self)
 	if seat:
 		global_position = seat.global_position
 		velocity = Vector3.ZERO
@@ -140,7 +144,7 @@ func _look_around(delta: float) -> void:
 		return
 	_look_wait = 0.1
 	nearest = null
-	if stance == &"dead" or seat:
+	if stance == &"dead" or seat or ghost:
 		return
 	var ask := PhysicsShapeQueryParameters3D.new()
 	ask.shape = SphereShape3D.new()
@@ -168,11 +172,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			nearest.use()
 
 
+## With a gun in first person only the shadow of the own body is drawn; the arms belong to the gun.
+func show_body(on: bool) -> void:
+	for mesh: GeometryInstance3D in human.find_children("*", "GeometryInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+
+## A ghost looks like mist, flies and touches nothing.
+func set_ghost(on: bool) -> void:
+	if ghost == on:
+		return
+	if on and is_mine() and seat and seat.has_method("leave"):
+		seat.leave()
+	ghost = on
+	collision_layer = 0 if on else Layers.PLAYER
+	hit_boxes.set_active(not on and health > 0)
+	for mesh: GeometryInstance3D in human.find_children("*", "GeometryInstance3D", true, false):
+		mesh.material_override = GHOST_LOOK if on else null
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if is_mine() and not on:
+		stance = &"ground"
+		teleport(global_position)
+
+
 func set_vehicle_seat(place: Node3D, driving := false) -> void:
 	var old := seat
 	seat = place
 	shape.set_deferred("disabled", seat != null)
-	collision_layer = 0 if seat else Layers.PLAYER
+	collision_layer = 0 if seat or ghost else Layers.PLAYER
 	if seat:
 		global_position = seat.global_position
 		stance = &"drive" if driving else &"sit"
@@ -187,6 +214,8 @@ func set_vehicle_seat(place: Node3D, driving := false) -> void:
 		_track = RemoteTrack.new()
 		if human.has_method("set_drive_targets"):
 			human.call("set_drive_targets", {})
+	if arms.drawn:
+		view.set_first_person(true)
 	view.snap()
 	reset_physics_interpolation()
 
@@ -259,7 +288,7 @@ func _set_health(value: int, by: int, part := &"") -> void:
 	var was := health
 	health = value
 	health_changed.emit(value)
-	hit_boxes.set_active(value > 0)
+	hit_boxes.set_active(value > 0 and not ghost)
 	if value < was and is_mine() and by != 0 and arms.hud:
 		arms.hud.damage_from(global_position.direction_to(Activity.position_of(by)))
 	if value <= 0 and was > 0:

@@ -25,6 +25,7 @@ var _friends: PanelContainer
 var _friend_text: Label
 var _voice: Label
 var _fps: Label
+var _hints: PanelContainer
 var _prompt: Label
 var _stance: Label
 var _stance_icon: TextureRect
@@ -97,8 +98,8 @@ func _build_game() -> void:
 	_voice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fps = IslandUI.label(_game, "", 21, IslandUI.TEAL)
 	_fps.position = Vector2(32, 30)
-	var hints := _panel(Vector2(430, 48), Vector2(1, 1), Vector2(-32, -32))
-	var help := IslandUI.label(hints, "", 19, IslandUI.MUTED)
+	_hints = _panel(Vector2(430, 48), Vector2(1, 1), Vector2(-32, -32))
+	var help := IslandUI.label(_hints, "", 19, IslandUI.MUTED)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.name = "Hints"
 	_update_hints(help)
@@ -163,16 +164,17 @@ func _process(_delta: float) -> void:
 	var player := Player.mine
 	if not player or not _game.visible:
 		return
+	_hints.visible = not player.arms.drawn       # the ammunition stands there
 	_health.value = player.health
 	_health.get_parent().visible = player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null
 	_breath.value = player.motion.breath
-	_breath.get_parent().visible = player.stance == &"swim"
+	_breath.get_parent().visible = player.stance == &"swim" and not player.ghost
 	_prompt.get_parent().visible = is_instance_valid(player.nearest)
 	if player.nearest:
 		_prompt.text = "%s   %s" % [Settings.key_name("use"), player.nearest.prompt]
 	if player.stance != _last_stance:
 		_last_stance = player.stance
-		_stance.text = "Standing" if player.stance == &"ground" else String(player.stance).capitalize()
+		_stance.text = "Ghost" if player.ghost else "Standing" if player.stance == &"ground" else String(player.stance).capitalize()
 		var icon: String = {&"swim": "wave", &"crouch": "crouch", &"prone": "prone"}.get(player.stance, "person")
 		_stance_icon.texture = load("res://ui/icons/%s.svg" % icon)
 	_fps.visible = Settings.values.show_fps

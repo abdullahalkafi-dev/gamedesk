@@ -13,7 +13,7 @@ const INK := Color("414c48")
 const PLACE_NAMES := {
 	"bazaar": "Bazaar", "japan": "Japanese village", "shrine": "Shrine", "bangla": "Bangladeshi village",
 	"paddy": "Rice fields", "port": "River port", "mansion": "Mansion", "school": "Old school",
-	"lighthouse": "Lighthouse", "onsen": "Hot spring", "pagoda": "Pagoda",
+	"camp": "Army camp", "lighthouse": "Lighthouse", "onsen": "Hot spring", "pagoda": "Pagoda",
 }
 
 static var _picture: ImageTexture
@@ -118,8 +118,11 @@ func _draw() -> void:
 		var at := _point(Vector2(place.x, place.z))
 		draw_circle(at, 4.0, INK)
 		_caption(at + Vector2(0, -9), PLACE_NAMES.get(id, id.capitalize()), INK, 16)
+	_draw_hunt()
 	for peer: int in Player.all:
 		var player: Player = Player.all[peer]
+		if not Activity.knows_place(peer):
+			continue
 		var at := _point(Vector2(player.global_position.x, player.global_position.z))
 		var angle := -player.yaw
 		var arrow := PackedVector2Array([Vector2(0, -14), Vector2(9, 8), Vector2(0, 4), Vector2(-9, 8)])
@@ -133,6 +136,21 @@ func _draw() -> void:
 			var at := _point(social.markers[peer])
 			draw_circle(at, 9.0, INK)
 			draw_circle(at, 6.0, IslandUI.PINK if peer == Net.my_id() else IslandUI.TEAL)
+
+
+## The safe circle, the rough places the drum gave away, spotted hiders, and the lights that bring ghosts back.
+func _draw_hunt() -> void:
+	var hunt := IslandHunt.current
+	if hunt == null or hunt.phase not in [&"countdown", &"running"]:
+		return
+	var metre := _map_rect().size.x / Terrain.SIZE
+	draw_arc(_point(hunt.centre), hunt.radius() * metre, 0, TAU, 96, Color("d3475a"), 3.0, true)
+	draw_arc(_point(hunt.centre), IslandHunt.LAST_RADIUS * metre, 0, TAU, 48, Color("f4f0df"), 2.0, true)
+	for clue: Dictionary in hunt.clues:
+		draw_circle(_point(clue.at), clue.size * metre, Color(0.83, 0.28, 0.35, 0.35))
+	if Player.mine and Player.mine.ghost:
+		for light in hunt.lights():
+			draw_circle(_point(light), 7.0, Color("fff3b0"))
 
 
 func _caption(at: Vector2, text: String, color: Color, points: int) -> void:
