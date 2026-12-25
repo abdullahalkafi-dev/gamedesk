@@ -1,0 +1,53 @@
+# Speed
+
+How the island is kept fast, what it costs now, and what a new place has to know.
+
+## Measured
+
+1080p, High, GTX 1660 Ti. Draw calls, triangles and memory do not depend on what else the PC is doing; times do, and were taken on a busy PC.
+
+| View | Draw calls before | after | M triangles before | after |
+|---|---|---|---|---|
+| Bazaar | 3392 | 1323 | 3.16 | 3.45 |
+| Japanese village | 1739 | 1151 | 2.91 | 3.43 |
+| Bangladeshi village, worst | 5387 | 2438 | 3.96 | 4.65 |
+| Bangladeshi street | 5333 | 2409 | 3.91 | 4.64 |
+| River port | 811 | 734 | 0.98 | 1.01 |
+| Mansion | 399 | 375 | 0.89 | 1.19 |
+| Shrine path | 625 | 726 | 1.72 | 2.94 |
+| Hot spring | 832 | 823 | 2.30 | 3.56 |
+
+"Before" left out many of the nearest trees and bushes by mistake, so it drew too little: that is why some triangle counts, and the shrine path's draw calls, are higher now.
+
+| Driving north, median of 3 runs each, busy PC | before | after |
+|---|---|---|
+| Frame | 83.6 ms | 14.7 ms |
+| Script (process) | 27.4 ms | 1.9 ms |
+| Render on the processor | 45.2 ms | 4.6 ms |
+
+| Video memory | |
+|---|---|
+| High, before | 1795 MB (textures 1412, buffers 220) |
+| High, after | 1996 MB (textures 1412, buffers 421) |
+| Low, after | 1503 MB (textures 932) |
+
+Joining the places takes about 0.7 s while the island loads, 2 s on other threads (the game runs meanwhile) and 0.25 s to swap the meshes in.
+
+## How
+
+- **Plants** (`nature/plant_field.gd`): copies are sorted into levels on a worker thread, and only blocks whose copies changed are sent to the graphics card. Sending all of them was what stalled driving. Far pictures sit in 384 m blocks that are never sent again.
+- **Places** (`world/zone_merge.gd`): at load, still meshes become one mesh per material and 32 m cell, with lighter levels for the distance, and one shadow mesh per cell. `Places.loading_progress` reports 0 to 1.
+- **Vehicles**: a part is no longer drawn once it is a few pixels (`Vehicle._limit_parts`).
+- **Low**: textures keep at most 1024 pixels in video memory (`Graphics.fit_textures`). Ground maps and the far plant pictures stay whole.
+- **Keep frame rate** (settings, Off, 60, 90 or 120): the 3D scale moves between 0.6 and 1.0 by the graphics card's time.
+
+## What a new place has to know
+
+Nothing has to be prepared. A mesh is joined only if it is a plain `MeshInstance3D` without a script or children, is visible at load, is at most 48 m long and has no see-through material. It is left alone if a node above it, below the place's root, has a script (except the model pieces, torii and lamps), is a moving body or area, a skeleton, or has an `AnimationPlayer`. So to move, hide or recolour a mesh later, put it under a node with your script. A shader that writes `VERTEX` or uses the mesh's own transform is never joined.
+
+## Commands
+
+```
+G="C:/Users/<you>/AppData/Local/Programs/Godot/Godot_v4.8-stable_win64_console.exe"
+.venv/Scripts/python tools/gpu.py --alone -- "$G" --path games/island --windowed --resolution 1920x1080 -s tests/bench.gd -- [preset=Low] [only="drive north"] [off=plants,grass,near,shadow] [out=C:/folder]
+```

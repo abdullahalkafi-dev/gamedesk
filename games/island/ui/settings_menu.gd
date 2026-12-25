@@ -38,6 +38,7 @@ func _page(title: String) -> VBoxContainer:
 func _display(box: VBoxContainer) -> void:
 	_choice(box, "Graphics quality", "preset", Graphics.NAMES)
 	_scale = _slider(box, "Render scale", "render_scale", 0.5, 1.0, 0.05)
+	_choice(box, "Keep frame rate", "keep_fps", Graphics.KEEP_FPS)
 	_choice(box, "Frame rate limit", "fps", Settings.FPS_NAMES)
 	_toggle(box, "Vertical sync", "vsync")
 	_choice(box, "Window mode", "window", Settings.WINDOW_NAMES)
