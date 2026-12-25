@@ -33,6 +33,7 @@ const NEAR_ROUNDS := 7               # her next place is one of so many of the n
 const IDLE_SEARCH := 0.3             # chance on a quiet round that she opens a hiding place near by
 const DOORWAY := 1.0
 const STUCK_AFTER := 3.0
+const GOT_AWAY := 0.6                # walking, she must come this far in that time
 
 var night: HorrorNight
 var at: Vector3
@@ -64,7 +65,8 @@ var _to_search: Array[int] = []      # hiding places still to look into
 var _spot := -1                      # the one she walks to or opens
 var _searched := {}                  # hiding place -> seconds it is left alone
 var _rounds: Array[Vector3] = []     # the last patrol points, so that the rounds do not repeat
-var _still := 0.0
+var _still := 0.0                    # seconds she has been walking without getting away from _from
+var _from := Vector3.ZERO
 
 
 func _init(for_night: HorrorNight) -> void:
@@ -369,7 +371,6 @@ func _walk(delta: float) -> void:
 	var move := speed * delta
 	if _next < _path.size() and _blocked(_path[_next], move):
 		return
-	var from := at
 	# Only the way over the ground counts: the mesh floats above the floor, and her feet stay on the floor.
 	while _next < _path.size() and move > 0.0:
 		var to := _path[_next] - at
@@ -383,7 +384,7 @@ func _walk(delta: float) -> void:
 			yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 - exp(-8.0 * delta))
 			move = 0.0
 	_stand_on_floor()
-	_watch_for_snags(from, speed, delta)
+	_watch_for_snags(delta)
 	if kind() == "onryo" and mood == PATROL and _crawl_left > 0.0:
 		flags |= CRAWLING
 
@@ -429,9 +430,12 @@ func _in_doorway() -> bool:
 	return night.house.doors().any(func(door: Interactable) -> bool: return night.door_middle(door).distance_to(at) < DOORWAY)
 
 
-## A way that gets nowhere is given up, and she never stops in a doorway.
-func _watch_for_snags(from: Vector3, speed: float, delta: float) -> void:
-	_still = _still + delta if at.distance_to(from) < speed * delta * 0.25 and speed > 0.0 else 0.0
+## A way that gets nowhere is given up, also one that goes to and fro on a stair, and she never stops in a doorway.
+func _watch_for_snags(delta: float) -> void:
+	_still += delta
+	if at.distance_to(_from) > GOT_AWAY:
+		_from = at
+		_still = 0.0
 	if _still > STUCK_AFTER:
 		_still = 0.0
 		_to_search.clear()

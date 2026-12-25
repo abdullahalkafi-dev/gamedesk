@@ -536,13 +536,13 @@ func _review_faults() -> void:
 	_check(_night.board.wards.is_empty(), "and it goes again")
 
 	var told := []
-	var listen := func(text: String, _s: float) -> void: told.append(text)
-	_night.told.connect(listen)
+	var listen := func(_title: String, why: String, then: String) -> void: told.append(why + " " + then)
+	_night.died.connect(listen)
 	for n in 2:
 		_night._weak.rest = 0.0
 		_night.catch(1)
 		await _seconds(0.2)
-	_night.told.disconnect(listen)
+	_night.died.disconnect(listen)
 	_check(told.any(func(t: String) -> bool: return "2 lives left" in t) and told.any(func(t: String) -> bool: return "last life" in t), "a catch says rightly how many lives are left")
 
 	_night._charge[1] = 0.0
