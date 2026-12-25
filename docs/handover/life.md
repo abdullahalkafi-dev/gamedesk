@@ -9,6 +9,7 @@ All checks are `tests/life_test.gd` (`-- vehicles`, `villagers`, `things`, or `r
 - Lamps come on by themselves at night. Car dust, camera shake on bumps.
 - Watchers and passengers see smooth motion (samples carry the sender's clock).
 - Vehicles no longer collide with players, only with the world and each other.
+- The seat rig and its bones are kept between frames; a parked, empty car leaves its wheels and rods alone.
 
 ## Villagers (`life/`)
 - 24 people in the bazaar, both villages, the shrine and the port; no children. Their day follows the island clock: work, evening walk, home at night, shelter from rain. Port people go home during a match.
@@ -18,9 +19,6 @@ All checks are `tests/life_test.gd` (`-- vehicles`, `villagers`, `things`, or `r
 
 ## Things
 Drums, swings, the pagoda bell, switchable lamps, stall food (small healing), water (petals, stones, paper lanterns), the tea stall radio, fireworks at night in the bazaar, a gate, and a cat to pet. All go through `core/interactable.gd`. Positions are in `life/things.gd`.
-
-## Light
-`world/daylight.gd` mixes a cool fill into the sky's light after sunset, and dusk has a stronger low sun. Day is unchanged.
 
 ## Weak or open
 - Villagers have no body: players and bullets pass through them. They talk among themselves only by gestures.
