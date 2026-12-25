@@ -1,8 +1,18 @@
 class_name Places
 extends Node3D
-## Puts every place from layout.json that has a scene (zones/<id>/<id>.tscn) on the island.
+## Puts every place from layout.json that has a scene (zones/<id>/<id>.tscn) on the island and joins its still meshes.
+
+## How much of the joining is done, 0 to 1, for a loading bar. The game is playable all along.
+signal loading_progress(share: float)
 
 static var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/layout.json"))
+## Off only to compare with the plain places.
+static var merging := true
+
+var loading := false
+
+var _merge: ZoneMerge
+var _task := -1
 
 
 func _ready() -> void:
@@ -12,6 +22,34 @@ func _ready() -> void:
 			var place: Node3D = (load(path) as PackedScene).instantiate()
 			place.position = position_of(id)
 			add_child(place)
+	set_process(false)
+	if merging:
+		_merge = ZoneMerge.new(get_children())
+		if _merge.count() > 0:
+			_task = WorkerThreadPool.add_group_task(_merge.build, _merge.count())
+			loading = true
+			set_process(true)
+
+
+func _process(_delta: float) -> void:
+	loading_progress.emit(float(WorkerThreadPool.get_group_processed_element_count(_task)) / _merge.count())
+	if WorkerThreadPool.is_group_task_completed(_task):
+		_finish()
+		_merge.show()
+		_merge = null
+		loading = false
+		set_process(false)
+		loading_progress.emit(1.0)
+
+
+func _exit_tree() -> void:
+	_finish()
+
+
+func _finish() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_task)
+		_task = -1
 
 
 static func position_of(id: String) -> Vector3:
