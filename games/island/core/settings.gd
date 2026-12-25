@@ -4,13 +4,13 @@ extends Node
 signal changed(key: String)
 
 const FILE := "user://settings.cfg"
-const BUS_NAMES: Array[String] = ["Master", "Effects", "Ambience", "Music", "Voice"]
+const BUS_NAMES: Array[String] = ["Master", "Effects", "Ambience", "Music", "Voice", "Voices"]
 const FPS_NAMES: Array[String] = ["Off", "60", "100", "144", "Monitor"]
 const WINDOW_NAMES: Array[String] = ["Windowed", "Borderless", "Fullscreen"]
 const DEFAULTS := {
 	"preset": "", "render_scale": 1.0, "fps": "Off", "vsync": false,
 	"window": "Borderless", "fov": 74.0, "sensitivity": 1.0, "show_fps": false,
-	"Master": 1.0, "Effects": 0.8, "Ambience": 0.8, "Music": 0.7, "Voice": 1.0,
+	"Master": 1.0, "Effects": 0.8, "Ambience": 0.8, "Music": 0.7, "Voice": 1.0, "Voices": 0.9,
 	"microphone": "Default", "voice_mode": "Push to talk", "name": "Player",
 	"look": {}, "addresses": [], "keys": {},
 }
