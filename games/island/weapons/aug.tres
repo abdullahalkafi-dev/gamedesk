@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/aug.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/aug_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/aug_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/aug_factory.jpg" id="factory"]
+[ext_resource type="Texture2D" path="res://weapons/aug_bloody.jpg" id="bloody"]
+[ext_resource type="Texture2D" path="res://weapons/aug_venom.jpg" id="venom"]
+
+[resource]
+script = ExtResource("s")
+id = &"aug"
+display_name = "AUG"
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory"), ExtResource("bloody"), ExtResource("venom")])
+skin_names = PackedStringArray("Factory", "Bloody", "Venom")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"auto"
+shots_per_minute = 690.0
+pellets = 1
+magazine = 30
+reserve = 150
+reload_time = 2.8
+single_shells = false
+damage = 26
+head_multiplier = 2.2
+falloff_start = 45
+falloff_end = 120
+falloff_min = 0.72
+spread_hip = 2.1
+spread_aim = 0.09
+spread_move = 1.4
+bloom = 0.2
+recoil_pitch = 0.45
+recoil_yaw = 0.16
+recoil_pattern = PackedVector2Array(0.01, 1.0, -0.04, 1.0, -0.14, 1.0, -0.07, 1.0, -0.24, 1.0, 0.62, 1.0, 0.64, 1.0, 0.72, 1.0, -0.94, 0.55, -0.8, 0.55, -0.72, 0.55, -0.67, 0.55, 0.77, 0.55, 0.88, 0.55)
+kick_back = 0.028
+kick_up = 1.8
+hip_position = Vector3(0.14, -0.21, -0.42)
+aim_time = 0.26
+aim_fov = 30.0
+eye_distance = 0.13
+sight_rear = Vector3(0, 0.141, 0)
+sight_front = Vector3(0, 0.141, -0.1)
+muzzle = Vector3(0, 0.066, -0.395)
+ejection = Vector3(0.035, 0.06, 0.14)
+rail = Vector3(0, 0.141, 0.05)
+grip = Vector3(0, -0.02, 0.04)
+sights = PackedStringArray("own")
+magazine_exit = Vector3(0, -0.26, 0.03)
+sound_set = &"rifle"
+sound_pitch = 1.12

@@ -1,23 +1,53 @@
 [gd_resource type="Resource" script_class="GunData" format=3]
 
-[ext_resource type="Script" path="res://scripts/gun_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://weapons/shotgun.glb" id="2"]
-[ext_resource type="Texture2D" path="res://weapons/shotgun_albedo.png" id="3"]
-[ext_resource type="Texture2D" path="res://weapons/shotgun_normal.png" id="4"]
-[ext_resource type="Texture2D" path="res://weapons/shotgun_orm.png" id="5"]
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/shotgun.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/shotgun_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/shotgun_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/shotgun_factory.jpg" id="factory"]
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("s")
+id = &"shotgun"
 display_name = "Pump shotgun"
-model = ExtResource("2")
-albedo = ExtResource("3")
-normal = ExtResource("4")
-orm = ExtResource("5")
-shots_per_minute = 75.0
-automatic = false
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory")])
+skin_names = PackedStringArray("Factory")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"pump"
+shots_per_minute = 72.0
 pellets = 9
-spread_degrees = 2.6
-kick = 2.0
-aim_fov = 60.0
-aim_position = Vector3(0, -0.105, -0.34)
-muzzle = Vector3(0, 0.06, -0.54)
+magazine = 6
+reserve = 30
+reload_time = 0.55
+single_shells = true
+damage = 13
+head_multiplier = 1.6
+falloff_start = 8
+falloff_end = 32
+falloff_min = 0.3
+spread_hip = 3.4
+spread_aim = 2.6
+spread_move = 0.8
+bloom = 0.0
+recoil_pitch = 3.2
+recoil_yaw = 0.8
+recoil_pattern = PackedVector2Array(0.03, 1.0, -0.12, 1.0, 0.07, 1.0, 0.14, 1.0, 0.25, 1.0, 0.8, 1.0, 0.83, 1.0, 0.69, 1.0, -0.74, 0.55, -0.96, 0.55, -0.8, 0.55, -0.94, 0.55, 0.77, 0.55, 0.61, 0.55)
+kick_back = 0.08
+kick_up = 7.0
+hip_position = Vector3(0.13, -0.18, -0.54)
+aim_time = 0.22
+aim_fov = 62.0
+eye_distance = 0.26
+sight_rear = Vector3(0, 0.0945, 0.02)
+sight_front = Vector3(0, 0.0945, -0.485)
+muzzle = Vector3(0, 0.065, -0.5)
+ejection = Vector3(0.022, 0.07, 0.02)
+rail = Vector3(0, 0.092, -0.03)
+grip = Vector3(0, -0.01, 0.2)
+sights = PackedStringArray("iron", "red_dot")
+magazine_exit = Vector3(0, 0, 0)
+sound_set = &"shotgun"
+sound_pitch = 1.0

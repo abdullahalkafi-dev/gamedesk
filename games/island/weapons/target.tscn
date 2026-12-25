@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://weapons/target.gd" id="script"]
+[ext_resource type="Script" path="res://weapons/target_zone.gd" id="zone"]
+[ext_resource type="PackedScene" path="res://gear/target_board.glb" id="board"]
+[ext_resource type="PackedScene" path="res://gear/target_stand.glb" id="stand"]
+
+[sub_resource type="BoxShape3D" id="Head0"]
+size = Vector3(0.2, 0.24, 0.03)
+
+[sub_resource type="BoxShape3D" id="Body0"]
+size = Vector3(0.47, 0.52, 0.03)
+
+[sub_resource type="BoxShape3D" id="Body1"]
+size = Vector3(0.34, 0.18, 0.03)
+
+[sub_resource type="BoxShape3D" id="Low0"]
+size = Vector3(0.2, 0.22, 0.03)
+
+[node name="Target" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Stand" parent="." instance=ExtResource("stand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+
+[node name="Board" parent="Pivot" instance=ExtResource("board")]
+
+[node name="Head" type="StaticBody3D" parent="Pivot"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("zone")
+metadata/part = &"head"
+metadata/surface = &"wood"
+
+[node name="Shape0" type="CollisionShape3D" parent="Pivot/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
+shape = SubResource("Head0")
+
+[node name="Body" type="StaticBody3D" parent="Pivot"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("zone")
+metadata/part = &"body"
+metadata/surface = &"wood"
+
+[node name="Shape0" type="CollisionShape3D" parent="Pivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+shape = SubResource("Body0")
+
+[node name="Shape1" type="CollisionShape3D" parent="Pivot/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0)
+shape = SubResource("Body1")
+
+[node name="Low" type="StaticBody3D" parent="Pivot"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("zone")
+metadata/part = &"limb"
+metadata/surface = &"wood"
+
+[node name="Shape0" type="CollisionShape3D" parent="Pivot/Low"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+shape = SubResource("Low0")

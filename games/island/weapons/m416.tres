@@ -1,19 +1,54 @@
 [gd_resource type="Resource" script_class="GunData" format=3]
 
-[ext_resource type="Script" path="res://scripts/gun_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://weapons/m416.glb" id="2"]
-[ext_resource type="Texture2D" path="res://weapons/m416_albedo.png" id="3"]
-[ext_resource type="Texture2D" path="res://weapons/m416_normal.png" id="4"]
-[ext_resource type="Texture2D" path="res://weapons/m416_orm.png" id="5"]
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/m416.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/m416_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/m416_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/m416_factory.jpg" id="factory"]
+[ext_resource type="Texture2D" path="res://weapons/m416_desert.jpg" id="desert"]
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("s")
+id = &"m416"
 display_name = "M416"
-model = ExtResource("2")
-albedo = ExtResource("3")
-normal = ExtResource("4")
-orm = ExtResource("5")
-shots_per_minute = 700.0
-kick = 0.7
-aim_position = Vector3(0, -0.147, -0.27)
-muzzle = Vector3(0, 0.06, -0.5)
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory"), ExtResource("desert")])
+skin_names = PackedStringArray("Factory", "Desert")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"auto"
+shots_per_minute = 750.0
+pellets = 1
+magazine = 30
+reserve = 150
+reload_time = 2.3
+single_shells = false
+damage = 24
+head_multiplier = 2.2
+falloff_start = 40
+falloff_end = 110
+falloff_min = 0.7
+spread_hip = 2.0
+spread_aim = 0.1
+spread_move = 1.4
+bloom = 0.2
+recoil_pitch = 0.42
+recoil_yaw = 0.18
+recoil_pattern = PackedVector2Array(-0.15, 1.0, -0.33, 1.0, 0.05, 1.0, -0.02, 1.0, -0.27, 1.0, 0.87, 1.0, 0.99, 1.0, 0.88, 1.0, -0.99, 0.55, -0.87, 0.55, -0.86, 0.55, -0.79, 0.55, 0.76, 0.55, 0.76, 0.55)
+kick_back = 0.03
+kick_up = 2.0
+hip_position = Vector3(0.14, -0.2, -0.5)
+aim_time = 0.22
+aim_fov = 55.0
+eye_distance = 0.2
+sight_rear = Vector3(0, 0.142, 0.1)
+sight_front = Vector3(0, 0.142, -0.248)
+muzzle = Vector3(0, 0.076, -0.443)
+ejection = Vector3(0.03, 0.085, 0.02)
+rail = Vector3(0, 0.114, 0.03)
+grip = Vector3(0, 0, 0.14)
+sights = PackedStringArray("iron", "red_dot", "scope4")
+magazine_exit = Vector3(0, -0.28, 0.02)
+sound_set = &"rifle"
+sound_pitch = 1.05

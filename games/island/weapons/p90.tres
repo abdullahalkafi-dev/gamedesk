@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/p90.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/p90_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/p90_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/p90_factory.jpg" id="factory"]
+[ext_resource type="Texture2D" path="res://weapons/p90_egyptian.jpg" id="egyptian"]
+[ext_resource type="Texture2D" path="res://weapons/p90_sunrise.jpg" id="sunrise"]
+
+[resource]
+script = ExtResource("s")
+id = &"p90"
+display_name = "P90"
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory"), ExtResource("egyptian"), ExtResource("sunrise")])
+skin_names = PackedStringArray("Factory", "Egyptian", "Sunrise")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"auto"
+shots_per_minute = 900.0
+pellets = 1
+magazine = 50
+reserve = 150
+reload_time = 2.9
+single_shells = false
+damage = 17
+head_multiplier = 2.0
+falloff_start = 20
+falloff_end = 65
+falloff_min = 0.55
+spread_hip = 1.7
+spread_aim = 0.2
+spread_move = 0.8
+bloom = 0.1
+recoil_pitch = 0.26
+recoil_yaw = 0.15
+recoil_pattern = PackedVector2Array(-0.46, 1.06, -0.62, 1.02, -0.44, 0.72, -0.63, 0.7, 0.65, 0.76, 0.34, 0.84, 0.62, 0.89, 0.57, 0.64, -0.33, 0.66, 0.39, 0.64, -0.25, 0.55, -0.65, 0.46, -0.15, 0.33, 0.58, 0.52)
+kick_back = 0.018
+kick_up = 1.2
+hip_position = Vector3(0.14, -0.19, -0.38)
+aim_time = 0.17
+aim_fov = 60.0
+eye_distance = 0.17
+sight_rear = Vector3(0, 0.096, -0.055)
+sight_front = Vector3(0, 0.096, -0.165)
+muzzle = Vector3(0, 0.003, -0.25)
+ejection = Vector3(0, -0.03, 0.02)
+rail = Vector3(0, 0.074, -0.11)
+grip = Vector3(0, -0.04, -0.01)
+sights = PackedStringArray("iron", "red_dot")
+magazine_exit = Vector3(0, 0.12, 0.12)
+sound_set = &"smg"
+sound_pitch = 1.18

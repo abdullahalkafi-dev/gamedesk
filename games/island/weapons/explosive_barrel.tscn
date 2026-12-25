@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://weapons/barrel.gd" id="script"]
+[ext_resource type="PackedScene" path="res://gear/explosive_barrel.glb" id="model"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 0.86
+radius = 0.29
+
+[node name="ExplosiveBarrel" type="StaticBody3D"]
+collision_layer = 9
+collision_mask = 0
+script = ExtResource("script")
+metadata/surface = &"metal"
+
+[node name="Model" parent="." instance=ExtResource("model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+shape = SubResource("shape")

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/mac10.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/mac10_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/mac10_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/mac10_factory.jpg" id="factory"]
+[ext_resource type="Texture2D" path="res://weapons/mac10_scroll.jpg" id="scroll"]
+[ext_resource type="Texture2D" path="res://weapons/mac10_venom.jpg" id="venom"]
+
+[resource]
+script = ExtResource("s")
+id = &"mac10"
+display_name = "MAC-10"
+kind = &"pistol"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory"), ExtResource("scroll"), ExtResource("venom")])
+skin_names = PackedStringArray("Factory", "Scroll", "Venom")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"auto"
+shots_per_minute = 1050.0
+pellets = 1
+magazine = 32
+reserve = 160
+reload_time = 1.9
+single_shells = false
+damage = 18
+head_multiplier = 1.9
+falloff_start = 10
+falloff_end = 40
+falloff_min = 0.45
+spread_hip = 2.6
+spread_aim = 0.6
+spread_move = 1.0
+bloom = 0.22
+recoil_pitch = 0.45
+recoil_yaw = 0.35
+recoil_pattern = PackedVector2Array(-0.25, 0.88, -0.76, 1.08, 0.54, 1.09, 0.61, 1.07, -0.97, 0.96, -0.71, 0.63, -0.28, 1.08, 0.29, 0.71, 0.67, 1.04, 0.8, 0.6, 0.88, 0.39, -0.36, 0.59, 0.89, 0.64, -0.27, 0.51)
+kick_back = 0.022
+kick_up = 2.4
+hip_position = Vector3(0.14, -0.25, -0.45)
+aim_time = 0.14
+aim_fov = 65.0
+eye_distance = 0.2
+sight_rear = Vector3(0, 0.1705, 0.175)
+sight_front = Vector3(0, 0.171, -0.145)
+muzzle = Vector3(0, 0.118, -0.21)
+ejection = Vector3(0.03, 0.14, 0)
+rail = Vector3(0, 0.158, 0.04)
+grip = Vector3(0, 0.03, 0.07)
+sights = PackedStringArray("iron", "red_dot")
+magazine_exit = Vector3(0, -0.22, 0)
+sound_set = &"smg"
+sound_pitch = 1.08

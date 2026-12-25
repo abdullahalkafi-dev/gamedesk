@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/m24.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/m24_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/m24_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/m24_factory.jpg" id="factory"]
+
+[resource]
+script = ExtResource("s")
+id = &"m24"
+display_name = "M24"
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory")])
+skin_names = PackedStringArray("Factory")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"bolt"
+shots_per_minute = 44.0
+pellets = 1
+magazine = 5
+reserve = 30
+reload_time = 3.2
+single_shells = false
+damage = 82
+head_multiplier = 2.0
+falloff_start = 80
+falloff_end = 300
+falloff_min = 0.85
+spread_hip = 4.0
+spread_aim = 0.02
+spread_move = 3.0
+bloom = 0.0
+recoil_pitch = 2.8
+recoil_yaw = 0.7
+recoil_pattern = PackedVector2Array(-0.02, 1.0, -0.34, 1.0, 0.23, 1.0, -0.03, 1.0, 0.07, 1.0, 0.84, 1.0, 0.95, 1.0, 0.84, 1.0, -0.62, 0.55, -0.96, 0.55, -0.79, 0.55, -0.74, 0.55, 0.88, 0.55, 0.78, 0.55)
+kick_back = 0.07
+kick_up = 5.0
+hip_position = Vector3(0.13, -0.18, -0.56)
+aim_time = 0.34
+aim_fov = 20.0
+eye_distance = 0.16
+sight_rear = Vector3(0, 0.092, 0.02)
+sight_front = Vector3(0, 0.092, -0.4)
+muzzle = Vector3(0, 0.067, -0.545)
+ejection = Vector3(0.025, 0.08, 0.2)
+rail = Vector3(0, 0.09, 0.14)
+grip = Vector3(0, -0.02, 0.24)
+sights = PackedStringArray("scope8", "scope4", "red_dot")
+magazine_exit = Vector3(0, 0, 0)
+sound_set = &"sniper"
+sound_pitch = 1.0
