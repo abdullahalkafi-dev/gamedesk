@@ -240,9 +240,18 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 		if is_instance_valid(player) and player.seat in seats and not _owners.has(player.peer):
 			player.set_vehicle_seat(null)
 			if exits.has(player.peer):
-				player.teleport(exits[player.peer])
+				_step_out(player, exits[player.peer])
 	_needs_seats = true
 	_attach_players()
+
+
+## A body moved out in one step counts as very fast to the physics, and would throw the vehicle.
+func _step_out(player: Player, at: Vector3) -> void:
+	add_collision_exception_with(player)
+	player.teleport(at)
+	get_tree().create_timer(0.2, true, true).timeout.connect(func() -> void:
+		if is_instance_valid(player):
+			remove_collision_exception_with(player))
 
 
 func _attach_players() -> void:
@@ -392,8 +401,13 @@ func _current_spin() -> Vector3:
 
 ## Host only: everybody out and back to where it was parked.
 func send_home() -> void:
+	for seated in seats:                  # out beside it, or their bodies throw it when it is put back
+		var point := _free_exit(seated) if _owners[seated.index] != 0 else Vector3.INF
+		if point != Vector3.INF:
+			_exit_points[_owners[seated.index]] = point
 	_owners.fill(0)
 	_share_seats()
+	_exit_points.clear()
 	_reset.rpc_id(1, parking_place)
 
 

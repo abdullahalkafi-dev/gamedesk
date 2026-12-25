@@ -54,6 +54,7 @@ func _run() -> void:
 				await _start_mission()
 				await _mission()
 				await _mission_lost()
+				await _leavers()
 			"raiders":
 				await _secrets()
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
@@ -212,8 +213,36 @@ func _stealth() -> void:
 	_check(guard.mood == CALM, "a silenced shot 32 m away is not heard")
 	_game.garrison.sound(_spot(20, 17), "shot", 0)
 	_check(guard.mood == SEARCHING, "a loud shot is")
+	await _bodies(guard, guards[1], stand)
 	_game.ask_quit()
 	await _seconds(0.5)
+
+
+## A fallen guard is found by a friend who comes upon him, who then searches around that spot and no farther.
+func _bodies(finder: Node3D, victim: Node3D, stand: Transform3D) -> void:
+	finder.process_mode = Node.PROCESS_MODE_INHERIT
+	finder.station(stand, [])
+	finder.yaw = -PI / 2
+	_game.state.alarm = false
+	_game.share_state()
+	_me.teleport(_spot(30, -40))
+	await _seconds(0.5)
+	var lies := _spot(-2, 17)
+	victim.global_position = lies
+	victim.hurt(200, _me.peer, &"head")
+	_check(victim.health == 0 and victim.collision_layer == 0, "nobody bumps into a fallen guard")
+	await _seconds(0.8)
+	_check(finder.mood == SEARCHING and finder.caller and finder.goal.distance_to(lies) < 2.0, "a friend who sees the body searches there and runs for the alarm")
+	_game.state.armed = false
+	_game.garrison.stand_down()
+	_check(not finder.caller, "with the alarm switched off nobody runs for it")
+	_game.state.alarm = true
+	var farthest := 0.0
+	for i in 40:
+		await _seconds(0.5)
+		farthest = maxf(farthest, finder.goal.distance_to(lies))
+	_check(finder.mood == SEARCHING and farthest < 17.0, "while the alarm lasts it searches, never far from there (%.0f m)" % farthest)
+	_game.state.alarm = false
 
 
 func _mission() -> void:
@@ -372,8 +401,10 @@ func _secrets() -> void:
 		_me.teleport(_camp.exits()[1].global_position)
 		await _seconds(0.6)
 	_check(state.out == 3 and state.totals[0] == 3 and _game.phase == &"results", "3 secrets out win the round")
+	state.disguised.append(_me.peer)
 	state.left = 0.1
 	await _seconds(0.5)
+	_check(state.disguised.is_empty(), "nobody keeps a uniform into the next round")
 	_check(state.round == 2 and _game.phase == &"countdown" and _game.team_of(_me.peer) == 1, "round 2: sides change")
 	_check(_game.side_members(0).size() == 2 and _game.side_members(1).size() == 2 and not _me.arms.quiet and _me.arms.gun.guns.size() == 4, "and the guns")
 	state.left = 0.1
@@ -430,6 +461,42 @@ func _server() -> void:
 	await _seconds(0.5)
 	_check(_game.phase == &"open" and _bots.is_empty(), "the server is ready for the next raid")
 	net.leave()
+
+
+## A friend who joins late, carries the files and leaves the game while the other one is down.
+func _leavers() -> void:
+	var net := root.get_node("Net")
+	await _start_mission()
+	net.people[FRIEND] = {"name": "Friend", "look": {}}
+	net.people_changed.emit()
+	await _seconds(0.3)
+	var friend: Node3D = load("res://player/player.gd").all[FRIEND]
+	friend.motion.set_physics_process(false)
+	_game.add_player(FRIEND, &"mission", "Easy", 0)
+	await _seconds(0.3)
+	_check(_guards().size() == 8, "a late friend does not make new guards appear")
+	_check(_game._spawn_at(FRIEND).origin.distance_to(_camp.raider_starts()[_game._start_group * 4 + 1].global_position) < 0.1, "and is given the place beside the others")
+	var state: Dictionary = _game.state
+	state.step = 2
+	_game.share_state()
+	var files: Node3D = _game.props.get_node("Item_0")
+	friend.teleport(files.global_position + Vector3(-1.2, -0.6, 0))
+	_game.rules.take_item(0, FRIEND)
+	var last := _spot(-4, 17)
+	friend.teleport(last)
+	await _seconds(3.5)
+	_me.hurt(200, _guards()[0].peer, &"body")
+	await _seconds(0.3)
+	_check(_game.phase == &"running", "one down, one standing: the raid goes on")
+	net.people.erase(FRIEND)
+	net.people_changed.emit()
+	_game._on_left(FRIEND)
+	_check(state.items[0].carrier == 0 and state.items[0].at.distance_to(last) < 1.5, "a friend who leaves drops the files where he was")
+	await _seconds(0.5)
+	_check(_game.phase == &"results" and state.result == "All raiders are down", "and with nobody left standing the raid is lost")
+	state.left = 0.1
+	await _seconds(0.5)
+	_check(_game.phase == &"open" and _me.health == 100 and not _me.arms.drawn, "back at the gate with own guns and health")
 
 
 ## Stands beside a secret and takes it.
