@@ -34,6 +34,8 @@ const IDLE_SEARCH := 0.3             # chance on a quiet round that she opens a 
 const DOORWAY := 1.0
 const STUCK_AFTER := 3.0
 const GOT_AWAY := 0.6                # walking, she must come this far in that time
+const LONELY := 60.0                 # so long with nobody near, and her rounds turn towards where somebody is
+const COMPANY := 12.0
 
 var night: HorrorNight
 var at: Vector3
@@ -67,6 +69,7 @@ var _searched := {}                  # hiding place -> seconds it is left alone
 var _rounds: Array[Vector3] = []     # the last patrol points, so that the rounds do not repeat
 var _still := 0.0                    # seconds she has been walking without getting away from _from
 var _from := Vector3.ZERO
+var _alone := 0.0                    # seconds since somebody was near her
 
 
 func _init(for_night: HorrorNight) -> void:
@@ -113,6 +116,8 @@ func _age(delta: float) -> void:
 		_searched[spot] -= delta
 	_crawl_left -= delta
 	_clue_age += delta
+	var near := night.seekers().any(func(id: int) -> bool: return _ears(Player.all[id].global_position) < COMPANY)
+	_alone = 0.0 if near else _alone + delta
 
 
 # ---------------------------------------------------------------- hearing and seeing
@@ -352,10 +357,18 @@ func _next_round() -> void:
 		for point: Vector3 in fresh:
 			if point.distance_to(_clue) < best.distance_to(_clue):
 				best = point
+	# A big house must not stay quiet for minutes. She only comes to that part of it: she still has to hear or see.
+	var free := night.seekers(["free"])
+	var lonely := _alone > LONELY and not free.is_empty()
+	if lonely:
+		var there: Vector3 = Player.all[free.pick_random()].global_position
+		for point: Vector3 in points:
+			if point.distance_to(there) < best.distance_to(there):
+				best = point
 	_rounds.append(best)
 	if _rounds.size() > 6:
 		_rounds.pop_front()
-	_go_to(best, PATROL)
+	_go_to(best, STALK if lonely else PATROL)         # then she does not dawdle either
 	if kind() == "onryo" and randf() < 0.25:
 		_crawl_left = 9.0
 
