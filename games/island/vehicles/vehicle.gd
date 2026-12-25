@@ -8,6 +8,10 @@ const EXIT_SPEED := 15.0 / 3.6
 const BOARD_REACH := 3.4
 const RESET_TIME := 20.0
 const RIGHT_TIME := 3.0
+const ENGINES := {"coupe": "engine", "truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
+const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
+const CRASH_WITHIN := 0.1
+const STROKE := 1.7                    # seconds between two strokes of an oar
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -28,6 +32,12 @@ var _water_time := 0.0
 var _needs_seats := true
 var _exit_points: Dictionary = {}
 var _sound: Dictionary = {}
+var _once: AudioStreamPlayer3D
+var _heard_owners: Array[int] = []
+var _heard_velocity := Vector3.ZERO
+var _heard_wait := 0.0
+var _rang := false
+var _stroke := 0.0
 var _horn_down := false
 var _observed_velocity := Vector3.ZERO
 var _observed_spin := Vector3.ZERO
@@ -236,6 +246,7 @@ func _peer_left(id: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_hear_crash(delta)
 	if _needs_seats:
 		_attach_players()
 	speed = current_velocity().dot(global_basis.z)
@@ -346,24 +357,81 @@ func place(at: Transform3D) -> void:
 
 
 func _add_audio() -> void:
-	for name_: String in ["engine", "horn", "tyre", "splash"]:
-		var path := "res://audio/vehicles/%s.wav" % name_
-		if ResourceLoader.exists(path):
-			var sound := AudioStreamPlayer3D.new()
-			var stream: AudioStreamWAV = load(path)
-			stream = stream.duplicate()
-			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			stream.loop_begin = 0
-			stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
-			sound.stream = stream
-			sound.max_distance = 85.0
-			sound.unit_size = 4.0
-			add_child(sound)
-			_sound[name_] = sound
+	var files := {"tyre": "tyre", "splash": "splash"}
+	if kind != "rickshaw":
+		files["horn"] = "horn"
+	if ENGINES.has(kind):
+		files["engine"] = ENGINES[kind]
+	for key: String in files:
+		var sound := _speaker()
+		var stream: AudioStreamWAV = load("res://audio/vehicles/%s.wav" % files[key])
+		stream = stream.duplicate()
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+		sound.stream = stream
+		_sound[key] = sound
+	_once = _speaker()
+	_once.max_polyphony = 3
 
 
-func _process(_delta: float) -> void:
-	_loop_sound("engine", not _owners.is_empty() and _owners[0] != 0 and not submerged and kind != "nouka", 0.75 + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
+func _speaker() -> AudioStreamPlayer3D:
+	var sound := AudioStreamPlayer3D.new()
+	sound.bus = &"Effects"
+	sound.max_distance = 85.0
+	sound.unit_size = 4.0
+	add_child(sound)
+	return sound
+
+
+func play_once(file: String, volume: float) -> void:
+	_once.stream = load("res://audio/%s.ogg" % file)
+	_once.volume_db = volume
+	_once.play()
+
+
+## Doors when somebody gets in or out, and the starter when the driver does.
+func _hear_seats() -> void:
+	if _owners == _heard_owners:
+		return
+	if not _heard_owners.is_empty():
+		if kind in ["coupe", "truck"]:
+			play_once("vehicles/door", -6.0)
+		if kind in ["coupe", "truck", "motor_boat"] and _heard_owners[0] == 0 and _owners[0] != 0:
+			play_once("vehicles/start", -8.0)
+	_heard_owners = _owners.duplicate()
+
+
+func _hear_crash(delta: float) -> void:
+	_heard_wait -= delta
+	if _heard_wait > 0.0:
+		return
+	_heard_wait = CRASH_WITHIN
+	var now := current_velocity()
+	if _heard_velocity.length() - now.length() > CRASH_CHANGE:
+		play_once("vehicles/crash_%d" % (randi() % 2), -2.0)
+	_heard_velocity = now
+
+
+## A rickshaw has a bell for a horn, and a nouka is rowed.
+func _hear_hand_work(delta: float) -> void:
+	if kind == "rickshaw" and _horn_down and not _rang:
+		play_once("things/rickshaw_bell", -4.0)
+	_rang = _horn_down
+	_stroke -= delta
+	if kind == "nouka" and _stroke <= 0.0 and absf(speed) > 0.4:
+		_stroke = STROKE
+		play_once("things/oar", -8.0)
+
+
+func _process(delta: float) -> void:
+	_hear_hand_work(delta)
+	_hear_seats()
+	var manned := not _owners.is_empty() and _owners[0] != 0
+	if kind == "rickshaw":
+		_loop_sound("engine", manned and absf(speed) > 0.4, 0.8 + absf(speed) * 0.09, -10.0)
+	else:
+		_loop_sound("engine", manned and not submerged, (0.85 if kind == "truck" else 0.75) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
 	_loop_sound("horn", _horn_down, 1.0, -5.0)
 	_loop_sound("tyre", kind in ["coupe", "truck"] and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
 	_loop_sound("splash", (submerged or kind in ["nouka", "motor_boat"]) and absf(speed) > 0.7, 1.0, -15.0)

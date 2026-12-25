@@ -10,7 +10,6 @@
 - Budget asked was 25-30k triangles; the head mesh (12.4k) is the largest part. No own LODs (only the engine's).
 - Some slicked-back female faces look young; very light skin washes out in full sun; hairline edges are a bit hard.
 - T-shirt shoulders look padded. Two tiny open edges on the sandal mesh (build log).
-- Gun grips of the third-person body were not looked at again after the new hands.
 
 ## Rebuild
 ```
@@ -22,16 +21,16 @@ godot --path games/island --windowed --resolution 600x600 -s characters/test/pic
 ```
 Other picture modes: line, outfits, clips, seated, weapons, play.
 
-## Next task, not started: first-person arms that hold the guns
-- Now the gun (`weapons/gun_rig.gd`, `gun.gd`, child of the camera) floats; the own body is hidden while a gun is drawn.
-- Two arms (hand, forearm, sleeve to above the elbow) per body from the new mesh: `characters/models/arms_m.glb`, `arms_f.glb`,
-  about 5k triangles an arm. Right hand round the pistol grip, index at the trigger; left hand posed for handguard from below,
-  foregrip or magazine well, and pump.
-- `characters/arms.gd`, `class_name GunArms extends Node3D`: `setup(look)` (skin, sleeve colour, outfit), `hold(rig)`.
-- `GunData` gets two grip places (position and turn relative to the gun model) and the left pose name; fill all 10 guns by
-  looking at pictures of each.
-- Hands follow recoil, sway, sprint and aim; on reload the left hand goes to the magazine, out, back and to the bolt or
-  charging handle, timed as in `gun_rig.gd`; pump and bolt actions move a hand; a grenade throw moves the left arm.
-- Same render layer and near handling as the gun, no own shadows, no cut ends visible when aiming, crouching, sprinting or
-  looking far up or down, view angles 65 to 100. Check all 10 guns at hip, aimed and mid reload (`weapons/range_test.tscn`);
-  run match_test, hunt_test, load_test. `weapons/gun*.gd`, the `.tres` files and `player/arms.gd` may be edited.
+## Arms and guns
+- First person: `characters/arms.gd` (`GunArms`, with `hand.gd`, `hand_pose.gd`), `models/arms_m/f.glb` (5.2k triangles an
+  arm, sleeves 1.9-5.1k). All ten guns: hip, aim, reload, bolt, pump, sprint, inspect, grenade. Places: "Hands" in each `.tres`.
+- Other players and bots: the gun sits by its pistol grip in the right hand (`Human.HOLD`); the left arm is bent to the
+  fore end (`GunData.support_wrist`, `human_pose.gd`). It lets go during gestures. Looked at standing: level and up.
+- Weak: P90 reload forearm crosses the gun; Deagle reload hand is empty (no magazine mesh); MAC10 hands mostly below the
+  screen at the hip; aimed, the shotgun hands fill the view up to the sight line; stocks pass through the cheek seen from outside; run and lowered holds were not pictured.
+- Not checked: GPU time of the arms, view angles 65 and 100, exported build.
+- The range scene looks for missing ground textures (sparse_grass, brown_mud_02, coast_sand) and draws white ground.
+```
+cd assets_src/human && blender -b --factory-startup --python build.py -- sex=m only=arms   # same for f
+python tools/gpu.py -- godot --path games/island --windowed -s weapons/tests/pictures.gd -- only=hands out=C:/folder
+```
