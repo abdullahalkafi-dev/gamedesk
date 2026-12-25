@@ -244,6 +244,8 @@ func _notice_result() -> void:
 		if activity is PortMatch:
 			var team: int = activity.team_of(person.peer)
 			say(person, &"won" if activity.scores[team] > activity.scores[1 - team] else &"lost")
+		elif activity.has_method("won"):
+			say(person, &"won" if activity.won(person.peer) else &"lost")
 		elif activity.has_method("alive"):
 			say(person, &"won" if person.peer in activity.alive() else &"lost")
 	_phase = phase
