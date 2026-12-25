@@ -312,7 +312,7 @@ func _fire() -> void:
 	var from := camera.global_position
 	var hits := _cast(from, direction)
 	_damage(hits, direction)
-	_show_shot(from, direction, hits)
+	_show_shot(hits)
 	_recoil()
 	_bloom = minf(_bloom + data.bloom, 3.0)
 	if data.action in [&"pump", &"bolt"]:
@@ -370,7 +370,7 @@ func _damage(hits: Array, direction: Vector3) -> void:
 		_play("headshot" if key[1] == &"head" else "hit", -5.0)
 
 
-func _show_shot(_from: Vector3, _direction: Vector3, hits: Array) -> void:
+func _show_shot(hits: Array) -> void:
 	var effects := Effects.of(self)
 	var muzzle := muzzle_position()
 	_rig.fire_flash()

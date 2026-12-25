@@ -42,6 +42,7 @@ var _flat: Array[AudioStreamPlayer] = []
 var _lights: Array[OmniLight3D] = []
 var _streams := {}
 var _textures := {}
+var _shell: PackedScene
 var _next := {}
 var _shake := 0.0
 var _clock := 0.0
@@ -75,6 +76,7 @@ func _ready() -> void:
 		_stream(sound_name)
 	for file: String in ["puff", "scorch", "muzzle_flash", "bullet_hole", "hole_metal", "hole_wood", "hole_earth"]:
 		_textures[file] = load("res://textures/fx/%s.png" % file)
+	_shell = load("res://gear/shell.glb")
 
 
 # --- Sound ---
@@ -186,7 +188,7 @@ func wisp(at: Vector3, direction: Vector3) -> void:
 func casing(gun_transform: Transform3D, port: Vector3, shotgun: bool) -> void:
 	var item: Dictionary
 	if _casings.size() < MAX_CASINGS:
-		var mesh: Node3D = load("res://gear/shell.glb").instantiate()
+		var mesh: Node3D = _shell.instantiate()
 		add_child(mesh)
 		item = {"node": mesh}
 		_casings.append(item)
