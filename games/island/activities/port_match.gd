@@ -24,6 +24,8 @@ var skill := "Normal"                  # how good the bots are
 var watched := 0                     # whom this PC's dead player looks through; 0 is nobody
 
 var _port: Node3D
+var _armed := false                   # whether this PC's guns are the match's
+var _spawned := {}                    # host: number -> where it was last put
 var _covers := []
 var _back := {}                      # host: number -> seconds until it returns
 var _safe := {}                      # host: number -> seconds of protection left
@@ -121,7 +123,14 @@ func add_player(peer: int, team: int) -> void:
 	if other != null and other != self:
 		tell(peer, "You are busy with %s. Leave it first (Esc)." % other.title)
 		return
-	if members.has(peer) and members[peer].team == team:
+	if members.has(peer):
+		if members[peer].team == team:
+			return
+		if phase in [&"running", &"results"]:
+			tell(peer, "The teams are locked until this match ends.")
+			return
+	if people().filter(func(id: int) -> bool: return team_of(id) == team).size() >= TEAM_SIZE:
+		tell(peer, "The %s team is full." % TEAMS[team].to_lower())
 		return
 	members[peer] = {"team": team, "kills": 0, "deaths": 0, "name": Net.people[peer].name}
 	var arms: PlayerArms = Player.all[peer].arms
@@ -164,13 +173,17 @@ func _fill() -> void:
 	var counts := [0, 0]
 	for id: int in members:
 		counts[members[id].team] += 1
-	var size := maxi(TEAM_SIZE, maxi(counts[0], counts[1]))
 	var number := -1
 	for team in 2:
-		for i in size - counts[team]:
+		for i in TEAM_SIZE - counts[team]:
 			var stays: bool = old.get(number, {}).get("team", -1) == team
 			members[number] = old[number] if stays else {"team": team, "kills": 0, "deaths": 0, "name": Bot.title(number)}
 			number -= 1
+	# A number that went or changed sides is another bot: the old one's times are not its own.
+	for id: int in old:
+		if id < 0 and members.get(id, {}).get("team", -1) != old[id].team:
+			_back.erase(id)
+			_safe.erase(id)
 
 
 func look_of(id: int) -> Dictionary:
@@ -204,9 +217,18 @@ func _dress() -> void:
 		elif Player.all[peer].has_meta("dressed"):
 			Player.all[peer].apply_info()
 		Player.all[peer].set_meta("dressed", members.has(peer))
+	_arm()
+
+
+## The guns come out for who plays and go away when they stop; other activities' guns are left alone.
+func _arm() -> void:
 	var mine := Player.mine
-	if mine and mine.arms.drawn != (members.has(mine.peer) and phase in [&"countdown", &"running"]):
-		mine.arms.draw(not mine.arms.drawn)
+	if mine == null:
+		return
+	var plays := members.has(mine.peer) and phase in [&"countdown", &"running"]
+	if plays or _armed:
+		mine.arms.draw(plays)
+	_armed = plays
 
 
 func _forget_all() -> void:
@@ -231,8 +253,6 @@ func _phase(to: StringName, seconds: float, scores_: Array) -> void:
 	_back.clear()
 	_safe.clear()
 	_show_scores()
-	if to == &"countdown":
-		Bot.level = skill
 	phase_changed.emit(to)
 
 
@@ -315,6 +335,7 @@ func _run_match(delta: float) -> void:
 func _spawn(id: int) -> void:
 	_safe[id] = SAFE
 	var at := _free_spawn(id)
+	_spawned[id] = at.origin
 	if id > 0:
 		if Player.all.has(id):
 			Player.all[id].set_health(Player.FULL_HEALTH)
@@ -331,7 +352,9 @@ func _free_spawn(id: int) -> Transform3D:
 			var other := Activity.person_of(other_id)
 			if other == null or other_id == id or other.health <= 0:
 				continue
-			var distance := other.global_position.distance_to(marker.global_position)
+			# Somebody just put down may not have arrived on the host's screen yet.
+			var where: Vector3 = _spawned[other_id] if _safe.has(other_id) else other.global_position
+			var distance := where.distance_to(marker.global_position)
 			if team_of(other_id) != team_of(id):
 				value += minf(distance, 60.0) * 0.3
 			elif distance < 1.5:
@@ -356,7 +379,9 @@ func _place(id: int, at: Transform3D) -> void:
 
 
 func make_bot(_id: int) -> Bot:
-	return PortBot.new()
+	var bot := PortBot.new()
+	bot.level = skill
+	return bot
 
 
 func cover_points() -> Array:

@@ -227,7 +227,7 @@ func _part_bots() -> void:
 	var me: Node3D = load("res://player/player.gd").mine
 	var bot_script: GDScript = load("res://activities/bot.gd")
 	var smoke: GDScript = load("res://weapons/smoke_cloud.gd")
-	bot_script.level = _args.get("level", "Normal")
+	game.skill = _args.get("level", "Normal")
 	game.add_player(me.peer, 0)
 	await _seconds(0.3)
 	# the host watches from the gate; an eighth bot fights in its place
@@ -306,7 +306,7 @@ func _part_match() -> void:
 	await _seconds(0.3)
 	game.left = 0.1
 	await _seconds(0.5)
-	_check(bot_script.level == "Easy", "and the match uses it")
+	_check(bot_script.all.values().all(func(b: Node) -> bool: return b.level == "Easy"), "and the match's bots use it")
 	game._safe.clear()
 	var enemy: Node3D = bot_script.all.values().filter(func(b: Node3D) -> bool: return game.team_of(b.peer) == 1)[0]
 	me.hurt(200, enemy.peer, &"body")
@@ -324,3 +324,59 @@ func _part_match() -> void:
 	var bot: Node3D = bot_script.all.values()[0]
 	bot.blind(bot.eye() + Vector3.FORWARD.rotated(Vector3.UP, bot.yaw) * 2.0)
 	_check(bot._blind > 2.0 and not bot._sees(me), "a flashed bot sees nothing for %.1f s" % bot._blind)
+
+
+# ---------------------------------------------------------------- the rules of teams, guns and the hunt's eyes
+func _part_rules() -> void:
+	var game: Node = await _open_island()
+	var me: Node3D = load("res://player/player.gd").mine
+	var net: Node = root.get_node("Net")
+	# guns another activity handed out stay
+	me.arms.draw(true)
+	game.members_changed.emit()
+	_check(me.arms.drawn, "a port match does not take guns it did not give")
+	me.arms.draw(false)
+	for i in range(2, 7):
+		net.people[i] = {"name": "Friend %d" % i, "look": {}}
+		net.people_changed.emit()
+	await _seconds(0.5)
+	game.add_player(me.peer, 0)
+	for i in range(2, 6):
+		game.add_player(i, 0)
+	await _seconds(0.3)
+	_check(game.people().size() == 4 and game.members.size() == 8, "four a side: the fifth is turned away (%d friends, %d fighters)" % [game.people().size(), game.members.size()])
+	game.left = 0.1
+	await _seconds(0.5)
+	game.add_player(2, 1)
+	_check(game.team_of(2) == 0, "teams are locked once the match runs")
+	var places := {}
+	for i in range(1, 5):
+		var at: Vector3 = game._spawned[me.peer if i == 1 else i]
+		places[Vector2i(roundi(at.x), roundi(at.z))] = true
+	_check(places.size() == 4, "four friends start on four different places (%d)" % places.size())
+	# the time of a bot that is gone does not move its successor
+	game._back[-4] = 3.0
+	game.quit_member(2)
+	_check(not game._back.has(-4) or game.members.get(-4, {}).get("team", -1) == 1, "no respawn time is left over for a number that changed")
+	game.quit_member(me.peer)
+	for i in range(3, 6):
+		game.quit_member(i)
+	await _seconds(0.3)
+	# a ghost cannot report who is behind a wall
+	var hunt: Node = load("res://activities/hunt/island_hunt.gd").current
+	me.teleport(Vector3(0, 0, 0) + game.get_parent().to_global(Vector3(-20, 0.2, 20)), 0.0)
+	await _seconds(0.3)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3(8, 6, 0.4)
+	wall.add_child(shape)
+	current_scene.add_child(wall)
+	var player: Node3D = load("res://player/player.gd").all[3]
+	player.global_position = me.global_position + Vector3(0, 0, -12)
+	wall.global_position = me.global_position + Vector3(0, 2, -6)
+	await _seconds(0.2)
+	_check(not hunt._in_sight(me.peer, 3), "a wall hides a hider from the host too")
+	wall.global_position.x += 30.0
+	await _seconds(0.2)
+	_check(hunt._in_sight(me.peer, 3), "in the open the hider is seen")

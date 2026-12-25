@@ -28,7 +28,6 @@ const LEVELS := {
 signal shot_at(target: Node3D)
 
 static var all := {}                 # number (negative) -> Bot
-static var level := "Normal"
 
 var peer := -1
 var health := FULL_HEALTH
@@ -38,6 +37,7 @@ var stance := &"ground"
 var match_: BotMatch
 var human: Node3D
 var gun: GunData
+var level := "Normal"                # one of LEVELS, set by the match that makes it
 
 var _view: GunView
 var _boxes: HitBoxes
