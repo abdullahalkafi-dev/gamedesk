@@ -92,7 +92,13 @@ static func _create(id: String) -> Material:
 			"rust_tex": _tex("rusty_metal_02_diffuse.jpg"), "rust_normal": _tex("rusty_metal_02_nor_gl.jpg"),
 		})
 	if id.begins_with("ph:"):
-		return _photo(id.trim_prefix("ph:"))
+		var name := id.trim_prefix("ph:")
+		# these parts come without a colour texture
+		if name.ends_with("_glass"):
+			return material("glass")
+		if name.begins_with("exterior_aircon_unit") and name.ends_with("_02"):
+			return material("black")
+		return _photo(name)
 	match id:
 		"yard":
 			return _shader(FOLDER + "yard.gdshader", {
