@@ -4,7 +4,6 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 import body as B
-import head as H
 from sdf import A, length, step
 
 BONES = {}                      # name: (head, tail, parent)
@@ -19,11 +18,11 @@ def _bones():
     b["UpperChest"] = (A([0, -.018, 1.295]), A([0, -.034, 1.480]), "Chest")
     b["Neck"] = (A([0, -.034, 1.480]), A([0, -.014, 1.585]), "UpperChest")
     b["Head"] = (A([0, -.014, 1.585]), A([0, -.014, 1.780]), "Neck")
-    piv = B.HEAD_AT + H.JAW_PIVOT / 1000
+    piv = B.HEAD_AT + A([0, .004, -.024])
     b["Jaw"] = (piv, B.HEAD_AT + A([0, .080, -.100]), "Head")
     for s, n in ((1, "Left"), (-1, "Right")):
         m = A([s, 1, 1])
-        eye = B.HEAD_AT + H.EYE / 1000
+        eye = B.HEAD_AT + A([.0315, .0665, 0])                # build.py moves these into the eyes of the mesh
         b[n + "Eye"] = (eye * m, (eye + A([0, .03, 0])) * m, "Head")
         elbow, wrist = B.from_arm(A([[B.UPPER, 0, 0]]))[0], B.from_arm(A([[B.WRIST, 0, 0]]))[0]
         elbow = elbow + A([0, -.004, 0])                      # a hint of bend, so the elbow knows its way
@@ -174,51 +173,11 @@ def split(x, cuts):
     return shares + [left]
 
 
-def arm_weights(W, a, share, n, hand_local=None):
+def arm_weights(W, a, share, n):
     """a: mm along the arm. share: how much of each point belongs to the arm."""
     up, low, tw, ha = split(a, [(B.UPPER, 38), (B.UPPER + 165, 75), (B.WRIST - 4, 17)])
-    W.add(n + "UpperArm", share * up)
-    W.add(n + "LowerArm", share * low)
-    W.add(n + "LowerArmTwist", share * tw)
-    if hand_local is None:
-        W.add(n + "Hand", share * ha)
-        return
-    p = hand_local
-    dist = {}
-    for f, (pts, rad) in B.FINGERS.items():
-        best = np.full(len(p), 1e9)
-        for i in range(3):
-            ab = pts[i + 1] - pts[i]
-            t = np.clip(((p - pts[i]) @ ab) / (ab @ ab), 0, 1)
-            best = np.minimum(best, length(p - pts[i] - t[:, None] * ab) - rad[i])
-        dist[f] = best
-    names = list(dist)
-    D = np.stack([dist[f] for f in names], 1)
-    near = np.exp(-np.maximum(D - D.min(1, keepdims=True), 0) / 1.6)
-    near /= near.sum(1, keepdims=True)
-    left = np.ones(len(p))
-    for i, f in enumerate(names):
-        pts, rad = B.FINGERS[f]
-        t = np.zeros(len(p))                                   # running position along the finger, joints at 1, 2
-        d0 = pts[1] - pts[0]
-        s0 = ((p - pts[0]) @ d0) / length(d0)
-        for k in (0, 1, 2):
-            d = pts[k + 1] - pts[k]
-            n0 = length(d)
-            s = ((p - pts[k]) @ d) / n0
-            if k:
-                t = np.where(s > -rad[k], np.maximum(t, k + np.maximum(s, -rad[k]) / n0 * 1.0), t)
-            else:
-                t = np.clip(s / n0, -2, .999)
-        root = step(-13, 11, s0) if f != "Thumb" else step(-6, 26, s0)
-        mine = near[:, i] * root * share * ha
-        lens = [length(pts[k + 1] - pts[k]) for k in range(3)]
-        a1, a2, a3 = split(t, [(1.0, rad[1] * .75 / lens[1]), (2.0, rad[2] * .75 / lens[2])])
-        parts = ("Metacarpal", "Proximal", "Distal") if f == "Thumb" else ("Proximal", "Intermediate", "Distal")
-        for nm, q in zip(parts, (a1, a2, a3)):
-            W.add(n + f + nm, mine * q)
-        left = left - near[:, i] * root
-    W.add(n + "Hand", share * ha * np.clip(left, 0, 1))
+    for bone, v in (("UpperArm", up), ("LowerArm", low), ("LowerArmTwist", tw), ("Hand", ha)):
+        W.add(n + bone, share * v)
 
 
 def body_weights(p, loose_hem=False):
@@ -253,18 +212,6 @@ def body_weights(p, loose_hem=False):
         uc = uc - c
     for b, v in (("Hips", hp), ("Spine", sp), ("Chest", ch), ("UpperChest", uc), ("Neck", nk)):
         W.add(b, rest * v)
-    return W.done()
-
-
-def head_weights(mm):
-    """mm: points in the head's own frame."""
-    W = Weights(len(mm))
-    z = mm[:, 2]
-    hd = step(-132, -74, z + .55 * (mm[:, 1] + 10))
-    jaw = H.lower_part(mm) * hd
-    W.add("Head", hd - jaw)
-    W.add("Jaw", jaw)
-    W.w += (1 - hd)[:, None] * body_weights(mm / 1000 + B.HEAD_AT)              # below the neck the same as the clothes
     return W.done()
 
 

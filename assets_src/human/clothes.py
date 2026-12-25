@@ -1,9 +1,7 @@
 """Clothes as solid forms in body metres. build.py cuts the openings with planes and folds the hems inwards."""
 import numpy as np
-import head
-from face_parts import tube_faces
 from spec import V
-from body import ARM, HEAD_AT, SHOULDER, foot, leg, noise, sided, to_arm, torso
+from body import ARM, HEAD_AT, SHOULDER, foot, leg, neck_form, noise, sided, to_arm, torso
 from sdf import A, axis, box, bump, capsule, chain, ellipsoid, length, smax, smin, step
 
 NECK_CUT = (A([0, -.040, 1.536]), A([0, .42, .907]))            # point and direction (x, f, z)
@@ -16,7 +14,7 @@ def fold(x, sharp=2.0):
 
 def collar(q):
     """The skin around the neck, in body metres."""
-    return smax(head.neck_form((q - HEAD_AT) * 1000) / 1000, q[..., 2] - 1.63, .01)
+    return smax(neck_form((q - HEAD_AT) * 1000) / 1000, q[..., 2] - 1.63, .01)
 
 
 def legs_tube(q, radii, end=0.0):
@@ -92,9 +90,9 @@ def tshirt(p):
     z = q[..., 2]
     a = to_arm(q)
     d = upper(q, p, .009)
-    d = smin(d, smax(trousers(p, False) - .011, .84 - z, .02), .04)
-    d = with_sleeve(q, d, sleeve(a, [44, 54, 57, 58]), 215)
-    d = creases(q, p, a, d)
+    d = smin(d, smax(trousers(p, False) - .011, .89 - z, .02), .04)
+    d = with_sleeve(q, d, sleeve(a, [44, 56, 60, 58]), 215)
+    d = creases(q, p, a, d, .75)
     return smin(d, collar(q) - .0062, .010)
 
 
@@ -148,8 +146,8 @@ def happi(p):
     ry = .130 + .016 * t
     bell = (np.sqrt((x / (.180 * V["pelvis_w"] + .02 * t)) ** 2 + ((f + .008) / ry) ** 2) - 1) * ry
     d = smin(d, smax(bell, np.maximum(z - 1.08, .72 - z), .03), .04)
-    drop = a[..., 2] + 3 + 26 * step(150, 330, a[..., 0])                          # the sleeve hangs below the arm
-    r = np.interp(a[..., 0], [-40, 40, 150, 340], [48, 62, 70, 84]) * V["arm"]
+    drop = a[..., 2] + 3 + 16 * step(150, 330, a[..., 0])                          # the sleeve hangs below the arm
+    r = np.interp(a[..., 0], [-40, 40, 150, 340], [48, 62, 68, 74]) * V["arm"]
     sl = (np.sqrt((a[..., 1] * 1.25) ** 2 + (drop * .9) ** 2) - r) / 1000
     d = with_sleeve(q, d, sl, 340, .026)
     n1 = noise(p, 6, 11)
@@ -161,12 +159,12 @@ def happi(p):
 def vest(p):
     q = sided(p)
     x, f, z = q[..., 0], q[..., 1], q[..., 2]
-    d = upper(q, p, .022, False)
-    d = smin(d, ellipsoid(q, (0, -.004, 1.12), (.163 * V["waist_w"] + .012, .128 * V["depth"], .22)), .03)
+    d = upper(q, p, .027, False)
+    d = smin(d, ellipsoid(q, (0, -.004, 1.12), (.168 * (V["waist_w"] + V["pelvis_w"]) / 2 + .012, .138 * V["depth"], .24)), .03)
     hole = capsule(q, (SHOULDER[0] + .055, -.02, 1.45), (SHOULDER[0] + .045, -.02, 1.27), .082, .074)
     d = smax(d, -hole, .012)
     d = smax(d, np.maximum(z - 1.50, 1.035 - z), .012)
-    front = .128 * V["depth"] + .004
+    front = .138 * V["depth"] + .002
     for cx in (.052, .128):
         d = smin(d, box(q, (cx * V["chest_w"], front - .012 * (cx > .1), 1.115), (.030, .024, .052), .012), .008)
     d = smin(d, box(q, (.078 * V["chest_w"], front - .004, 1.335), (.040, .016, .032), .009), .008)
@@ -230,7 +228,8 @@ def shoe_laces():
             for j in range(6):
                 a = j * np.pi / 3
                 ring.append(c + A([0, np.cos(a) * .0042, np.sin(a) * .0021]))
-        out.append((np.array(ring), tube_faces(11, 6)))
+        sides = [(i * 6 + j, (i + 1) * 6 + j, (i + 1) * 6 + (j + 1) % 6, i * 6 + (j + 1) % 6) for i in range(10) for j in range(6)]
+        out.append((np.array(ring), sides + [tuple(range(6)), tuple(60 + j for j in reversed(range(6)))]))
     return out
 
 

@@ -70,7 +70,7 @@ func _ready() -> void:
 		set_look(_look if not _look.is_empty() else HumanLooks.random_look(1))
 
 
-## Keys: body "m"/"f", face 0-2, hair 0-2, skin 0-4, hair_color, outfit (HumanLooks.OUTFITS), top_color, bottom_color, team_color.
+## Keys: body "m"/"f", face 0-5, hair 0-3, skin 0-4, hair_color, outfit (HumanLooks.OUTFITS), top_color, bottom_color, team_color.
 ## Missing keys keep their last value.
 func set_look(value: Dictionary) -> void:
 	if value.is_empty():
@@ -137,6 +137,7 @@ func play_gesture(clip: StringName) -> void:
 	if _tree == null or not _player.has_animation(wanted):
 		return
 	if wanted in UPPER:
+		_tree["parameters/full/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
 		_gesture = wanted
 		(_tree.tree_root as AnimationNodeBlendTree).get_node("upper_clip").animation = wanted
 		_tree["parameters/upper/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
@@ -191,7 +192,7 @@ func _build(body: String) -> void:
 		_parts[String(mesh.name)] = mesh
 		for i in mesh.mesh.get_surface_count():
 			var imported := mesh.mesh.surface_get_material(i)
-			mesh.set_surface_override_material(i, HumanLooks.material(imported.resource_name, mesh.name))
+			mesh.set_surface_override_material(i, HumanLooks.material(imported.resource_name, mesh.name, body))
 		mesh.extra_cull_margin = 1.0
 	_head = _parts["BODY_head"]
 	for clip in _player.get_animation_list():
@@ -374,11 +375,13 @@ func _animate_body(delta: float) -> void:
 
 
 func _apply_face_identity() -> void:
-	var weights: Dictionary = HumanLooks.FACES[_body][int(_look.face) % 3]
-	for i in _head.mesh.get_blend_shape_count():
-		var shape := String((_head.mesh as ArrayMesh).get_blend_shape_name(i))
-		if shape.begins_with("id_"):
-			_head.set_blend_shape_value(i, weights.get(shape.trim_prefix("id_"), 0.0))
+	var chosen := "id_%d" % (int(_look.face) % HumanLooks.FACES[_body].size())
+	for part: String in _parts:
+		var mesh: MeshInstance3D = _parts[part]
+		for i in mesh.mesh.get_blend_shape_count():
+			var shape := String((mesh.mesh as ArrayMesh).get_blend_shape_name(i))
+			if shape.begins_with("id_"):
+				mesh.set_blend_shape_value(i, 1.0 if shape == chosen else 0.0)
 
 
 func _animate_face(delta: float) -> void:
