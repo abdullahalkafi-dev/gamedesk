@@ -10,6 +10,8 @@ const Swarm := preload("res://zones/life/swarm.gd")
 ## How far the small things inside the yard walls and the painted words are drawn.
 const YARD_PROPS_SEEN := 65.0
 const WORDS_SEEN := 90.0
+const LAMPS_FROM := 17.0
+const LAMPS_TO := 6.5
 ## Gulls over the water: middle, how wide they circle, how many.
 const GULLS: Array[Array] = [[Vector3(4, 9, 158), 14.0, 7], [Vector3(60, 14, 168), 22.0, 6]]
 const ARENA: Array[AABB] = [
@@ -73,8 +75,10 @@ func _set_lamps(darkness: float) -> void:
 	for light: OmniLight3D in _lamps:
 		if not light.has_meta("day_energy"):
 			light.set_meta("day_energy", light.light_energy)
-		# Lamps come on at dusk, before the sky is black.
+		# Lamps come on at dusk, before the sky is black: the low sun leaves the yard behind walls dim.
 		var amount := clampf(darkness * 2.5, 0.0, 1.0)
+		if _daylight.hour >= LAMPS_FROM or _daylight.hour < LAMPS_TO:
+			amount = maxf(amount, 0.7)
 		if light.name.begins_with("Interior"):
 			amount = maxf(amount, 0.62)
 		light.visible = amount > 0.02
