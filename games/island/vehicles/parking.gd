@@ -1,4 +1,4 @@
-class_name Parking
+﻿class_name Parking
 extends Node3D
 ## Fixed vehicle berths and parking spaces, with matching names on all peers.
 
@@ -10,16 +10,24 @@ const SPOTS := [
 	["BanglaCoupe", "coupe", -190.0, 491.0, 80.0],
 	["GhatNouka", "nouka", -372.0, 447.0, 90.0],
 	["RiverNouka", "nouka", 141.0, 429.0, 180.0],
-	["JettyMotor", "motor_boat", 625.0, 275.0, 90.0]
+	["JettyMotor", "motor_boat", 625.0, 275.0, 90.0],
+	["BazaarRickshaw", "rickshaw", -86.0, 79.0, 30.0],
+	["BazaarRickshaw2", "rickshaw", -83.0, 79.0, 30.0],
+	["BanglaRickshaw", "rickshaw", -310.0, 485.0, 90.0]
 ]
 
 
 func _ready() -> void:
 	for spot: Array in SPOTS:
-		var vehicle: Vehicle = Car.new() if spot[1] in ["coupe", "truck"] else Boat.new()
+		var vehicle: Vehicle
+		match spot[1]:
+			"coupe", "truck": vehicle = Car.new()
+			"rickshaw": vehicle = Rickshaw.new()
+			_: vehicle = Boat.new()
 		vehicle.name = spot[0]
 		vehicle.kind = spot[1]
-		var y := Terrain.current.height_at(spot[2], spot[3]) + 0.15 if vehicle is Car else Water.LEVEL
+		var y := Terrain.current.height_at(spot[2], spot[3]) + 0.15 if not vehicle is Boat else Water.LEVEL
 		vehicle.position = Vector3(spot[2], y, spot[3])
 		vehicle.rotation.y = deg_to_rad(spot[4])
 		add_child(vehicle)
+

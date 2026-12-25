@@ -1,199 +1,196 @@
-"""Build the two wooden hulls, deck details and the woven shelter."""
-import math
+﻿"""River craft with fitted plank hulls, dry decks and working fittings."""
+import sys
 from pathlib import Path
-import bpy
-
-OUT = Path(__file__).resolve().parents[1] / "vehicles" / "models"
-
-
-def material(name, rgb, roughness=0.8):
-    m = bpy.data.materials.new(name)
-    m.diffuse_color = (*rgb, 1)
-    m.use_nodes = True
-    shader = m.node_tree.nodes.get("Principled BSDF")
-    shader.inputs["Base Color"].default_value = (*rgb, 1)
-    shader.inputs["Roughness"].default_value = roughness
-    return m
-
-
-def mesh(name, vertices, faces, mat, uvs=None):
-    data = bpy.data.meshes.new(name)
-    data.from_pydata(vertices, [], faces)
-    data.update()
-    obj = bpy.data.objects.new(name, data)
-    bpy.context.collection.objects.link(obj)
-    obj.data.materials.append(mat)
-    uv = data.uv_layers.new()
-    colors = data.color_attributes.new(name="Colour", type="FLOAT_COLOR", domain="CORNER")
-    for poly in data.polygons:
-        for loop in poly.loop_indices:
-            index = data.loops[loop].vertex_index
-            p = vertices[index]
-            uv.data[loop].uv = uvs[index] if uvs else (p[0] + p[2], p[1] + p[2])
-            colors.data[loop].color = (0.86, 0.05, 0, 1)
-    return obj
-
-
-def box(name, center, size, mat, bevel=0.018):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=center)
-    obj = bpy.context.object
-    obj.name = name
-    obj.dimensions = size
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    obj.data.materials.append(mat)
-    if bevel:
-        mod = obj.modifiers.new("Rounded edges", "BEVEL")
-        mod.width = bevel
-        mod.segments = 2
-        mod = obj.modifiers.new("Face normals", "WEIGHTED_NORMAL")
-    return obj
-
-
-def rod(name, points, radius, mat):
-    curve = bpy.data.curves.new(name, "CURVE")
-    curve.dimensions = "3D"
-    curve.bevel_depth = radius
-    curve.bevel_resolution = 2
-    path = curve.splines.new("POLY")
-    path.points.add(len(points)-1)
-    for item, p in zip(path.points, points):
-        item.co = (*p, 1)
-    obj = bpy.data.objects.new(name, curve)
-    bpy.context.collection.objects.link(obj)
-    curve.materials.append(mat)
-    bpy.ops.object.select_all(action="DESELECT")
-    bpy.context.view_layer.objects.active = obj
-    obj.select_set(True)
-    bpy.ops.object.convert(target="MESH")
-    obj.select_set(False)
-    return obj
-
-
-def hull_point(t, angle, length, beam, motor):
-    shape = max(0.035, math.cos(t * math.pi / 2)) ** (0.68 if motor else 0.9)
-    if motor and t < 0:
-        shape = max(shape, 0.7)
-    rise = 0.35 * abs(t) ** 4
-    return (beam * shape * math.sin(angle), -t * length / 2,
-            -0.39 + 0.98 * (1 - math.cos(angle)) + rise)
+from math import sin, cos, acos, pi, tau
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vehicles_parts import *
 
 
 def build(motor):
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.delete(use_global=False)
-    for unused in list(bpy.data.materials):
-        if unused.users == 0:
-            bpy.data.materials.remove(unused)
-    wood = material("Wood", (0.25, 0.10, 0.035))
-    trim = material("Trim", (0.06, 0.26, 0.23))
-    paint = material("Paint", (0.65, 0.12, 0.055))
-    cream = material("Cream", (0.78, 0.65, 0.33))
-    mat = material("Mat", (0.53, 0.36, 0.13))
-    black = material("Iron", (0.035, 0.04, 0.04))
-    length, beam = (5.7, 1.05) if motor else (6.8, 1.02)
-    ts = [-1 + i / 16 for i in range(33)]
-    angles = [-math.pi/2 + i * math.pi/12 for i in range(13)]
-    for side in [-1, 1]:
+    clear()
+    length, beam = (5.2, .93) if motor else (8.4, .75)
+    paint = material("Ivory" if motor else "WoodHull", (.83,.85,.76) if motor else (.23,.085,.034))
+    bottom = material("Copper red" if motor else "Tar", (.28,.038,.023) if motor else (.038,.025,.019))
+    stripe = material("River blue" if motor else "Red lacquer", (.026,.19,.39) if motor else (.66,.075,.026))
+    gold = material("Ochre", (.92,.55,.10))
+    cream = material("Cream", (.93,.82,.49))
+    green = material("Jade", (.026,.32,.23))
+    wood = material("Wood", (.39,.22,.095))
+    inside = material("WoodInterior", (.32,.16,.068))
+    rail = material("WoodRail", (.21,.085,.029), .32)
+    iron = material("Iron", (.035,.044,.047), .4, .55)
+    steel = material("Steel", (.42,.45,.44), .3, .8)
+    rubber = material("Rubber", (.021,.024,.025))
+    bamboo = material("Bamboo", (.57,.39,.12), .65)
+    mat = material("Mat", (.54,.35,.105))
+    mat_dark = material("Mat shadow", (.34,.21,.061))
+    ts = [-1+i/16 for i in range(33)]
+
+    def profile(t):
+        width = (max(.007, cos(t*pi/2))**.67 if motor else max(.006,cos(t*pi/2))**.83)
+        if motor and t < 0:
+            width = max(width, .77-.12*abs(t))
+        keel = -.43 + (.20*abs(t)**4 if motor else .83*abs(t)**5)
+        sheer = .66 + (.22*max(t,0)**4 if motor else .65*abs(t)**5)
+        return width*beam, keel, sheer
+
+    def hull(t, angle, inset=0, lap=0):
+        width, keel, sheer = profile(t)
+        return ((max(.004,width-inset)+lap)*sin(angle), -t*length/2,
+                keel+inset+(sheer-keel-inset)*(1-cos(angle)))
+
+    # Courses share edges, and the narrow raised lips follow the curvature.
+    angles = [0,.32,.62,.88,1.11,1.34,pi/2]
+    for side in (-1,1):
         for i in range(6):
-            a, b = side * angles[6 + i], side * angles[7 + i]
-            verts = [hull_point(t, q, length, beam, motor) for t in ts for q in (a, b)]
-            faces = [(2*j, 2*j+2, 2*j+3, 2*j+1) for j in range(32)]
-            if side > 0:
-                faces = [tuple(reversed(f)) for f in faces]
-            uv = [(t*length/2, q*beam) for t in ts for q in (a,b)]
-            plank = mesh("Curved plank", verts, faces, trim if i == 5 else (paint if i == 4 else wood), uv)
-            solid = plank.modifiers.new("Plank thickness", "SOLIDIFY")
-            solid.thickness = 0.045
-            # A narrow seam and rolled sheer break up long flat surfaces.
-            rod("Plank seam", [hull_point(t, b, length, beam, motor) for t in ts], 0.012, black if i < 5 else cream)
-    for t in [-.78, -.58, -.38, -.18, .02, .22, .42, .62, .82]:
-        pts = [hull_point(t, a, length, beam - 0.045, motor) for a in angles]
-        rod("Bent rib", pts, .036, wood)
-    # Deck is above the loaded water line, leaving the shaped gunwale visible.
-    deck = [(hull_point(t,s*1.19,length,beam,motor)[0], -t*length/2,
-             .23+.35*abs(t)**4) for t in ts for s in (-1,1)]
-    mesh("Dry deck", deck, [(2*j, 2*j+2, 2*j+3, 2*j+1) for j in range(32)], wood)
+            a,b = angles[i:i+2]
+            rows = [[hull(t, side*q, lap=.013*sin(pi*j/2))
+                     for j,q in enumerate([a+(b-a)*k/2 for k in range(3)])] for t in ts]
+            color = bottom if i<3 else stripe if i==5 else paint
+            grid("Lapped plank", rows, color,
+                 [(t*length/2, q*beam) for t in ts for q in [a+(b-a)*k/2 for k in range(3)]],
+                 ao=lambda p: .73+.20*max(0,min(1,p[2]+.4)), reverse=side<0)
+            if i:
+                tube("Lap edge", [hull(t,side*a,lap=.012) for t in ts], .010, color, 4)
+        rows = [[hull(t,side*q,.043) for q in [pi/2*i/8 for i in range(9)]] for t in ts]
+        grid("Inner planking", rows, inside, ao=lambda p: .55+.37*min(1,max(0,p[2]+.25)), reverse=side>0)
+        tube("Gunwale", [hull(t,side*pi/2,.015) for t in ts], .043, rail, 8)
+        tube("Rub rail", [hull(t,side*1.43,lap=.018) for t in ts], .016, gold if not motor else rail, 4)
+        # Connect the outer and inner hull along the entire sheer.
+        grid("Sheer cap", [[hull(t,side*pi/2),hull(t,side*pi/2,.043)] for t in ts], rail, reverse=side<0)
+    for end in (-1,1):
+        for inset, material_ in [(0,paint),(.043,inside)]:
+            contour = [hull(end,-pi/2+i*pi/20,inset) for i in range(21)]
+            mesh("Stem closure", contour, [tuple(range(21)) if end==1 else tuple(reversed(range(21)))], material_)
+    # Continuous dry floor touches the inner shell. Thin seams are painted over it.
+    def floor(t):
+        width, keel, sheer = profile(t)
+        z = max(.27 if not motor else .31, keel+.105)
+        q = acos(max(0,min(1,1-(z-keel-.043)/(sheer-keel-.043))))
+        return max(.009,(width-.031)*sin(q)), z
+
+    for i in range(7):
+        f0,f1 = -1+i*2/7,-1+(i+1)*2/7
+        rows = [[(floor(t)[0]*f,-t*length/2,floor(t)[1]) for f in (f0,f1)] for t in ts]
+        grid("Floor board", rows, wood, ao=.82, smooth=False, reverse=True)
+        if i:
+            tube("Floor seam", [row[0] for row in rows], .004, rail, 4)
+    for t in [-.84,-.63,-.42,-.21,0,.21,.42,.63,.84]:
+        for side in (-1,1):
+            points = [hull(t,side*(.86+i*(pi/2-.86)/6),.075) for i in range(7)]
+            tube("Inside frame", points, .027, wood, 6, ao=.79)
     if motor:
-        stern = [hull_point(-1, a, length, beam, True) for a in angles]
-        mesh("Closed stern", stern, [tuple(range(len(stern)))], trim)
-    for t in [-.63,-.32,0,.33,.63]:
-        width = max(.4, 2*beam*math.cos(t*math.pi/2)**.9-.17)
-        box("Bench", (0,-t*length/2,.46), (width,.34,.08), wood)
-    for side in [-1,1]:
-        # Painted bow eye on a raised curved plank.
-        p = hull_point(.79, side*1.38, length, beam, motor)
-        for name, radius, color in [("Bow eye",.13,cream),("Pupil",.065,black)]:
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=radius, location=(p[0]+side*.022,p[1],p[2]))
-            obj=bpy.context.object
-            obj.name=name
-            obj.scale=(.19,1.25,.72)
-            obj.data.materials.append(color)
-    if motor:
-        box("Console",(0,-.75,.72),(.6,.52,.53),cream)
-        box("Wheel",(.0,-.43,1.02),(.33,.08,.33),black,.035)
-        box("Outboard",(0,length/2-.04,.55),(.5,.42,.65),black,.08)
-        box("Motor leg",(0,length/2+.09,.03),(.15,.18,.65),black)
+        # Foredeck has a cambered top and a cockpit coaming.
+        fore = [t for t in ts if t>=.44]
+        grid("Foredeck", [[(hull(t,pi/2)[0]*s,-t*length/2,profile(t)[2]-.025+.055*(1-s*s))
+                          for s in [-1,-.5,0,.5,1]] for t in fore], wood, reverse=True)
+        tube("Cockpit lip", [(x,-fore[0]*length/2,.70) for x in [-.65,0,.65]], .036, rail)
+        upholstery = material("Sea green vinyl", (.075,.30,.28), .43)
+        for y in (-.22,1.15):
+            for x in (-.4,.4):
+                box("Seat pedestal",(x,y,.46),(.32,.34,.29),wood)
+                box("Seat cushion",(x,y,.66),(.53,.51,.15),upholstery,.055)
+                back = box("Seat back",(x,y+.24,.91),(.53,.13,.43),upholstery,.055)
+                back.rotation_euler.x = -.15
+                tube("Back support",[(x-.18,y+.24,.43),(x-.18,y+.24,1.02)],.018,steel)
+        box("Dashboard",(.38,-.78,.83),(.53,.26,.35),rail,.045)
+        center = (.38,-.58,1.02)
+        parts = [ring("Helm rim",center,.17,.022,iron,"y",32)]
+        for i in range(3):
+            q=i*tau/3
+            parts.append(tube("Helm spoke",[center,(center[0]+.17*cos(q),center[1],center[2]+.17*sin(q))],.012,steel))
+        parts.append(ellipsoid("Helm boss",center,(.06,.04,.06),iron))
+        pivot("WHEEL",center,parts)
+        wind = [(-.70,-1.02,.72),(-.64,-.89,1.26),(0,-.97,1.31),(.64,-.89,1.26),(.70,-1.02,.72)]
+        tube("Windscreen frame",wind,.021,steel,8)
+        tube("Screen divider",[(0,-1.02,.74),(0,-.97,1.31)],.016,steel)
+        glass = material("Windscreen",(.52,.77,.80),.18)
+        bsdf = glass.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Alpha"].default_value = .19
+        glass.surface_render_method = "DITHERED"
+        mesh("Windscreen",[wind[0],wind[1],wind[2],(0,-1.02,.74),wind[3],wind[4]],[(0,1,2,3),(3,2,4,5)],glass)
+        shell = material("Motor enamel",(.065,.09,.115),.24,.35)
+        box("Transom bracket",(0,2.56,.53),(.39,.20,.43),steel,.025)
+        box("Rounded powerhead",(0,2.73,.75),(.46,.57,.48),shell,.14)
+        box("Cowling band",(0,2.73,.60),(.475,.55,.05),stripe,.018)
+        tube("Drive shaft",[(0,2.72,.58),(0,2.86,-.34)],.078,shell,12)
+        ellipsoid("Gear case",(0,2.88,-.34),(.11,.23,.095),shell)
+        box("Skeg",(0,2.92,-.48),(.045,.19,.24),shell,.019)
+        box("Anti ventilation plate",(0,2.83,-.18),(.29,.45,.045),shell)
+        prop_center=(0,3.06,-.34)
+        parts=[ellipsoid("Prop hub",prop_center,(.043,.12,.043),steel)]
+        for i in range(3):
+            q=i*tau/3
+            blade=ellipsoid("Prop blade",(.10*cos(q),3.07,-.34+.10*sin(q)),(.052,.025,.125),steel,12,8)
+            blade.rotation_euler.y = pi/2-q
+            parts.append(blade)
+        pivot("PROP",prop_center,parts)
+        for side in (-1,1):
+            for y in (-.85,.95):
+                ring("Tyre fender",(side*.96,y,.40),.18,.065,rubber,"x",28)
+                tube("Fender line",[(side*.84,y,.69),(side*.97,y,.53),(side*.97,y,.37)],.012,cream)
+        tube("Lamp stem",[(0,-1.78,.79),(0,-1.78,.99)],.022,steel)
+        ellipsoid("Navigation lamp",(0,-1.78,1.02),(.062,.065,.09),cream)
     else:
-        roof_y = [-.52+i*.14 for i in range(14)]
-        arcs = [math.pi*i/20 for i in range(21)]
-        verts=[(.89*math.cos(a),y,.79+.98*math.sin(a)) for y in roof_y for a in arcs]
-        faces=[(i*21+j,(i+1)*21+j,(i+1)*21+j+1,i*21+j+1) for i in range(13) for j in range(20)]
-        roof=mesh("Mat shelter",verts,faces,mat,[(y*3,a*2) for y in roof_y for a in arcs])
-        mod=roof.modifiers.new("Mat thickness","SOLIDIFY")
-        mod.thickness=.035
-        for y in roof_y[::3]+[roof_y[-1]]:
-            rod("Bamboo arch",[(.9*math.cos(a),y,.79+.99*math.sin(a)) for a in arcs],.027,wood)
-            for s in [-1,1]:
-                rod("Shelter post",[(s*.87,y,.51),(s*.89,y,.8)],.025,wood)
-        for a in arcs[::2]:
-            rod("Woven binding",[(.903*math.cos(a),y,.79+1.003*math.sin(a)) for y in roof_y],.012, cream)
-        oar = rod("Oar shaft",[(.67,2.0,.88),(1.75,2.7,-.15)],.035,wood)
-        blade = box("Oar blade",(1.85,2.76,-.24),(.19,.075,.52),wood)
-        blade.rotation_euler=(0,-.8,0)
-        # A named parent at the rowing pivot lets the whole oar move.
-        pivot=bpy.data.objects.new("Oar",None)
-        bpy.context.collection.objects.link(pivot)
-        pivot.location=(.67,2,.88)
-        for part in [oar,blade]:
-            bpy.context.view_layer.update()
-            world=part.matrix_world.copy()
-            part.parent=pivot
-            part.matrix_world=world
-    # Keep the main hull and the close details in separate material batches.
-    batches = {}
-    for obj in list(bpy.context.scene.objects):
-        if obj.type != "MESH":
-            continue
-        bpy.ops.object.select_all(action="DESELECT")
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
-        for mod in list(obj.modifiers):
-            bpy.ops.object.modifier_apply(modifier=mod.name)
-        data = obj.data
-        if not data.color_attributes:
-            colors = data.color_attributes.new(name="Colour", type="FLOAT_COLOR", domain="CORNER")
-            for color in colors.data:
-                color.color = (0.86, 0.05, 0.0, 1.0)
-        if not data.uv_layers:
-            uv = data.uv_layers.new()
-            for poly in data.polygons:
-                for loop in poly.loop_indices:
-                    p = data.vertices[data.loops[loop].vertex_index].co
-                    uv.data[loop].uv = (p.x + p.z, p.y + p.z)
-        if obj.parent:
-            continue
-        near = any(word in obj.name for word in ("rib", "seam", "binding", "Bench", "arch", "post"))
-        key = (obj.data.materials[0].name, near)
-        batches.setdefault(key, []).append(obj)
-    for (name, near), objects in batches.items():
-        bpy.ops.object.select_all(action="DESELECT")
-        for obj in objects:
-            obj.select_set(True)
-        bpy.context.view_layer.objects.active = objects[0]
-        bpy.ops.object.join()
-        bpy.context.object.name = ("Near_" if near else "Hull_") + name
-    bpy.ops.export_scene.gltf(filepath=str(OUT / ("motor_boat.glb" if motor else "nouka.glb")), export_format="GLB", export_apply=True)
+        for y in (-2.26,.58,2.05,2.78):
+            t=-y/(length/2)
+            width=profile(t)[0]-.065
+            box("Cross bench",(0,y,.54),(width*2,.32,.075),wood,.012)
+            for side in (-1,1):
+                box("Bench knee",(side*(width-.045),y,.46),(.10,.14,.19),inside)
+        # Chhoi: a curved mat suspended from bamboo hoops, open at both ends.
+        ys=[-1.34+i*2.6/18 for i in range(19)]
+        arcs=[i*pi/18 for i in range(19)]
+        def hood(y,a,offset=0):
+            return ((.67+offset)*cos(a),y,.76+(.985+offset)*sin(a))
+        grid("Woven mat",[[hood(y,a) for a in arcs] for y in ys],mat,
+             [(y*2,a*.9) for y in ys for a in arcs], ao=.88, reverse=True)
+        for y in ys[::4]+[ys[-1]]:
+            tube("Bamboo hoop",[hood(y,a,-.026) for a in arcs],.025,bamboo,6)
+        for a in arcs[::3]:
+            tube("Mat warp",[hood(y,a,.005) for y in ys],.008,cream,4)
+        for y in ys:
+            tube("Mat weft",[hood(y,a,.008) for a in arcs],.007,mat_dark,4)
+        for s in (-1,1):
+            tube("Bamboo sill",[(s*.67,ys[0],.76),(s*.67,ys[-1],.76)],.027,bamboo)
+        for y in (ys[0],ys[-1]):
+            tube("Bound mat edge",[hood(y,a,.014) for a in arcs],.024,bamboo,6)
+        # The eye and floral paint sit flush along the flared bow.
+        for side in (-1,1):
+            for t in (.68,.88):
+                tube("Bow bands",[hull(t,side*q,lap=.022) for q in [1.03+i*.54/12 for i in range(13)]],.025,gold,8)
+            p=hull(.79,side*1.33,lap=.028)
+            eye=ellipsoid("Painted eye",p,(.033,.17,.095),cream)
+            ellipsoid("Eye pupil",(p[0]+side*.023,p[1]-.028,p[2]),(.02,.059,.059),iron)
+            for t in (.48,.58):
+                p=hull(t,side*1.36,lap=.017)
+                for i in range(5):
+                    q=i*tau/5
+                    ellipsoid("Painted petal",(p[0]+side*.018,p[1]+.064*cos(q),p[2]+.064*sin(q)),(.018,.044,.035),gold,10,6)
+                ellipsoid("Flower heart",(p[0]+side*.03,p[1],p[2]),(.016,.03,.03),green,10,6)
+        pin=(.49,2.63,.79)
+        tube("Rowlock post",[(.49,2.63,.48),pin],.035,rail)
+        ring("Rowlock",pin,.055,.015,iron,"y",20)
+        parts=[tube("Oar shaft",[(-.18,2.12,1.02),pin,(.93,4.43,-.10)],.032,rail,10)]
+        blade=box("Oar blade",(1.0,4.55,-.16),(.18,.67,.052),wood,.022)
+        blade.rotation_euler=(.48,0,-.22)
+        parts.append(blade)
+        pivot("OAR",pin,parts)
+        tube("Bamboo pole",[(-.52,-3.1,.68),(-.48,-.35,.70),(-.43,2.9,.72)],.023,bamboo)
+        for y in range(-3,3):
+            ring("Pole node",(-.48,y,.70),.025,.005,mat_dark,"y",12,5)
+        clay=material("Terracotta",(.54,.19,.076))
+        ellipsoid("Clay stove",(.23,-2.81,.41),(.17,.17,.13),clay)
+        ring("Stove mouth",(.23,-2.81,.52),.105,.035,clay,"z",24)
+        ellipsoid("Charcoal",(.23,-2.81,.49),(.08,.08,.025),iron)
+        towel=material("Gamcha",(.9,.9,.9),image="art/gamcha_1.jpg")
+        box("Folded towel",(-.18,2.05,.60),(.33,.22,.048),towel,.012)
+    # Coiled mooring rope, with a short end leading to the bow.
+    points=[(.09+(.035+.002*i)*cos(i*tau/32),-length*.39+(.035+.002*i)*sin(i*tau/32),.76 if motor else .43) for i in range(90)]
+    tube("Mooring rope",points,.013,cream,6)
+    export("motor_boat" if motor else "nouka")
 
 
 for motor in (False, True):
     build(motor)
+

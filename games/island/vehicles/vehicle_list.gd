@@ -1,4 +1,4 @@
-class_name VehicleList
+﻿class_name VehicleList
 ## Every vehicle: its model, its size and how it drives. A new vehicle is one more entry here.
 ## Lengths in metres, mass in kg. Wheel positions are the hub centres of the model.
 
@@ -37,8 +37,11 @@ const ALL := {
 			"hood": Vector3(0, 3.35, 0.85), "wheel": Vector3(3.3, 1.5, -4.0), "wheel_look": Vector3(1.0, 1.35, 2.6), "size": 6.6},
 		"dust": [Vector3(1.25, 0.2, -2.1), 2.0],
 		"driver": {"hips": Vector3(0.42, 1.99, -0.26), "scale": 1.0, "rim": 0.185, "upright": 18.0, "feet": ["PEDAL_L", "PEDAL_R"]}},
+	"rickshaw": {"title": "Cycle Rickshaw", "model": "res://vehicles/models/rickshaw.glb",
+		"mass": 280.0, "max_speed": 5.0},
 	"nouka": {"title": "Nouka", "model": "res://vehicles/models/nouka.glb",
 		"mass": 520.0, "force": 600.0, "drag": 85.0, "motor": false},
 	"motor_boat": {"title": "Motor Boat", "model": "res://vehicles/models/motor_boat.glb",
 		"mass": 650.0, "force": 3000.0, "drag": 38.0, "motor": true},
 }
+
