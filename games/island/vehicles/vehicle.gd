@@ -2,8 +2,8 @@ class_name Vehicle
 extends VehicleBody3D
 ## Shared seats, driver authority, controls and network motion for island vehicles.
 
-const SEND_INTERVAL := 1.0 / 30.0
-const PLAYBACK_DELAY := 0.1
+const SEND_INTERVAL := 1.0 / 20.0
+const PLAYBACK_DELAY := 0.12
 const EXIT_SPEED := 15.0 / 3.6
 const BOARD_REACH := 3.4
 const RESET_TIME := 20.0
@@ -167,6 +167,11 @@ func _seat_changed(_index: int) -> void:
 	pass
 
 
+## This PC moves the vehicle from now on: whatever the last one was in the middle of is finished here.
+func _took_over() -> void:
+	pass
+
+
 func _share_seats() -> void:
 	_revision += 1
 	_set_seats.rpc(_owners, _revision, global_transform, current_velocity(), _current_spin(), _exit_points, _moving_parts())
@@ -199,6 +204,8 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 	sleeping = false
 	if previous != driver_id() or not is_multiplayer_authority():
 		_apply_parts(parts)
+	if previous != driver_id() and is_multiplayer_authority():
+		_took_over()
 	for place in seats:
 		if place.occupant != _owners[place.index] and is_multiplayer_authority():
 			_seat_changed(place.index)
