@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bqnksvltr5xcs"
-path="res://.godot/imported/yard.glb-56a6447795ce001e485a077265c69f9b.scn"
+path="res://.godot/imported/yard.glb-3ca0db90923d993edc1ac16832d8a35e.scn"
 
 [deps]
 
-source_file="res://maps/yard/yard.glb"
-dest_files=["res://.godot/imported/yard.glb-56a6447795ce001e485a077265c69f9b.scn"]
+source_file="res://zones/port/yard/yard.glb"
+dest_files=["res://.godot/imported/yard.glb-3ca0db90923d993edc1ac16832d8a35e.scn"]
 
 [params]
 
@@ -36,7 +36,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path="res://maps/yard/yard_import.gd"
+import_script/path="res://zones/port/yard/yard_import.gd"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""

@@ -1,5 +1,5 @@
 shader_type spatial;
-#include "res://shaders/baked_light.gdshaderinc"
+#include "res://zones/port/yard/baked_shade.gdshaderinc"
 
 // Paint over steel: scratches from the paint texture, rust that gathers near the ground and in patches.
 uniform sampler2D paint_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -9,6 +9,7 @@ uniform sampler2D rust_normal : hint_normal, filter_linear_mipmap_anisotropic, r
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 paint : source_color = vec3(0.5);
 uniform float rust = 0.5;
+uniform float base_height = 3.0;    // the ground of the port
 
 varying vec3 world;
 
@@ -21,7 +22,7 @@ void fragment() {
 	float patches = texture(noise_tex, flat_pos * vec2(0.31, 0.19) + world.xz * 0.013).r;
 	float fine = texture(noise_tex, flat_pos * vec2(2.3, 1.3)).g;
 	float streaks = texture(noise_tex, vec2(flat_pos.x * 1.3, flat_pos.y * 0.05)).b;
-	float ground = 1.0 - smoothstep(0.0, 0.7, world.y);
+	float ground = 1.0 - smoothstep(0.0, 0.7, world.y - base_height);
 	float wear = patches * 0.42 + fine * 0.42 + streaks * 0.26 + ground * 0.16;
 	float rust_mask = smoothstep(0.02, 0.1, wear - (1.0 - rust * 0.62));
 	float stain = smoothstep(-0.2, 0.05, wear - (1.0 - rust * 0.62));
@@ -44,5 +45,6 @@ void fragment() {
 	ROUGHNESS = mix(0.36 + 0.22 * fine + 0.2 * stain, 0.88, rust_mask);
 	METALLIC = 0.0;
 	SPECULAR = 0.5;
-	IRRADIANCE = baked_light(UV2, unpack_bump(n, 0.8), TANGENT, BINORMAL, NORMAL, VIEW_MATRIX);
+	AO = open_sky(UV2);
+	AO_LIGHT_AFFECT = 0.15;
 }

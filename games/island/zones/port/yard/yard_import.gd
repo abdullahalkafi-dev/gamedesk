@@ -47,7 +47,7 @@ func _material(id: String, group: String) -> ShaderMaterial:
 	var key := id + group
 	if not _materials.has(key):
 		var m := _create(id)
-		m.set_shader_parameter("lightmap", load("res://maps/yard/lightmap_%s.exr" % group))
+		m.set_shader_parameter("lightmap", load("res://zones/port/yard/lightmap_%s.exr" % group))
 		_materials[key] = m
 	return _materials[key]
 
@@ -101,7 +101,7 @@ func _pbr(shader: String, prefix: String, suffix: String) -> ShaderMaterial:
 
 func _make(shader: String, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/%s.gdshader" % shader)
+	m.shader = load("res://zones/port/yard/%s.gdshader" % shader)
 	for p: String in params:
 		m.set_shader_parameter(p, params[p])
 	return m

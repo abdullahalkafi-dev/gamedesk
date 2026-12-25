@@ -1,6 +1,6 @@
 """Builds the Container Yard map: geometry, lightmap UVs and baked bounce light.
 
-blender -b --factory-startup -P build_yard.py -- <preview|bake> <output dir> <samples> [ground struct props]
+blender -b --factory-startup -P port_yard.py -- <preview|bake> <output dir> <samples> [ground struct props]
 
 Naming parts bakes only those. Do that only when the geometry has not changed.
 

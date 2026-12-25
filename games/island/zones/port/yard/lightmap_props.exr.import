@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsnm03w0lj5ip"
-path.bptc="res://.godot/imported/lightmap_ground.exr-9660336a4eec2385b52aba4a6147107d.bptc.ctex"
+uid="uid://6wr83ipb84o4"
+path.bptc="res://.godot/imported/lightmap_props.exr-59d9bef78e726e570a8c794fb26f63c2.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://maps/yard/lightmap_ground.exr"
-dest_files=["res://.godot/imported/lightmap_ground.exr-9660336a4eec2385b52aba4a6147107d.bptc.ctex"]
+source_file="res://zones/port/yard/lightmap_props.exr"
+dest_files=["res://.godot/imported/lightmap_props.exr-59d9bef78e726e570a8c794fb26f63c2.bptc.ctex"]
 
 [params]
 

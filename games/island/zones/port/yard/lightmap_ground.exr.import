@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xxn8kla1o2m5"
-path.bptc="res://.godot/imported/sky.hdr-ccc1dbcae1fd4c27bf21e1040a48c3e7.bptc.ctex"
+uid="uid://dsnm03w0lj5ip"
+path.bptc="res://.godot/imported/lightmap_ground.exr-7dba132cbbbc0a6cd90602fb733986a8.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://textures/sky.hdr"
-dest_files=["res://.godot/imported/sky.hdr-ccc1dbcae1fd4c27bf21e1040a48c3e7.bptc.ctex"]
+source_file="res://zones/port/yard/lightmap_ground.exr"
+dest_files=["res://.godot/imported/lightmap_ground.exr-7dba132cbbbc0a6cd90602fb733986a8.bptc.ctex"]
 
 [params]
 
@@ -41,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
