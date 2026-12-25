@@ -149,18 +149,20 @@ void fragment() {
 	float wear = max(knee, elbow) * (0.4 + rough_2.g) + 0.6 * band(z - hem - 0.014, 0.013);
 	colour *= 1.0 + (rough_1.r - 0.5) * 0.14 + (rough_2.b - 0.5) * 0.16;
 	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.6, 0.1))) * 1.35 + 0.02, clamp(wear, 0.0, 1.0) * 0.14);
+	if (fwidth(UV2.x) >= 0.5) {  // where front and back meet there is no true place across
+		stitch = 0.0;
+		relief = 0.0;
+	}
 	colour *= 1.0 - clamp(stitch, 0.0, 1.0) * 0.3;
 	relief -= 0.0006 * clamp(stitch, 0.0, 1.0);
 
-	if (fwidth(UV2.x) < 0.5) {  // not where front and back meet
-		vec3 by_x = dFdx(VERTEX);
-		vec3 by_y = dFdy(VERTEX);
-		vec3 side_x = cross(by_y, NORMAL);
-		vec3 side_y = cross(NORMAL, by_x);
-		float area = dot(by_x, side_x);
-		vec3 slope = sign(area) * (dFdx(relief) * side_x + dFdy(relief) * side_y);
-		NORMAL = normalize(abs(area) * NORMAL - slope);
-	}
+	vec3 by_x = dFdx(VERTEX);
+	vec3 by_y = dFdy(VERTEX);
+	vec3 side_x = cross(by_y, NORMAL);
+	vec3 side_y = cross(NORMAL, by_x);
+	float area = dot(by_x, side_x);
+	vec3 slope = sign(area) * (dFdx(relief) * side_x + dFdy(relief) * side_y);
+	NORMAL = normalize(abs(area) * NORMAL - slope);
 	ALBEDO = colour * COLOR.r * (FRONT_FACING ? 1.0 : 0.5);
 	AO = COLOR.r;
 	ROUGHNESS = roughness;

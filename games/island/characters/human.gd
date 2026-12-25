@@ -12,10 +12,15 @@ const STATES := ["ground", "crouch", "prone", "air", "swim", "sit", "sit_ground"
 const UPPER := ["wave", "clap", "laugh", "salam", "point", "cheer", "reload", "throw", "hit", "talk"]
 const UPPER_BONES := ["Spine", "Chest", "UpperChest", "Neck", "Head", "Shoulder", "UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"]
 const BLEND := 8.0
+const WEAPON_CLIPS := ["rifle_idle", "rifle_aim", "rifle_run", "pistol_aim"]
+## Seconds to go over into a state; the others take 0.22.
+const SETTLE := {"sit": 0.55, "sit_ground": 0.6, "crouch": 0.3, "prone": 0.5, "drive": 0.35}
 ## Where a held gun's pistol grip sits in the right hand.
 const HOLD := Vector3(-0.004, 0.05, -0.052)
 ## Further from the camera than this the feet are left as the clips put them.
 const FEET_SEEN := 25.0
+## Under 1 the lighter levels of the meshes are taken sooner.
+const LOD_BIAS := 0.7
 
 @export var look: Dictionary = {}:
 	set(value):
@@ -118,6 +123,8 @@ func set_motion(state: StringName, local_velocity: Vector2, speed_scale := 1.0) 
 		return
 	var was := _state
 	_state = next
+	((_tree.tree_root as AnimationNodeBlendTree).get_node("state") as AnimationNodeTransition).xfade_time = \
+			maxf(SETTLE.get(next, 0.22), SETTLE.get(was, 0.22))
 	_tree["parameters/state/transition_request"] = next
 	if next == "air":
 		_play_full("jump_start")
@@ -274,6 +281,7 @@ func _build(body: String) -> void:
 			var imported := mesh.mesh.surface_get_material(i)
 			mesh.set_surface_override_material(i, HumanLooks.material(imported.resource_name, mesh.name, body))
 		mesh.extra_cull_margin = 1.0
+		mesh.lod_bias = LOD_BIAS
 	_head = _parts["BODY_head"]
 	for clip in _player.get_animation_list():
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if clip in LOOPS else Animation.LOOP_NONE
@@ -359,7 +367,15 @@ func _build_tree() -> void:
 		state.set_input_reset(i, STATES[i] in ["air", "slide"] or STATES[i].begins_with("dead"))
 		tree.connect_node("state", i, STATES[i])
 
-	tree.add_node("weapon_clip", _clip("rifle_aim"))
+	var held := AnimationNodeTransition.new()
+	held.xfade_time = 0.2
+	held.input_count = WEAPON_CLIPS.size()
+	tree.add_node("weapon_clip", held)
+	for i in WEAPON_CLIPS.size():
+		held.set_input_name(i, WEAPON_CLIPS[i])
+		held.set_input_reset(i, false)
+		tree.add_node(WEAPON_CLIPS[i], _clip(WEAPON_CLIPS[i]))
+		tree.connect_node("weapon_clip", i, WEAPON_CLIPS[i])
 	tree.add_node("weapon", _filtered(AnimationNodeBlend2.new()))
 	tree.connect_node("weapon", 0, "state")
 	tree.connect_node("weapon", 1, "weapon_clip")
@@ -435,9 +451,10 @@ func _stand_on_ground(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var moved := global_position.distance_to(_was_at) / maxf(delta, 0.001)
 	_was_at = global_position
-	_feet.grounded = _state in ["ground", "crouch"] and _gesture not in ["land", "dive", "climb_up", "dance_1", "dance_2"] \
+	_feet.grounded = _state in ["ground", "crouch", "sit"] and _gesture not in ["land", "dive", "climb_up", "dance_1", "dance_2"] \
 			and camera != null and camera.global_position.distance_to(global_position) < FEET_SEEN
-	_feet.standing = _velocity.length() < 0.15 and moved < 0.3
+	_feet.seated = _state == "sit"
+	_feet.standing = _state != "sit" and _velocity.length() < 0.15 and moved < 0.3
 	var up := Vector3.UP
 	if _state.begins_with("dead"):
 		var from := global_position + Vector3.UP
@@ -479,19 +496,24 @@ func _animate_body(delta: float) -> void:
 	var armed := _weapon != "none" and _state in ["ground", "crouch", "air"] and not (_weapon == "pistol" and not aiming)
 	if armed:
 		var clip := "pistol_aim" if _weapon == "pistol" else ("rifle_run" if speed > 4.8 else ("rifle_aim" if aiming else "rifle_idle"))
-		if clip != _weapon_clip and _player.has_animation(clip):
+		if clip != _weapon_clip:
 			_weapon_clip = clip
-			(_tree.tree_root as AnimationNodeBlendTree).get_node("weapon_clip").animation = clip
+			_tree["parameters/weapon_clip/transition_request"] = clip
 	_weapon_blend = lerpf(_weapon_blend, 1.0 if armed else 0.0, blend)
 	_tree["parameters/weapon/blend_amount"] = _weapon_blend
 	# a gesture moves the left arm itself
 	_pose.support_weight = lerpf(_pose.support_weight, _weapon_blend if armed and _gesture == "" else 0.0, blend)
 	_pose.shouldered = _pose.support_weight if _weapon == "rifle" and _weapon_clip == "rifle_aim" else lerpf(_pose.shouldered, 0.0, blend)
 
-	if _gesture != "" and not _tree["parameters/upper/active"] and not _tree["parameters/full/active"]:
+	# a gesture asked for in this frame is not active yet
+	if _gesture != "" and not _playing("upper") and not _playing("full"):
 		_gesture = ""
 	elif _tree["parameters/full/active"] and speed > 0.4 and _state == "ground" and _gesture != "land":
 		_stop_gestures()
+
+
+func _playing(shot: String) -> bool:
+	return _tree["parameters/%s/active" % shot] or _tree["parameters/%s/request" % shot] == AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
 
 
 func _apply_face_identity() -> void:

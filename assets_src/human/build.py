@@ -596,7 +596,7 @@ def head_object(rig):
         used = np.unique([i for k in keep for i in faces[k]])
         at = {int(i): n for n, i in enumerate(used)}
         sizes = np.cumsum([0] + [len(f) for f in faces])
-        tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 1500)
+        tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 900)
         keys = {f"id_{k}": np.tile(FITTED[k][jaw_points].mean(0) - start.mean(0), (len(tv), 1)) for k in range(1, len(CHARS))}
         if low:
             keys.update({n: tv @ rot.T + off - tv for n, (rot, off) in turns.items()})
@@ -710,12 +710,12 @@ def garments(rig):
     arms = (.66, -.21, .21)
     ankle = lambda z: [(A([0, 0, z]), A([0, 0, -1]), lambda c: c.z < z + .12)]
     legs = (.27, -.21, .20)
-    trousers = cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 3600, "BOTTOM", rig, ankle(.047), smooth=False)
-    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 4000, "BOTTOM", rig, ankle(.135), smooth=False)
+    trousers = cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.047), smooth=False)
+    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 3400, "BOTTOM", rig, ankle(.135), smooth=False)
     swim = cloth_object("BOTTOM_swim", C.swim_shorts, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.445), smooth=False)
     if FEMALE:
         salwar = cloth_object("BOTTOM_salwar", C.salwar, (.30, -.23, .22, .0, 1.07), 3600, "BOTTOM", rig, ankle(.082), smooth=False, ease=.004)
-    shirt = cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 4000, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose, ease=.008)
+    shirt = cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 3400, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose, ease=.008)
     cloth_object("TOP_rashguard", C.rashguard, (*arms, .82, 1.70), 4800, "TOP", rig, [neck, bottom(.915)] + sleeves(492), keep=by_neck, over=swim)
     kameez = None
     if not FEMALE:
@@ -723,7 +723,7 @@ def garments(rig):
     else:
         kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
     cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
-    cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1600, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
+    cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1100, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
     cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
     return kameez
 
@@ -752,7 +752,7 @@ def footwear(rig, name, pieces, extra=()):
 
 def cap(rig):
     v, f = sdf.surface(C.cap_form, axis(0, 100, lambda x: 4.4, True), axis(-128, 172, lambda x: 4.4), axis(28, 148, lambda x: 3.0), 4)
-    bm = heal(reduce(heal(to_bm(v / 1000, f), "cap"), 4200), "cap")
+    bm = heal(reduce(heal(to_bm(v / 1000, f), "cap"), 3000), "cap")
     v, f, _ = from_bm(bm)
     bm.free()
     paint = occlusion(C.cap_form, v * 1000, normals_of(v, f), 6.0)
