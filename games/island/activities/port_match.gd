@@ -14,12 +14,14 @@ const COUNTDOWN := 6.0
 const RESULTS := 12.0
 const RESPAWN := 3.0
 const SAFE := 2.0                    # seconds nobody can hurt a fresh spawn
+const CALL_REACH := 35.0
 
 var scores: Array[int] = [0, 0]
 var left := 0.0                      # seconds in this phase
 var bots_wanted := true
 
 var _port: Node3D
+var _covers := []
 var _back := {}                      # host: number -> seconds until it returns
 var _safe := {}                      # host: number -> seconds of protection left
 
@@ -291,17 +293,33 @@ func make_bot(_id: int) -> Bot:
 
 
 func cover_points() -> Array:
-	return _port.covers().map(func(marker: Marker3D) -> Vector3: return marker.global_position)
+	if _covers.is_empty():
+		_covers = _port.covers().map(func(marker: Marker3D) -> Vector3: return marker.global_position)
+	return _covers
 
 
 ## Each bot keeps to one side of the yard or the middle, so they do not all run the same way.
 func roam_point(bot: Bot) -> Vector3:
-	var points := cover_points()
+	var points := cover_points().duplicate()
 	points.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _port.to_local(a).x < _port.to_local(b).x)
 	var third := points.size() / 3
 	var lane := points.slice(third * posmod(bot.peer, 3), third * (posmod(bot.peer, 3) + 1))
 	var far := lane.filter(func(at: Vector3) -> bool: return at.distance_to(bot.global_position) > 15.0)
 	return (far if not far.is_empty() else points).pick_random()
+
+
+# ---------------------------------------------------------------- what bots share
+## Host only: the team near a bot hears where it saw somebody.
+func call_out(from: PortBot, at: Vector3) -> void:
+	CharacterVoice.remark(from, &"enemy")
+	for bot: PortBot in bots():
+		if bot != from and team_of(bot.peer) == team_of(from.peer) and bot.global_position.distance_to(from.global_position) < CALL_REACH:
+			bot.told(at)
+
+
+## Whether a friend already holds or runs to that piece of cover.
+func taken(asking: PortBot, point: Vector3) -> bool:
+	return bots().any(func(bot: PortBot) -> bool: return bot != asking and bot.health > 0 and bot.holds(point))
 
 
 # ---------------------------------------------------------------- bot grenades

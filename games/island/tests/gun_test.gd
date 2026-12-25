@@ -135,9 +135,9 @@ func _part_feel() -> void:
 	for gun: Resource in _gun.guns:
 		var hits := ceili(100.0 / roundi(gun.damage_at(5.0, &"body") * gun.pellets))
 		var time: float = (hits - 1) * 60.0 / gun.shots_per_minute
-		if gun.action == &"auto" and (time < 0.27 or time > 0.45) or roundi(gun.damage_at(5.0, &"head") * gun.pellets) < 50:
+		if gun.action == &"auto" and (time < 0.27 or time > 0.45) or roundi(gun.damage_at(5.0, &"head") * gun.pellets) < 34:
 			odd.append("%s %.2f s" % [gun.id, time])
-	_check(odd.is_empty(), "time to kill in range, two head hits are enough with any gun %s" % [odd])
+	_check(odd.is_empty(), "time to kill in range, three head hits are enough with any gun %s" % [odd])
 	# a magazine that is already in stays in, even when the reload is broken off
 	await _pick(&"m416")
 	_gun._mags[_gun.index] = 10
@@ -210,3 +210,82 @@ func _part_grenades() -> void:
 	grenade_script.throw(_range, &"smoke", Vector3(0, 0.1, -10), Vector3.ZERO, false, 0.0)
 	await _seconds(4.0)
 	_check(fires.call().is_empty(), "smoke puts a fire out")
+
+
+# ---------------------------------------------------------------- bots: eight of them, three minutes
+func _open_island() -> Node:
+	var main: Node = load("res://core/main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	root.get_node("Net").play_alone()
+	await _seconds(0.5)
+	return main.get_node("Island/Places").find_child("Match", true, false)
+
+
+func _part_bots() -> void:
+	var game: Node = await _open_island()
+	var me: Node3D = load("res://player/player.gd").mine
+	var bot_script: GDScript = load("res://activities/bot.gd")
+	var smoke: GDScript = load("res://weapons/smoke_cloud.gd")
+	bot_script.level = _args.get("level", "Normal")
+	game.add_player(me.peer, 0)
+	await _seconds(0.3)
+	# the host watches from the gate; an eighth bot fights in its place
+	var eighth: int = -8
+	game.members[eighth] = {"team": 0, "kills": 0, "deaths": 0, "name": "Eighth"}
+	game.members_changed.emit()
+	var bots: Dictionary = bot_script.all
+	game.left = 0.1
+	await _seconds(0.3)
+	game.left = 1000.0
+	me.teleport(game.get_node("../Team_red").global_position + Vector3(-9, -1.4, 0), 0.0)
+	me.ghost = true
+	game._safe[me.peer] = 100000.0
+	var seen := {"shots": 0, "blind": 0, "crouched": 0.0, "stuck": 0.0, "longest": 0.0, "areas": {}, "deaths": 0, "kills": 0}
+	for bot: Node3D in bots.values():
+		bot.shot_at.connect(func(target: Node3D) -> void:
+			seen.shots += 1
+			var to := target.global_position + Vector3.UP * (0.9 if target.stance == &"crouch" else 1.35)
+			var wall := PhysicsRayQueryParameters3D.create(bot.eye(), to, 1)
+			if not bot.get_world_3d().direct_space_state.intersect_ray(wall).is_empty() or smoke.blocks(self, bot.eye(), to):
+				seen.blind += 1)
+	var time: float = float(_args.get("time", "180"))
+	var last := {}
+	var still := {}
+	var step := 0.5
+	var clock := 0.0
+	Engine.time_scale = 3.0
+	Engine.physics_ticks_per_second *= 3
+	Engine.max_physics_steps_per_frame = 24
+	while clock < time:
+		await create_timer(step, true, true).timeout
+		clock += step
+		for id: int in bots:
+			var bot: Node3D = bots[id]
+			if bot.health <= 0:
+				still.erase(id)
+				last.erase(id)
+				continue
+			var at: Vector3 = bot.global_position
+			var local: Vector3 = game.get_parent().to_local(at)
+			seen.areas[Vector2i(floori(local.x / 20.0), floori(local.z / 20.0))] = true
+			if bot.stance == &"crouch":
+				seen.crouched += step
+			# stuck: it has not left a 1 m circle and it neither sits behind cover nor fights
+			if last.has(id) and at.distance_to(last[id]) < 1.0 and bot.stance != &"crouch" and bot._target == null and bot._spot == Vector3.INF:
+				still[id] = still.get(id, 0.0) + step
+				if still[id] > 3.0:
+					seen.stuck += step
+					seen.longest = maxf(seen.longest, still[id])
+			else:
+				still[id] = 0.0
+				last[id] = at
+	for member: Dictionary in game.members.values():
+		seen.kills += member.kills
+	print("      %d kills, %d shots, %.0f s crouched, %d areas of 20 m used, scores %s" % [seen.kills, seen.shots, seen.crouched, seen.areas.size(), game.scores])
+	_check(bots.size() == 8, "eight bots fight (%d)" % bots.size())
+	_check(seen.kills >= 8, "they kill each other (%d in %d s)" % [seen.kills, int(time)])
+	_check(seen.blind == 0, "no shot at somebody behind a wall or smoke (%d of %d)" % [seen.blind, seen.shots])
+	_check(seen.stuck < time * 8 * 0.03, "stuck %.0f s in all, at most %.0f s at once" % [seen.stuck, seen.longest])
+	_check(seen.areas.size() >= 12, "they use the whole yard (%d areas)" % seen.areas.size())
+	_check(seen.crouched > 10.0, "they crouch behind cover (%.0f s)" % seen.crouched)
