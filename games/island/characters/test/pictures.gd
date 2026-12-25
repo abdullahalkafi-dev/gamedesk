@@ -152,7 +152,8 @@ func _seated() -> void:
 func _weapons() -> void:
 	var views := {"front": [Vector3(0.7, 1.55, 1.5), Vector3(0, 1.3, 0.2), 0.0], "side": [Vector3(-1.7, 1.45, 0.3), Vector3(0, 1.3, 0.3), 0.0],
 			"left": [Vector3(1.6, 1.5, 0.6), Vector3(0, 1.3, 0.3), 0.0], "up": [Vector3(-1.9, 1.45, 0.3), Vector3(0, 1.4, 0.3), 0.7],
-			"down": [Vector3(-1.9, 1.45, 0.3), Vector3(0, 1.2, 0.3), -0.7]}
+			"down": [Vector3(-1.9, 1.45, 0.3), Vector3(0, 1.2, 0.3), -0.7], "run": [Vector3(-1.7, 1.45, 0.6), Vector3(0, 1.2, 0.2), 0.0],
+			"runfront": [Vector3(0.7, 1.5, 1.8), Vector3(0, 1.2, 0.2), 0.0], "low": [Vector3(0.7, 1.5, 1.8), Vector3(0, 1.2, 0.2), 0.0]}
 	var wanted: PackedStringArray = _args.get("views", "front,side,left").split(",")
 	var ids: PackedStringArray = _args.get("guns", "m416,akm,aug,m24,shotgun,ump,bizon,p90,mac10,deagle").split(",")
 	for body: String in _args.body.split(","):
@@ -164,6 +165,9 @@ func _weapons() -> void:
 			person.hand_socket().add_child(view)
 			view.show_gun(id, 0, &"iron")
 			for moment: String in wanted:
+				var running := moment.begins_with("run")
+				person.aiming = moment != "low"
+				person.set_motion("ground", Vector2(0, 5.5 if running else 0.0))
 				person.set_aim(views[moment][2])
 				await _shot("gun_%s_%s_%s" % [body, id, moment], views[moment][0], views[moment][1], 36.0, 40)
 			_clear()

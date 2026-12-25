@@ -3,9 +3,10 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 1600x900 -s weapons/tests/pictures.gd -- out=C:/folder
 ##     [only=sights,fire,reload,boom,view,hands] [hour=15.5]
 ## only=hands: every gun at the hip, aimed and in the middle of the reload; guns=m416,akm and body=m|f limit it.
+## fov=65 sets the view angle, pitch=60 looks up (degrees), crouch=1 crouches.
 ## shots=hip,aim,sights,reload:0.5,sprint,inspect,throw,cycle picks the moments; sights is aiming through each sight.
 
-var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "shots": "hip,aim,reload"}
+var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "fov": "", "pitch": "0", "crouch": "", "shots": "hip,aim,reload"}
 var _range: Node3D
 var _walker: CharacterBody3D
 var _gun: Node3D
@@ -174,6 +175,11 @@ func _view() -> void:
 
 func _hands() -> void:
 	_stand(Vector3(0, 0, 2), Vector3(2, 1.2, -20))
+	if _args.fov != "":
+		_gun.hip_fov = float(_args.fov)
+	_walker.pitch += deg_to_rad(float(_args.pitch))
+	_walker.camera.rotation.x = _walker.pitch
+	var held := {"crouched": _args.crouch != ""}
 	var ground: MeshInstance3D = _range.get_node("Ground").get_child(0)
 	ground.material_override.albedo_color = Color(0.22, 0.24, 0.16)
 	_gun.arms.setup({"body": _args.body, "outfit": _args.outfit, "skin": 1, "top_color": HumanLooks.TOP_COLORS[0]})
@@ -182,6 +188,7 @@ func _hands() -> void:
 		if not ids.is_empty() and not String(id) in ids:
 			continue
 		await _pick(id)
+		await _play(held, 20)
 		if "hip" in _args.shots:
 			await _save("%s_hip" % id)
 		if "aim" in _args.shots:
