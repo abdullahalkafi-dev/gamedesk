@@ -15,20 +15,22 @@ const SEARCHING := 512               # opens a hiding place
 const HUSH_TIME := 1.8               # silence before a hunt
 ## Her own character. speed: patrol, stalk, chase. sight and low_sight: how far she sees a walker and a croucher ahead;
 ## torch: how far a lit torch gives somebody away; hearing: sounds that carry less far than this do not reach her;
-## searches: hiding places she opens before she gives up.
+## searches: hiding places she opens before she gives up, within `reach` of the clue.
 const WAYS := {
-	"onryo": {"speed": [1.25, 1.9, 3.5], "sight": 8.5, "low_sight": 4.0, "torch": 17.0, "hearing": 9.0, "searches": 1},
-	"nishi": {"speed": [1.45, 2.4, 3.8], "sight": 4.0, "low_sight": 2.0, "torch": 6.0, "hearing": 1.0, "searches": 3},
+	"onryo": {"speed": [1.25, 1.9, 3.5], "sight": 8.5, "low_sight": 4.0, "torch": 17.0, "hearing": 9.0, "searches": 1, "reach": 7.0},
+	"nishi": {"speed": [1.45, 2.4, 3.8], "sight": 4.0, "low_sight": 2.0, "torch": 6.0, "hearing": 1.0, "searches": 3, "reach": 14.0},
 }
 const LOSE_AFTER := 4.5
 const CALL_EVERY := Vector2(35.0, 55.0)
 const LURE_TIME := 14.0
 const LURE_REACH := 2.0
 const FLOORS_MUFFLE := 1.8           # a metre of height counts so much for hearing
-const SEARCH_REACH := 7.0            # hiding places so near to a clue are looked into
+const GASP_REACH := 7.0              # so near, a gasp draws her straight to the hiding place
 const SEARCH_AGAIN := 45.0           # the same one is left alone so long: nobody is camped
 const SEARCH_TIME := 1.8
 const CLUE_LASTS := 40.0
+const NEAR_ROUNDS := 7               # her next place is one of so many of the nearest, so the rounds stay readable
+const IDLE_SEARCH := 0.3             # chance on a quiet round that she opens a hiding place near by
 const DOORWAY := 1.0
 const STUCK_AFTER := 3.0
 
@@ -111,7 +113,7 @@ func _age(delta: float) -> void:
 
 
 # ---------------------------------------------------------------- hearing and seeing
-## How far a sound is from her ears: floors and ceilings swallow some of it.
+## Floors and ceilings swallow sound, and stairs are a longer way than a floor.
 func _ears(where: Vector3) -> float:
 	var off := where - at
 	return Vector3(off.x, off.y * FLOORS_MUFFLE, off.z).length()
@@ -273,7 +275,8 @@ func _think(delta: float) -> void:
 				_go_to(_goal, STALK)
 		STALK:
 			if _arrived():
-				_to_search = _places_near(_goal, way().searches)
+				if _fresh_clue():
+					_to_search = _places_near(_goal, way().searches)
 				_look(randf_range(2.0, 3.5))
 		LOOK:
 			if _stand <= 0.0:
@@ -282,6 +285,8 @@ func _think(delta: float) -> void:
 			_search()
 		PATROL:
 			if _arrived():
+				if randf() < IDLE_SEARCH:
+					_to_search = _places_near(at, 1)
 				_look(randf_range(1.0, 3.0))
 
 
@@ -292,12 +297,10 @@ func _arrived() -> bool:
 ## Hiding places near a clue, whoever may be in them.
 func _places_near(where: Vector3, most: int) -> Array[int]:
 	var found: Array[int] = []
-	if _clue == Vector3.INF or _clue_age > CLUE_LASTS:
-		return found
 	var hides := night.house.hides()
 	for i in hides.size():
 		var spot := hides[i].global_position
-		if _searched.get(i, 0.0) <= 0.0 and absf(spot.y - where.y) < 1.5 and spot.distance_to(where) < SEARCH_REACH:
+		if _searched.get(i, 0.0) <= 0.0 and absf(spot.y - where.y) < 1.5 and spot.distance_to(where) < way().reach:
 			found.append(i)
 	found.shuffle()
 	return found.slice(0, most)
@@ -327,14 +330,19 @@ func _search() -> void:
 		night.rattle_hide(_spot)
 
 
+func _fresh_clue() -> bool:
+	return _clue != Vector3.INF and _clue_age < CLUE_LASTS
+
+
 ## A new place to walk to: near the last clue while it is fresh, else a part of the house she was not in just now.
 func _next_round() -> void:
 	var points := night.house.patrols().map(func(p: Marker3D) -> Vector3: return p.global_position)
 	var fresh := points.filter(func(p: Vector3) -> bool: return p.distance_to(at) > 3.0 and p not in _rounds)
 	if fresh.is_empty():
 		fresh = points
-	var best: Vector3 = fresh.pick_random()
-	if _clue != Vector3.INF and _clue_age < CLUE_LASTS and randf() < 0.6:
+	fresh.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _ears(a) < _ears(b))
+	var best: Vector3 = fresh.slice(0, NEAR_ROUNDS).pick_random()
+	if _fresh_clue() and randf() < 0.6:
 		for point: Vector3 in fresh:
 			if point.distance_to(_clue) < best.distance_to(_clue):
 				best = point
@@ -452,7 +460,7 @@ func _touch() -> void:
 		if Vector2(off.x, off.z).length() < reach and absf(off.y) < 1.5 and night.sees(at, from):
 			night.catch(peer)
 			return
-		if hidden and off.length() < SEARCH_REACH and mood in [PATROL, LOOK, LOSE, STALK] and _goal.distance_to(from) > 1.0:
+		if hidden and off.length() < GASP_REACH and mood in [PATROL, LOOK, LOSE, STALK] and _goal.distance_to(from) > 1.0:
 			_go_to(from, STALK)          # she heard the gasp and comes for it
 
 

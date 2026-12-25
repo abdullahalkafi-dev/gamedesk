@@ -7,11 +7,14 @@ const KINDS: Array[String] = ["lamps", "knock", "steps", "glimpse", "slam", "mus
 const WHEN: Array[Vector2] = [Vector2(70.0, 200.0), Vector2(260.0, 520.0)]   # seconds into the night
 const GLIMPSE := Vector2(7.0, 14.0)  # how far off she is seen
 const RETRY := 5.0
+const TRIES := 4                     # then another fright, one that works anywhere, takes its place
+const ANYWHERE: Array[String] = ["lamps", "steps", "music"]
 
 var night: HorrorNight
 var planned: Array[String] = []      # what is still to come tonight
 var _times: Array[float] = []
 var _age := 0.0
+var _failed := 0
 var _last: Array[String] = []        # last night's, not to be repeated
 
 
@@ -26,6 +29,7 @@ func plan() -> void:
 	_last.assign(planned)
 	_times.assign(WHEN.map(func(span: Vector2) -> float: return randf_range(span.x, span.y)))
 	_age = 0.0
+	_failed = 0
 
 
 ## Host only. A moment waits until somebody is in a place where it works.
@@ -37,8 +41,13 @@ func step(delta: float) -> void:
 	if not free.is_empty() and play(planned[0], free.pick_random()):
 		planned.pop_front()
 		_times.pop_front()
-	else:
-		_times[0] += RETRY
+		_failed = 0
+		return
+	_times[0] += RETRY
+	_failed += int(not free.is_empty())
+	if _failed >= TRIES:
+		var other := ANYWHERE.filter(func(k: String) -> bool: return k not in planned)
+		planned[0] = other.pick_random()
 
 
 ## Returns whether it could be done where this person is.

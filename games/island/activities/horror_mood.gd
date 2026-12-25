@@ -25,6 +25,8 @@ var _daylight: Daylight
 var _lamps := {}                     # lamp -> its usual energy
 var _torches := {}                   # peer -> SpotLight3D
 var _wisps := {}                     # peer -> Node3D
+var _holding := {}                   # peer -> whether their hand holds the torch
+var _arms: GunArms                   # the own hand with the torch, in first person
 var _loops := {}                     # name -> AudioStreamPlayer
 var _hum: AudioStreamPlayer3D
 var _hum_in := 6.0
@@ -224,6 +226,7 @@ func _show_others() -> void:
 			lit = lit or night.torch_on
 		if lit and not _torches.has(peer):
 			_torches[peer] = _torch()
+		_hold_torch(peer, player, lit)
 		if _torches.has(peer):
 			var torch: SpotLight3D = _torches[peer]
 			torch.visible = lit
@@ -238,6 +241,22 @@ func _show_others() -> void:
 		if _wisps.has(peer):
 			_wisps[peer].visible = spirit
 			_wisps[peer].global_position = player.global_position + Vector3.UP * (1.35 + 0.12 * sin(Time.get_ticks_msec() * 0.003 + peer))
+
+
+## Others hold it in their own hand; the own player sees an arm before the eyes.
+func _hold_torch(peer: int, player: Player, lit: bool) -> void:
+	if player.is_mine():
+		var shown := lit and player.view.first_person
+		if shown and not is_instance_valid(_arms):
+			_arms = GunArms.new()
+			player.view.camera.add_child(_arms)
+			_arms.setup(Net.people[peer].look)
+		if is_instance_valid(_arms) and shown != _holding.get(peer, false):
+			_arms.hold_thing(&"torch" if shown else &"")
+			_holding[peer] = shown
+	elif lit != _holding.get(peer, false):
+		player.human.hold(&"torch" if lit else &"")
+		_holding[peer] = lit
 
 
 func _torch() -> SpotLight3D:
