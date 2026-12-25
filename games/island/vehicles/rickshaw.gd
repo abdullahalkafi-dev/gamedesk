@@ -15,7 +15,6 @@ var _pedals: Array[Node3D] = []
 var _wheel_angle := 0.0
 var _pedal_angle := 0.0
 var _steer := 0.0
-var _rang := false
 var _max_speed := 5.0
 
 
@@ -91,9 +90,6 @@ func _simulate(delta: float) -> void:
 func _process(delta: float) -> void:
 	_steer = move_toward(_steer, steer_input * MAX_LOCK, delta * 2.4)
 	_front.rotation.y = _steer
-	if _horn_down and not _rang:
-		ThingSound.play(self, "rickshaw_bell")
-	_rang = _horn_down
 	_wheel_angle = fposmod(_wheel_angle + speed * delta / WHEEL_RADIUS, TAU)
 	for wheel in _wheels:
 		wheel.rotation.x = _wheel_angle

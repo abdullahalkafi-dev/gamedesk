@@ -149,6 +149,7 @@ func _draw() -> void:
 		draw_circle(at, 4.0, INK)
 		_caption(at + Vector2(0, -9), PLACE_NAMES.get(id, id.capitalize()), INK, 16)
 	_draw_hunt()
+	_draw_helicopters()
 	for peer: int in Player.all:
 		var player: Player = Player.all[peer]
 		if not Activity.knows_place(peer):
@@ -177,6 +178,22 @@ func _draw_finds() -> void:
 		var diamond := PackedVector2Array([at + Vector2(0, -7), at + Vector2(6, 0), at + Vector2(0, 7), at + Vector2(-6, 0)])
 		draw_colored_polygon(diamond, Color("f2c14e"))
 		draw_polyline(diamond + PackedVector2Array([diamond[0]]), INK, 1.5, true)
+
+
+## Landing pads as a ringed H, and where each helicopter is.
+func _draw_helicopters() -> void:
+	for pad: Node3D in get_tree().get_nodes_in_group("helipads"):
+		var at := _point(Vector2(pad.global_position.x, pad.global_position.z))
+		if _known(Vector2(pad.global_position.x, pad.global_position.z)):
+			draw_arc(at, 8.0, 0, TAU, 24, INK, 2.0, true)
+	for craft: Node3D in get_tree().get_nodes_in_group("helicopters"):
+		var at := _point(Vector2(craft.global_position.x, craft.global_position.z))
+		if not _known(Vector2(craft.global_position.x, craft.global_position.z)):
+			continue
+		var nose := Vector2(craft.global_basis.z.x, craft.global_basis.z.z).normalized()
+		draw_line(at - nose * 11.0, at + nose * 5.0, INK, 3.0, true)
+		draw_line(at - Vector2(7, 7), at + Vector2(7, 7), INK, 1.5, true)
+		draw_line(at - Vector2(7, -7), at + Vector2(7, -7), INK, 1.5, true)
 
 
 ## The safe circle, the rough places the drum gave away, spotted hiders, and the lights that bring ghosts back.
