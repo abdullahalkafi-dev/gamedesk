@@ -24,13 +24,14 @@ def main():
             try:
                 msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError:
+                if alone:  # always in the same order, or two such jobs would wait for each other for ever
+                    break
                 continue
             held.append(f)
             if not alone:
                 break
-        else:
-            if len(held) < (PLACES if alone else 1):
-                time.sleep(0.5)
+        if len(held) < (PLACES if alone else 1):
+            time.sleep(0.5)
     waited = time.time() - started
     if waited > 5:
         print(f"[gpu] waited {waited:.0f} s", flush=True)
