@@ -62,7 +62,7 @@ After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.p
 ## Next steps, in this order
 
 1. Finish the jobs in [open-jobs.md](handover/open-jobs.md), merge them one after the other, with all tests after each.
-   Tests on the last version: load, walk, ui and horror (front) passed; the others were not run again after the last merge.
+   Tests on the last version, all passed: load, walk, ui, vehicle, match, horror (front, friend), stuck (free, flow). `road_test -- part=play` fails three checks, see open jobs. The others were not run again after the last merge: net, hunt, places, life, camp, games, horror (back, hide, ghost, weak, server).
 2. Speed, second round, then a clean benchmark (`tools/gpu.py --alone`). Target: 60 or more everywhere on High with a GTX 1660 Ti.
 3. Use the size budget (5 to 6 GB installed): sharper textures as an extra step for strong cards, more variety, baked light indoors. Video memory is the real limit.
 4. Test with real friends over the internet, with real microphones.
