@@ -37,6 +37,7 @@ static func random_look(seed_value: int) -> Dictionary:
 	}
 
 
+## "guard" is the camp guards' uniform; it is not offered on the character screen.
 ## Which meshes of the body file an outfit shows, with [tint, trim] for the dyed ones.
 static func wardrobe(look: Dictionary) -> Dictionary:
 	var female: bool = look.body == "f"
@@ -56,7 +57,10 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 		"port":
 			var cloth := Color(0.23, 0.24, 0.18)
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [Color(0.20, 0.20, 0.19), cloth], "TOP_vest": [look.team_color, Color(0.86, 0.84, 0.76)],
-					"BOTTOM_cargo": [cloth, cloth], "SHOES_boot": [], "CAP": [look.team_color, cloth]})
+					"BOTTOM_cargo": [cloth, cloth], "BELT": [], "SHOES_boot": [], "CAP": [look.team_color, cloth]})
+		"guard":
+			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, top.darkened(0.45)], "BOTTOM_cargo": [bottom, bottom], "BELT": [],
+					"SHOES_boot": [], "CAP": [look.team_color, bottom]})
 		"swim":
 			parts.merge({"BODY_hands": [], "TOP_rashguard": [top, top.lightened(0.55)], "BOTTOM_swim": [bottom, top], "BODY_legs": []})
 		_:
@@ -72,7 +76,9 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 static func material(name: String, part: String, body: String) -> Material:
 	var pattern := 0
 	if name == "TOP":
-		pattern = {"TOP_happi": 1, "TOP_panjabi": 2, "TOP_kameez": 3, "TOP_rashguard": 6}.get(part, 0)
+		pattern = {"TOP_happi": 1, "TOP_panjabi": 2, "TOP_kameez": 3, "TOP_rashguard": 6, "TOP_uniform": 8}.get(part, 0)
+	elif name == "BOTTOM" and part in ["BOTTOM_trousers", "BOTTOM_cargo"]:
+		pattern = 7
 	elif name == "VEST":
 		pattern = 4
 	elif name == "ORNA":
@@ -129,6 +135,9 @@ static func _make(name: String, pattern: int) -> Material:
 		"LACE":
 			m.albedo_color = Color(0.82, 0.81, 0.78)
 			m.roughness = 0.85
+		"BELT":
+			m.albedo_color = Color(0.045, 0.04, 0.035)
+			m.roughness = 0.5
 		"STRAP":
 			m.albedo_color = Color(0.22, 0.11, 0.06)
 			m.roughness = 0.55
