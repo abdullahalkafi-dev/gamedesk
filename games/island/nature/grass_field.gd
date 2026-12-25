@@ -12,7 +12,7 @@ const BLEND := 4.0
 
 var id := ""
 ## Metres between two tufts close to the camera at full grass quality.
-var spacing := 0.42
+var spacing := 0.38
 
 var _sample: Callable
 var _used: Array[Dictionary] = [{}, {}]
@@ -21,18 +21,18 @@ var _filled := false
 
 
 func _ready() -> void:
-	Graphics.changed.connect(_reset)
+	Graphics.changed.connect(refresh)
 
 
-func setup(plant_id: String, sample: Callable, tuft_spacing := 0.42) -> void:
+func setup(plant_id: String, sample: Callable, tuft_spacing := 0.38) -> void:
 	id = plant_id
 	spacing = tuft_spacing
 	_sample = sample
-	_reset()
+	refresh()
 
 
-## Call after the ground changed.
-func _reset() -> void:
+## Fills everything anew; call it after the ground changed.
+func refresh() -> void:
 	for child in get_children():
 		child.queue_free()
 	_used = [{}, {}]

@@ -121,6 +121,12 @@ func _grove() -> void:
 	_scatter("boulder_d", 14, Vector2(0, -8), 4.0, 24.0)
 	_scatter("petals_ground", 90, Vector2(-9, -12), 0.0, 8.0)
 	_scatter("petals_ground", 60, Vector2(8, -8), 0.0, 6.0)
+	for id: String in ["lotus", "water_hyacinth", "petals_water"]:
+		_scatter(id, 12, Vector2(-22, 24), 0.0, 8.0)
+	_scatter("reed", 30, Vector2(-22, 24), 7.0, 10.0)
+	_scatter("river_stones", 8, Vector2(-22, 24), 8.0, 10.0)
+	for id: String in ["dead_a", "dead_b", "dead_c", "thorn"]:
+		_scatter(id, 9, Vector2(45, 30), 0.0, 16.0)
 	for p: Vector3 in [Vector3(-9, 5, -12), Vector3(8, 4, -8)]:
 		var petals: Node3D = load("res://nature/falling_petals.tscn").instantiate()
 		petals.position = p

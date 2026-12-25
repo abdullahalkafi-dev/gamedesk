@@ -82,7 +82,7 @@ def add_smooth(surface, points, faces, shades, moss, limit=math.cos(math.radians
                 surface.col[made[key]][0] *= min(1.0, 0.45 + max(0.0, p.y) * 0.9)
                 surface.col[made[key]][1] = moss
             ids.append(made[key])
-        surface.tri(*ids)
+        surface.tri(ids[0], ids[2], ids[1])  # Godot shows the clockwise side
 
 
 def boulder(seed, size, moss, cuts=14, rough=0.2, sink=0.45):

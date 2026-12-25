@@ -10,7 +10,7 @@ const STEP := 3.0
 const NEAR_BLEND := 3.0
 const LATE_BLEND := 8.0
 ## Trees farther than this throw no shadow that anyone would miss.
-const SHADOW_REACH := 90.0
+const SHADOW_REACH := 70.0
 const SOLID_ON := 60.0
 const SOLID_OFF := 75.0
 
