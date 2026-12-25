@@ -1,4 +1,4 @@
-"""Decides where every tree, bush and rock of the island stands. Run it after build_terrain.py.
+"""Decides where every tree, bush and rock of the island stands. Run it after build_terrain.py and build_cover.py.
 
 .venv/Scripts/python tools/place_plants.py [preview.png]
 
@@ -19,6 +19,7 @@ SIZE, CELL = LAYOUT["size"], LAYOUT["cell"]
 N = int(SIZE / CELL) + 1
 HEIGHT = np.fromfile(WORLD / "terrain/height.r32", "<f4").reshape(N, N)
 ROAD, PADDY, FOREST, FREE = np.moveaxis(np.asarray(Image.open(WORLD / "terrain/mask.png"), float) / 255, 2, 0)
+COVER = np.asarray(Image.open(WORLD / "terrain/cover.png"), float) / 10     # metres to the nearest floor, wall, yard or path
 SLOPE = np.hypot(*np.gradient(HEIGHT, CELL))
 TO_WATER = distance_transform_edt(HEIGHT > 0) * CELL     # metres to the nearest water
 TO_LAND = distance_transform_edt(HEIGHT < 0) * CELL
@@ -35,6 +36,19 @@ MIX = {
     "pine": [("pine_forest", 6, 6.5, .8, 1.25), ("cedar", 4, 7, .8, 1.25), ("maple_red", .5, 7, .85, 1.15), ("pine_cloud", .4, 7, .8, 1.2)],
     "broad": [("mango_a", 2.5, 10, .85, 1.15), ("mango_b", 3, 8, .85, 1.15), ("maple_green", 3, 7, .85, 1.15), ("banyan", .15, 18, .9, 1.1), ("sakura_mid", .5, 8, .85, 1.15), ("cedar", .6, 7, .8, 1.1)],
 }
+# gardens between the houses: zone, mix, trees a square metre, bushes, bushes a square metre
+GARDENS = [
+    ("bangla", "palm", .020, ["bush_a", "bush_b", "banana_a", "bush_c", "flower_a"], .030),
+    ("bazaar", "bazaar", .006, ["bush_a", "bush_b", "flower_a", "flower_b", "flower_c"], .012),
+    ("japan", "japan", .012, ["bush_a", "bush_b", "hydrangea", "hydrangea", "flower_b"], .030),
+    ("shrine", "japan", .012, ["bush_b", "fern", "hydrangea"], .025),
+    ("pagoda", "japan", .012, ["bush_b", "fern", "hydrangea"], .025),
+    ("onsen", "japan", .010, ["bush_b", "fern", "hydrangea"], .025),
+    ("mansion", "haunted", .008, ["thorn", "bush_c", "grass_tall", "fern"], .030),
+    ("school", "haunted", .010, ["thorn", "bush_c", "grass_tall", "fern"], .030),
+]
+MIX["bazaar"] = [("mango_b", 3, 9, .85, 1.1), ("sakura_mid", 3, 9, .9, 1.1), ("coconut_a", 2, 8, .85, 1.1), ("maple_green", 1, 8, .85, 1.1)]
+MIX["japan"] = [("sakura_mid", 4, 8, .9, 1.15), ("sakura_young", 2, 6, .85, 1.15), ("pine_cloud", 2, 7, .8, 1.2), ("maple_green", 1.5, 7, .85, 1.1), ("maple_red", 1, 7, .85, 1.1)]
 STRENGTH = {"sakura": 1.0, "bamboo": 5.0, "haunted": 5.0, "palm": 1.0, "pine": 1.2, "broad": 0.22}
 
 
@@ -138,9 +152,9 @@ for x, z in spots(0.02, beach * 0.35):
     put(RNG.choice(["coconut_a", "coconut_b"]), x, z, RNG.uniform(.85, 1.2), 0.1, trees, 7)
 
 # ---------- woods
-weights = np.stack([zones[k] * STRENGTH[k] for k in MIX])
+weights = np.stack([zones[k] * STRENGTH[k] for k in STRENGTH])
 wood = np.clip(FOREST + 0.03, 0, 1) * open_ground * dry * (1 - smooth(0.7, 1.0, SLOPE))
-names = list(MIX)
+names = list(STRENGTH)
 for x, z in spots(0.09, wood):
     j, i = cell(x, z)
     w = weights[:, j, i]
@@ -150,6 +164,25 @@ for x, z in spots(0.09, wood):
     share = np.array([m[1] for m in mix], float)
     name, _, room, small, large = mix[RNG.choice(len(mix), p=share / share.sum())]
     put(name, x, z, RNG.uniform(small, large), 0.10, trees, room * (1.15 if FOREST[j, i] > 0.4 else 2.2))
+
+# ---------- gardens
+def covered(x, z):
+    return COVER[int(z + SIZE / 2), int(x + SIZE / 2)]
+
+
+for zone, kind, tree_density, bushes, bush_density in GARDENS:
+    place = LAYOUT["zones"][zone]
+    inside = np.hypot(AXIS[None, :] - place["pos"][0], AXIS[:, None] - place["pos"][1]) < place["radius"] * 1.12
+    ground_ok = inside * dry * (PADDY < 0.1) * (ROAD < 0.1) * (SLOPE < 0.7) * (HEIGHT > 1.0)
+    mix = MIX[kind]
+    share = np.array([m[1] for m in mix], float)
+    for x, z in spots(tree_density, ground_ok):
+        name, _, room, small, large = mix[RNG.choice(len(mix), p=share / share.sum())]
+        if covered(x, z) > min(room * 0.55, 5.0):
+            put(name, x, z, RNG.uniform(small, large), 0.10, trees, room * 1.2)
+    for x, z in spots(bush_density, ground_ok):
+        if covered(x, z) > 1.5 and trees.fits(x, z, 0.6):
+            put(RNG.choice(bushes), x, z, RNG.uniform(.7, 1.15), 0.03, low, 2.2)
 
 # ---------- undergrowth
 def undergrowth(names, density, chance, room, small, large, sink=0.03):

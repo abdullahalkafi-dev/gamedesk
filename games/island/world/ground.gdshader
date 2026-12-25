@@ -57,7 +57,7 @@ void fragment() {
 	float under = 1.0 - smoothstep(-1.4, -0.4, world.y);
 	float w[8];
 	float open = (1.0 - rock) * (1.0 - sand);
-	float path = max(mask.r, smoothstep(0.52, 0.72, mask.a * 0.62 + (mid.b - 0.5) * 0.7) * 0.8);
+	float path = max(mask.r, smoothstep(0.52, 0.92, mask.a * 0.44 + (mid.b - 0.5) * 0.5 + (big.r - 0.5) * 0.5) * 0.75);    // worn ground in the villages
 	float grass = open * (1.0 - mask.g) * (1.0 - shape.b);
 	w[DIRT] = grass * path;
 	grass *= 1.0 - path;

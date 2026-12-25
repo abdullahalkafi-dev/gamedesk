@@ -6,10 +6,13 @@ extends Node3D
 const FOLDER := "res://world/terrain/"
 const MARKER := "Tree_"
 const FIELDS := 5  # numbers per plant in the plan
-const GRASS_LIMIT := 0.72   # steepest ground with grass, as rise over run
+const NOTHING: Array = [0.0, Vector3.UP, 0.0]
+
+var _grass: Image
 
 
 func _ready() -> void:
+	_grass = (load(FOLDER + "grass.png") as Texture2D).get_image()
 	var plants := _plan()
 	_add_markers(plants)
 	for id: String in plants:
@@ -19,6 +22,7 @@ func _ready() -> void:
 		var copies: Array[Transform3D] = plants[id]
 		field.setup(id, copies)
 	_add_grass("grass_short", _meadow, 0.42)
+	_add_grass("grass_tall", _tall, 1.3)
 	_add_grass("rice_young", _young_rice, 0.34)
 	_add_grass("rice_gold", _gold_rice, 0.34)
 
@@ -61,27 +65,29 @@ func _add_grass(id: String, sampler: Callable, spacing: float) -> void:
 
 
 func _meadow(point: Vector2) -> Array:
-	var ground := Terrain.current
-	var height := ground.height_at(point.x, point.y)
-	if height < 1.0:
-		return [height, Vector3.UP, 0.0]
-	var mask := ground.mask_at(point.x, point.y)
-	var share := (1.0 - mask.r * 2.0) * (1.0 - mask.g * 3.0) * (1.0 - mask.a) * smoothstep(1.0, 2.2, height) * (1.0 - mask.b * 0.6)
-	if share <= 0.02:
-		return [height, Vector3.UP, 0.0]
-	var normal := ground.normal_at(point.x, point.y)
-	return [height, normal, share * (1.0 - smoothstep(GRASS_LIMIT * 0.6, GRASS_LIMIT, sqrt(1.0 - normal.y * normal.y) / normal.y))]
+	return _grown(point, _grass_at(point).r)
 
 
-func _young_rice(point: Vector2) -> Array:
-	return _rice(point, point.y < 0.0)
-
-
-func _gold_rice(point: Vector2) -> Array:
-	return _rice(point, point.y > 0.0)
+func _tall(point: Vector2) -> Array:
+	return _grown(point, _grass_at(point).b * 0.8)
 
 
 ## The northern terraces are young and green, the southern fields are ripe.
-func _rice(point: Vector2, here: bool) -> Array:
-	var wet := Terrain.current.mask_at(point.x, point.y).g if here else 0.0
-	return [Terrain.current.height_at(point.x, point.y) if wet > 0.5 else 0.0, Vector3.UP, smoothstep(0.5, 0.9, wet)]
+func _young_rice(point: Vector2) -> Array:
+	return _grown(point, _grass_at(point).g if point.y < 0.0 else 0.0)
+
+
+func _gold_rice(point: Vector2) -> Array:
+	return _grown(point, _grass_at(point).g if point.y > 0.0 else 0.0)
+
+
+func _grown(point: Vector2, share: float) -> Array:
+	if share < 0.04:
+		return NOTHING
+	return [Terrain.current.height_at(point.x, point.y), Terrain.current.normal_at(point.x, point.y), share]
+
+
+## The map from tools/build_cover.py, one pixel a metre.
+func _grass_at(point: Vector2) -> Color:
+	var side := _grass.get_width()
+	return _grass.get_pixel(clampi(int(point.x + side * 0.5), 0, side - 1), clampi(int(point.y + side * 0.5), 0, side - 1))
