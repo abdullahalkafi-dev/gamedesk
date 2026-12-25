@@ -38,7 +38,7 @@ def main():
     s.piece("vegetable_plot_2", "japan/vegetable_plot", -16.0, 0, 13.0, see=80, near=True)
     s.piece("well", "japan/well", -15.0, 0, 18.0, see=120)
     for i, (x, z) in enumerate(((-9.3, 15.0), (-5.0, 9.0), (8.0, 7.0), (20.0, 2.4)), 1):
-        s.piece(f"stone_lantern_{i}", "japan/stone_lantern", x, max(-1.6, -0.0 if x < 14 else -1.4), z, see=120)
+        s.piece(f"stone_lantern_{i}", "japan/stone_lantern", x, 0.0 if x < 14 else -1.55, z, see=120)
     s.fence("japan/fence_bamboo", [(-9.4, 25.0), (-2.0, 24.0), (9.0, 21.0), (12.0, 14.0)])
     s.fence("japan/fence_bamboo", [(-12.6, 25.0), (-20.0, 20.0), (-21.0, -3.0), (-16.0, -13.0), (-2.0, -15.0), (10.0, -13.0)])
     for kind, x, z in (("sakura_old", 11.0, -10.0), ("sakura", 10.5, 15.0), ("sakura", -3.0, 21.0), ("sakura", -15.0, 23.0),

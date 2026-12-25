@@ -5,9 +5,28 @@ import math
 import numpy as np
 
 import japan_kit as kit
-from japan_lib import ISLAND
+from japan_lib import ISLAND, Model, vec
 
 DOOR = (kit.DOOR_W, 0.0, kit.DOOR_H, "door")
+
+
+class Building(Model):
+    """A model whose timbers out of reach get no bevels, which saves most of their triangles."""
+
+    def box(self, centre, size, mat, bevel=0.0, *args, **more):
+        high = (self.matrix @ vec(centre)).y > 2.4
+        super().box(centre, size, mat, 0.0 if high else bevel, *args, **more)
+
+
+def path(m, points, zone, width=1.3):
+    """Irregular flat stepping stones that follow the ground."""
+    for (ax, az), (bx, bz) in zip(points, points[1:]):
+        count = max(1, int(math.dist((ax, az), (bx, bz)) / 0.62))
+        for i in range(count):
+            t = (i + 0.5) / count
+            x, z = ax + (bx - ax) * t + m.rng.uniform(-0.1, 0.1), az + (bz - az) * t + m.rng.uniform(-0.05, 0.05)
+            m.rock((x, ground_height(x, z, zone) + 0.005, z), (width * m.rng.uniform(0.6, 0.85), 0.1, m.rng.uniform(0.45, 0.62)),
+                   "stonecap", 1, 0.16)
 
 
 def south(m, x0, x1, z, y, h, style, holes):
@@ -89,15 +108,3 @@ def ground_height(x, z, zone):
     top = heights[j, i] * (1 - a) + heights[j, i + 1] * a
     low = heights[j + 1, i] * (1 - a) + heights[j + 1, i + 1] * a
     return float(top * (1 - b) + low * b) - at["y"]
-
-
-def path(m, points, zone, width=1.3):
-    """Flat stepping stones that follow the ground."""
-    for (ax, az), (bx, bz) in zip(points, points[1:]):
-        length = math.dist((ax, az), (bx, bz))
-        yaw = math.degrees(math.atan2(bx - ax, bz - az))
-        for i in range(max(1, int(length / 0.62))):
-            t = (i + 0.5) / max(1, int(length / 0.62))
-            x, z = ax + (bx - ax) * t, az + (bz - az) * t
-            m.box((x + m.rng.uniform(-0.06, 0.06), ground_height(x, z, zone) + 0.012, z), (width * m.rng.uniform(0.8, 1.0), 0.05, 0.5),
-                  "stone", 0.018, yaw + m.rng.uniform(-6, 6), skip="y")

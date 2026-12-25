@@ -192,6 +192,9 @@ def lamp_room(m):
     for h in (0.14, 0.3, 0.54, 0.72):
         r = 0.5 if 0.2 < h < 0.6 else 0.45
         m.tube([polar(r, math.tau * i / 20, TOP + 1.12 + h) for i in range(21)], 0.022, "brass", 6, False)
+    for i in range(10):
+        a = math.tau * i / 10
+        m.tube([polar(r, a, TOP + 1.12 + h) for r, h in ((0.33, 0.02), (0.49, 0.2), (0.52, 0.42), (0.48, 0.66), (0.33, 0.86))], 0.014, "brass", 5, False)
     m.lamp((0, TOP + 2.3, 0), 1.6, 9.0, True)
 
 
@@ -215,12 +218,12 @@ def tower():
         stair(m)
         ground_floor(m)
         telescope(m)
-        for k in range(TURNS):
-            a = START + math.tau * (k + 0.75)
-            y = 2.3 + (TOP - BOTTOM) / TURNS * k
+        for k in range(TURNS * 2):
+            a = START + math.tau * (k * 0.5 + 0.4)
+            y = 2.3 + (TOP - BOTTOM) / TURNS * (k * 0.5 - 0.1)
             at = polar(inner(y) - 0.18, a, y)
             hanging_lantern(m, at[0], at[1] + 0.3, at[2], "lantern_white", 0.6)
-            m.lamp(polar(inner(y) - 0.7, a, y), 0.6, 4.5)
+            m.lamp(polar(inner(y) - 0.7, a, y), 1.3, 5.0)
     return m
 
 
@@ -266,7 +269,7 @@ def hut():
             m.box((0, 0.42, 0.01), (1.2, 0.05, 0.05), "timber", 0.008)
         pot(m, (-2.8, floor, 2.0), 1.1, "earth")
         m.box((1.55, floor + 0.39, 1.1), (0.34, 0.04, 0.26), "cloth_red", 0.008, yaw=20)
-        m.lamp((0.2, floor + 2.2, 0.2), 0.8, 6.0, True)
+        m.lamp((0.2, floor + 2.2, 0.2), 0.9, 6.0)
     return m
 
 

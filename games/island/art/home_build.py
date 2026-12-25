@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 
 import japan_furniture as fur
 import japan_kit as kit
-from home_parts import DOOR, east, gap, ground_height, kantha, north, path, pot, south, tin_slope, west, win
+from home_parts import Building, DOOR, east, gap, ground_height, kantha, north, path, pot, shika, south, tin_slope, west, win
 from home_plan import *
 from japan_houses import hanging_lantern, noren, rectangle
 from japan_lib import Model
@@ -108,6 +108,7 @@ def wing(m):
     # gable end, and the carved wooden fringe along the eaves
     tri = [(WING_X, FLOOR + h, mid - half), (WING_X, FLOOR + h, mid + half), (WING_X, ridge - 0.08, mid)]
     m.face(tri, "tin_rust")
+    m.face([(WING_X + 0.02, y, z) for _, y, z in tri[::-1]], "boards")
     for k in range(34):
         x = WING_X - 0.4 + k * 0.15
         for side in (-1, 1):
@@ -138,7 +139,7 @@ def verandas(m):
             m.box((EAST - 0.12, FLOOR + 0.28, z0 + 0.12 + k * 0.25), (0.035, 0.5, 0.035), "timber", skip="yY")
     noren(m, "noren_tea", -2.6, FLOOR + 2.34, Z1 + 0.27, 1.5, 0.55)
     for x in (-8.5, -4.6, -0.8, 4.0):
-        hanging_lantern(m, x, FLOOR + 2.32, FRONT - 0.3, "lantern_red" if x in (-4.6, 4.0) else "lantern_white", 0.8, x == -0.8)
+        hanging_lantern(m, x, FLOOR + 2.32, FRONT - 0.3, "lantern_red" if x in (-4.6, 4.0) else "lantern_white", 0.8, x in (-8.5, -0.8))
     hanging_lantern(m, EAST - 0.35, FLOOR + 2.15, -1.2, "lantern_white", 0.8, True)
     # sitting out: a bench bed with a quilt, cushions, pots of flowers
     m.box((4.6, FLOOR + 0.4, 2.75), (1.9, 0.09, 0.85), "boards", 0.012, grain=0, solid=True)
@@ -213,7 +214,7 @@ def ceiling(m):
     for x, z in ((-2.2, -1.2), (2.0, -1.2), (5.4, -1.6)):
         m.tube([(x, UPPER - 0.2, z), (x, UPPER - 0.55, z)], 0.008, "iron", 5)
         m.lathe((x, UPPER - 0.86, z), [(0.1, 0.0), (0.22, 0.09), (0.23, 0.2), (0.12, 0.31)], "lantern_white", 14)
-        m.lamp((x, UPPER - 0.95, z), 0.9, 6.5, True)
+        m.lamp((x, UPPER - 0.95, z), 1.1, 6.5)
 
 
 def relics(m):
@@ -236,7 +237,7 @@ def relics(m):
         with m.at((x, y, z), yaw):
             m.box((0, -0.022, 0.235), (0.16, 0.045, 0.006), "brass")
     for z in (-4.0, -0.4):
-        m.lamp((6.3, FLOOR + 2.4, z), 0.55, 4.0)
+        m.lamp((5.6, FLOOR + 2.4, z), 0.9, 4.5)
     fur.andon(m, (4.0, FLOOR, 1.5))
 
 
@@ -250,6 +251,8 @@ def kitchen(m):
     for i, z in enumerate((-4.0, -3.4)):
         shika(m, (-9.05, FLOOR + 1.55 - i * 0.3, z), FLOOR + 2.7)
     m.box((-7.0, FLOOR + 0.008, -1.0), (2.2, 0.012, 1.8), "mat", 0.004, skip="y")
+    for z in (-1.86, -0.14):
+        m.box((-7.0, FLOOR + 0.016, z), (2.2, 0.004, 0.08), "kantha_red", skip="y")
     for x, z in ((-7.6, -1.45), (-6.4, -1.45), (-7.6, -0.55), (-6.4, -0.55)):
         m.lathe((x, FLOOR + 0.015, z), [(0.0, 0.0), (0.15, 0.0), (0.17, 0.025), (0.14, 0.012), (0.0, 0.01)], "brass", 16)
         pot(m, (x + 0.24, FLOOR + 0.015, z), 0.28)
@@ -259,12 +262,13 @@ def kitchen(m):
         for dx in (-0.14, 0.14):
             m.box((x + dx, FLOOR + 0.045, z), (0.05, 0.09, 0.26), "timber", 0.008)
     for x, z, s in ((-5.0, -3.3, 1.0), (-5.05, -2.75, 0.85)):
-        m.rock((x, FLOOR + 0.24 * s, z), (0.45 * s, 0.55 * s, 0.42 * s), "rope", 2, 0.12)
+        m.lathe((x, FLOOR, z), [(0.0, 0.0), (0.18 * s, 0.01), (0.23 * s, 0.16 * s), (0.2 * s, 0.38 * s), (0.08 * s, 0.48 * s), (0.11 * s, 0.56 * s), (0.0, 0.54 * s)], "rope", 10)
+        m.cyl((x, FLOOR + 0.465 * s, z), 0.09 * s, 0.03, "kantha_red", 10)
     side_table(m, LAMPS[1][:3])
     lamp_stand(m, LAMPS[1][:3])
     for x in (-8.8, -7.0, -5.2):
         m.box((x, FLOOR + 2.7, -1.5), (0.12, 0.14, 7.0), "timber", 0.012)
-    m.lamp((-7.2, FLOOR + 2.3, -2.4), 0.9, 5.5, True)
+    m.lamp((-7.2, FLOOR + 2.3, -2.4), 1.0, 5.5)
 
 
 def upstairs(m):
@@ -306,11 +310,11 @@ def upstairs(m):
     fur.shelf(m, (2.4, UPPER, Z0 + 0.09), 0, 1.6)
     kantha(m, (2.2, UPPER, -3.75), (4.2, 0.75), "kantha_red")
     for x in (-2.0, 3.5):
-        m.lamp((x, UPPER + 2.0, -3.7), 0.55, 5.0, True)
+        m.lamp((x, UPPER + 2.0, -3.7), 0.7, 5.0)
     for x in (-1.5, 4.5):
         m.tube([(x, UPPER + 2.45, -0.4), (x, UPPER + 2.15, -0.4)], 0.008, "iron", 5)
         m.lathe((x, UPPER + 1.88, -0.4), [(0.09, 0.0), (0.19, 0.08), (0.2, 0.18), (0.1, 0.27)], "lantern_white", 12)
-        m.lamp((x, UPPER + 1.75, -0.4), 0.8, 5.5, True)
+        m.lamp((x, UPPER + 1.75, -0.4), 1.0, 5.5)
     m.box(((X0 + X1) / 2, UPPER + UPPER_WALL + 0.02, (Z0 + Z1) / 2), (X1 - X0 - 0.1, 0.03, Z1 - Z0 - 0.1), "boards", skip="Y", grain=0)
     for x in (-3.0, 0.0, 3.0, 5.9):
         m.box((x, UPPER + UPPER_WALL - 0.08, (Z0 + Z1) / 2), (0.13, 0.17, Z1 - Z0 - 0.14), "timber", 0.012)
@@ -331,7 +335,8 @@ def wardrobe(m, pos):
 
 
 def house():
-    m = Model("house", "home", seed=5)
+    kit.TILE_ROW, kit.TILE_PITCH = 0.8, 0.4      # a large roof seen from the ground needs fewer pieces
+    m = Building("house", "home", seed=5)
     shell(m)
     with m.inside():
         living(m)
