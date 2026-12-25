@@ -4,7 +4,6 @@ extends Zone
 
 signal creak(position: Vector3)
 
-const SOUNDS := "res://audio/horror/%s.wav"
 const QUIET_SPEED := 2.2             # crouching is slower than this, so it never makes a board creak
 const BOARD_REACH := 0.6
 const CREAK_PAUSE := 0.9
@@ -27,19 +26,25 @@ func open_for_play(gate: Transform3D) -> void:
 	night.house = self
 	night.transform = gate
 	add_child(night)
-	creak.connect(func(at: Vector3) -> void: play_at(&"creak", at, -6.0))
+
+
+## A sound of the night: a recorded one where there is one, else a computed one.
+static func sound(id: String) -> AudioStream:
+	var path := "res://audio/%s.ogg" % (id if "/" in id else "horror/" + id)
+	return load(path if ResourceLoader.exists(path) else path.get_basename() + ".wav")
 
 
 func _physics_process(delta: float) -> void:
 	for peer: int in Player.all:
 		var player: Player = Player.all[peer]
 		_rest[peer] = maxf(_rest.get(peer, 0.0) - delta, 0.0)
-		if _rest[peer] > 0.0 or Vector2(player.velocity.x, player.velocity.z).length() <= QUIET_SPEED:
+		if _rest[peer] > 0.0 or player.has_meta("night_hidden") or Vector2(player.velocity.x, player.velocity.z).length() <= QUIET_SPEED:
 			continue
 		for board in _boards:
 			var way := player.global_position - board.global_position
 			if absf(way.y) < 0.6 and Vector2(way.x, way.z).length() < BOARD_REACH:
 				_rest[peer] = CREAK_PAUSE
+				play_at(&"creak", player.global_position, -6.0)
 				creak.emit(player.global_position)
 				break
 
@@ -49,7 +54,7 @@ func play_at(id: StringName, at: Vector3, volume := 0.0, reach := 30.0) -> void:
 	if not is_inside_tree():
 		return
 	var player := AudioStreamPlayer3D.new()
-	player.stream = load(SOUNDS % id)
+	player.stream = sound(id)
 	player.bus = &"Effects"
 	player.volume_db = volume
 	player.max_distance = reach

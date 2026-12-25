@@ -3,11 +3,16 @@ extends Node
 ## What the night looks and sounds like on the own PC: darkness and fog only here and only for those who play,
 ## torches, the ghost, stuttering lamps, heartbeat and breath by distance, and the one scare.
 
-const SOUNDS := "res://audio/horror/%s.wav"
 const HEART_REACH := 18.0
 const BREATH_REACH := 9.0
 const FLICKER_REACH := 8.0
 const SCARE_SECONDS := 0.9
+const MOON := 0.16
+const SIGHT := 100.0                 # the fog hides what is further; the ghost sees further
+const GHOST_SIGHT := 160.0
+const ROOF := 8.0
+const QUIET := Vector2(35.0, 75.0)   # seconds between the small noises of an empty house
+const HUM := Vector2(18.0, 35.0)
 
 var night: HorrorNight
 var active := false
@@ -20,8 +25,13 @@ var _lamps := {}                     # lamp -> its usual energy
 var _torches := {}                   # peer -> SpotLight3D
 var _wisps := {}                     # peer -> Node3D
 var _loops := {}                     # name -> AudioStreamPlayer
-var _moan: AudioStreamPlayer3D
-var _moan_in := 6.0
+var _hum: AudioStreamPlayer3D
+var _hum_in := 6.0
+var _crawl_in := 0.0
+var _noise_in := 40.0
+var _indoors := false
+var _roof_wait := 0.0
+var _far := 0.0                      # how far the camera saw before
 var _hush := 0.0
 var _flickers: Array[Array] = []     # [place, seconds left]
 var _face: Ghost
@@ -34,7 +44,7 @@ func _ready() -> void:
 	process_priority = 10            # after the daylight, so the night wins
 	for id: String in ["heartbeat", "breath", "drone", "chase"]:
 		var player := AudioStreamPlayer.new()
-		var stream: AudioStreamWAV = load(SOUNDS % id).duplicate()
+		var stream: AudioStreamWAV = HauntedHouse.sound(id).duplicate()
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		stream.loop_end = int(stream.get_length() * stream.mix_rate)
 		player.stream = stream
@@ -71,7 +81,7 @@ func flicker(at: Vector3) -> void:
 
 func _once(id: String, volume: float) -> void:
 	var player := AudioStreamPlayer.new()
-	player.stream = load(SOUNDS % id)
+	player.stream = HauntedHouse.sound(id)
 	player.bus = &"Effects"
 	player.volume_db = volume
 	add_child(player)
@@ -89,7 +99,7 @@ func _process(delta: float) -> void:
 	_show_others()
 	_scare_step(delta)
 	if active:
-		_dark()
+		_dark(delta)
 		_lamp_step(delta)
 	_sound_step(delta)
 
@@ -103,6 +113,8 @@ func _switch(on: bool) -> void:
 	if on:
 		_make_night()
 		Player.mine.view.camera.environment = _environment
+		_far = Player.mine.view.camera.far
+		Player.mine.view.camera.far = GHOST_SIGHT if night.is_ghost(Player.mine.peer) else SIGHT
 		if not night.is_ghost(Player.mine.peer):
 			Player.mine.view.set_first_person(true)
 		for lamp: OmniLight3D in night.house.find_children("*", "OmniLight3D", true, false):
@@ -110,6 +122,7 @@ func _switch(on: bool) -> void:
 		return
 	if Player.mine:
 		Player.mine.view.camera.environment = null
+		Player.mine.view.camera.far = _far
 		Player.mine.view.set_first_person(false)
 	if _moon:
 		_moon.queue_free()
@@ -147,13 +160,22 @@ func _make_night() -> void:
 	_moon = DirectionalLight3D.new()
 	_moon.rotation_degrees = Vector3(-42, 55, 0)
 	_moon.light_color = Color(0.48, 0.62, 1.0)
-	_moon.light_energy = 0.16
+	_moon.light_energy = MOON
 	_moon.shadow_enabled = true
 	_moon.directional_shadow_max_distance = 60.0
 	add_child(_moon)
 
 
-func _dark() -> void:
+func _dark(delta: float) -> void:
+	_roof_wait -= delta
+	if _roof_wait <= 0.0:
+		_roof_wait = 0.3
+		var from := Player.mine.global_position + Vector3.UP * 1.7
+		var ask := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * ROOF, Layers.WORLD)
+		_indoors = not Player.mine.get_world_3d().direct_space_state.intersect_ray(ask).is_empty()
+	# Under a roof the moon is not seen, and its shadows cost as much as the house.
+	_moon.light_energy = move_toward(_moon.light_energy, 0.0 if _indoors else MOON, delta * 0.4)
+	_moon.visible = _moon.light_energy > 0.0
 	if _daylight:
 		_daylight.sun.visible = false
 	RenderingServer.global_shader_parameter_set("night", 1.0)
@@ -230,12 +252,12 @@ func _show_ghost(delta: float) -> void:
 	if ghost == null:
 		ghost = Ghost.new(night.house.ghost_kind)
 		add_child(ghost)
-		_moan = AudioStreamPlayer3D.new()
-		_moan.stream = load(SOUNDS % "moan")
-		_moan.bus = &"Effects"
-		_moan.max_distance = 22.0
-		_moan.unit_size = 4.0
-		ghost.add_child(_moan)
+		_hum = AudioStreamPlayer3D.new()
+		_hum.stream = HauntedHouse.sound("hum")
+		_hum.bus = &"Effects"
+		_hum.max_distance = 28.0
+		_hum.unit_size = 4.0
+		ghost.add_child(_hum)
 		_last_ghost = night.ghost_at
 	var seen := bool(night.ghost_flags & GhostMind.SEEN) and not (mine and night.ghost_player() == mine.peer)
 	ghost.visible = seen
@@ -244,11 +266,17 @@ func _show_ghost(delta: float) -> void:
 	_last_ghost = night.ghost_at
 	var still := bool(night.ghost_flags & GhostMind.STILL)
 	ghost.pose(night.ghost_at, night.ghost_yaw, 0.0 if still else _ghost_speed, bool(night.ghost_flags & GhostMind.CRAWLING), delta)
-	_moan.position = night.ghost_at + Vector3.UP * 1.4 - ghost.global_position
-	_moan_in -= delta
-	if _moan_in <= 0.0 and seen and _hush <= 0.0:
-		_moan_in = randf_range(9.0, 18.0)
-		_moan.play()
+	_hum.position = night.ghost_at + Vector3.UP * 1.4 - ghost.global_position
+	_hum_in -= delta
+	if _hum_in <= 0.0 and seen and _hush <= 0.0 and not night.ghost_flags & GhostMind.CHASING:
+		_hum_in = randf_range(HUM.x, HUM.y)
+		_hum.play()
+	elif _hum.playing and (_hush > 0.0 or night.ghost_flags & GhostMind.CHASING):
+		_hum.stop()
+	_crawl_in -= delta
+	if _crawl_in <= 0.0 and seen and night.ghost_flags & GhostMind.CRAWLING:
+		_crawl_in = 4.0
+		night.house.play_at(&"crawl", night.ghost_at + Vector3.UP * 2.8, 0.0, 24.0)
 
 
 func _scare_step(delta: float) -> void:
@@ -281,6 +309,32 @@ func _sound_step(delta: float) -> void:
 	_fade("chase", 0.75 * quiet if chased else 0.0, delta)
 	var ambience := AudioServer.get_bus_index(&"Ambience")
 	AudioServer.set_bus_mute(ambience, active and (_hush > 0.0 or chased))
+	if living and not chased and _hush <= 0.0:
+		_small_noises(delta)
+
+
+## Now and then the empty house makes itself heard, from a place that fits. It does no harm.
+func _small_noises(delta: float) -> void:
+	_noise_in -= delta
+	if _noise_in > 0.0:
+		return
+	_noise_in = randf_range(QUIET.x, QUIET.y)
+	var mine := Player.mine
+	var here := mine.global_position + Vector3.UP * 1.5
+	var pick := randf()
+	if pick < 0.35 and _indoors:
+		night.house.play_at(&"steps_above", here + Vector3(randf_range(-3.0, 3.0), 3.0, randf_range(-3.0, 3.0)), -3.0)
+	elif pick < 0.65:
+		var places := night.house.patrols().filter(func(p: Marker3D) -> bool: return p.global_position.distance_to(here) > 10.0)
+		if not places.is_empty():
+			places.sort_custom(func(a: Marker3D, b: Marker3D) -> bool: return a.global_position.distance_to(here) < b.global_position.distance_to(here))
+			night.house.play_at(&"laugh", places[randi() % mini(4, places.size())].global_position + Vector3.UP, -4.0, 40.0)
+	elif pick < 0.9:
+		var doors := night.house.doors().filter(func(d: Node3D) -> bool: return d.global_position.distance_to(here) > 6.0 and d.global_position.distance_to(here) < 25.0)
+		if not doors.is_empty():
+			night.house.play_at(&"things/door_close", doors.pick_random().global_position)
+	else:
+		night.house.play_at(&"whisper", here + Vector3.BACK.rotated(Vector3.UP, mine.yaw), -8.0, 8.0)
 
 
 func _fade(id: String, to: float, delta: float) -> void:

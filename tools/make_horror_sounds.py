@@ -1,4 +1,4 @@
-"""Makes the sounds of the horror night, computed, so no recording or licence is needed.
+"""Makes the computed sounds of the horror night. The voices and steps are in assets_src/sounds (tools/fetch_sounds.py).
 
 .venv/Scripts/python tools/make_horror_sounds.py   ->  games/island/audio/horror/*.wav
 """
@@ -99,10 +99,6 @@ def creak():
     return friction(0.9, (430, 1120, 1770), [38, 95, 60, 130, 45])
 
 
-def slide():
-    return noise(0.8, 120, 900) * shape([(0, 0), (0.15, 0.8), (0.75, 0.5), (0.9, 1), (1, 0)], 0.8) + 0.5 * friction(0.8, (240, 610), [30, 55, 40])
-
-
 def slam():
     knock = noise(0.9, 50, 700) * np.exp(-time(0.9) * 11) + tone([110, 60], 0.9) * np.exp(-time(0.9) * 9)
     return knock + 0.3 * noise(0.9, 900, 3000) * np.exp(-time(0.9) * 18) * tone(47, 0.9)
@@ -118,12 +114,6 @@ def call():
         d = int(delay * RATE)
         wet[d:] += dry[:-d] * gain
     return wet
-
-
-def moan():
-    s = voice([147, 165, 139, 123], 3.4, [(420, 1), (880, 0.5), (2500, 0.15)], 0.35)
-    rattle = 0.55 + 0.45 * np.clip(tone([19, 31, 14], 3.4) * 3, -1, 1)
-    return s * rattle * shape([(0, 0), (0.2, 1), (0.75, 0.8), (1, 0)], 3.4)
 
 
 def sting():
@@ -188,13 +178,9 @@ def gate():
     return np.concatenate([friction(1.6, (90, 230, 540), [14, 40, 22, 60]), np.zeros(int(0.4 * RATE))]) + np.concatenate([np.zeros(int(0.6 * RATE)), bell(294, 1.4)])
 
 
-def caught():
-    return voice([520, 700, 180], 1.4, [(900, 1), (1500, 0.8), (3000, 0.4)], 0.5) * shape([(0, 0), (0.06, 1), (0.5, 0.6), (1, 0)], 1.4) + 0.7 * tone([60, 32], 1.4) * shape([(0, 1), (1, 0)], 1.4)
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (heartbeat, breath, gasp, creak, slide, slam, call, moan, sting, chase, drone, flicker, found, altar, incense, gate, caught):
+    for make in (heartbeat, breath, gasp, creak, slam, call, sting, chase, drone, flicker, found, altar, incense, gate):
         save(make.__name__, make())
 
 

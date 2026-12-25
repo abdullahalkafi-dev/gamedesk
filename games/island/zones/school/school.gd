@@ -23,10 +23,12 @@ func _ready() -> void:
 		for mesh: Node in piece.get_children():
 			if mesh is MeshInstance3D:
 				_dress(mesh.mesh)
+	for body: Node in $House.find_children("*", "StaticBody3D", false, false) + $Hall.find_children("*", "StaticBody3D", false, false):
+		body.set_meta("surface", &"wood")
 	for door: Interactable in doors():
 		door.state_changed.connect(func(_state: int, instant: bool) -> void:
 			if not instant:
-				play_at(&"slide", door.global_position, -4.0)
+				play_at(&"things/shoji", door.global_position, -4.0)
 				creak.emit(door.global_position))
 	open_for_play(Transform3D(Basis(Vector3.UP, PI / 2), GATE))
 

@@ -501,6 +501,7 @@ func _on_item(peer: int, i: int) -> void:
 	if not _may_use(peer, _items[i]) or state_of(peer) != "free" or board.items[i].by != 0:
 		return
 	board.items[i].by = peer
+	_sound.rpc(&"found", _items[i].global_position)
 	say_to(peer, "You took the %s. Bring it to the altar." % Relics.ITEMS[board.items[i].id].name.to_lower())
 	noise(_items[i].global_position, 7.0, peer)
 	share()
@@ -595,7 +596,7 @@ func catch(peer: int) -> void:
 	torches[peer] = false
 	_drop(peer, at)
 	_caught.rpc_id(peer)
-	_sound.rpc(&"caught", at)
+	_sound.rpc(&"scream", at)
 	say_all("%s was caught" % members[peer].name)
 	_check_end()
 	share()
@@ -866,6 +867,9 @@ func _apply_own_state() -> void:
 				player.set_meta("night_hidden", true)
 			else:
 				player.remove_meta("night_hidden")
+			for child in player.get_children():
+				if child is Footsteps:           # spirits and the ghost make no steps
+					child.set_physics_process(not away)
 		var voice := player.get_node("Voice")
 		var whisper: bool = state_of(peer) == "spirit"
 		for speaker in voice.get_children():
