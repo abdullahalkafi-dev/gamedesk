@@ -5,13 +5,17 @@
 | `polyhaven/` (textures, props, sky) | [polyhaven.com](https://polyhaven.com), downloaded by `tools/fetch_polyhaven.py` | CC0, free for any use |
 | Containers, warehouse, crane, light masts | Made for this project in `games/tdm/art/build_yard.py` | Ours |
 | Decals, noise, muzzle flash | Drawn by `tools/prepare_textures.py` | Ours |
-| `weapons/m416` | Supplied in `toon-m416.zip` | **To confirm:** need the download page link |
-| `weapons/shotgun` | Supplied in `shotgun.zip` | **To confirm:** need the download page link |
+| All ten guns in `weapons/` | Supplied by the owner, made by a friend | For private use |
+| Cars, base human, scenery parts | Supplied by the owner from own Blender files | For private use |
+| Human base mesh and skins (new people) | MakeHuman assets | CC0. Its program code is AGPL and is not used |
+| Island, places, plants, boats, relics, sounds in `games/island` | Made by the scripts in `games/island/art/` and `tools/` | Ours |
+
+**Before anything is published:** the file names of AUG, P90 and MAC-10 say they come from Counter-Strike, and two gun skins carry Naruto and Venom artwork. They must be cleared or replaced first.
 
 ## Supplied files not used
 
 | Files | Reason |
 |---|---|
-| AK-47, AUG, AWP, P90, MAC-10, butterfly knife (named `csgo`) | Names say they come from Counter-Strike |
+| AK-47, AWP, butterfly knife (named `csgo`) | Names say they come from Counter-Strike |
 | M4 (named `standoff2`) | Name says it comes from Standoff 2 |
-| AKM, M24, Desert Eagle, UMP, Bizon, karambit, Gorka outfit | Usable quality; waiting for source links |
+| Karambit, Gorka outfit | Usable quality; not needed yet |

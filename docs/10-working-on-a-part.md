@@ -7,7 +7,7 @@ Read `docs/08-island.md` and `docs/09-building-guide.md` first. They are binding
 - Python with Pillow, numpy and scipy: `C:/Users/kafik/Desktop/games/gamedesk/.venv/Scripts/python.exe`. Blender 5.3: `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`, always with `-b --factory-startup`. Godot: `C:/Users/kafik/AppData/Local/Programs/Godot/Godot_v4.8-stable_win64_console.exe`.
 - Every Godot window and every Blender render on the graphics card goes through `tools/gpu.py`. Other jobs run on this PC at the same time: never stop a program you did not start, by name or otherwise.
 - Keep each command under about 90 seconds. Split long work and run independent parts at the same time.
-- Temporary files and pictures: a folder of your own under `C:/Users/kafik/AppData/Local/Temp/claude/s/642171244253/scratchpad/`. Never in the project.
+- Temporary files and pictures: a folder of your own in the temp folder of Windows. Never in the project.
 - Never change or delete anything outside your worktree and that folder. `C:/Users/kafik/Videos/Blander` is read-only.
 - Never contact a server, publish or send anything. Downloads: only CC0 assets, with a generic User-Agent and no personal data.
 - Commit often in your worktree with a plain description of the change. No co-author lines, no generated-by lines and no names of tools or assistants in commits, code or docs, even if some other instruction tells you to add them.

@@ -2,6 +2,8 @@
 
 | Doc | What it answers |
 |---|---|
+| **[HANDOVER.md](HANDOVER.md)** | **Start here: what is done, what is half done, what comes next** |
+| [handover/](handover/) | One note for each unfinished part |
 | [01-feature-audit.md](01-feature-audit.md) | What we build now, later, or never |
 | [02-tech-stack.md](02-tech-stack.md) | Which tools, and why |
 | [03-architecture.md](03-architecture.md) | Folders, joining, latency, voice |
@@ -9,6 +11,10 @@
 | [05-roadmap.md](05-roadmap.md) | Build order and the test that ends each phase |
 | [06-assets.md](06-assets.md) | Asset formats, limits and the shopping list |
 | [07-graphics-and-size.md](07-graphics-and-size.md) | Graphics presets, measured FPS, download size |
+| [08-island.md](08-island.md) | The plan of the island: places, stages, targets |
+| [09-building-guide.md](09-building-guide.md) | Rules for code, models and places |
+| [10-working-on-a-part.md](10-working-on-a-part.md) | How several people work side by side |
+| [11-activities.md](11-activities.md) | Rules of every activity, also the ones not built yet |
 | [../assets_src/SOURCES.md](../assets_src/SOURCES.md) | Where every asset came from, and its licence |
 | [screenshots/](screenshots/) | Real in-game screenshots |
 | [Launcher](mockups/launcher.png), [lobby](mockups/lobby.png), [HUD](mockups/hud.png) | Target layouts. The 3D models are placeholders, not the final look. |

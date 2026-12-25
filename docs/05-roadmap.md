@@ -1,5 +1,18 @@
 # Roadmap
 
+**Current plan:** the island in `games/island`. Its six stages are in [08-island.md](08-island.md), and their state is in [HANDOVER.md](HANDOVER.md). The table below is the first plan for the whole hub; launcher, accounts and the server follow after the island.
+
+| Island stage | State |
+|---|---|
+| 1. Base | done |
+| 2. Look | done, speed work open |
+| 3. People | first version done, better one nearly ready |
+| 4. Port arena | playable |
+| 5. Horror | half built |
+| 6. Exploration | half built |
+| 7. Island Hunt | playable |
+| 8. Camp raid | place half built, rules designed |
+
 Each phase ends with a test. The next phase starts only after it passes.
 
 | Phase | Build | Done when |

@@ -1,5 +1,7 @@
 # Graphics presets and download size
 
+> These numbers are from the look test in `games/tdm`. The island: exe and data 1.05 GB now, budget 5 to 6 GB installed. A clean benchmark is still open.
+
 Measured with the look test at 1920x1080 on a GTX 1660 Ti and Ryzen 5 5600G, over a fixed 8-second camera route per preset.
 
 | Preset | Average FPS | Slowest 1% | GPU time per frame |

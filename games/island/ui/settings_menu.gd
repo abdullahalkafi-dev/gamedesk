@@ -43,9 +43,13 @@ func _display(box: VBoxContainer) -> void:
 	_choice(box, "Window mode", "window", Settings.WINDOW_NAMES)
 	_slider(box, "Field of view", "fov", 55.0, 110.0, 1.0)
 	_toggle(box, "Show FPS", "show_fps")
-	Settings.changed.connect(func(key: String) -> void:
-		if key == "preset":
-			_scale.set_value_no_signal(Settings.values.render_scale))
+	Settings.changed.connect(_on_changed)
+
+
+## Every quality level brings its own render scale.
+func _on_changed(key: String) -> void:
+	if key == "preset":
+		_scale.value = Settings.values.render_scale
 
 
 func _sound(box: VBoxContainer) -> void:
@@ -107,9 +111,6 @@ func _slider(box: VBoxContainer, label: String, key: String, low: float, high: f
 	slider.value_changed.connect(func(amount: float) -> void:
 		value.text = "%.2f" % amount
 		Settings.set_value(key, amount))
-	Settings.changed.connect(func(changed: String) -> void:
-		if changed == "preset" and key == "render_scale":
-			value.text = "%.2f" % Settings.values.render_scale)
 	return slider
 
 

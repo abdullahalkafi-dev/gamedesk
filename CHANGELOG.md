@@ -4,5 +4,7 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Handover note, rules of all activities, and new roadmap state. [Handover](docs/HANDOVER.md)
+- 2026-12-25: The island: 8 places, guns, vehicles, port arena, Island Hunt, multiplayer for 8, first working exe. [Details](docs/changelog/2026-12-25-island.md)
 - 2026-12-25: Look test built: container yard, 2 guns, 4 graphics presets, benchmark. [Details](docs/changelog/2026-12-25-look-test.md)
 - 2026-12-25: Planning docs, feature audit, server check and UI mockups added. [Details](docs/changelog/2026-12-25-planning.md)

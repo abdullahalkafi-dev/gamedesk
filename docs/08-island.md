@@ -10,6 +10,7 @@ One shared 2 x 2 km island for 2 to 8 friends. You spawn in a mixed Japanese and
 | Japanese village (north-west) | Wooden houses, shrine on the hill, bamboo, rice terraces, sakura | Shrine puzzles, climbing, hill driving |
 | Bangladeshi village (south-west) | Tin-roof houses, ponds, paddy fields, ghat, wooden boats | Fishing, boat races, hidden items |
 | River port (east) | Container yard, warehouse, cranes, ships | Team deathmatch |
+| Army camp (north-east) | Bunker, radar, fences, tunnel, cove with a boat (half built) | Camp raid |
 | Foggy forest (west) | Abandoned zamindar mansion, old Japanese school | Horror |
 | Also | Hot spring, pagoda lookout, lighthouse, beach, waterfall | Exploration |
 
@@ -25,6 +26,10 @@ Each stage ends with a tested build that can be played.
 4. **Port:** team deathmatch with 10 guns, sights, grenades, scores and bots
 5. **Horror:** mansion and school, one ghost, 2 to 6 players
 6. **Exploration:** towers, relics, clues, shared house, day and night, rain
+7. **Island Hunt:** everybody against everybody on the whole island, with ghosts
+8. **Camp raid:** an army camp, against bot guards or friends against friends
+
+Rules: [11-activities.md](11-activities.md). State: [HANDOVER.md](HANDOVER.md).
 
 ## Decisions
 

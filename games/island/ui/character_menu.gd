@@ -66,8 +66,8 @@ func _preview(parent: Control) -> void:
 	_human.call("set_look", _look)
 	var camera := Camera3D.new()
 	view.add_child(camera)
-	camera.position = Vector3(0, 1.15, 3.65)
-	camera.look_at(Vector3(0, 0.94, 0))
+	camera.position = Vector3(0, 1.25, 3.1)
+	camera.look_at(Vector3(0, 0.9, 0))
 	camera.fov = 38
 	camera.current = true
 

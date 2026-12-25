@@ -7,3 +7,4 @@ CLAUDE.md
 *.blend1
 .venv/
 .gpu-places/
+.work/

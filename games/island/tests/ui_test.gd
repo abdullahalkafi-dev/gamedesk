@@ -20,8 +20,7 @@ func _run() -> void:
 	var main: Node = load("res://core/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
-	_hud = (load("res://ui/hud.tscn") as PackedScene).instantiate()
-	main.add_child(_hud)
+	_hud = main.get_node("Hud")
 	_windowed = DisplayServer.get_name() != "headless"
 	_output = ProjectSettings.globalize_path("res://../../.work")
 	DirAccess.make_dir_recursive_absolute(_output)
