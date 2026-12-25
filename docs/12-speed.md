@@ -4,6 +4,19 @@ How the island is kept fast, what it costs now, and what a new place has to know
 
 ## Measured
 
+Whole route on 25 December at 14:00, 1080p, High, GTX 1660 Ti, other jobs running: 10.9 ms on average, 99 % under 23.8 ms, worst frame 57.5 ms, 45 of 6,013 frames above 25 ms. Video memory 2377 MB (textures 1532, buffers 645).
+
+| Place | Frame ms | GPU ms | Draw calls | M triangles |
+|---|---|---|---|---|
+| Bazaar | 16.2 | 10.6 | 3081 | 4.80 |
+| Japanese village | 14.9 | 11.4 | 1895 | 5.06 |
+| Bamboo | 14.8 | 14.3 | 1644 | 5.78 |
+| Bangladeshi street | 12.9 | 12.2 | 3495 | 5.41 |
+| Bangladeshi village, worst | 13.7 | 12.8 | 3260 | 5.55 |
+| Camp yard | 11.4 | 10.5 | 2945 | 6.06 |
+| Port | 8.3 | 7.9 | 1097 | 1.72 |
+| Mansion, outside | 9.9 | 9.4 | 676 | 3.40 |
+
 1080p, High, GTX 1660 Ti. Draw calls, triangles and memory do not depend on what else the PC is doing; times do, and were taken on a busy PC.
 
 | View | Draw calls before | after | M triangles before | after |

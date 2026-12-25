@@ -4,6 +4,8 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Third round of the day in one place. [Details](docs/changelog/2026-12-25-third-round.md)
+- 2026-12-25: Two new ghosts with gaunt faces, strand hair and torn cloth; real chests, tools, chains and locks; a bare screen in horror nights. [Notes](docs/handover/horror.md)
 - 2026-12-25: Camp raid from start to end: escape by army truck or boat, burning radar, guards who find fallen friends, uniforms. [Notes](docs/handover/camp_rules.md)
 - 2026-12-25: Every gun has its own recoil and feel; frag, smoke, flash and fire grenades; bots take cover, flank and call out; watch a friend while you are down. [Notes](docs/handover/guns.md)
 - 2026-12-25: 24 villagers who live their day; drums, swings, bells, fireworks, stall food and paper lanterns; safer, smoother vehicles. [Notes](docs/handover/life.md)

@@ -32,7 +32,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Character voices, sounds for each situation, music | done; nobody has listened yet, some sounds are not connected | `audio/`, [sound.md](handover/sound.md) |
 | Camp raid, two modes with guard bots | playable from start to escape by truck or boat; all three test parts pass | `activities/camp/`, [camp_rules.md](handover/camp_rules.md) |
 | Sitting, tea stall, notice board, wardrobe, life in the villages | done | `zones/`, [places.md](handover/places.md) |
-| Horror night in the mansion and the old school | playable, all parts of `horror_test` pass; three difficulties; the ghosts' look and the review's faults are being worked on | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
+| Horror night in the mansion and the old school | playable, all parts of `horror_test` pass; three difficulties, two own ghost models, real chests and tools | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
 | Helicopter with parachutes and helipads | flies, tested | `vehicles/helicopter.gd` |
 | Menus in one style, network checks with lag | done | `ui/`, `tests/router_test.gd` |
 | Speed, first round | done: driving no longer stalls, worst village view from 5,387 to 2,438 draws | `world/zone_merge.gd`, [12-speed.md](12-speed.md) |
@@ -40,17 +40,20 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 
 ## Work in progress
 
-Third round, 25 December. Merged at 13:50: camp raid, gunfight and port, small games with hide and seek, living island (24 villagers, things that react, vehicles), horror houses, and the shared rules (the host checks every F, seats are freed at once, clocks are kept together). Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
+Stopped on 25 December at 14:00. Nobody is working now. Everything finished is merged into `main`: camp raid, gunfight and port, small games with hide and seek, living island, horror houses, horror night with the new ghosts, shared rules, and the fix for the freeze when the graphics quality changes.
 
-| Part | Folder |
-|---|---|
-| Horror night, second round: look of both ghosts, real chests and tools, faults of the review | `agent-a54907db74c22c97d` |
-| Port arena, second look: fuller yard, light at dusk | `agent-aa8b8a20dc930bef8` |
-| Villages and bazaar close up: goods on shelves, crops, path edges, tea stall | `agent-aa4aaf30064c7b871` |
-| Processor work, second round: grass, parked vehicles, first use of effects, loading | `cpu-work` |
-| Second review of the rules: everything merged today | `codex-port` |
+**Start here: [handover/open-jobs.md](handover/open-jobs.md).** It says for each unfinished job what is begun, what is left and how to check it.
 
-[handover/logic-review.md](handover/logic-review.md) lists 40 faults found by reading the code. All that broke a game are fixed on `main`, except the horror ones (1, 4, 12, 13, 35, 37), which are fixed on the horror branch. Requests that a cheating friend could send (11, 25 in part, 31 in part) are left as they are on purpose: the game is only for friends.
+| Unfinished part | Folder in `.claude/worktrees/` | State |
+|---|---|---|
+| Port arena, third look | `agent-aa8b8a20dc930bef8` | begun, saved, not looked at |
+| Bazaar and villages close up | `agent-aa4aaf30064c7b871` | begun (road edges), saved |
+| Processor work, second round | `cpu-work` | about half, saved, not tested |
+| Second review of the rules | `codex-port` | only reading done |
+
+The other worktrees are merged; `codex-ui` holds 25 uncommitted files of an old job and was left alone.
+
+[handover/logic-review.md](handover/logic-review.md) lists 40 faults found by reading the code. All that broke a game are fixed on `main`. Requests that a cheating friend could send (11, 25 in part, 31 in part) are left as they are on purpose: the game is only for friends.
 
 [handover/cpu.md](handover/cpu.md) lists what still costs processor time; the ones marked "Proposed" are open.
 
@@ -61,7 +64,8 @@ After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.p
 
 ## Next steps, in this order
 
-1. Review and merge the parts above, one after the other, with all tests after each.
+1. Finish the jobs in [open-jobs.md](handover/open-jobs.md), merge them one after the other, with all tests after each.
+   After the last merge (horror) the tests load and horror (front, back, hide, ghost, friend) passed; the exe was built just before it: run `tools/export_game.py` again.
 2. Speed, second round, then a clean benchmark (`tools/gpu.py --alone`). Target: 60 or more everywhere on High with a GTX 1660 Ti.
 3. Use the size budget (5 to 6 GB installed): sharper textures as an extra step for strong cards, more variety, baked light indoors. Video memory is the real limit.
 4. Test with real friends over the internet, with real microphones.
@@ -69,7 +73,7 @@ After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.p
 ## Known faults
 
 - The hunt was tested with four copies on one PC, never with real people. No test with two PCs, a real router or microphones yet.
-- `nature/plant_field.gd` gives an engine warning in `_sort`. Looking west over the camp needs about 4,900 draw calls; the target is under 2,500.
+- `nature/plant_field.gd` gives an engine warning in `_sort`. The Bangladeshi street needs about 3,500 draw calls and the bazaar 3,080; the target is under 2,500.
 - A relic found on a server without a screen is lost when that server stops.
 - The old build scripts write one harmless message about resources "still in use at exit".
 
