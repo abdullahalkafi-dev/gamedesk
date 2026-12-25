@@ -92,7 +92,7 @@ A good test in the editor program is not enough: the release engine is stricter.
 
 - Private and non-commercial, for 5 to 8 friends. Graphics come first, but it must stay fast. High quality for strong cards, a Low level for a PC without a card.
 - What the owner cares about most now: driving, the horror night, characters like the reference sheet, playing over the real internet. The start menu stays as it is. The army camp waits.
-- Commits stay local. Nothing is pushed or published. The owner allowed tests on the server: own folder, at most 3 cores and 8 GB. Other services and the firewall stay as they are.
+- The code is on GitHub since 25 December 2026, in a public repository, as the owner decided (`main` and `village-edges`). Push only when the owner asks. The owner allowed tests on the server: own folder, at most 3 cores and 8 GB. Other services and the firewall stay as they are.
 - Server addresses, passwords and keys never go in the repo. `tools/export_game.py` takes the address from `.gamedesk/server.txt` in the user profile. The key for the sound service is kept in the user profile, outside the repo. The budget is 9,500 of 10,000 credits, about 9,390 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
 - Only CC0 assets from outside. Exceptions and open questions: [../assets_src/SOURCES.md](../assets_src/SOURCES.md).
 - No names of tools, assistants or co-authors in code, docs or commits.
