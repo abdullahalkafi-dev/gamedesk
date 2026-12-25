@@ -231,11 +231,11 @@ func set_first_person(on: bool) -> void:
 
 ## Under a cap or a straw hat only the hair below its edge is drawn.
 func _cover_hair() -> void:
-	var cover := Vector2(10.0, 0.0)
+	var cover := Vector3(10.0, 0.0, 10.0)
 	if _hat_id == "hat_straw":
-		cover = Vector2((_parts["BODY_head"] as MeshInstance3D).get_aabb().end.y - Hats.STRAW_EDGE, 0.0)
+		cover = Vector3((_parts["BODY_head"] as MeshInstance3D).get_aabb().end.y - Hats.STRAW_EDGE, 0.0, 10.0)
 	elif (_parts["CAP"] as MeshInstance3D).visible:
-		cover = Vector2(Hats.CAP_EDGE, Hats.CAP_RISE)
+		cover = Vector3(Hats.CAP_EDGE, Hats.CAP_RISE, Hats.CAP_FRINGE)
 	for part: String in _parts:
 		if part.begins_with("HAIR_"):
 			(_parts[part] as MeshInstance3D).set_instance_shader_parameter("cover", cover)

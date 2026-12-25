@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 900x900 -s characters/test/pictures.gd -- mode=faces out=C:/folder
 ## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated,
 ## weapons (held guns, aiming up and down), play (every movement state through Human's own blending),
-## hats (the unlocked hats and clothes colours), covered (hair under them), uniforms, falls, feet, held, talk, poses, cost, light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
+## hats (the unlocked hats and clothes colours), covered (hair under them), uniforms, falls, feet, held, talk, poses, cloth, caps, cost, light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
 ## clips=walk,run limits mode=clips; body=m or f limits faces, clips and outfits.
 
 var _args := {"mode": "line", "clips": "", "body": "m,f", "hour": "15.0"}
@@ -382,3 +382,40 @@ func _cost() -> void:
 		print("people %d  GPU %.2f ms  triangles %d" % [count, times.back(),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	print("eight people: %.2f ms" % (times[1] - times[0]))
+
+
+## Cloth, shoes and faces close up.
+func _cloth() -> void:
+	var outfits := ["casual", "bangla", "japan", "guard"]
+	for body: String in _args.body.split(","):
+		for i in outfits.size():
+			var look := _look(body, i, i, i % 3, outfits[i], [0, 1, 6, 0][i], 0)
+			if outfits[i] == "guard":
+				look.merge({"top_color": Color(0.36, 0.34, 0.22), "bottom_color": Color(0.22, 0.21, 0.14), "team_color": Color(0.20, 0.24, 0.12)}, true)
+			var person := _person(look, Vector3.ZERO, 0.35)
+			await _shot("cloth_%s%d_top" % [body, i], Vector3(0, 1.4, 1.35), Vector3(0, 1.18, 0), 34.0, 60)
+			await _shot("cloth_%s%d_low" % [body, i], Vector3(0, 0.9, 1.7), Vector3(0, 0.5, 0), 34.0)
+			person.look_at_point(Vector3(0, 1.55, 2.0))
+			person.rotation.y = 0.0
+			person.set_talking(0.9 if i % 2 else 0.0)
+			await _shot("cloth_%s%d_face" % [body, i], Vector3(0, person.eye_position().y, 0.6),
+					Vector3(0, person.eye_position().y - 0.04, 0), 24.0, 40)
+			person.rotation.y = PI * 0.85
+			person.look_ahead()
+			await _shot("cloth_%s%d_back" % [body, i], Vector3(0, 1.3, 2.0), Vector3(0, 0.95, 0), 36.0)
+			_clear()
+
+
+## Caps close up, with and without the hair, to see what shows round the peak.
+func _caps() -> void:
+	for body: String in _args.body.split(","):
+		var person := _person(_look(body, 0, 0, 1, "port"), Vector3.ZERO)
+		person.look_ahead()
+		var eye := person.eye_position().y
+		for view: Array in [["front", 0.0, 0.0], ["below", 0.0, -0.25], ["side", PI / 2, 0.0]]:
+			person.rotation.y = view[1]
+			await _shot("cap_%s_%s" % [body, view[0]], Vector3(0, eye + view[2], 0.75), Vector3(0, eye + 0.04, 0), 26.0, 40)
+		(person.find_children("HAIR_" + HumanLooks.HAIR[body][3 if body == "m" else 1], "MeshInstance3D", true, false)[0] as MeshInstance3D).visible = false
+		person.rotation.y = 0.0
+		await _shot("cap_%s_zbald" % body, Vector3(0, eye, 0.75), Vector3(0, eye + 0.04, 0), 26.0, 20)
+		_clear()
