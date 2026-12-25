@@ -38,6 +38,7 @@ class Asset:
         self.name, self.folder = name, folder
         self.rng = random.Random(seed)
         self.verts, self.faces, self.mats, self.uvs, self.smooth, self.damp = [], [], [], [], [], []
+        self.fades = []  # vertex alpha of each face, for the rims of paths
         self.meta = {"colliders": [], "doors": [], "lights": [], "spots": []}
         self.stack = [Matrix.Identity(4)]
         self.moss = 0.0
@@ -63,7 +64,7 @@ class Asset:
         return self.stack[-1] @ Vector(p)
 
     # faces ----------------------------------------------------------------
-    def face(self, points, mat, uvs=None, smooth=False, tile=None):
+    def face(self, points, mat, uvs=None, smooth=False, tile=None, fade=None):
         """One polygon, counter-clockwise seen from outside."""
         pts = [self.world(p) for p in points]
         if mat.startswith("p:"):
@@ -91,6 +92,7 @@ class Asset:
         self.uvs.append(uvs)
         self.smooth.append(smooth)
         self.damp.append(self.moss)
+        self.fades.append(fade or [1.0] * len(pts))
 
     def quad(self, a, b, c, d, mat, cell=CELL, uvs=None, smooth=False, tile=None):
         """A four-cornered face, cut into a grid."""
@@ -333,7 +335,7 @@ class Asset:
         uv_layer = bm.loops.layers.uv.new("UVMap")
         color_layer = bm.loops.layers.float_color.new("Color")
         made = {}
-        for f, mat, uv, col, smooth in zip(self.faces, self.mats, self.uvs, colors, self.smooth):
+        for f, mat, uv, col, smooth, fade in zip(self.faces, self.mats, self.uvs, colors, self.smooth, self.fades):
             verts = []
             for i in f:
                 p = self.verts[i]
@@ -350,9 +352,9 @@ class Asset:
                 face = bm.faces.new([bm.verts.new(v.co) for v in verts])
             face.material_index = names.index(mat)
             face.smooth = smooth
-            for loop, t, c in zip(face.loops, uv, col):
+            for loop, t, c, alpha in zip(face.loops, uv, col, fade):
                 loop[uv_layer].uv = t
-                loop[color_layer] = c
+                loop[color_layer] = (*c[:3], alpha)
         mesh = bpy.data.meshes.new(self.name)
         bm.to_mesh(mesh)
         bm.free()

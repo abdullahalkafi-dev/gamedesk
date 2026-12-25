@@ -42,15 +42,15 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"cobble": {
+"edge_cobble": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://zones/bangla/materials/cobble.tres",
-"use_external/path": "res://zones/bangla/materials/cobble.tres"
+"use_external/fallback_path": "res://zones/bangla/materials/edge_cobble.tres",
+"use_external/path": "res://zones/bangla/materials/edge_cobble.tres"
 },
-"mud_path": {
+"edge_mud_path": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://zones/bangla/materials/mud_path.tres",
-"use_external/path": "res://zones/bangla/materials/mud_path.tres"
+"use_external/fallback_path": "res://zones/bangla/materials/edge_mud_path.tres",
+"use_external/path": "res://zones/bangla/materials/edge_mud_path.tres"
 },
 "palette": {
 "use_external/enabled": true,

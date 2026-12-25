@@ -37,6 +37,10 @@ MATERIALS = {
     "tin_rust": {**_tin("rust"), "tile": 1.52}, "tin_red": {**_tin("red"), "tile": 1.52},
     "mud": {"maps": _maps("bd_earth"), "tile": 2.0, "metal": 0},
     "mud_path": {"maps": _maps("bd_earth"), "tile": 3.2, "tint": (.86, .84, .8), "variation": .24, "metal": 0},
+    **{f"edge_{name}": {**spec, "shader": "ground_edge"} for name, spec in (
+        ("mud", {"maps": _maps("bd_earth"), "tile": 2.0, "metal": 0}),
+        ("mud_path", {"maps": _maps("bd_earth"), "tile": 3.2, "tint": (.86, .84, .8), "variation": .24, "metal": 0}),
+        ("cobble", {"maps": _maps("cobblestone_floor_08"), "tile": 2.2, "tint": (1.1, 1.0, .9), "metal": 0, "rough": 1.35, "bump": .8}))},
     "bera": {"maps": _maps("bd_bera"), "tile": 1.0},
     "bamboo": {"maps": _maps("bd_bamboo"), "tile": 0.6},
     "wood": {"maps": _maps("weathered_brown_planks"), "tile": 1.6, "metal": 0},

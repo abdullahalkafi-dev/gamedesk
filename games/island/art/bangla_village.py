@@ -675,34 +675,38 @@ def water_side():
 
 
 def ribbon(a, points, width, z, mat="mud_path"):
-    """A worn earth path with ragged edges, along x, z points of the layout."""
+    """A worn path along x, z points of the layout. Its rims fade out, and the ground shader makes them ragged."""
     pts = [Vector((x, -y, 0)) for x, y in points]
     fine = []
     for p, q in zip(pts, pts[1:]):
         n = max(1, int((q - p).length / 1.2))
         fine += [p.lerp(q, i / n) for i in range(n)]
     fine.append(pts[-1])
-    edges = []
+    soft, edges = min(0.5, width * 0.22), []
     for i, p in enumerate(fine):
         d = (fine[min(i + 1, len(fine) - 1)] - fine[max(i - 1, 0)]).normalized()
         side = Vector((-d.y, d.x, 0))
-        wl, wr = (width / 2 * a.rng.uniform(0.82, 1.18) for _ in range(2))
-        edges.append((p - side * wr + Vector((0, 0, z - 0.012)), p + Vector((0, 0, z)), p + side * wl + Vector((0, 0, z - 0.012))))
-    for (r0, c0, l0), (r1, c1, l1) in zip(edges, edges[1:]):
-        a.face([r0, r1, c1, c0], mat)
-        a.face([c0, c1, l1, l0], mat)
+        wl, wr = (width / 2 * a.rng.uniform(0.92, 1.12) for _ in range(2))
+        low = Vector((0, 0, z - 0.012))
+        edges.append([p - side * (wr + soft * 0.5) + low, p - side * (wr - soft * 0.5) + low, p + Vector((0, 0, z)),
+                      p + side * (wl - soft * 0.5) + low, p + side * (wl + soft * 0.5) + low])
+    alpha = (0.0, 1.0, 1.0, 1.0, 0.0)
+    for r0, r1 in zip(edges, edges[1:]):
+        for k in range(4):
+            a.face([r0[k], r1[k], r1[k + 1], r0[k + 1]], "edge_" + mat, fade=[alpha[k], alpha[k], alpha[k + 1], alpha[k + 1]])
 
 
 def yard(a, x, y, rx, ry, z, mat="mud"):
     n = 40
-    rim = [Vector((x + math.cos(i / n * TAU) * rx * a.rng.uniform(0.9, 1.1), y + math.sin(i / n * TAU) * ry * a.rng.uniform(0.9, 1.1), z - 0.008)) for i in range(n)]
+    rim = [Vector((x + math.cos(i / n * TAU) * rx * a.rng.uniform(0.95, 1.07), y + math.sin(i / n * TAU) * ry * a.rng.uniform(0.95, 1.07), z - 0.008)) for i in range(n)]
     mid = Vector((x, y, z))
+    inner = 1.0 - 0.9 / min(rx, ry)
     for i in range(n):
         p, q = rim[i], rim[(i + 1) % n]
-        p1, q1 = mid.lerp(p, 0.6), mid.lerp(q, 0.6)
+        p1, q1 = mid.lerp(p, inner), mid.lerp(q, inner)
         p1.z = q1.z = z
-        a.face([p, q, q1, p1], mat)
-        a.face([p1, q1, mid], mat)
+        a.face([p, q, q1, p1], "edge_" + mat, fade=[0.0, 0.0, 1.0, 1.0])
+        a.face([p1, q1, mid], "edge_" + mat)
 
 
 def fence(a, start, end):

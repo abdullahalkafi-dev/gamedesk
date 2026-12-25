@@ -158,7 +158,7 @@ def write_materials():
                     f'shader_parameter/night_energy = {spec["energy"]}\n')
         else:
             albedo, normal, orm = spec["maps"]
-            res = [("Shader", "res://shaders/building.gdshader"), ("Texture2D", f"res://textures/{albedo}"),
+            res = [("Shader", f"res://shaders/{spec.get('shader', 'building')}.gdshader"), ("Texture2D", f"res://textures/{albedo}"),
                    ("Texture2D", f"res://textures/{orm}"), ("Texture2D", "res://textures/fx/noise.png")]
             if normal:
                 res.append(("Texture2D", f"res://textures/{normal}"))

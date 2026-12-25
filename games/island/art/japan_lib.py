@@ -20,7 +20,7 @@ GRAIN = {"timber": "v", "boards": "u", "hinoki": "u", "yakisugi": "v", "vermilio
 # Parts that collect moss and damp.
 MOSSY = {"kawara": 0.55, "stone": 0.8, "thatch": 0.5, "rock": 0.7, "stonecap": 0.6}
 # No occlusion or dirt is wanted on these.
-CLEAN = {"water", "onsen_water", "paper", "lantern_red", "lantern_white", "glow", "path", "gravel", "soil", "screen", "sign", "noren"}
+CLEAN = {"path_edge", "gravel_edge", "water", "onsen_water", "paper", "lantern_red", "lantern_white", "glow", "path", "gravel", "soil", "screen", "sign", "noren"}
 
 
 def vec(p):
@@ -34,6 +34,7 @@ class Model:
         self.group = "body"
         self.stack = [Matrix.Identity(4)]
         self.boxes = []                 # collision: [matrix rows, size]
+        self.rim = set()                # points where a path fades out
         self.extra = {"doors": [], "lamps": [], "uses": []}
         self.rng = random.Random(seed)
 
@@ -297,7 +298,8 @@ class Model:
                 centre = sum((verts[i] for i in faces[poly.index]), Vector()) / len(faces[poly.index])
                 normal = Vector((poly.normal.x, poly.normal.z, -poly.normal.y))
                 for i in faces[poly.index]:
-                    values.extend(shade.colour(name, verts[i], normal, centre))
+                    colour = shade.colour(name, verts[i], normal, centre)
+                    values.extend((*colour[:3], 0.0) if verts[i].to_tuple(3) in self.rim else colour)
                 triangles += len(faces[poly.index]) - 2
             colors.data.foreach_set("color", values)
             mesh.color_attributes.active_color = colors

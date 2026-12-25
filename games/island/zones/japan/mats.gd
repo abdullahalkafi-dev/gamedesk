@@ -69,11 +69,12 @@ static func _create(id: String) -> Material:
 	if id.begins_with("art_"):
 		return _shader("res://zones/japan/glow.gdshader", {"picture": load(TEX + "art/%s.jpg" % id.trim_prefix("art_")),
 			"colour": Color.WHITE, "day": 0.0, "night_glow": 0.0})
-	if BUILDING.has(id):
-		var spec: Array = BUILDING[id]
-		return _shader("res://shaders/building.gdshader", {
+	var base := id.trim_suffix("_edge")   # paths that fade into the ground at their rims
+	if BUILDING.has(base):
+		var spec: Array = BUILDING[base]
+		return _shader("res://shaders/%s.gdshader" % ("building" if base == id else "ground_edge"), {
 			"albedo_tex": load(TEX + spec[0] + "_diffuse.jpg"), "normal_tex": load(TEX + spec[0] + "_nor_gl.jpg"),
-			"orm_tex": null if id in NO_ORM else load(TEX + spec[0] + "_arm.jpg"),
+			"orm_tex": null if base in NO_ORM else load(TEX + spec[0] + "_arm.jpg"),
 			"noise_tex": load(TEX + "fx/noise.png"), "tint": spec[1], "uv_scale": spec[2], "roughness_scale": spec[3],
 			"metallic_scale": 0.0, "variation": 0.07 if id in ["plaster", "vermilion"] else 0.16,
 		})

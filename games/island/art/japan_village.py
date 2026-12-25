@@ -1,5 +1,6 @@
 """The village: its lanes, terraces, pond and channel, and where every house and thing stands."""
 import math
+from mathutils import Vector
 
 from japan_lib import Model
 from japan_scene import Scene, line
@@ -33,9 +34,10 @@ def lanes():
         if mat == "path":
             _kerb(m, points, width)
     cx, cz, r = SQUARE
-    rings = [[(cx + r * k / 5 * math.cos(a) * (1 + 0.05 * math.sin(a * 5)), 0.03, cz - r * k / 5 * math.sin(a) * (1 + 0.05 * math.sin(a * 5)))
-              for a in (math.tau * j / 40 for j in range(41))] for k in range(6)]
-    m.grid(rings, "path", smooth=False)
+    rings = [[(cx + out * math.cos(a) * (1 + 0.05 * math.sin(a * 5)), 0.03, cz - out * math.sin(a) * (1 + 0.05 * math.sin(a * 5)))
+              for a in (math.tau * j / 40 for j in range(41))] for out in (0.0, r * 0.2, r * 0.4, r * 0.6, r * 0.8, r - 0.4, r + 0.4)]
+    m.rim.update(Vector(p).to_tuple(3) for p in rings[-1])
+    m.grid(rings, "path_edge", smooth=False)
     return m
 
 
@@ -52,14 +54,16 @@ def _walk(points, step):
 
 
 def _ribbon(m, points, width, mat, y):
-    rows = []
+    soft, rows = 0.45, []
     for x, z, (sx, sz) in _walk(points, 1.2):
-        half = [width / 2 + m.rng.uniform(-0.12, 0.18) for _ in range(2)]
-        rows.append([(x - sx * half[0], y, z - sz * half[0]), (x, y + 0.012, z), (x + sx * half[1], y, z + sz * half[1])])
+        a, b = (width / 2 + m.rng.uniform(-0.1, 0.14) for _ in range(2))
+        rows.append([(x + sx * o, y + lift, z + sz * o) for o, lift in
+                     ((-a - soft / 2, 0.0), (-a + soft / 2, 0.0), (0.0, 0.012), (b - soft / 2, 0.0), (b + soft / 2, 0.0))])
     # smooth the side directions at corners
     for i in range(1, len(rows) - 1):
-        rows[i] = [tuple((rows[i - 1][k][c] + 2 * rows[i][k][c] + rows[i + 1][k][c]) / 4 for c in range(3)) for k in range(3)]
-    m.grid(rows, mat, smooth=False, flip=True)
+        rows[i] = [tuple((rows[i - 1][k][c] + 2 * rows[i][k][c] + rows[i + 1][k][c]) / 4 for c in range(3)) for k in range(5)]
+    m.rim.update(Vector(row[k]).to_tuple(3) for row in rows for k in (0, 4))
+    m.grid(rows, mat + "_edge", smooth=False, flip=True)
 
 
 def _kerb(m, points, width):
