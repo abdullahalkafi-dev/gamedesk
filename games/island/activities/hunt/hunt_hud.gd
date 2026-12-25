@@ -32,6 +32,7 @@ func _ready() -> void:
 	_vote_text = IslandUI.label(IslandUI.padded(_vote, 22), "", 25)
 	_vote_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_table = _panel(root, Control.PRESET_CENTER, Vector2(820, 380))
+	_table.offset_top = -130.0
 	var box := IslandUI.padded(_table, 30)
 	IslandUI.label(box, "Island Hunt", 34, IslandUI.PINK)
 	_rows = IslandUI.label(box, "", 24)
@@ -56,7 +57,7 @@ func _process(_delta: float) -> void:
 	visible = mine != null
 	if mine == null:
 		return
-	_vote.visible = not hunt.vote.is_empty()
+	_vote.visible = not hunt.vote.is_empty() and Activity.of(mine.peer) == null
 	if _vote.visible:
 		var v := hunt.vote
 		_vote_text.text = "%s wants an Island Hunt\n%s  Yes      %s  No\n%d of %d needed      %d s" % [v.by, Settings.key_name("vote_yes"), Settings.key_name("vote_no"), v.yes.size(), v.need, ceili(v.left)]
@@ -77,7 +78,7 @@ func _process(_delta: float) -> void:
 	match hunt.phase:
 		&"countdown":
 			_big.text = "Hide!  %d" % ceili(hunt.left)
-			_hint.text = "Then all guns work, everywhere, on everybody"
+			_hint.text = "Then all guns work, on everybody. Better guns lie on the roads (gold rings)."
 		&"running":
 			if me.state == &"down":
 				_big.text = "You are leaving your body"
@@ -88,6 +89,8 @@ func _process(_delta: float) -> void:
 				_hint.text = "The safe circle is on the map (%s)" % Settings.key_name("map")
 		&"results":
 			_clock.text = ""
+			var last: Array = hunt.alive()
+			_big.text = "%s wins!" % hunt.members[last[0]].name if last.size() == 1 else "The hunt is over"
 
 
 func _ghost_hint(me: Dictionary, mine: Player) -> String:
