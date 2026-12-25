@@ -21,10 +21,10 @@ void fragment() {
 	vec3 orm = mix(texture(orm_tex, uv).rgb, texture(orm_tex, rotated).rgb, blend);
 	vec3 n = mix(texture(normal_tex, uv).rgb, texture(normal_tex, rotated).rgb, blend);
 	float height = broad * 0.72 + mid * 0.20 + dot(base, vec3(0.11));
-	float waterline = mix(0.20, 0.70, max(wetness, 0.03));
+	float waterline = mix(0.08, 0.70, wetness);
 	float puddle = 1.0 - smoothstep(waterline - 0.028, waterline, height);
 	float damp = 1.0 - smoothstep(waterline, waterline + 0.16, height);
-	ALBEDO = base * 1.35 * mix(0.84, 1.16, mid) * mix(1.0, 0.55, max(puddle, damp));
+	ALBEDO = base * 1.45 * mix(0.86, 1.14, mid) * mix(1.0, 0.64, max(puddle, damp));
 	NORMAL_MAP = mix(n, vec3(0.5, 0.5, 1.0), puddle);
 	ROUGHNESS = mix(mix(orm.g, 0.40, damp), 0.035, puddle);
 	AO = mix(orm.r, 1.0, puddle);

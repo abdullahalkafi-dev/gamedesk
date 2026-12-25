@@ -96,9 +96,9 @@ func _update() -> void:
 	sky.set_shader_parameter("stars", night * (1.0 - rain))
 	sky.set_shader_parameter("clouds", lerpf(0.55, 1.6, rain))
 	environment.ambient_light_energy = lerpf(a[5], b[5], t) * (1.0 + rain * 0.35)
-	environment.fog_light_color = horizon
+	environment.fog_light_color = horizon * lerpf(1.0, 0.6, night)   # or the far trees glow at night
 	environment.fog_density = lerpf(0.0003, 0.003, rain)
 	environment.fog_sun_scatter = 0.12 * (1.0 - night) * (1.0 - rain)
-	environment.volumetric_fog_density = lerpf(0.0035, 0.012, maxf(rain, night * 0.35))
+	environment.volumetric_fog_density = lerpf(0.0035, 0.012, maxf(rain, night * 0.2))
 	RenderingServer.global_shader_parameter_set("night", night)
-	RenderingServer.global_shader_parameter_set("haze", horizon * (1.0 - rain * 0.27))
+	RenderingServer.global_shader_parameter_set("haze", horizon * (1.0 - rain * 0.27) * lerpf(1.0, 0.65, night))

@@ -7,6 +7,9 @@ const Door := preload("res://zones/japan/door.gd")
 const Lamp := preload("res://zones/japan/lamp.gd")
 const Bell := preload("res://zones/japan/bell.gd")
 const INSIDE_RANGE := 65.0
+const ROOM_LAMP := Vector2(3.2, 1.35)     # energy and reach, times what the model asks for
+const STREET_LAMP := Vector2(1.8, 1.35)
+const WOODEN := ["bridge", "cabin", "dojo", "farmhouse", "machiya_bath", "machiya_tea", "manor", "minka_a", "minka_b", "stage", "teahouse"]
 
 @export var model := "japan/minka_a"
 @export var copies: Array[Transform3D] = []
@@ -57,6 +60,8 @@ func _solid(boxes: Array) -> void:
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD
 	body.collision_mask = 0
+	if model.get_slice("/", 1) in WOODEN:
+		body.set_meta("surface", &"wood")
 	for place in (copies if not copies.is_empty() else [Transform3D.IDENTITY]):
 		for box: Array in boxes:
 			var shape := CollisionShape3D.new()
@@ -86,13 +91,14 @@ func _lamp(spec: Dictionary) -> void:
 	var lamp: OmniLight3D = Lamp.new() if spec.night else OmniLight3D.new()
 	lamp.position = _vector(spec.pos)
 	lamp.light_color = Color(1.0, 0.64, 0.32)
-	lamp.omni_range = spec.range
+	var boost := STREET_LAMP if spec.night else ROOM_LAMP
+	lamp.omni_range = spec.range * boost.y
 	lamp.omni_attenuation = 1.4
 	if spec.night:
-		lamp.power = spec.energy
+		lamp.power = spec.energy * boost.x
 		lamp.light_energy = 0.0
 	else:
-		lamp.light_energy = spec.energy
+		lamp.light_energy = spec.energy * boost.x
 	lamp.shadow_enabled = false
 	lamp.distance_fade_enabled = true
 	lamp.distance_fade_begin = 30.0

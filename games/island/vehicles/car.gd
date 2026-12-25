@@ -50,11 +50,12 @@ func _build() -> void:
 	_collect_materials(model)
 	var hips: Vector3 = spec.driver.hips
 	var seat_at := hips - Vector3.UP * 0.42
-	add_seat(seat_at, Vector3(exit_width() - 0.4, hips.y, hips.z), 0.79)
-	add_seat(seat_at * Vector3(-1, 1, 1), Vector3(-exit_width() + 0.4, hips.y, hips.z), 0.79)
+	var size: float = spec.driver.scale
+	add_seat(seat_at, Vector3(exit_width() - 0.4, hips.y, hips.z), 0.79, hips, size)
+	add_seat(seat_at * Vector3(-1, 1, 1), Vector3(-exit_width() + 0.4, hips.y, hips.z), 0.79, hips * Vector3(-1, 1, 1), size)
 	if kind == "truck":
-		add_seat(Vector3(0.62, 1.9, -1.8), Vector3(1.7, 1.5, -1.8), 1.0)
-		add_seat(Vector3(-0.62, 1.9, -1.8), Vector3(-1.7, 1.5, -1.8), 1.0)
+		for x: float in [0.62, -0.62]:
+			add_seat(Vector3(x, 1.9, -1.8), Vector3(signf(x) * 1.7, 1.5, -1.8), 1.0, Vector3(x, 2.3, -1.8))
 	set_paint(spec.paint)
 	set_kit(true)
 	set_wing(false)
@@ -313,10 +314,20 @@ func camera_view(place_: VehicleSeat) -> Dictionary:
 	return result
 
 
-func drive_targets(place_: VehicleSeat) -> Dictionary:
-	if place_.index != 0:
+func limb_targets(place_: VehicleSeat) -> Dictionary:
+	if place_.index == 0:
+		return {} if kind == "coupe" else DriverPose.targets(self, place_)   # the driving clip was made in the coupe
+	if kind != "coupe":
 		return {}
-	return DriverPose.targets(self, place_)
+	var result := {}                               # the coupe's passenger keeps the feet above the low floor
+	for side: String in ["Left", "Right"]:
+		var across := 0.1 if side == "Left" else -0.1
+		result[side + "Foot"] = Transform3D(Basis.IDENTITY, place_.hips - place_.position + Vector3(across, -0.14, 0.5))
+	return result
+
+
+func steer_amount() -> float:
+	return clampf(steering * spec.wheel_turn / (PI / 3.0), -1.0, 1.0)
 
 
 func _seat_changed(index: int) -> void:

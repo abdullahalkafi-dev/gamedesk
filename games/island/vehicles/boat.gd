@@ -31,6 +31,7 @@ func _build() -> void:
 	_spec = VehicleList.ALL[kind]
 	_motor = _spec.motor
 	mass = _spec.mass
+	set_meta("surface", &"wood")
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.18, 0)
 	angular_damp = 1.6
@@ -56,17 +57,16 @@ func _build() -> void:
 	if _motor:
 		for z: float in [0.22, -1.15]:
 			for x: float in [0.4, -0.4]:
-				add_seat(Vector3(x, 0.25, z), Vector3(signf(x) * 1.15, 0.45, z), 1.0)
+				add_seat(Vector3(x, 0.25, z), Vector3(signf(x) * 1.15, 0.45, z), 1.0, Vector3(x, 0.84, z))
 		_wheel = model.find_child("WHEEL", true, false)
 		_prop = model.find_child("PROP", true, false)
 		if _wheel:
 			_wheel_home = _wheel.basis
 	else:
-		add_seat(Vector3(0, 0.17, -2.78), Vector3(0.95, 0.45, -2.78), 0.97)
-		add_seat(Vector3(0, 0.17, -2.05), Vector3(-0.95, 0.45, -2.05), 0.97)
-		add_seat(Vector3(0, 0.17, -0.58), Vector3(0.95, 0.45, -0.58), 0.97)
+		for at: Vector2 in [Vector2(0.95, -2.78), Vector2(-0.95, -2.05), Vector2(0.95, -0.58)]:
+			add_seat(Vector3(0, 0.17, at.y), Vector3(at.x, 0.45, at.y), 0.97, Vector3(0, 0.68, at.y))
 		for x: float in [-0.27, 0.27]:
-			add_seat(Vector3(x, 0.17, 2.26), Vector3(signf(x) * 0.95, 0.45, 2.26), 0.97)
+			add_seat(Vector3(x, 0.17, 2.26), Vector3(signf(x) * 0.95, 0.45, 2.26), 0.97, Vector3(x, 0.68, 2.26))
 		_oar = model.find_child("OAR", true, false)
 		if _oar:
 			_oar_home = _oar.basis
@@ -159,7 +159,10 @@ func _process(delta: float) -> void:
 	_wake.emitting = near and absf(speed) > 0.7
 	_spray.emitting = near and absf(speed) > 3.0
 	if _oar and near:
+		var before := _rowing
 		_rowing += delta * absf(throttle) * 3.0
+		if int(_rowing / TAU) > int(before / TAU):
+			ThingSound.play(self, "oar", -8.0, Vector3(0.9, 0.2, 2.6))
 		_oar.basis = _oar_home * Basis(Vector3.UP, sin(_rowing) * 0.42 * absf(throttle)) * Basis(Vector3.RIGHT, cos(_rowing) * 0.19 * absf(throttle))
 	if _wheel and near:
 		_wheel.basis = _wheel_home * Basis(Vector3.FORWARD, steer_input * 0.75)
@@ -178,7 +181,11 @@ func exit_width() -> float:
 	return 1.75
 
 
-func drive_targets(place_: VehicleSeat) -> Dictionary:
+func steer_amount() -> float:
+	return steer_input
+
+
+func limb_targets(place_: VehicleSeat) -> Dictionary:
 	if place_.index != 0:
 		return {}
 	var left := Vector3(0.16, 0.87, 0.43)

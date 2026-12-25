@@ -13,6 +13,7 @@ GROUP = "Apron"
 mesh_data = defaultdict(list)
 instances = []
 colliders = []
+metal = set()                                # colliders that sound like steel underfoot
 occluders = []
 markers = []
 labels = []
@@ -98,6 +99,8 @@ def cylinder(mat, center, radius, height, sides=24, top_radius=None):
 
 def floor(mat,x0,x1,z0,z1,top=.10,thick=.22):
     box(mat,((x0+x1)/2,top-thick/2,(z0+z1)/2),(x1-x0,thick,z1-z0),solid=True)
+    if mat=="steel":
+        metal.add(len(colliders)-1)
 
 def wall(mat, x0,z0,x1,z1,height,base=.1,thick=.24,solid=True,occlude=False):
     length=math.hypot(x1-x0,z1-z0)
@@ -129,6 +132,8 @@ def ramp(mat,start,end,width,steps=False,rails=True):
     normal=vec((math.sin(angle)*math.sin(pitch),math.cos(pitch),math.cos(angle)*math.sin(pitch)))
     center=(a+b)/2-normal*.10
     colliders.append((center,(width,.20,length),(pitch,angle,0)))
+    if mat=="steel":
+        metal.add(len(colliders)-1)
     if steps:
         n=max(2,math.ceil(abs(d[1])/.19))
         for i in range(n):
@@ -244,6 +249,7 @@ def container(x,z,color,level=0,rotation=0):
     y=.10+2.59*level
     repeat("Repeat_container_"+color,(x,y,z),rotation)
     colliders.append(((x,y+1.295,z),(12.12,2.59,2.44),(0,rotation,0)))
+    metal.add(len(colliders)-1)
     occluders.append(((x,y+1.295,z),(11.95,2.45,2.32),(0,rotation,0)))
 
 # Stack rows leave wide truck aisles at the unfenced edge and little pockets for cover.
@@ -345,6 +351,7 @@ for x0,x1 in [(28.4,50.5),(50.5,72.6)]:
         beam("roof",(x0,h0+.035,z),(x1,h1+.035,z),.065)
 for z in (56.75,94.25):
     quad("roof",[(29,8.3,z),(50.5,11.25,z),(72,8.3,z),(72,8.3,z)])
+    quad("roof",[(72,8.3,z),(50.5,11.25,z),(29,8.3,z),(29,8.3,z)])
 box("steel",(50.5,11.3,75.5),(.65,.16,38.4))
 label("WarehouseSign","CARGO SHED   02",(50.5,7.6,56.78),.019,math.pi)
 label("WarehouseSignSouth","GENERAL CARGO",(50.5,7.6,94.2),.019)
@@ -352,7 +359,7 @@ for x in (38,51,64):
     for z in (65,83):
         box("steel",(x,7.3,z),(1.55,.2,.45))
         box("glow",(x,7.16,z),(1.35,.1,.31))
-        lamp((x,6.9,z),3.6,13,True)
+        lamp((x,6.6,z),4.8,18,True)
 
 GROUP="Near_Warehouse"
 def crate(x,y,z,w=1.5,h=1.3,d=1.2):
@@ -435,13 +442,19 @@ box("teal",(-61.25,.62,-2.9),(.09,.20,5.8))
 box("black",(-61.25,1.77,-18.65),(.14,1.57,1.14))
 quad("poster",[(-61.34,1.06,-19.15),(-61.34,1.06,-18.15),(-61.34,2.48,-18.15),(-61.34,2.48,-19.15)],uv=[(0,1),(1,1),(1,0),(0,0)])
 box("steel",(-61.28,1.8,-2.6),(.12,1.65,3.3))
-label("NoticeTitle","ARENA",(-61.35,2.31,-2.6),.010,-math.pi/2)
-label("NoticeBody","CHECK IN  /  LOCKERS",(-61.35,1.77,-2.6),.006,-math.pi/2)
-label("NoticeRules","KEEP GATE CLEAR",(-61.35,1.33,-2.6),.006,-math.pi/2)
+label("NoticeTitle","ARENA",(-61.35,2.31,-2.6),.0085,-math.pi/2)
+label("NoticeBody","CHECK IN  /  LOCKERS",(-61.35,1.77,-2.6),.0042,-math.pi/2)
+label("NoticeRules","KEEP GATE CLEAR",(-61.35,1.33,-2.6),.0042,-math.pi/2)
 box("teal",(-61.24,3.48,-10.0),(.27,1.2,12.8))
-label("ArenaSign","PORT ARENA",(-61.40,3.66,-10.0),.019,-math.pi/2)
-label("EntranceSign","TEAM CHECK-IN",(-61.40,3.20,-10.0),.008,-math.pi/2)
+label("ArenaSign","PORT ARENA",(-61.40,3.53,-10.0),.0105,-math.pi/2)
+label("EntranceSign","TEAM CHECK-IN",(-61.40,3.05,-10.0),.0052,-math.pi/2)
 box("concrete",(-62.1,.12,-10),(2.4,.23,10))
+lamp((-62.4,3.6,-10.0),1.8,11)
+# Light from the work lamps and masts that stand in the container yard.
+for pos in [(-5.6,2.2,6.8),(7.9,2.2,-3.0)]:
+    lamp(pos,3,13)
+for x in (-15.2,15.4):
+    lamp((x,9.4,-13.9),5,31)
 for z in (-22,1):
     box("cream",(-52.5,1.0,z),(16,.24,.06))
     box("steel",(-52.5,3.46,z),(16,.14,.14))
@@ -457,23 +470,24 @@ for z,color,name in [(-11.92,"red","RED TEAM"),(-8.08,"blue","BLUE TEAM")]:
     box("cream",(-47.42,.92,z),(.05,.09,3.30))
     box("cream",(-47.42,3.10,z),(.05,.09,3.30))
     box("steel",(-47.45,1.31,z),(.08,.25,.78))
-    label("Select"+color,"F",(-47.50,1.31,z),.004,-math.pi/2)
     label("Choose"+color,name,(-47.41,2.58,z),.0095,-math.pi/2)
     label("Join"+color,"JOIN TEAM",(-47.42,1.73,z),.0085,-math.pi/2)
     use("Team_"+color,"Join "+name.lower(),(-47.85,1.65,z),(1.1,2.2,3.6))
 # Separate doors around the selection wall.
 for z in (-15.1,-4.9):
     box("yellow",(-45.6,.18,z),(2.6,.045,.16))
-box("steel",(-52.5,2.92,-21.75),(7.5,1.1,.16))
-label("Scoreboard","RED  00    |    00  BLUE",(-52.5,3.10,-21.64),.013)
-label("MatchStatus","WAITING FOR PLAYERS",(-52.5,2.58,-21.63),.008)
+box("steel",(-54.3,2.92,-21.75),(7.5,1.1,.16))
+label("Scoreboard","RED  00    |    00  BLUE",(-54.3,3.14,-21.64),.0095)
+label("MatchStatus","WAITING FOR PLAYERS",(-54.3,2.62,-21.63),.0055)
 # Equipment desks and locker room.
 GROUP="Near_Gate"
 for i,z in enumerate((-18.0,-2.3)):
     box("steel",(-55.2,.66,z),(4.3,1.0,.95),solid=True)
     box("wood",(-55.2,1.2,z),(4.5,.12,1.1))
-    label("Counter"+str(i),"WEAPONS",(-55.2,1.77,z+.56),.010)
-    use("Weapons_"+str(i+1),"Choose equipment",(-55.2,1.35,z+.8),(4.0,1.5,1.0))
+    box("teal",(-55.2,1.62,z+.5),(1.5,.42,.05))
+    for x in (-55.85,-54.55):
+        box("steel",(x,1.34,z+.5),(.05,.2,.05))
+    label("Counter"+str(i),"WEAPONS",(-55.2,1.62,z+.54),.0042)
     for dx in (-1.6,-.6,.4,1.4):
         box("black",(-55.2+dx,1.32,z),(.62,.12,.19))
 for k in range(8):
@@ -628,7 +642,7 @@ for x,z in [(-39,-36),(73,-35),(-37,39),(74,47),(-34,109),(76,110),(24,143)]:
         box("steel",(x+dx,15.4,z),(.98,.65,.36))
         box("glow",(x+dx,15.4,z+.20),(.82,.47,.10))
         box("glow",(x+dx,15.4,z-.20),(.82,.47,.10))
-    lamp((x,14.9,z),5.5,32)
+    lamp((x,14.9,z),9,38)
 
 # River freighter. A flared hull tapering into the bow and squared stern.
 GROUP="Freighter"
@@ -809,6 +823,10 @@ for i,z in enumerate((17,25,35,43),1):
         box("white",(x,.13,z),( .10,.02,6.5))
 
 # Package the static meshes by sector and material. The repeated meshes are shared.
+# Red barrels in the contested middle, never near a team's spawn. Two pairs go off together.
+BARRELS = [(-18,.1,37),(-3,.04,31),(16,.04,29),(1,.04,-3),(13,.04,-12),
+           (-22,.1,58),(19,.1,66),(19.7,.1,66.5),(46,.1,74),(31,.1,99)]
+
 def export_glb():
     gltf={"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[]}],
           "nodes":[],"meshes":[],"materials":[],"buffers":[{"byteLength":0}],
@@ -873,6 +891,7 @@ def export_scene():
            '[node name="Structures" parent="." instance=ExtResource("model")]',
            '[node name="Near" type="Node3D" parent="."]',
            '[node name="Collision" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0',
+           '[node name="Metal" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0\nmetadata/surface = &"metal"',
            '[node name="Markers" type="Node3D" parent="."]']
     shapes={}
     for i,(pos,size,rotation) in enumerate(colliders):
@@ -881,7 +900,7 @@ def export_scene():
             shape=f"Shape_{len(shapes)}"
             shapes[key]=shape
             resources.append(f'[sub_resource type="BoxShape3D" id="{shape}"]\nsize = {v3(size)}')
-        nodes.append(f'[node name="Box_{i}" type="CollisionShape3D" parent="Collision"]\nposition = {v3(pos)}\nrotation = {v3(rotation)}\nshape = SubResource("{shapes[key]}")')
+        nodes.append(f'[node name="Box_{i}" type="CollisionShape3D" parent="{"Metal" if i in metal else "Collision"}"]\nposition = {v3(pos)}\nrotation = {v3(rotation)}\nshape = SubResource("{shapes[key]}")')
     for i,(pos,size,rotation) in enumerate(occluders):
         name=f"Occluder_{i}"
         resources.append(f'[sub_resource type="BoxOccluder3D" id="{name}"]\nsize = {v3(size)}')
@@ -892,22 +911,30 @@ def export_scene():
         nodes.append(f'[node name="{name}" type="Label3D" parent="."]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}\ntext = {json.dumps(txt)}\nfont_size = 64\npixel_size = {scale}\nmodulate = Color{color}\noutline_size = 3\nshaded = true\ndouble_sided = false')
     for i,(pos,energy,radius,interior) in enumerate(lights):
         light_name = 'Interior' if interior else 'Lamp'
-        nodes.append(f'[node name="{light_name}_{i}" type="OmniLight3D" parent="Near"]\nposition = {v3(pos)}\nlight_color = Color(1, 0.88, 0.72, 1)\nlight_energy = {energy}\nomni_range = {radius}\nomni_attenuation = 1.5\ndistance_fade_enabled = true\ndistance_fade_begin = 60.0\ndistance_fade_length = 30.0')
+        nodes.append(f'[node name="{light_name}_{i}" type="OmniLight3D" parent="Near"]\nposition = {v3(pos)}\nlight_color = Color(1, 0.88, 0.72, 1)\nlight_energy = {energy}\nomni_range = {radius}\nomni_attenuation = {0.7 if interior or radius > 30 else 1.5}\ndistance_fade_enabled = true\ndistance_fade_begin = {150.0 if radius > 30 else 60.0}\ndistance_fade_length = 30.0')
     for name,prompt,pos,size in interactions:
         shape="Use_"+name
         resources.append(f'[sub_resource type="BoxShape3D" id="{shape}"]\nsize = {v3(size)}')
         nodes.append(f'[node name="{name}" type="Area3D" parent="."]\nposition = {v3(pos)}\nscript = ExtResource("use")\nprompt = "{prompt}"')
         nodes.append(f'[node name="Shape" type="CollisionShape3D" parent="{name}"]\nshape = SubResource("{shape}")')
+    nodes.append('[node name="Barrels" type="Node3D" parent="."]')
+    for i,pos in enumerate(BARRELS):
+        nodes.append(f'[node name="Barrel_{i}" parent="Barrels" instance=ExtResource("barrel")]\nposition = {v3(pos)}\nrotation = {v3((0,i*2.4,0))}')
+    nodes.append('[node name="Life" type="Node3D" parent="."]\nscript = ExtResource("life")')
     nodes.append('[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]\nnavigation_mesh = ExtResource("nav")')
+    nodes.append('[node name="Match" type="Node3D" parent="."]\nscript = ExtResource("match")')
     header='''[gd_scene format=3]
 
+[ext_resource type="Script" path="res://activities/port_match.gd" id="match"]
 [ext_resource type="Script" path="res://zones/port/port.gd" id="port"]
 [ext_resource type="PackedScene" path="res://zones/port/yard/yard.tscn" id="yard"]
 [ext_resource type="PackedScene" path="res://zones/port/models/port.glb" id="model"]
+[ext_resource type="Script" path="res://zones/life/life.gd" id="life"]
 [ext_resource type="NavigationMesh" path="res://zones/port/navigation.tres" id="nav"]
 [ext_resource type="Script" path="res://core/interactable.gd" id="use"]
+[ext_resource type="PackedScene" path="res://weapons/explosive_barrel.tscn" id="barrel"]
 '''
-    (ROOT/"port.tscn").write_text(header+"\n"+"\n\n".join(resources+nodes)+"\n",encoding="utf-8")
+    (ROOT/"port.tscn").write_text(header+"\n"+"\n\n".join(resources+nodes)+"\n",encoding="utf-8",newline="\n")
     print("Boxes:",len(colliders),"markers:",len(markers),"repeated containers:",len(instances))
 
 if __name__=="__main__":
