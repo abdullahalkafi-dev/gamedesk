@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks of the living island, one part a run: "-- vehicles", or "-- ride host" with two times "-- ride join".
+## Checks of the living island, one part a run: "-- vehicles", "-- villagers", or "-- ride host" or "-- folk host" with two times the same with "join".
 ## The game's classes are loaded at run time: they need the autoloads, which do not exist yet when this file compiles.
 
 const PORT := 25200
@@ -23,8 +23,8 @@ func _run() -> void:
 	root.get_node("Net").port = PORT
 	var args := OS.get_cmdline_user_args()
 	var part := args[0] if not args.is_empty() else "vehicles"
-	if part == "ride":
-		await _ride(args[1])
+	if part in ["ride", "folk"]:
+		await call("_" + part, args[1])
 	else:
 		root.get_node("Net").play_alone()
 		_me = _people.mine
@@ -134,20 +134,114 @@ func _vehicles() -> void:
 		"the parachute shows its keys")
 
 
+func _villagers() -> void:
+	var folk := _main.get_node("Island/Villagers")
+	var daylight: Node = _main.get_node("Island/Daylight")
+	var clock := _main.get_node("Island/Clock")
+	clock.running = false
+	daylight.rain = 0.0
+	daylight.hour = 12.0
+	_check(folk.people.size() >= 20, "%d people live here" % folk.people.size())
+	_check(await _until(folk.walks_ready, 60.0), "the ways are found")
+	await _seconds(2.0)
+	# every way of every day, from spot to spot and home, without a wall or water
+	var bad: Array[String] = []
+	var ways := 0
+	for person: Node3D in folk.people:
+		var data: Dictionary = person.data
+		var grid: RefCounted = folk.grid_of(data.zone)
+		var spots: Array = data.day + data.get("eve", [])
+		var origin := Vector2(grid.origin.x, grid.origin.z)
+		var points: Array[Vector2] = [origin + data.home]
+		for spot: Array in spots:
+			points.append(origin + Vector2(spot[0], spot[1]))
+		points.append(origin + data.home)
+		for i in points.size() - 1:
+			var way: PackedVector2Array = grid.path(points[i], points[i + 1])
+			ways += 1
+			if way.is_empty():
+				bad.append("%s: no way from %s to %s" % [data.name, points[i] - origin, points[i + 1] - origin])
+		for i in range(1, points.size() - 1):
+			var p: Vector2 = points[i]
+			var spot: Array = spots[i - 1]
+			var free := false
+			for dx: int in [-1, 0, 1]:
+				for dz: int in [-1, 0, 1]:
+					free = free or grid.is_free(p + Vector2(dx, dz) * (1.2 if spot[3] == "sit" else 0.5))
+			if not free:
+				bad.append("%s: spot %s is shut in" % [data.name, p - origin])
+	for line in bad:
+		print("   ", line)
+	_check(bad.is_empty(), "%d ways found, every spot can be reached" % ways)
+
+	var seller: Node3D = folk.people[0]
+	_me.teleport(seller.global_position + Vector3(0, 0.1, -1.6), PI)
+	await _seconds(1.0)
+	_check(seller.human.visible and seller.talk.enabled and seller.talk.prompt == "Talk to the tea seller", "the tea seller stands there and can be talked to")
+	seller.talk.use()
+	await _seconds(0.5)
+	_check(folk._text != null and "Rafiq" in folk._text.text, "and answers: %s" % (folk._text.text if folk._text else ""))
+	var voice: Node = seller.get_node("Speech")
+	_check(voice.stream != null, "with a voice")
+	folk.bang(seller.global_position + Vector3(5, 1, 0))
+	await _seconds(0.5)
+	_check(seller.ducking > 0.0 and seller.stance == &"crouch", "ducks when somebody shoots")
+	await _seconds(5.5)
+	_check(seller.stance == &"ground", "and stands up again")
+
+	var walker: Node3D = folk.people[7]
+	folk._stay[7] = 0.0
+	await _seconds(1.0)
+	var from: Vector3 = walker.global_position
+	await _seconds(4.0)
+	_check(walker.global_position.distance_to(from) > 2.0, "the shopper walks to the next stall")
+
+	daylight.rain = 0.8
+	await _seconds(1.5)
+	_check(walker.speed > 2.0 and not folk.people[0].indoors, "in rain people run for cover, the stall keepers stay")
+	daylight.rain = 0.0
+	daylight.hour = 23.5
+	_me.teleport(Vector3(600, 4, -300))
+	await _seconds(1.5)
+	_check(folk.people.all(func(p: Node) -> bool: return p.indoors or p._goes_home), "at night everybody is at home or on the way there")
+	daylight.hour = 9.0
+	await _seconds(1.5)
+	_check(folk.people.all(func(p: Node) -> bool: return not p.indoors), "and out again in the morning")
+
+
+## Friends see the villagers walk, hear them answer and see them duck.
+func _folk(role: String) -> void:
+	if not await _join_three(role):
+		return
+	var folk := _main.get_node("Island/Villagers")
+	_main.get_node("Island/Daylight").hour = 12.0
+	var seller: Node3D = folk.people[0]
+	var walker: Node3D = folk.people[7]
+	if role == "host":
+		_me.teleport(Vector3(-40, 5.3, 25))
+		await _until(folk.walks_ready, 60.0)
+		for i in 20:
+			folk._stay[7] = 0.0 if walker.route.is_empty() else folk._stay[7]
+			await create_timer(1.0).timeout
+		return
+	await create_timer(3.0).timeout
+	_me.teleport(seller.global_position + Vector3(randf() - 0.5, 0.1, -1.6), PI)
+	var from: Vector3 = walker.global_position
+	_check(await _until(func() -> bool: return walker.global_position.distance_to(from) > 3.0, 20.0), "sees the shopper walk")
+	seller.talk.use()
+	_check(await _until(func() -> bool: return folk._text != null and folk._text.visible, 5.0), "a friend talks to the seller and reads the answer")
+	if _me.peer == _friends()[0]:
+		folk.bang(seller.global_position)
+	_check(await _until(func() -> bool: return seller.ducking > 0.0, 5.0), "and everybody sees the seller duck at a shot")
+	await create_timer(3.0).timeout
+
+
 ## A host that only watches, a driver and a passenger: what the others see must move evenly.
 func _ride(role: String) -> void:
-	var net := root.get_node("Net")
-	var error: Error = net.host() if role == "host" else net.join("127.0.0.1")
-	if error != OK:
-		_check(false, "network starts: %s" % error)
+	if not await _join_three(role):
 		return
-	if not await _until(func() -> bool: return _people.all.size() == 3 and _people.mine != null, 60.0):
-		_check(false, "three players connected")
-		return
-	_me = _people.mine
 	var car: Node3D = _main.get_node("Island/Parking/PortCoupe")
-	var others: Array = net.people.keys().filter(func(id: int) -> bool: return id != 1)
-	others.sort()
+	var others := _friends()
 	await _seconds(2.0)
 	if role == "join":
 		var seat := 0 if _me.peer == others[0] else 1
@@ -166,7 +260,7 @@ func _ride(role: String) -> void:
 		await _seconds(4.0)
 		Input.action_release("forward")
 		await create_timer(3.0).timeout
-		net.leave()
+		root.get_node("Net").leave()
 		return
 	var from: Vector3 = car.global_position
 	_check(await _until(func() -> bool: return car.speed > 8.0), "sees the car pick up speed")
@@ -187,6 +281,25 @@ func _ride(role: String) -> void:
 		_check(_me.global_position.distance_to(car.seats[1].global_position) < 0.35, "the passenger stays in the seat")
 	_check(car.global_position.distance_to(from) > 8.0, "and has travelled")
 	await create_timer(3.0).timeout
+
+
+func _join_three(role: String) -> bool:
+	var net := root.get_node("Net")
+	var error: Error = net.host() if role == "host" else net.join("127.0.0.1")
+	if error != OK:
+		_check(false, "network starts: %s" % error)
+		return false
+	if not await _until(func() -> bool: return _people.all.size() == 3 and _people.mine != null, 60.0):
+		_check(false, "three players connected")
+		return false
+	_me = _people.mine
+	return true
+
+
+func _friends() -> Array:
+	var others: Array = root.get_node("Net").people.keys().filter(func(id: int) -> bool: return id != 1)
+	others.sort()
+	return others
 
 
 func _wall(at: Transform3D, size: Vector3) -> Node3D:
