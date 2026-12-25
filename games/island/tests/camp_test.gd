@@ -357,12 +357,8 @@ func _server() -> void:
 	var net := root.get_node("Net")
 	net.leave()
 	await _seconds(0.5)
-	# Another test or a running game may hold the port for a while
-	for i in 60:
-		if net.host(true) == OK:
-			break
-		await _seconds(2.0)
-	_check(net.multiplayer.multiplayer_peer is ENetMultiplayerPeer, "a dedicated server starts")
+	net.port = 24547   # not the game's port: a running game may hold that one
+	_check(net.host(true) == OK, "a dedicated server starts")
 	net.people[FRIEND] = {"name": "Friend", "look": {}}
 	net.people_changed.emit()
 	await _seconds(0.5)
