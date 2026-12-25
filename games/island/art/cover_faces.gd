@@ -35,4 +35,6 @@ func _run() -> void:
 		trees.append([marker.global_position.x, marker.global_position.z])
 	FileAccess.open(OS.get_cmdline_user_args()[0] + ".json", FileAccess.WRITE).store_string(JSON.stringify(trees))
 	print("%d triangles, %d trees" % [count, trees.size()])
+	while island.get_node("Places").loading:      # leaving in the middle of it ends in an error
+		await process_frame
 	quit()
