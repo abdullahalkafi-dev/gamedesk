@@ -228,8 +228,9 @@ func _fill() -> void:
 
 
 func make_bot(id: int) -> Bot:
-	Bot.level = state.level
-	return Guard.new() if team_of(id) == GUARDS else RaiderBot.new()
+	var bot: Bot = Guard.new() if team_of(id) == GUARDS else RaiderBot.new()
+	bot.level = state.level
+	return bot
 
 
 func look_of(id: int) -> Dictionary:

@@ -5,7 +5,13 @@ import json
 import math
 import struct
 import random
+import sys
+from types import SimpleNamespace
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+sys.dont_write_bytecode = True
+import port_dressing
 
 ROOT = Path(__file__).resolve().parents[1] / "zones/port"
 RNG = random.Random(124)
@@ -13,7 +19,8 @@ GROUP = "Apron"
 mesh_data = defaultdict(list)
 instances = []
 colliders = []
-metal = set()                                # colliders that sound like steel underfoot
+surfaces = {}                                # collider number -> what it is: metal, wood, cloth or glass
+containers = []
 occluders = []
 markers = []
 labels = []
@@ -31,7 +38,7 @@ PALETTE = {
     "rubber": (.055, .052, .046), "glass": (.11, .23, .29),
     "glow": (.99, .88, .66), "wood": (.59, .43, .26),
     "black": (.10, .12, .12), "orange": (.90, .39, .11),
-    "mesh": (.45, .49, .46), "deck": (.45,.48,.47), "poster": (.8,.8,.8),
+    "mesh": (.45, .49, .46), "sack": (.6, .52, .38), "rope": (.5, .41, .27), "puddle": (.05, .06, .06), "stain": (.08, .07, .06), "deck": (.45,.48,.47), "poster": (.8,.8,.8),
 }
 
 def vec(v):
@@ -65,9 +72,14 @@ def box(mat, center, size, rotation=0, solid=False, occlude=False):
     for face in ((0,3,2,1),(4,5,6,7),(0,4,7,3),(1,2,6,5),(3,7,6,2),(0,1,5,4)):
         quad(mat, [points[i] for i in face])
     if solid:
-        colliders.append((center,size,(0,rotation,0)))
+        collide(center,size,{"wood":"wood","sack":"cloth","glass":"glass"}.get(mat),rotation)
     if occlude:
         occluders.append((center,size,(0,rotation,0)))
+
+def collide(center, size, surface=None, rotation=0):
+    colliders.append((center,size,(0,rotation,0)))
+    if surface:
+        surfaces[len(colliders)-1]=surface
 
 def beam(mat, a, b, width, depth=None):
     a,b=vec(a),vec(b)
@@ -100,7 +112,7 @@ def cylinder(mat, center, radius, height, sides=24, top_radius=None):
 def floor(mat,x0,x1,z0,z1,top=.10,thick=.22):
     box(mat,((x0+x1)/2,top-thick/2,(z0+z1)/2),(x1-x0,thick,z1-z0),solid=True)
     if mat=="steel":
-        metal.add(len(colliders)-1)
+        surfaces[len(colliders)-1]="metal"
 
 def wall(mat, x0,z0,x1,z1,height,base=.1,thick=.24,solid=True,occlude=False):
     length=math.hypot(x1-x0,z1-z0)
@@ -133,7 +145,7 @@ def ramp(mat,start,end,width,steps=False,rails=True):
     center=(a+b)/2-normal*.10
     colliders.append((center,(width,.20,length),(pitch,angle,0)))
     if mat=="steel":
-        metal.add(len(colliders)-1)
+        surfaces[len(colliders)-1]="metal"
     if steps:
         n=max(2,math.ceil(abs(d[1])/.19))
         for i in range(n):
@@ -241,15 +253,15 @@ for color in ("red","blue","green","cream","teal"):
             box("steel",(6.11,y,z),(.064,.08,.88))
     for z in np.arange(-1.0,1.05,.26):
         box(color,(0,2.55,z),(11.65,.06,.08))
-    box("white",(-3.85,2.12,1.23),(2.40,.23,.025))
     box("yellow",(5.96,1.0,1.23),(.17,.28,.025))
 
 GROUP="Stacks"
 def container(x,z,color,level=0,rotation=0):
     y=.10+2.59*level
     repeat("Repeat_container_"+color,(x,y,z),rotation)
+    containers.append((x,y,z,rotation))
     colliders.append(((x,y+1.295,z),(12.12,2.59,2.44),(0,rotation,0)))
-    metal.add(len(colliders)-1)
+    surfaces[len(colliders)-1]="metal"
     occluders.append(((x,y+1.295,z),(11.95,2.45,2.32),(0,rotation,0)))
 
 # Stack rows leave wide truck aisles at the unfenced edge and little pockets for cover.
@@ -413,8 +425,8 @@ wall("cream",63.7,86,71.6,86,2.7,3.05,.18)
 wall("cream",56,86,56,93.7,2.7,3.05,.18)
 wall("cream",56,93.7,71.6,93.7,2.7,3.05,.18)
 box("roof",(63.8,5.85,89.85),(16,.24,8.0))
-box("glass",(59,4.5,85.89),(4.6,1.12,.06))
-box("glass",(67.7,4.5,85.89),(5.4,1.12,.06))
+box("glass",(59,4.5,85.89),(4.6,1.12,.06),solid=True)
+box("glass",(67.7,4.5,85.89),(5.4,1.12,.06),solid=True)
 ramp("steel",(62.85,.1,79),(62.85,3.05,86),1.8,True)
 label("Office","DISPATCH",(67.8,5.34,85.79),.009,math.pi)
 GROUP="Near_Warehouse"
@@ -473,6 +485,11 @@ for z,color,name in [(-11.92,"red","RED TEAM"),(-8.08,"blue","BLUE TEAM")]:
     label("Choose"+color,name,(-47.41,2.58,z),.0095,-math.pi/2)
     label("Join"+color,"JOIN TEAM",(-47.42,1.73,z),.0085,-math.pi/2)
     use("Team_"+color,"Join "+name.lower(),(-47.85,1.65,z),(1.1,2.2,3.6))
+# How good the bots are, on a small board beside the teams.
+box("steel",(-47.1,1.75,-3.1),(.24,1.5,2.3),solid=True)
+label("BotLevel","BOTS: NORMAL",(-47.24,2.12,-3.1),.0052,-math.pi/2)
+label("BotLevelHint","PRESS TO CHANGE",(-47.24,1.58,-3.1),.0036,-math.pi/2)
+use("Bot_level","Change the bots",(-47.75,1.65,-3.1),(1.0,2.0,2.2))
 # Separate doors around the selection wall.
 for z in (-15.1,-4.9):
     box("yellow",(-45.6,.18,z),(2.6,.045,.16))
@@ -517,7 +534,7 @@ for z in (-51.5,-33.5):
     for x in (-70.5,-60.2,-54.1):
         for y in (1.85,4.35):
             box("cream",(x,y,z),(2.3,1.75,.43))
-            box("glass",(x,y,z+(.24 if z>-40 else -.24)),(1.96,1.45,.07))
+            box("glass",(x,y,z+(.24 if z>-40 else -.24)),(1.96,1.45,.07),solid=True)
             box("steel",(x,y,z+(.29 if z>-40 else -.29)),(.09,1.44,.08))
             box("steel",(x,y,z+(.29 if z>-40 else -.29)),(1.96,.09,.08))
     box("cream",(-61.5,3.02,z),(24.6,.20,.60))
@@ -822,6 +839,14 @@ for i,z in enumerate((17,25,35,43),1):
     for x in (-76,-70):
         box("white",(x,.13,z),( .10,.02,6.5))
 
+def group(name):
+    global GROUP
+    GROUP=name
+
+kit=SimpleNamespace(group=group,box=box,quad=quad,beam=beam,cylinder=cylinder,ramp=ramp,label=label,lamp=lamp,collide=collide)
+for i,(x,z,r) in enumerate(port_dressing.dress(kit,containers),len(cover)+1):
+    marker(f"Bot_{i}",(x,.14,z),r)
+
 # Package the static meshes by sector and material. The repeated meshes are shared.
 # Red barrels in the contested middle, never near a team's spawn. Two pairs go off together.
 BARRELS = [(-18,.1,37),(-3,.04,31),(16,.04,29),(1,.04,-3),(13,.04,-12),
@@ -891,8 +916,9 @@ def export_scene():
            '[node name="Structures" parent="." instance=ExtResource("model")]',
            '[node name="Near" type="Node3D" parent="."]',
            '[node name="Collision" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0',
-           '[node name="Metal" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0\nmetadata/surface = &"metal"',
            '[node name="Markers" type="Node3D" parent="."]']
+    for surface in sorted(set(surfaces.values())):
+        nodes.append(f'[node name="{surface.title()}" type="StaticBody3D" parent="."]\ncollision_layer = 1\ncollision_mask = 0\nmetadata/surface = &"{surface}"')
     shapes={}
     for i,(pos,size,rotation) in enumerate(colliders):
         key=tuple(round(float(v),5) for v in size)
@@ -900,7 +926,7 @@ def export_scene():
             shape=f"Shape_{len(shapes)}"
             shapes[key]=shape
             resources.append(f'[sub_resource type="BoxShape3D" id="{shape}"]\nsize = {v3(size)}')
-        nodes.append(f'[node name="Box_{i}" type="CollisionShape3D" parent="{"Metal" if i in metal else "Collision"}"]\nposition = {v3(pos)}\nrotation = {v3(rotation)}\nshape = SubResource("{shapes[key]}")')
+        nodes.append(f'[node name="Box_{i}" type="CollisionShape3D" parent="{surfaces[i].title() if i in surfaces else "Collision"}"]\nposition = {v3(pos)}\nrotation = {v3(rotation)}\nshape = SubResource("{shapes[key]}")')
     for i,(pos,size,rotation) in enumerate(occluders):
         name=f"Occluder_{i}"
         resources.append(f'[sub_resource type="BoxOccluder3D" id="{name}"]\nsize = {v3(size)}')
@@ -908,7 +934,7 @@ def export_scene():
     for name,pos,r in markers:
         nodes.append(f'[node name="{name}" type="Marker3D" parent="Markers"]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}')
     for name,txt,pos,scale,r,color,width in labels:
-        nodes.append(f'[node name="{name}" type="Label3D" parent="."]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}\ntext = {json.dumps(txt)}\nfont_size = 64\npixel_size = {scale}\nmodulate = Color{color}\noutline_size = 3\nshaded = true\ndouble_sided = false')
+        nodes.append(f'[node name="{name}" type="Label3D" parent="."]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}\ntext = {json.dumps(txt)}\nfont_size = 64\npixel_size = {scale}\nmodulate = Color{color}\noutline_size = 3\nshaded = true\ndouble_sided = false' + ("\nvisibility_range_end = 75.0" if name.startswith("Mark_") else ""))
     for i,(pos,energy,radius,interior) in enumerate(lights):
         light_name = 'Interior' if interior else 'Lamp'
         nodes.append(f'[node name="{light_name}_{i}" type="OmniLight3D" parent="Near"]\nposition = {v3(pos)}\nlight_color = Color(1, 0.88, 0.72, 1)\nlight_energy = {energy}\nomni_range = {radius}\nomni_attenuation = {0.7 if interior or radius > 30 else 1.5}\ndistance_fade_enabled = true\ndistance_fade_begin = {150.0 if radius > 30 else 60.0}\ndistance_fade_length = 30.0')

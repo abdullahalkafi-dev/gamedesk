@@ -84,20 +84,20 @@ func _make_gun() -> void:
 	gun.switched.connect(func(_id: StringName) -> void: _tell())
 	gun.reload_started.connect(func() -> void: _gesture.rpc(&"reload"))
 	gun.fired.connect(_on_fired)
-	thrower.thrown.connect(func(kind: StringName, from: Vector3, velocity: Vector3) -> void: _throw.rpc(kind, from, velocity))
+	thrower.thrown.connect(func(kind: StringName, from: Vector3, velocity: Vector3, fuse: float) -> void: _throw.rpc(kind, from, velocity, fuse))
 
 
 func _process(delta: float) -> void:
 	var free := Controls.active() and player.stance != &"dead" and not player.seat
-	gun.visible = player.seat == null
+	gun.visible = player.seat == null and player.stance != &"dead"
 	var flat := Vector2(player.velocity.x, player.velocity.z)
 	gun.update(delta, {
-		"trigger": free and Input.is_action_pressed("fire"), "aim": free and Input.is_action_pressed("aim"),
+		"trigger": free and Input.is_action_pressed("fire") and not thrower.holding, "aim": free and Input.is_action_pressed("aim"),
 		"reload": free and Input.is_action_pressed("reload"), "sprint": Input.is_action_pressed("sprint"),
 		"speed": flat.length(), "grounded": player.is_on_floor(), "crouched": player.stance in [&"crouch", &"prone"], "look": _look,
 	})
 	_look = Vector2.ZERO
-	thrower.update(free and Input.is_action_pressed("grenade"), Vector3(flat.x, 0, flat.y) * INHERIT)
+	thrower.update(free and Input.is_action_pressed("grenade"), Vector3(flat.x, 0, flat.y) * INHERIT, free and Input.is_action_just_pressed("fire"), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -178,7 +178,7 @@ func _gesture(clip: StringName) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _throw(kind: StringName, from: Vector3, velocity: Vector3) -> void:
+func _throw(kind: StringName, from: Vector3, velocity: Vector3, fuse: float) -> void:
 	if multiplayer.get_remote_sender_id() == player.peer and kind in Grenade.KINDS:
-		Grenade.throw(get_tree().current_scene, kind, from, velocity, false)
+		Grenade.throw(get_tree().current_scene, kind, from, velocity, false, clampf(fuse, 0.0, Grenade.FUSE[kind]))
 		player.human.play_gesture(&"throw")

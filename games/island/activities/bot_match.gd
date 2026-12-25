@@ -114,7 +114,7 @@ func _bot_health(id: int, value: int, by: int, part: StringName) -> void:
 func _bot_states(states: Array) -> void:
 	for state: Array in states:
 		if Bot.all.has(state[0]):
-			Bot.all[state[0]].receive(state[1], state[2], state[3])
+			Bot.all[state[0]].receive(state[1], state[2], state[3], state[4])
 
 
 func show_bot_shot(id: int, points: PackedVector3Array) -> void:

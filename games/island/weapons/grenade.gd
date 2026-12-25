@@ -5,8 +5,13 @@ extends RigidBody3D
 signal exploded(kind: StringName, at: Vector3)
 signal damaged(target: Object, killed: bool)
 
-const KINDS: Array[StringName] = [&"frag", &"smoke", &"flash"]
-const FUSE := {&"frag": 3.5, &"smoke": 2.0, &"flash": 2.0}
+const KINDS: Array[StringName] = [&"frag", &"smoke", &"flash", &"fire"]
+const FUSE := {&"frag": 3.5, &"smoke": 2.0, &"flash": 2.0, &"fire": 3.0}
+const COOKABLE: Array[StringName] = [&"frag", &"flash"]
+const BOUNCE := 0.35
+const FRICTION := 0.9
+const ARM_TIME := 0.25               # a fire grenade breaks on the first thing it hits after this
+const FIRE_PAINT := Color(0.62, 0.1, 0.04)
 const FRAG_RADIUS := 8.0
 const FRAG_DAMAGE := 130.0
 const FULL_DAMAGE_RADIUS := 1.5
@@ -17,11 +22,13 @@ var kind: StringName = &"frag"
 var live := true
 var _time := 0.0
 var _bounce_wait := 0.0
+var _fuse := 3.5
 
 
-static func throw(parent: Node, grenade_kind: StringName, from: Vector3, velocity: Vector3, is_live := true) -> Grenade:
+static func throw(parent: Node, grenade_kind: StringName, from: Vector3, velocity: Vector3, is_live := true, fuse := -1.0) -> Grenade:
 	var grenade := Grenade.new()
 	grenade.kind = grenade_kind
+	grenade._fuse = fuse if fuse >= 0.0 else FUSE[grenade_kind]
 	grenade.live = is_live
 	grenade.collision_layer = Layers.LOOSE
 	grenade.collision_mask = Layers.WORLD | Layers.VEHICLE
@@ -32,14 +39,14 @@ static func throw(parent: Node, grenade_kind: StringName, from: Vector3, velocit
 	grenade.linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	grenade.angular_damp = 1.5
 	var material := PhysicsMaterial.new()
-	material.bounce = 0.35
-	material.friction = 0.9
+	material.bounce = BOUNCE
+	material.friction = FRICTION
 	grenade.physics_material_override = material
 	var shape := CollisionShape3D.new()
 	shape.shape = SphereShape3D.new()
 	shape.shape.radius = RADIUS
 	grenade.add_child(shape)
-	grenade.add_child(load("res://gear/grenade_%s.glb" % grenade_kind).instantiate())
+	grenade.add_child(model_of(grenade_kind))
 	grenade.position = from
 	grenade.linear_velocity = velocity
 	grenade.angular_velocity = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
@@ -47,12 +54,33 @@ static func throw(parent: Node, grenade_kind: StringName, from: Vector3, velocit
 	return grenade
 
 
+static func model_path(grenade_kind: StringName) -> String:
+	return "res://gear/grenade_%s.glb" % ("smoke" if grenade_kind == &"fire" else String(grenade_kind))
+
+
+## The fire grenade is the canister of the smoke grenade, painted red.
+static func paint(model: Node3D, grenade_kind: StringName) -> Node3D:
+	if grenade_kind == &"fire":
+		var red := StandardMaterial3D.new()
+		red.albedo_color = FIRE_PAINT
+		red.roughness = 0.45
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = red
+	return model
+
+
+static func model_of(grenade_kind: StringName) -> Node3D:
+	return paint(load(model_path(grenade_kind)).instantiate(), grenade_kind)
+
+
 func _ready() -> void:
 	body_entered.connect(_bounced)
 
 
 func _bounced(_body: Node) -> void:
-	if _bounce_wait <= 0.0 and linear_velocity.length() > 1.2:
+	if kind == &"fire" and _time > ARM_TIME:
+		_go_off.call_deferred()
+	elif _bounce_wait <= 0.0 and linear_velocity.length() > 1.2:
 		_bounce_wait = 0.18
 		Effects.of(self).sound("bounce", global_position, -4.0)
 
@@ -60,11 +88,13 @@ func _bounced(_body: Node) -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_bounce_wait -= delta
-	if _time >= FUSE[kind]:
+	if _time >= _fuse:
 		_go_off()
 
 
 func _go_off() -> void:
+	if is_queued_for_deletion():
+		return
 	var at := global_position
 	var effects := Effects.of(self)
 	match kind:
@@ -78,13 +108,33 @@ func _go_off() -> void:
 			get_parent().add_child(cloud)
 		&"flash":
 			_flash(at, effects)
+		&"fire":
+			_ignite(at, effects)
 	exploded.emit(kind, at)
 	set_physics_process(false)
 	queue_free()
 
 
+## The flames lie on the ground below the burst; the copy that is live deals their harm.
+func _ignite(at: Vector3, effects: Effects) -> void:
+	var down := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.1, at + Vector3.DOWN * 4.0, Layers.WORLD)
+	var hit := get_world_3d().direct_space_state.intersect_ray(down)
+	var fire := FirePatch.new()
+	fire.live = live
+	fire.position = hit.position if hit else at
+	# Passed on from here, because this grenade is gone while the fire still burns.
+	var thrower_hears := damaged.get_connections().map(func(c: Dictionary) -> Callable: return c.callable)
+	fire.report = func(target: Object, killed: bool) -> void:
+		for call: Callable in thrower_hears:
+			if call.is_valid():
+				call.call(target, killed)
+	get_parent().add_child(fire)
+	effects.sound("impact_glass", at, 4.0)
+
+
 ## Blind the player at this PC, more when close and looking at it, not at all behind a wall.
 func _flash(at: Vector3, effects: Effects) -> void:
+	get_tree().call_group("blindable", "blind", at)
 	effects.flash_light(at + Vector3.UP * 0.3, 16.0, 0.25, Color(0.95, 0.97, 1.0), 25.0)
 	effects.sound("flash_bang", at, 8.0)
 	var camera := get_viewport().get_camera_3d()
