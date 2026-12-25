@@ -24,9 +24,9 @@ func _ready() -> void:
 	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_tint)
 	IslandUI.fill(_tint)
-	_clock = IslandUI.headline(root, 30, 124)
+	_clock = IslandUI.headline(root, 34, 124)
 	_big = IslandUI.headline(root, 50, 250)
-	_hint = IslandUI.headline(root, 24, 320)
+	_hint = IslandUI.headline(root, 28, 320)
 	_vote = _panel(root, Control.PRESET_CENTER_TOP, Vector2(640, 0))
 	_vote.position.y = 128
 	_vote_text = IslandUI.label(IslandUI.padded(_vote, 22), "", 25)

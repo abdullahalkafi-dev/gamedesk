@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(root)
 	IslandUI.fill(root)
 	_bar = IslandUI.headline(root, 34, 122)
-	_clock = IslandUI.headline(root, 22, 174)
+	_clock = IslandUI.headline(root, 28, 174)
 	_big = IslandUI.headline(root, 54, 300)
 	_table = PanelContainer.new()
 	_table.set_anchors_preset(Control.PRESET_CENTER)
@@ -41,7 +41,7 @@ func _ready() -> void:
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		columns.add_child(box)
 		IslandUI.label(box, PortMatch.TEAMS[team] + " team", 30, PortMatch.COLORS[team].lightened(0.35))
-		_rows[team] = IslandUI.label(box, "", 22)
+		_rows[team] = IslandUI.label(box, "", 26)
 	match_.members_changed.connect(_update_table)
 	match_.phase_changed.connect(func(_phase: StringName) -> void: _update_table())
 

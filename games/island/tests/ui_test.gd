@@ -94,7 +94,7 @@ func _exercise() -> void:
 	root.get_node("Settings").values.hints = []
 	await _settle()
 	var tips: Control = _hud.get("_tips")
-	_check(tips.visible and tips.get("_text").text.begins_with("W A S D walk"), "the first tip tells how to walk")
+	_check(tips.visible and tips.get("_id") == "move", "the first tip tells how to walk")
 	await _screen(game, "hud")
 	await _key(KEY_F1)
 	await _screen(_top(), "help")
