@@ -44,10 +44,11 @@ func _ready() -> void:
 	super._ready()
 	_mark = Label3D.new()
 	_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_mark.font_size = 96
-	_mark.outline_size = 24
-	_mark.pixel_size = 0.0045
-	_mark.position.y = 2.25
+	_mark.fixed_size = true                 # as easy to read at 60 m as at 6 m
+	_mark.font_size = 72
+	_mark.outline_size = 20
+	_mark.pixel_size = 0.00065
+	_mark.position.y = 2.3
 	_mark.visibility_range_end = 70.0
 	add_child(_mark)
 	set_mood(mood)
@@ -60,8 +61,8 @@ func _gun_id() -> StringName:
 ## Called on every PC.
 func set_mood(value: Mood) -> void:
 	if value != mood and health > 0:
-		var line: StringName = [&"guard_clear" if mood == Mood.SEARCHING else &"guard_calm", &"guard_suspicious", &"guard_search", &"guard_alarm"][value]
-		_say(self, line)
+		var line: StringName = [&"guard_all_clear" if mood == Mood.SEARCHING else &"guard_calm", &"guard_suspicious", &"guard_search", &"guard_alarm"][value]
+		CharacterVoice.say(self, line)
 	mood = value
 	if _mark:
 		_mark.text = MARKS[value]
@@ -71,14 +72,8 @@ func set_mood(value: Mood) -> void:
 func show_health(value: int, by: int, part: StringName) -> void:
 	super.show_health(value, by, part)
 	if value <= 0:
-		_say(self, &"guard_down")
 		set_mood(Mood.CALM)
 		aware.clear()
-
-
-## The voice of a guard: `id` names what it has to say.
-static func _say(_guard: Node3D, _id: StringName) -> void:
-	pass
 
 
 ## Host only: puts it on its round or at its post.

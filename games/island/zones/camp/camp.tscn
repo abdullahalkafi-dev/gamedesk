@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://zones/camp/camp.gd" id="camp"]
+[ext_resource type="NavigationMesh" path="res://zones/camp/navigation.tres" id="nav"]
 
 [node name="Camp" type="Node3D"]
 script = ExtResource("camp")
@@ -10,3 +11,4 @@ near_distance = 150.0
 [node name="Near" type="Node3D" parent="."]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("nav")

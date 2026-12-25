@@ -6,6 +6,19 @@ uniform sampler2D mottle : filter_linear_mipmap, repeat_enable;
 uniform sampler2D pores : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 instance uniform vec3 skin : source_color, instance_index(0) = vec3(0.77, 0.58, 0.47);
 
+uniform float view_fov = 0.0; // over 0 for the arms in first person, which are drawn like the gun
+uniform float clip_scale = 1.0;
+
+void vertex() {
+	if (view_fov > 0.0) {
+		float aspect = abs(PROJECTION_MATRIX[1][1] / PROJECTION_MATRIX[0][0]);
+		float focal = 1.0 / tan(radians(view_fov) * 0.5);
+		PROJECTION_MATRIX[1][1] = focal * sign(PROJECTION_MATRIX[1][1]);
+		PROJECTION_MATRIX[0][0] = focal / aspect * sign(PROJECTION_MATRIX[0][0]);
+		Z_CLIP_SCALE = clip_scale;
+	}
+}
+
 void fragment() {
 	vec3 painted = pow(texture(face, UV).rgb / 0.72, vec3(2.2));
 	vec3 soft = texture(mottle, UV * 2.0).rgb;

@@ -13,6 +13,8 @@ const UPPER := ["wave", "clap", "laugh", "salam", "point", "cheer", "reload", "t
 const UPPER_BONES := ["Spine", "Chest", "UpperChest", "Neck", "Head", "Shoulder", "UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"]
 const VISEMES := ["viseme_A", "viseme_E", "viseme_I", "viseme_O", "viseme_U", "viseme_MBP", "viseme_FV", "viseme_L"]
 const BLEND := 8.0
+## Where a held gun's pistol grip sits in the right hand.
+const HOLD := Vector3(-0.004, 0.05, -0.052)
 
 @export var look: Dictionary = {}:
 	set(value):
@@ -41,6 +43,7 @@ var _speed_scale := 1.0
 var _blend_at := Vector2(0, 1.6)
 var _moving := 0.0
 var _weapon := "none"
+var _support := Vector3.ZERO
 var _weapon_blend := 0.0
 var _weapon_clip := ""
 var _steer := 0.0
@@ -115,11 +118,12 @@ func set_motion(state: StringName, local_velocity: Vector2, speed_scale := 1.0) 
 		_stop_gestures()
 
 
-## kind: none, rifle or pistol.
-func set_weapon(kind: StringName) -> void:
+## kind: none, rifle or pistol. With `gun` the left hand goes to that gun's fore end.
+func set_weapon(kind: StringName, gun: GunData = null) -> void:
 	_weapon = String(kind)
-	if _socket:
-		_socket.position = Vector3(-0.05, 0.155, -0.03) if _weapon == "rifle" else Vector3(-0.045, 0.11, -0.03)
+	_support = gun.support_wrist() if gun else Vector3.ZERO
+	if _pose:
+		_pose.support = _socket.transform * _support if _support != Vector3.ZERO else Vector3.ZERO
 
 
 ## pitch in radians, positive looks up.
@@ -204,8 +208,9 @@ func _build(body: String) -> void:
 	attach.bone_name = "RightHand"
 	_socket = Node3D.new()
 	_socket.basis = Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))
+	_socket.position = HOLD
 	attach.add_child(_socket)
-	set_weapon(_weapon)
+	_pose.support = _socket.transform * _support if _support != Vector3.ZERO else Vector3.ZERO
 	_build_tree()
 
 
@@ -367,6 +372,8 @@ func _animate_body(delta: float) -> void:
 			(_tree.tree_root as AnimationNodeBlendTree).get_node("weapon_clip").animation = clip
 	_weapon_blend = lerpf(_weapon_blend, 1.0 if armed else 0.0, blend)
 	_tree["parameters/weapon/blend_amount"] = _weapon_blend
+	# a gesture moves the left arm itself
+	_pose.support_weight = lerpf(_pose.support_weight, _weapon_blend if armed and _gesture == "" else 0.0, blend)
 
 	if _gesture != "" and not _tree["parameters/upper/active"] and not _tree["parameters/full/active"]:
 		_gesture = ""

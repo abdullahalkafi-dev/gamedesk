@@ -5,6 +5,9 @@ extends Control
 signal marker_placed(at: Vector2)
 
 const SIDE := 512
+const FOG_SIDE := 128
+const FOG_EDGE := 40.0
+const FOG := Color(0.33, 0.35, 0.37, 0.94)
 const LAND := Color("bfc3a0")
 const FOREST := Color("829e83")
 const FIELD := Color("d9ca91")
@@ -23,6 +26,7 @@ var social: IslandSocial
 var zoom := 1.0
 var pan := Vector2.ZERO
 var _dragging := false
+var _fog: ImageTexture
 
 
 func _ready() -> void:
@@ -30,6 +34,27 @@ func _ready() -> void:
 	if not _picture:
 		_make_picture()
 		_roads = JSON.parse_string(FileAccess.get_file_as_string(Terrain.FOLDER + "roads.json")).roads
+	if Exploration.current:
+		Exploration.current.changed.connect(_make_fog)
+		_make_fog()
+
+
+## Covers what no lookout has shown yet.
+func _make_fog() -> void:
+	var circles := Exploration.current.known_circles()
+	var image := Image.create_empty(FOG_SIDE, FOG_SIDE, false, Image.FORMAT_RGBA8)
+	for y: int in FOG_SIDE:
+		for x: int in FOG_SIDE:
+			var at := (Vector2(x + 0.5, y + 0.5) / FOG_SIDE - Vector2.ONE * 0.5) * Terrain.SIZE
+			var hidden := 1.0
+			for circle: Array in circles:
+				hidden = minf(hidden, smoothstep(circle[1] - FOG_EDGE, circle[1] + FOG_EDGE, at.distance_to(circle[0])))
+			image.set_pixel(x, y, Color(FOG, hidden * FOG.a))
+	_fog = ImageTexture.create_from_image(image)
+
+
+func _known(at: Vector2) -> bool:
+	return Exploration.current == null or Exploration.current.known_circles().any(func(c: Array) -> bool: return at.distance_to(c[0]) < c[1])
 
 
 func _make_picture() -> void:
@@ -113,8 +138,13 @@ func _draw() -> void:
 		var width := 3.0 if road.kind == "asphalt" else 1.5
 		draw_polyline(points, Color("746b57"), width + 2.0, true)
 		draw_polyline(points, Color("e7dbb6"), width, true)
+	if _fog:
+		draw_texture_rect(_fog, _map_rect(), false)
+	_draw_finds()
 	for id: String in Places.layout.zones:
 		var place := Places.position_of(id)
+		if not _known(Vector2(place.x, place.z)):
+			continue
 		var at := _point(Vector2(place.x, place.z))
 		draw_circle(at, 4.0, INK)
 		_caption(at + Vector2(0, -9), PLACE_NAMES.get(id, id.capitalize()), INK, 16)
@@ -136,6 +166,17 @@ func _draw() -> void:
 			var at := _point(social.markers[peer])
 			draw_circle(at, 9.0, INK)
 			draw_circle(at, 6.0, IslandUI.PINK if peer == Net.my_id() else IslandUI.TEAL)
+
+
+func _draw_finds() -> void:
+	if Exploration.current == null:
+		return
+	for id: String in Exploration.current.found:
+		var spot: Vector3 = ExplorationSpots.SPOTS[id].at
+		var at := _point(Vector2(spot.x, spot.z))
+		var diamond := PackedVector2Array([at + Vector2(0, -7), at + Vector2(6, 0), at + Vector2(0, 7), at + Vector2(-6, 0)])
+		draw_colored_polygon(diamond, Color("f2c14e"))
+		draw_polyline(diamond + PackedVector2Array([diamond[0]]), INK, 1.5, true)
 
 
 ## The safe circle, the rough places the drum gave away, spotted hiders, and the lights that bring ghosts back.

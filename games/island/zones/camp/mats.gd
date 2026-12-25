@@ -23,16 +23,16 @@ const BUILDING := {
 	"metal_green": ["green_metal_rust", Color(0.60, 0.70, 0.48), 0.6, 0.95, 0.2],
 	"steel": ["green_metal_rust", Color(0.95, 1.0, 1.05), 0.8, 0.6, 0.5],
 	"rust": ["rusty_metal_02", Color(0.82, 0.66, 0.52), 0.8, 1.0, 0.35],
-	"sandbag": ["clay_plaster", Color(0.78, 0.66, 0.44), 1.3, 1.0, 0.0],
+	"sandbag": ["clay_plaster", Color(1.15, 1.25, 1.3), 1.3, 1.0, 0.0],
 	"canvas": ["clay_plaster", Color(0.40, 0.44, 0.26), 0.9, 1.0, 0.0],
-	"cloth_blanket": ["clay_plaster", Color(0.34, 0.37, 0.36), 1.6, 1.0, 0.0],
-	"cloth_white": ["clay_plaster", Color(0.95, 0.94, 0.9), 1.6, 1.0, 0.0],
+	"cloth_blanket": ["clay_plaster", Color(0.5, 0.65, 0.85), 1.6, 1.0, 0.0],
+	"cloth_white": ["clay_plaster", Color(1.6, 1.85, 2.3), 1.6, 1.0, 0.0],
 	"cardboard": ["clay_plaster", Color(0.68, 0.5, 0.3), 1.2, 0.95, 0.0],
 	"rope": ["clay_plaster", Color(0.55, 0.45, 0.28), 2.0, 1.0, 0.0],
 	"earth": ["brown_mud_dry", Color(0.8, 0.68, 0.55), 0.5, 1.0, 0.0],
 	"ballast": ["gravel_road", Color(0.46, 0.42, 0.38), 0.7, 1.0, 0.0],
-	"rock": ["rock_face_03", Color(0.74, 0.72, 0.68), 0.45, 0.95, 0.0],
-	"turf": ["leafy_grass", Color(0.78, 0.82, 0.55), 0.45, 1.0, 0.0],
+	"rock": ["rock_face_03", Color(0.85, 1.0, 1.18), 0.45, 0.95, 0.0],
+	"turf": ["leafy_grass", Color(0.5, 0.68, 0.42), 0.45, 1.0, 0.0],
 }
 ## These textures come without a normal or roughness map.
 const NO_NORMAL := ["leafy_grass"]
@@ -43,6 +43,7 @@ const PLAIN := {
 	"rubber": [Color(0.035, 0.034, 0.032), 0.92, 0.0],
 	"beige": [Color(0.55, 0.51, 0.40), 0.55, 0.0],
 	"brass": [Color(0.55, 0.40, 0.14), 0.35, 0.8],
+	"weed": [Color(0.3, 0.36, 0.12), 0.9, 0.0],
 	"glass": [Color(0.05, 0.09, 0.10), 0.06, 0.5],
 	"water": [Color(0.04, 0.06, 0.05), 0.04, 0.3],
 	"red_dome": [Color(0.5, 0.02, 0.01), 0.15, 0.2],
@@ -92,7 +93,13 @@ static func _create(id: String) -> Material:
 			"rust_tex": _tex("rusty_metal_02_diffuse.jpg"), "rust_normal": _tex("rusty_metal_02_nor_gl.jpg"),
 		})
 	if id.begins_with("ph:"):
-		return _photo(id.trim_prefix("ph:"))
+		var name := id.trim_prefix("ph:")
+		# these parts come without a colour texture
+		if name.ends_with("_glass"):
+			return material("glass")
+		if name.begins_with("exterior_aircon_unit") and name.ends_with("_02"):
+			return material("black")
+		return _photo(name)
 	match id:
 		"yard":
 			return _shader(FOLDER + "yard.gdshader", {

@@ -36,6 +36,7 @@ func _run() -> void:
 	await _mission()
 	await _mission_lost()
 	await _secrets()
+	await _server()
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
 	quit(_failed)
 
@@ -349,6 +350,42 @@ func _secrets() -> void:
 	state.left = 0.1
 	await _seconds(0.5)
 	_check(_game.phase == &"open" and _bots.is_empty() and state.round == 1 and not _me.arms.drawn, "the match is over")
+
+
+## A server without a screen: the host has no player of its own.
+func _server() -> void:
+	var net := root.get_node("Net")
+	net.leave()
+	await _seconds(0.5)
+	# Another test or a running game may hold the port for a while
+	for i in 60:
+		if net.host(true) == OK:
+			break
+		await _seconds(2.0)
+	_check(net.multiplayer.multiplayer_peer is ENetMultiplayerPeer, "a dedicated server starts")
+	net.people[FRIEND] = {"name": "Friend", "look": {}}
+	net.people_changed.emit()
+	await _seconds(0.5)
+	_check(load("res://player/player.gd").mine == null and not net.people.has(1), "the host has no player")
+	var friend: Node3D = load("res://player/player.gd").all[FRIEND]
+	_game.add_player(FRIEND, &"mission", "Easy", 0)
+	_game.state.left = 0.1
+	await _seconds(1.0)
+	_check(_game.phase == &"running" and _guards().size() == 6, "the raid runs on the server")
+	for guard: Node3D in _guards():
+		guard._reload = 9999.0
+	await _seconds(3.0)
+	var guard: Node3D = _guards()[0]
+	friend.teleport(guard.global_position + Vector3.FORWARD.rotated(Vector3.UP, guard.yaw) * 4.0)
+	await _until(func() -> bool: return guard.mood == FIGHTING, 6.0)
+	_check(guard.mood == FIGHTING, "guards notice a friend's player")
+	friend.hurt(200, guard.peer, &"body")
+	await _seconds(0.5)
+	_check(_game.phase == &"results" and not _game.won(FRIEND), "and the mission ends")
+	_game.state.left = 0.1
+	await _seconds(0.5)
+	_check(_game.phase == &"open" and _bots.is_empty(), "the server is ready for the next raid")
+	net.leave()
 
 
 ## Stands beside a secret and takes it.

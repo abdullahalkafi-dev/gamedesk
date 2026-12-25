@@ -45,7 +45,7 @@ func think(delta: float) -> void:
 		else:
 			_watch(i, item, delta)
 			for id: int in raid.side_members(CampRaid.RAIDERS):
-				if id < 0 and raid.alive(id) and Activity.position_of(id).distance_to(item.at) < BOT_REACH:
+				if id < 0 and raid.stands(id) and Activity.position_of(id).distance_to(item.at) < BOT_REACH:
 					take_item(i, id)
 
 
@@ -68,7 +68,7 @@ func _carry(item: Dictionary) -> void:
 func _watch(number: int, item: Dictionary, delta: float) -> void:
 	for id: int in raid.side_members(CampRaid.GUARDS):
 		var key := "%d|%d" % [id, number]
-		if not raid.alive(id) or Activity.position_of(id).distance_to(item.at) > CAMP_DISTANCE:
+		if not raid.stands(id) or Activity.position_of(id).distance_to(item.at) > CAMP_DISTANCE:
 			_near.erase(key)
 			continue
 		_near[key] = _near.get(key, 0.0) + delta

@@ -11,19 +11,19 @@ def bag(m, centre, yaw, length=0.62, height=0.19, depth=0.34):
     """One filled sack: a flattened, rounded pillow."""
     with m.at(centre, yaw + m.rng.uniform(-4, 4), 0, m.rng.uniform(-3, 3)):
         rows = []
-        for j in range(6):
-            v = -math.pi / 2 + math.pi * j / 5
+        for j in range(5):
+            v = -math.pi / 2 + math.pi * j / 4
             c, s = math.cos(v), math.sin(v)
             row = []
-            for i in range(11):
-                a = math.tau * (i % 10) / 10
+            for i in range(9):
+                a = math.tau * (i % 8) / 8
                 ca, sa = math.cos(a), math.sin(a)
                 x = math.copysign(abs(ca) ** 0.45, ca) * max(c, 0) ** 0.35 * length / 2
                 z = math.copysign(abs(sa) ** 0.7, sa) * max(c, 0) ** 0.6 * depth / 2
                 y = math.copysign(abs(s) ** 0.6, s) * height / 2
                 row.append((x, y, z))
             rows.append(row)
-        m.grid(rows, "sandbag", smooth=True, flip=True)
+        m.grid(rows, "sandbag", smooth=True)
 
 
 def sandbags(m, a, b, rows=6, solid=True):
@@ -330,7 +330,7 @@ def lamp_post(m, light=True):
     m.cyl((0, 5.79, 0.82), 0.11, 0.05, "lamp_glow", 10)
     m.solid((0, 2.9, 0), (0.22, 5.8, 0.22))
     if light:
-        m.lamp((0, 5.45, 0.9), 3.4, 15.0, "out")
+        m.lamp((0, 5.45, 0.9), 8.0, 22.0, "out")
 
 
 def flag_pole(m, height=9.0):

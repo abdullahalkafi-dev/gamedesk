@@ -23,6 +23,7 @@ One run takes about a minute and writes `games/island/characters/models/human_<s
 | `body.py`, `clothes.py` | the forms clothes are shaped around, garments, shoes, cap, scarf |
 | `rig.py` | skeleton (Godot's humanoid bone names) and skin weights |
 | `clips.py`, `moves.py` | animation, 30 frames a second, all in place |
+| `fp_arms.py` | the first-person arms with their sleeves (`only=arms` builds just these) |
 | `build.py` | puts it together and exports |
 
 Walking, running and swimming speeds are in `games/island/characters/speeds.json`; the clips are made for them,

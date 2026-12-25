@@ -17,7 +17,7 @@ func show_gun(id: StringName, skin: int, sight: StringName) -> void:
 		return
 	data = load("res://weapons/%s.tres" % id)
 	_rig = GunRig.build(data, skin, sight, false)
-	_rig.position = -data.grip
+	_rig.position = -data.right_hand
 	add_child(_rig)
 
 

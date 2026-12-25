@@ -6,6 +6,7 @@ const BASE_GUARDS := {"Easy": 6, "Normal": 8, "Hard": 10}
 const EXTRA_GUARDS := 2              # for each friend after the first
 const MOST_GUARDS := 16
 const ALARM_QUIET := 45.0            # seconds without a sighting until the alarm ends
+const MAN_DOWN_SEEN := 20.0
 const SHOUT := 30.0                  # guards this near a fighting friend join the search
 const CAMERA_RANGE := 26.0
 const CAMERA_CONE := 0.85            # cosine
@@ -99,6 +100,15 @@ func sound(at: Vector3, kind: String, side: int) -> void:
 			guard.hear_noise(at)
 
 
+## A guard fell: a friend near it who already knows of trouble says so.
+func fell(victim: int) -> void:
+	var fallen := Activity.person_of(victim)
+	for guard: Guard in guards():
+		if fallen and guard.mood != Guard.Mood.CALM and guard.global_position.distance_to(fallen.global_position) < MAN_DOWN_SEEN:
+			CharacterVoice.say(guard, &"guard_man_down")
+			return
+
+
 func think(delta: float) -> void:
 	for id: int in marked.keys():
 		marked[id] -= delta
@@ -149,6 +159,7 @@ func _call_alarm(finder: Guard) -> void:
 		return
 	best.call_point = alarm_point(best.global_position)
 	best.caller = true
+	CharacterVoice.say(best, &"guard_radio", true)
 	_caller = best.peer
 	raid.say("A guard is running to the alarm!", CampRaid.RAIDERS, "radio_talk")
 

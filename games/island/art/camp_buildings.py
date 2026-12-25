@@ -99,7 +99,7 @@ def hq(m):
     step(m, -4.0, z0 - 0.25, 2.0, 180)
     step(m, x0 - 0.25, 2.5, 2.0, -90)
     plate(m, "hq", (0, 3.3, z1 + 0.19), width=3.0)
-    m.wall_lamp((-1.3, 2.6, z1 + 0.15), light=True)
+    m.wall_lamp((-1.3, 2.6, z1 + 0.15))
     m.wall_lamp((x0 - 0.15, 2.6, 4.0), -90)
     for x in (x0 + 0.5, x1 - 0.5):
         m.downpipe(x, z1 + 0.2, roof)
@@ -571,7 +571,7 @@ def hangar(m):
             m.box((x, y, front + 0.27), (4.7, 0.11, 0.05), "rust", 0.008)
         m.sign((x, 1.25, front + 0.31), 4.0, 0.22, RECTS["hazard"], board=False)
     plate(m, "hangar", (0, 5.4, front + 0.02), width=3.4)
-    m.wall_lamp((-4.0, 4.75, front + 0.02), light=True, energy=2.4, reach=13.0)
+    m.wall_lamp((-4.0, 4.75, front + 0.02), energy=4.0, reach=14.0)
     with m.inside():
         # work bench, tool chest, engine on a stand, spares
         for x in (-3.8, -0.8):
@@ -608,7 +608,7 @@ def hangar(m):
         for k in range(4):
             jerrycan(m, (-9.4, 0.03, -0.9 + k * 0.4), 90)
         for x, z in ((-4.0, -2.0), (4.0, -2.0), (0, 4.0)):
-            m.ceiling_lamp(x, 6.1, z, 2.2, 11.0)
+            m.ceiling_lamp(x, 6.1, z, 5.0, 15.0)
         m.marker("Patrol_hangar_1", (-6.0, 0.05, 4.0))
         m.marker("Patrol_hangar_2", (-5.0, 0.05, -5.0))
         m.marker("Patrol_hangar_3", (7.0, 0.05, -2.5))
@@ -660,7 +660,7 @@ def guard_house(m):
     m.box((0, 3.02, 0), (4.0, 0.12, 3.2), "roof", 0.03)
     plate(m, "guard", (0, 2.45, z1 + 0.13), width=1.2)
     step(m, x1 + 0.25, 0, 1.8, 90)
-    m.wall_lamp((x1 + 0.1, 2.45, 1.1), 90, 2.2, 10.0, True)
+    m.wall_lamp((x1 + 0.1, 2.45, 1.1), 90)
     with m.inside():
         table(m, (-0.3, 0.12, 1.15), 2.0, 0.65)
         chair(m, (-0.5, 0.12, 0.35))

@@ -22,6 +22,7 @@ var _crackle_at := Vector3.ZERO
 var _crackle_left := 0.0
 var _clock := 0.0
 var _count := 0
+var _mood := &""
 
 
 func _ready() -> void:
@@ -37,7 +38,9 @@ func _ready() -> void:
 	_root.add_child(_draw_layer)
 	IslandUI.fill(_draw_layer)
 	_top = IslandUI.headline(_root, 26, 122)
-	_banner = IslandUI.headline(_root, 34, 158)
+	_banner = IslandUI.headline(_root, 40, 158)
+	_banner.add_theme_constant_override("outline_size", 14)
+	_banner.add_theme_color_override("font_outline_color", Color(0.12, 0.0, 0.0, 0.9))
 	_big = IslandUI.headline(_root, 44, 290)
 	_goal_box = PanelContainer.new()
 	_goal_box.position = Vector2(28, 210)
@@ -82,8 +85,9 @@ func _process(delta: float) -> void:
 	if state.mode == &"secrets":
 		_top.text += "   Round %d of 2   Team A %d : %d Team B" % [state.round, state.totals[0], state.totals[1]]
 	_banner.text = "ALARM" if state.alarm else "Charge: %d s" % ceili(state.charge) if state.charge > 0.0 else ""
-	_banner.modulate = Color(1.0, 0.25, 0.2, 0.7 + 0.3 * sin(_clock * 6.0)) if state.alarm else Color(1.0, 0.8, 0.3)
+	_banner.modulate = Color(1.0, 0.3, 0.22).lerp(Color(1.0, 0.75, 0.4), 0.5 + 0.5 * sin(_clock * 6.0)) if state.alarm else Color(1.0, 0.8, 0.3)
 	_update_big()
+	_goal_box.visible = raid.phase != &"results"
 	_goals.text = _goal_text(side)
 	_carry.text = _carried()
 	var progress: float = raid.personal.progress
@@ -96,12 +100,12 @@ func _process(delta: float) -> void:
 ## The music fits what happens, and the last seconds before the start are counted.
 func _sounds(side: int) -> void:
 	var state := raid.state
-	var track := ""
+	var mood := &""
 	if side >= 0 and raid.running():
-		track = "fight" if state.alarm or state.moods.values().has(Guard.Mood.FIGHTING) else "stealth"
-	elif side >= 0 and raid.phase == &"results":
-		track = "win" if state.winner == side else "lose"
-	raid.props.music(track)
+		mood = &"fight" if state.alarm or state.moods.values().has(Guard.Mood.FIGHTING) else &"stealth"
+	if mood != _mood:
+		_mood = mood
+		Music.mood(mood)
 	var count := ceili(state.left) if side >= 0 and raid.phase == &"countdown" and state.left <= 3.0 else 0
 	if count != _count and count > 0:
 		raid.props.sound_here("count")
@@ -193,7 +197,7 @@ func _draw_marks() -> void:
 	var view := _draw_layer.size
 	var font := _root.get_theme_default_font()
 	for target: Array in _targets():
-		_mark(camera, view, font, target[0], target[1], IslandUI.PINK)
+		_mark(camera, view, font, target[0], target[1], Color(1.0, 0.86, 0.36))
 	if _crackle_left > 0.0:
 		_mark(camera, view, font, _crackle_at, "Crackle", Color(1.0, 0.75, 0.25, 0.6 + 0.4 * sin(_clock * 9.0)))
 	for at: Vector3 in raid.personal.marked:
@@ -209,13 +213,14 @@ func _mark(camera: Camera3D, view: Vector2, font: Font, at: Vector3, text: Strin
 	if local.z > 0.0 or not Rect2(Vector2(40, 40), view - Vector2(80, 80)).has_point(on_screen):
 		var way := Vector2(local.x, -local.y).normalized() if Vector2(local.x, local.y).length() > 0.01 else Vector2.DOWN
 		on_screen = view / 2.0 + way * (view.y * 0.42)
-	var diamond := PackedVector2Array([Vector2(0, -9), Vector2(8, 0), Vector2(0, 9), Vector2(-8, 0)])
+	var diamond := PackedVector2Array([Vector2(0, -12), Vector2(10, 0), Vector2(0, 12), Vector2(-10, 0)])
 	for i in diamond.size():
 		diamond[i] += on_screen
 	_draw_layer.draw_colored_polygon(diamond, color)
+	_draw_layer.draw_polyline(diamond + PackedVector2Array([diamond[0]]), Color(0, 0, 0, 0.7), 2.0, true)
 	var label := "%s  %d m" % [text, camera.global_position.distance_to(at)]
-	_draw_layer.draw_string_outline(font, on_screen + Vector2(-80, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, 6, Color(0, 0, 0, 0.6))
-	_draw_layer.draw_string(font, on_screen + Vector2(-80, 28), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 17, color)
+	_draw_layer.draw_string_outline(font, on_screen + Vector2(-90, 34), label, HORIZONTAL_ALIGNMENT_CENTER, 180, 21, 8, Color(0, 0, 0, 0.75))
+	_draw_layer.draw_string(font, on_screen + Vector2(-90, 34), label, HORIZONTAL_ALIGNMENT_CENTER, 180, 21, color)
 
 
 ## A piece of a circle towards the guard: it grows and turns from yellow to red as the guard grows sure.

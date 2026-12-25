@@ -1,4 +1,4 @@
-"""Create seamless vehicle effects from filtered noise and motor pulses."""
+"""Creates the seamless tyre squeal from filtered noise."""
 from pathlib import Path
 import wave
 import numpy as np
@@ -25,8 +25,4 @@ def write(name, signal):
         sound.writeframes((signal * 32767).astype("<i2").tobytes())
 
 
-pulse = sum(np.sin(2*np.pi*40*k*t + .13*k) / k for k in range(1, 14))
-write("engine", .39*pulse + .12*noise(45, 650))
-write("horn", .42*np.sin(2*np.pi*390*t) + .31*np.sin(2*np.pi*495*t) + .12*np.sin(2*np.pi*780*t))
 write("tyre", .24*noise(400, 3500) + .07*np.sin(2*np.pi*830*t))
-write("splash", .27*noise(150, 2900)*(0.7+.3*np.sin(2*np.pi*2*t)))

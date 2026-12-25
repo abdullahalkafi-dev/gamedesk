@@ -12,6 +12,19 @@ float band(float d, float half_width) {
 	return 1.0 - smoothstep(half_width - soft, half_width + soft, abs(d));
 }
 
+uniform float view_fov = 0.0; // over 0 for the arms in first person, which are drawn like the gun
+uniform float clip_scale = 1.0;
+
+void vertex() {
+	if (view_fov > 0.0) {
+		float aspect = abs(PROJECTION_MATRIX[1][1] / PROJECTION_MATRIX[0][0]);
+		float focal = 1.0 / tan(radians(view_fov) * 0.5);
+		PROJECTION_MATRIX[1][1] = focal * sign(PROJECTION_MATRIX[1][1]);
+		PROJECTION_MATRIX[0][0] = focal / aspect * sign(PROJECTION_MATRIX[0][0]);
+		Z_CLIP_SCALE = clip_scale;
+	}
+}
+
 void fragment() {
 	vec3 colour = tint;
 	float front = step(UV2.x, 5.0);

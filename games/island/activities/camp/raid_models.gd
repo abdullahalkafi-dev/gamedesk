@@ -23,7 +23,12 @@ static func computer() -> Node3D:
 	_box(root, Vector3(0.82, 0.04, 0.56), Vector3(0, -0.14, 0), _paint(Color(0.27, 0.19, 0.11), 0.8))
 	_box(root, Vector3(0.42, 0.03, 0.28), Vector3(0, -0.105, 0.06), metal)
 	_box(root, Vector3(0.42, 0.28, 0.025), Vector3(0, 0.04, -0.09), metal, -0.2)
-	_box(root, Vector3(0.37, 0.23, 0.004), Vector3(0, 0.042, -0.075), _glow(Color(0.12, 0.7, 0.42), 1.3), -0.2)
+	_box(root, Vector3(0.37, 0.23, 0.004), Vector3(0, 0.042, -0.075), _glow(Color(0.02, 0.16, 0.10), 1.0), -0.2)
+	var lines := _glow(Color(0.2, 0.95, 0.55), 1.2)
+	for wall: Array in [[0.28, 0.006, 0.0, 0.12], [0.28, 0.006, 0.0, -0.03], [0.006, 0.156, -0.14, 0.045], [0.006, 0.156, 0.14, 0.045],
+			[0.05, 0.03, -0.07, 0.075], [0.06, 0.035, 0.05, 0.02], [0.03, 0.03, 0.09, 0.085], [0.014, 0.014, -0.03, 0.015]]:
+		var up: float = wall[3]
+		_box(root, Vector3(wall[0], wall[1], 0.002), Vector3(wall[2], up, -0.073 - (up - 0.042) * 0.2), lines, -0.2)
 	return root
 
 
@@ -44,6 +49,11 @@ static func uniform() -> Node3D:
 		_box(root, Vector3(0.46 - i * 0.03, 0.07, 0.34), Vector3(0.008 * i, -0.36 + i * 0.075, 0), cloth, 0.0, 0.1 * (i - 1))
 	_box(root, Vector3(0.2, 0.09, 0.2), Vector3(0.02, -0.11, 0), _paint(Color(0.55, 0.46, 0.24), 0.9))
 	_box(root, Vector3(0.18, 0.02, 0.09), Vector3(0.02, -0.145, 0.13), _paint(Color(0.55, 0.46, 0.24), 0.9))
+	_box(root, Vector3(0.47, 0.022, 0.05), Vector3(0.012, -0.172, 0.05), _paint(Color(0.05, 0.04, 0.03), 0.6), 0.0, 0.1)
+	var leather := _paint(Color(0.04, 0.03, 0.025), 0.45)
+	for x: float in [0.32, 0.46]:
+		_box(root, Vector3(0.11, 0.2, 0.13), Vector3(x, -0.3, -0.03), leather)
+		_box(root, Vector3(0.11, 0.08, 0.27), Vector3(x, -0.36, 0.04), leather)
 	return root
 
 

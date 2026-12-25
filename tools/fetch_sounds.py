@@ -1,4 +1,4 @@
-"""Makes the recorded-style sounds in assets_src/sounds/list.json with the ElevenLabs sound service and prepares them for the game.
+"""Makes the recorded-style sounds and the spoken lines in assets_src/sounds/list.json with the ElevenLabs sound service and prepares them for the game.
 
 .venv/Scripts/python tools/fetch_sounds.py [most credits]    needs soundfile, numpy and scipy; the key is in ~/.gamedesk/elevenlabs.key
 
@@ -11,8 +11,9 @@ so the prices of all raw files are added up too.
 "hold"  the longest of these, in seconds       "far"  also makes name_far_0 ...: the same shot heard from far away
 "loop"  the end is blended into the start, so the sound repeats without a gap
 "level" wanted loudness (0 to 1), "peak" highest value       "wav"  writes .wav instead of .ogg
+"voice", "say"  a spoken line: the id of one of the ready-made voices of the account, and only the words
 """
-import json, pathlib, sys, urllib.error, urllib.request
+import json, math, pathlib, sys, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, soundfile
 from scipy.signal import butter, sosfilt
@@ -21,25 +22,36 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets_src/sounds"
 TARGET = ROOT / "games/island/audio"
 SERVICE = "https://api.elevenlabs.io/v1/"
-URL = SERVICE + "sound-generation?output_format=mp3_44100_128"
 LIMIT = 9500
-LOST = 485                        # credits for sounds that were thrown away
+SPEECH_MODEL, SPEECH_PRICE = "eleven_v4_turbo", 0.5     # speaks English, Bangla and Japanese; credits for one character
+LOST = 526                        # credits for sounds that were thrown away or lost on the way
 PEAK = 0.7
 FAR_LEVEL, FAR_PEAK = 0.35, 0.6
-AT_ONCE = 3
+AT_ONCE = 2
 BLEND = 0.4                       # seconds
 
 
+def price(item):
+    return math.ceil(len(item["say"]) * SPEECH_PRICE) if "say" in item else round(item.get("seconds", 0) * 10)
+
+
 def order(name, item, key):
-    body = {"text": item["text"], "duration_seconds": item["seconds"], "prompt_influence": 0.5, "loop": item.get("loop", False), "model_id": "eleven_text_to_sound_v2"}
-    ask = urllib.request.Request(URL, json.dumps(body).encode(), {"xi-api-key": key, "Content-Type": "application/json"})
+    if "say" in item:
+        url = f"{SERVICE}text-to-speech/{item['voice']}?output_format=mp3_44100_128"
+        body = {"text": item["say"], "model_id": SPEECH_MODEL}
+    else:
+        url = SERVICE + "sound-generation?output_format=mp3_44100_128"
+        body = {"text": item["text"], "duration_seconds": item["seconds"], "prompt_influence": 0.5, "loop": item.get("loop", False), "model_id": "eleven_text_to_sound_v2"}
+    ask = urllib.request.Request(url, json.dumps(body).encode(), {"xi-api-key": key, "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(ask, timeout=90) as answer:
             (SOURCE / f"raw/{name}.mp3").write_bytes(answer.read())
             return int(answer.headers.get("character-cost", 0))
     except urllib.error.HTTPError as error:
         print(f"{name}: {error.code} {error.read()[:200]}")
-        return 0
+    except OSError as error:
+        print(f"{name}: {error}")
+    return 0
 
 
 def edges(sound, rate, start, end):
@@ -156,15 +168,14 @@ def main():
     items = json.loads((SOURCE / "list.json").read_text(encoding="utf8"))
     key = (pathlib.Path.home() / ".gamedesk/elevenlabs.key").read_text().strip() if left else ""
     if left:
-        paid = LOST + sum(round(i.get("seconds", 0) * 10) for n, i in items.items() if (SOURCE / f"raw/{n}.mp3").exists())
+        paid = LOST + sum(price(i) for n, i in items.items() if (SOURCE / f"raw/{n}.mp3").exists())
         left = min(left, LIMIT - max(paid, used(key)))
         print("paid so far:", paid)
     wanted = []
     for name, item in items.items():
-        price = round(item.get("seconds", 0) * 10)
-        if price <= left and "from" not in item and not (SOURCE / f"raw/{name}.mp3").exists():
+        if price(item) <= left and "from" not in item and not (SOURCE / f"raw/{name}.mp3").exists():
             wanted.append(name)
-            left -= price
+            left -= price(item)
     if wanted:
         with ThreadPoolExecutor(AT_ONCE) as pool:
             print("credits used now:", sum(pool.map(lambda name: order(name, items[name], key), wanted)))

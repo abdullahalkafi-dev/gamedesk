@@ -85,7 +85,12 @@ func side_members(side: int) -> Array:
 	return members.keys().filter(func(id: int) -> bool: return team_of(id) == side)
 
 
-func alive(id: int) -> bool:
+## Whether this friend's side won the round that just ended.
+func won(peer: int) -> bool:
+	return state.winner == team_of(peer)
+
+
+func stands(id: int) -> bool:
 	var person := Activity.person_of(id)
 	return person != null and person.health > 0
 
@@ -538,6 +543,8 @@ func on_death(victim: int, by: int, _part: StringName) -> void:
 	state.moods.erase(victim)
 	rules.drop(victim)
 	rules.fell(victim)
+	if team_of(victim) == GUARDS:
+		garrison.fell(victim)
 	share()
 	share_state()
 
@@ -557,7 +564,7 @@ func _stand_up(id: int) -> void:
 
 ## Host only: a use point of the raid (medkit, uniform, help, item, exit) was used.
 func use_thing(kind: String, number: int, peer: int) -> void:
-	if not running() or not members.has(peer) or not alive(peer):
+	if not running() or not members.has(peer) or not stands(peer):
 		return
 	var player: Player = Player.all[peer]
 	match kind:
@@ -569,7 +576,7 @@ func use_thing(kind: String, number: int, peer: int) -> void:
 				state.disguised.append(peer)
 				share_state()
 		"help":
-			if team_of(peer) == team_of(number) and not alive(number):
+			if team_of(peer) == team_of(number) and not stands(number):
 				start_job(peer, "help", Activity.position_of(number), HELP_TIME, "Helping %s up" % name_of(number), number)
 		"item":
 			rules.take_item(number, peer)
@@ -592,7 +599,7 @@ func busy(id: int) -> bool:
 func _run_jobs(delta: float) -> void:
 	for id: int in _jobs.keys():
 		var job: Dictionary = _jobs[id]
-		if not alive(id) or Activity.position_of(id).distance_to(job.at) > WORK_REACH:
+		if not stands(id) or Activity.position_of(id).distance_to(job.at) > WORK_REACH:
 			_stop_job(id)
 			continue
 		job.left -= delta
@@ -616,7 +623,7 @@ func _working(id: int, at: Vector3) -> void:
 
 
 func _on_job(peer: int, job: String) -> void:
-	if multiplayer.is_server() and running() and members.has(peer) and alive(peer):
+	if multiplayer.is_server() and running() and members.has(peer) and stands(peer):
 		rules.use_job(job, peer)
 
 
@@ -675,7 +682,7 @@ func ask_noise(at: Vector3) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _ask_noise(at: Vector3) -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or not running() or team_of(peer) != RAIDERS or not alive(peer):
+	if not multiplayer.is_server() or not running() or team_of(peer) != RAIDERS or not stands(peer):
 		return
 	if _noise_left.get(peer, 0) <= 0 or Activity.position_of(peer).distance_to(at) > NOISE_REACH:
 		return

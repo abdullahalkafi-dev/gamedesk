@@ -25,8 +25,6 @@ var _items: Array[Interactable] = []
 var _generator: AudioStreamPlayer3D
 var _powered := true
 var _work := {}                      # number -> the sound of its job
-var _music: AudioStreamPlayer
-var _track := ""
 var _carried := false
 
 
@@ -55,9 +53,6 @@ func _ready() -> void:
 	_generator.play()
 	for cut: Node in get_tree().get_nodes_in_group("fence_cut"):
 		cut.opened.connect(func() -> void: sound_at("fence_cut", cut.get_node("Use").global_position, 30.0))
-	_music = AudioStreamPlayer.new()
-	_music.bus = &"Music"
-	add_child(_music)
 	refresh()
 
 
@@ -141,7 +136,7 @@ func refresh() -> void:
 			sound_here("power_down")
 	var items: Array = raid.state.items
 	for i in _items.size():
-		var there: bool = raid.my_side() == CampRaid.RAIDERS and i < items.size() and items[i].carrier == 0 and not items[i].out
+		var there: bool = raid.phase != &"results" and raid.my_side() == CampRaid.RAIDERS and i < items.size() and items[i].carrier == 0 and not items[i].out
 		if there:
 			_items[i].global_position = items[i].at
 			_items[i].prompt = "Take the files" if raid.state.mode == &"mission" else "Take the secret"
@@ -170,7 +165,7 @@ func _process(delta: float) -> void:
 		if node.name.begins_with("Help_"):
 			var id := String(node.name).trim_prefix("Help_").to_int()
 			var down: bool = raid.running() and raid.state.mode == &"mission" and id != Net.my_id() \
-					and raid.my_side() == CampRaid.RAIDERS and raid.members.has(id) and not raid.alive(id)
+					and raid.my_side() == CampRaid.RAIDERS and raid.members.has(id) and not raid.stands(id)
 			if down:
 				(node as Node3D).global_position = Activity.position_of(id) + Vector3.UP * 0.4
 			if down != (node as Node3D).visible:
@@ -194,20 +189,6 @@ func working(id: int, at: Vector3) -> void:
 	voice.global_position = at
 	voice.play()
 	_work[id] = voice
-
-
-## "stealth" and "fight" go round; "win" and "lose" play once; "" is silence.
-func music(track: String) -> void:
-	if track == _track:
-		return
-	_track = track
-	_music.stop()
-	if track == "":
-		return
-	var stream: AudioStreamOggVorbis = load("res://audio/music/%s.ogg" % track).duplicate()
-	stream.loop = track in ["stealth", "fight"]
-	_music.stream = stream
-	_music.play()
 
 
 func _voice(stream: AudioStream, reach: float) -> AudioStreamPlayer3D:
