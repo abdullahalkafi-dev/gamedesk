@@ -47,6 +47,7 @@ Third round, started on 25 December at 11:45. Everything from the rounds before 
 | Camp raid: logic of both modes, exits, props, guards' look (`camp_test` fails: "the raider bot makes for a secret") | `agent-a56cadcf397cf4450` |
 | Horror night: rules, ghost, whole nights played by test | `agent-a54907db74c22c97d` |
 | Horror houses: rooms, light, hiding places, navigation | `agent-afc385d2825052c5b` |
+| Gunfight: gun feel, bots, port look | `agent-aa8b8a20dc930bef8` |
 | Small games: fishing, race, football, board game | `agent-a7e0633d17fddcb6b` |
 | Living island: vehicles, villagers, things that react, detail pass | `agent-aa4aaf30064c7b871` |
 
