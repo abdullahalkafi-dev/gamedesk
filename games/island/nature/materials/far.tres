@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://nature/far.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/nature_far_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://textures/nature_far_normal.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/normal_map = ExtResource("3")

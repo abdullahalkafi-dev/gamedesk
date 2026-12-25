@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/akm.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/akm_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/akm_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/akm_factory.jpg" id="factory"]
+
+[resource]
+script = ExtResource("s")
+id = &"akm"
+display_name = "AKM"
+kind = &"rifle"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory")])
+skin_names = PackedStringArray("Factory")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"auto"
+shots_per_minute = 600.0
+pellets = 1
+magazine = 30
+reserve = 120
+reload_time = 2.6
+single_shells = false
+damage = 31
+head_multiplier = 2.2
+falloff_start = 35
+falloff_end = 100
+falloff_min = 0.68
+spread_hip = 2.4
+spread_aim = 0.14
+spread_move = 1.7
+bloom = 0.3
+recoil_pitch = 0.66
+recoil_yaw = 0.3
+recoil_pattern = PackedVector2Array(0.35, 1.15, 0.48, 1.15, 0.01, 1.15, -0.09, 1.15, -0.91, 1.15, -0.92, 1.15, -0.82, 0.6, -1.02, 0.6, -0.95, 0.6, 0.86, 0.6, 0.74, 0.6, 0.72, 0.6, 0.84, 0.6, 1.07, 0.6)
+kick_back = 0.045
+kick_up = 3.0
+hip_position = Vector3(0.14, -0.19, -0.52)
+aim_time = 0.25
+aim_fov = 55.0
+eye_distance = 0.17
+sight_rear = Vector3(0, 0.126, 0.16)
+sight_front = Vector3(0, 0.126, -0.405)
+muzzle = Vector3(0, 0.078, -0.44)
+ejection = Vector3(0.03, 0.09, 0.03)
+rail = Vector3(0, 0.121, 0.08)
+grip = Vector3(0, 0.01, 0.11)
+sights = PackedStringArray("iron", "red_dot", "scope4")
+magazine_exit = Vector3(0, -0.26, -0.06)
+sound_set = &"rifle"
+sound_pitch = 0.9

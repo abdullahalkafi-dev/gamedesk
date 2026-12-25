@@ -27,7 +27,6 @@ func _run() -> void:
 		if _args.floor == "1":
 			root.add_child(_floor())
 	for light in root.find_children("*", "Daylight", true, false):
-		light.minutes_per_day = 0.0
 		light.rain = float(_args.rain)
 		light.hour = float(_args.hour)
 		light._wet = light.rain

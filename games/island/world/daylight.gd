@@ -17,7 +17,6 @@ const SUN_HEADING := 25.0  # degrees the sun's path is turned
 
 @export_range(0, 24) var hour := 15.5: set = set_hour
 @export_range(0, 1) var rain := 0.0: set = set_rain
-@export var minutes_per_day := 0.0  # 0 stops the clock
 
 var night := 0.0
 var _drift := 0.0
@@ -37,8 +36,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_drift += delta * 0.0006
 	sky.set_shader_parameter("drift", _drift)
-	if minutes_per_day > 0.0:
-		hour = fposmod(hour + delta * 24.0 / (minutes_per_day * 60.0), 24.0)
 	if not is_equal_approx(_wet, rain):
 		_wet = move_toward(_wet, rain, delta / (12.0 if rain > _wet else 60.0))  # the ground dries slowly
 		RenderingServer.global_shader_parameter_set("wetness", _wet)
@@ -76,10 +73,10 @@ func _update() -> void:
 	var a: Array = LOOKS[i]
 	var b: Array = LOOKS[i + 1]
 	var t := clampf(inverse_lerp(a[0], b[0], height), 0.0, 1.0)
-	var grey := rain * 0.85
+	var grey := rain * 0.94
 	var top: Color = a[1].lerp(b[1], t)
 	var horizon: Color = a[2].lerp(b[2], t)
-	var dull := Color(0.42, 0.46, 0.51) * maxf(horizon.get_luminance(), 0.03)
+	var dull := Color(0.60, 0.64, 0.68) * maxf(horizon.get_luminance(), 0.03)
 	top = top.lerp(dull * 0.8, grey)
 	horizon = horizon.lerp(dull * 1.15, grey)
 
@@ -89,18 +86,19 @@ func _update() -> void:
 	sun.light_energy = lerpf(a[4], b[4], t) * (1.0 - rain * 0.82)
 	sun.visible = sun.light_energy > 0.01
 
-	var light: Color = horizon.lerp(Color.WHITE, 0.45 * (1.0 - night)) * lerpf(1.05, 0.55, rain)
+	var light: Color = horizon.lerp(Color.WHITE, 0.45 * (1.0 - night) * (1.0 - rain * 0.7)) * lerpf(1.05, 0.95, rain)
 	sky.set_shader_parameter("top", top)
 	sky.set_shader_parameter("horizon", horizon)
 	sky.set_shader_parameter("below", horizon * 0.55)
 	sky.set_shader_parameter("cloud_light", light)
-	sky.set_shader_parameter("cloud_shade", (top.lerp(horizon, 0.6)) * 0.75)
+	sky.set_shader_parameter("cloud_shade", top.lerp(horizon, 0.8) * 0.92)
 	sky.set_shader_parameter("moon_direction", to_moon)
 	sky.set_shader_parameter("stars", night * (1.0 - rain))
-	sky.set_shader_parameter("clouds", lerpf(0.55, 1.0, rain))
-	environment.ambient_light_energy = lerpf(a[5], b[5], t)
+	sky.set_shader_parameter("clouds", lerpf(0.55, 1.6, rain))
+	environment.ambient_light_energy = lerpf(a[5], b[5], t) * (1.0 + rain * 0.35)
 	environment.fog_light_color = horizon
-	environment.fog_density = lerpf(0.0006, 0.0035, rain)
+	environment.fog_density = lerpf(0.0003, 0.003, rain)
 	environment.fog_sun_scatter = 0.12 * (1.0 - night) * (1.0 - rain)
 	environment.volumetric_fog_density = lerpf(0.0035, 0.012, maxf(rain, night * 0.35))
 	RenderingServer.global_shader_parameter_set("night", night)
+	RenderingServer.global_shader_parameter_set("haze", horizon * (1.0 - rain * 0.27))

@@ -6,3 +6,4 @@ CLAUDE.md
 .claude/
 *.blend1
 .venv/
+.gpu-places/

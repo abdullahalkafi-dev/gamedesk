@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/Barrel_01_explosive_diff_2k.jpg" id="a"]
+[ext_resource type="Texture2D" path="res://textures/Barrel_01_explosive_arm_2k.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://textures/Barrel_01_explosive_nor_gl_2k.jpg" id="n"]
+
+[resource]
+albedo_texture = ExtResource("a")
+orm_texture = ExtResource("o")
+normal_enabled = true
+normal_texture = ExtResource("n")

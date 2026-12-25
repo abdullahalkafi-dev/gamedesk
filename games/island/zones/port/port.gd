@@ -1,0 +1,88 @@
+extends Zone
+## Provides activity positions, area bounds and lighting for the river port.
+
+const MARKERS := {
+	"red": "Spawn_red_", "blue": "Spawn_blue_", "free": "Free_",
+	"cover": "Bot_", "gate": "Gate_", "tower": "Tower_",
+	"boat": "Boat_", "truck": "Truck_",
+}
+const COUNTS := {"red": 6, "blue": 6, "free": 16, "cover": 40, "gate": 8, "tower": 4, "boat": 3, "truck": 4}
+const ARENA: Array[AABB] = [
+	AABB(Vector3(-44, -0.5, -40), Vector3(120, 16, 140)),
+	AABB(Vector3(-38, -0.5, 100), Vector3(118, 36, 52)),
+	AABB(Vector3(-27, -2.0, 152), Vector3(80, 15, 22)),
+]
+
+var area: Array[AABB]:
+	get:
+		var bounds: Array[AABB] = []
+		for box: AABB in ARENA:
+			bounds.append(global_transform * box)
+		return bounds
+
+var _daylight: Daylight
+var _lamps: Array[OmniLight3D] = []
+
+
+func _ready() -> void:
+	for child: Node in $Structures.get_children():
+		if child.name.begins_with("Near_"):
+			child.reparent($Near)
+	for child: Node in $Near.get_children():
+		if child is OmniLight3D:
+			_lamps.append(child)
+	_update_lamps.call_deferred()
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if _daylight:
+		_set_lamps(_daylight.night)
+
+
+func _update_lamps() -> void:
+	for node: Node in get_tree().root.find_children("*", "Daylight", true, false):
+		_daylight = node as Daylight
+		break
+	if _daylight:
+		_set_lamps(_daylight.night)
+
+
+func _set_lamps(darkness: float) -> void:
+	for light: OmniLight3D in _lamps:
+		if not light.has_meta("day_energy"):
+			light.set_meta("day_energy", light.light_energy)
+		var amount := maxf(darkness, 0.62) if light.name.begins_with("Interior") else darkness
+		light.visible = amount > 0.02
+		light.light_energy = float(light.get_meta("day_energy")) * amount
+
+
+func spawns(team: String) -> Array[Marker3D]:
+	return _places(team.to_lower() if team.to_lower() in ["red", "blue"] else "free")
+
+
+func covers() -> Array[Marker3D]:
+	return _places("cover")
+
+
+func gate_places() -> Array[Marker3D]:
+	return _places("gate")
+
+
+func tower_places() -> Array[Marker3D]:
+	return _places("tower")
+
+
+func boat_places() -> Array[Marker3D]:
+	return _places("boat")
+
+
+func truck_places() -> Array[Marker3D]:
+	return _places("truck")
+
+
+func _places(kind: String) -> Array[Marker3D]:
+	var result: Array[Marker3D] = []
+	for i: int in range(1, int(COUNTS[kind]) + 1):
+		result.append(get_node("Markers/%s%d" % [MARKERS[kind], i]) as Marker3D)
+	return result

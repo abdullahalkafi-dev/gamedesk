@@ -21,7 +21,6 @@ func _run() -> void:
 	root.get_node("Graphics").apply("High")
 	var light: Node = load("res://world/daylight.tscn").instantiate()
 	root.add_child(light)
-	light.minutes_per_day = 0.0
 	light.hour = float(_args.hour)
 	light._apply_graphics()
 	var ground := MeshInstance3D.new()

@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zones/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]
+[ext_resource type="Script" path="res://zones/onsen/steam.gd" id="steam"]
+
+[node name="Onsen" type="Node3D"]
+script = ExtResource("zone")
+title = "Mountain hot spring"
+near_distance = 120.0
+
+[node name="Near" type="Node3D" parent="."]
+
+[node name="pool_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("piece")
+model = "onsen/pool"
+
+[node name="bath_house_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17, 0, -3)
+script = ExtResource("piece")
+model = "onsen/bath_house"
+
+[node name="Steam_1" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 0.68, -5)
+script = ExtResource("steam")
+
+[node name="Steam_2" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8, 0.68, -6)
+script = ExtResource("steam")
+
+[node name="Steam_3" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0.68, -1)
+script = ExtResource("steam")
+
+[node name="screen_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "onsen/screen"
+copies = Array[Transform3D]([Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -11.8, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -9.8, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -7.8, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -5.8, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -3.8, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -1.8, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 0.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 2.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 4.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 6.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 8.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 10.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 12.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 14.2, 0.9, -14.2), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 16.2, 0.9, -14.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -13.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -11.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -9.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -7.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -5.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -3.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, -1.2), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.2, 0.9, 0.8), Transform3D(0, 0, -1.4, 0, 1.4, 0, 1.4, 0, 0, 17.2, 0.9, 7.6), Transform3D(0.9, 0, 0.07, 0, 0.9027, 0, -0.07, 0, 0.9, -21.1, 0, -13.57), Transform3D(0.9, 0, 0.07, 0, 0.9027, 0, -0.07, 0, 0.9, -19.3, 0, -13.71), Transform3D(0.9, 0, 0.07, 0, 0.9027, 0, -0.07, 0, 0.9, -17.5, 0, -13.85), Transform3D(0.9, 0, 0.07, 0, 0.9027, 0, -0.07, 0, 0.9, -15.7, 0, -13.99), Transform3D(0.9, 0, 0.07, 0, 0.9027, 0, -0.07, 0, 0.9, -13.9, 0, -14.13)])
+see_range = 150.0
+
+[node name="bucket_stack_1" type="Node3D" parent="Near"]
+transform = Transform3D(0.342, 0, 0.9397, 0, 1, 0, -0.9397, 0, 0.342, -7.5, 0.9, -4)
+script = ExtResource("piece")
+model = "onsen/bucket_stack"
+see_range = 60.0
+
+[node name="bucket_stack_2" type="Node3D" parent="Near"]
+transform = Transform3D(0.766, 0, -0.6428, 0, 1, 0, 0.6428, 0, 0.766, 14, 0.9, -7.5)
+script = ExtResource("piece")
+model = "onsen/bucket_stack"
+see_range = 60.0
+
+[node name="bench_1" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0.9, -12)
+script = ExtResource("piece")
+model = "japan/bench"
+see_range = 80.0
+
+[node name="bench_2" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.8, 0.9, -1)
+script = ExtResource("piece")
+model = "japan/bench"
+see_range = 80.0
+
+[node name="flower_pots_1" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0.9, 7.8)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 60.0
+
+[node name="barrels_1" type="Node3D" parent="Near"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -11.8, 0.9, -12.6)
+script = ExtResource("piece")
+model = "japan/barrels"
+see_range = 60.0
+
+[node name="stone_lantern_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/stone_lantern"
+copies = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.3, 0.9, -13.2), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.2, 0.9, -13.2), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.2, 0.9, 8.2), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.3, 0, 12), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 0, 20), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18, 0, 27)])
+see_range = 120.0
+
+[node name="lantern_post_lit_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/lantern_post_lit"
+copies = Array[Transform3D]([Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -4.5, 0.9, 8.4), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 9, 0.9, 8.4)])
+see_range = 120.0
+
+[node name="torii_small_1" type="Node3D" parent="."]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, -15, 0, 29)
+script = ExtResource("piece")
+model = "shrine/torii_small"
+
+[node name="stepping_stones_1" type="Node3D" parent="Near"]
+transform = Transform3D(0.8829, 0, -0.4695, 0, 1, 0, 0.4695, 0, 0.8829, -8, 0.02, 13)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+see_range = 60.0
+
+[node name="stepping_stones_2" type="Node3D" parent="Near"]
+transform = Transform3D(0.8829, 0, -0.4695, 0, 1, 0, 0.4695, 0, 0.8829, -10.4, 0.02, 18)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+see_range = 60.0
+
+[node name="stepping_stones_3" type="Node3D" parent="Near"]
+transform = Transform3D(0.8829, 0, -0.4695, 0, 1, 0, 0.4695, 0, 0.8829, -12.8, 0.02, 23)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+see_range = 60.0
+
+[node name="Tree_sakura_1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0, 9)
+
+[node name="Tree_sakura_2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, 16)
+
+[node name="Tree_sakura_3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, 15)
+
+[node name="Tree_sakura_4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, -4)
+
+[node name="Tree_sakura_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 0, -13)
+
+[node name="Tree_sakura_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, 12)
+
+[node name="Tree_pine_1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27, 0, -2)
+
+[node name="Tree_pine_2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, -16)
+
+[node name="Tree_pine_3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -22)
+
+[node name="Tree_pine_4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0, -21)
+
+[node name="Tree_pine_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, -21)
+
+[node name="Tree_pine_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26, 0, 16)
+
+[node name="Tree_pine_7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 0, 6)
+
+[node name="Tree_bamboo_1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 0, -18)
+
+[node name="Tree_bamboo_2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.0414, 0, -17.1219)
+
+[node name="Tree_bamboo_3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.1575, 0, -19.7931)
+
+[node name="Tree_bamboo_4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.3992, 0, -16.1746)
+
+[node name="Tree_bamboo_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.7571, 0, -18.4881)
+
+[node name="Tree_bamboo_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.7847, 0, -19.7707)
+
+[node name="Tree_bamboo_7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.2, 0, -18)
+
+[node name="Tree_bamboo_8" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19.9586, 0, -17.1219)
+
+[node name="Tree_bamboo_9" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.8425, 0, -19.7931)
+
+[node name="Tree_bamboo_10" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17.6008, 0, -16.1746)
+
+[node name="Tree_bamboo_11" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.7571, 0, -18.4881)
+
+[node name="Tree_bamboo_12" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.2153, 0, -19.7707)
+
+[node name="Tree_bamboo_13" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.8, 0, -10)
+
+[node name="Tree_bamboo_14" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.0414, 0, -9.1219)
+
+[node name="Tree_bamboo_15" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.1575, 0, -11.7931)
+
+[node name="Tree_bamboo_16" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.3992, 0, -8.1746)
+
+[node name="Tree_bamboo_17" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.2429, 0, -10.4881)
+
+[node name="Tree_bamboo_18" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.7847, 0, -11.7707)
+
+[node name="Tree_bamboo_19" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.8, 0, 20)
+
+[node name="Tree_bamboo_20" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19.0414, 0, 20.8781)
+
+[node name="Tree_bamboo_21" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.1575, 0, 18.2069)
+
+[node name="Tree_bamboo_22" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.3992, 0, 21.8254)
+
+[node name="Tree_bamboo_23" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.2429, 0, 19.5119)
+
+[node name="Tree_bamboo_24" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.7847, 0, 18.2293)

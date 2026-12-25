@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://nature/rock.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/rock_face_03_diffuse.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://textures/rock_face_03_nor_gl.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://textures/rock_face_03_arm.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://textures/leafy_grass_diffuse.jpg" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/normal_map = ExtResource("3")
+shader_parameter/arm_map = ExtResource("4")
+shader_parameter/moss_map = ExtResource("5")

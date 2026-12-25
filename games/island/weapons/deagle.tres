@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="GunData" format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_data.gd" id="s"]
+[ext_resource type="PackedScene" path="res://weapons/deagle.glb" id="m"]
+[ext_resource type="Texture2D" path="res://weapons/deagle_normal.jpg" id="n"]
+[ext_resource type="Texture2D" path="res://weapons/deagle_orm.jpg" id="o"]
+[ext_resource type="Texture2D" path="res://weapons/deagle_factory.jpg" id="factory"]
+[ext_resource type="Texture2D" path="res://weapons/deagle_street.jpg" id="street"]
+
+[resource]
+script = ExtResource("s")
+id = &"deagle"
+display_name = "Desert Eagle"
+kind = &"pistol"
+model = ExtResource("m")
+skins = Array[Texture2D]([ExtResource("factory"), ExtResource("street")])
+skin_names = PackedStringArray("Factory", "Street")
+normal = ExtResource("n")
+orm = ExtResource("o")
+action = &"semi"
+shots_per_minute = 220.0
+pellets = 1
+magazine = 7
+reserve = 42
+reload_time = 1.9
+single_shells = false
+damage = 47
+head_multiplier = 2.15
+falloff_start = 14
+falloff_end = 55
+falloff_min = 0.55
+spread_hip = 1.6
+spread_aim = 0.25
+spread_move = 1.4
+bloom = 1.1
+recoil_pitch = 2.2
+recoil_yaw = 0.7
+recoil_pattern = PackedVector2Array(0.27, 1.0, -0.02, 1.0, -0.26, 1.0, 0.23, 1.0, 0.07, 1.0, 0.89, 1.0, 0.66, 1.0, 0.95, 1.0, -0.88, 0.55, -0.78, 0.55, -0.61, 0.55, -0.87, 0.55, 0.95, 0.55, 0.9, 0.55)
+kick_back = 0.05
+kick_up = 11.0
+hip_position = Vector3(0.13, -0.15, -0.42)
+aim_time = 0.15
+aim_fov = 62.0
+eye_distance = 0.38
+sight_rear = Vector3(0, 0.0715, 0.087)
+sight_front = Vector3(0, 0.0695, -0.12)
+muzzle = Vector3(0, 0.048, -0.135)
+ejection = Vector3(0.02, 0.06, 0.02)
+rail = Vector3(0, 0.065, -0.02)
+grip = Vector3(0, -0.02, 0.08)
+sights = PackedStringArray("iron", "red_dot")
+magazine_exit = Vector3(0, -0.2, 0.05)
+sound_set = &"pistol"
+sound_pitch = 0.92
