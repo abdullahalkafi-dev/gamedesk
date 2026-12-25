@@ -30,6 +30,7 @@ func _ready() -> void:
 	for child: Node in $Structures.get_children():
 		if child.name.begins_with("Near_"):
 			child.reparent($Near)
+	_batch_containers()
 	for child: Node in $Near.get_children():
 		if child is OmniLight3D:
 			_lamps.append(child)
@@ -41,6 +42,30 @@ func _ready() -> void:
 		gulls.radius = spot[1]
 		gulls.position = spot[0]
 		add_child(gulls)
+
+
+## One draw call for the boxes of a colour in a 40 m square. Built here, not by the importer: an import without
+## a window saves a MultiMesh with no places in it, and the containers were gone.
+func _batch_containers() -> void:
+	var groups: Dictionary[String, Array] = {}
+	for node: Node in $Structures.get_children():
+		if node is MeshInstance3D and node.name.begins_with("Repeat_"):
+			var box := node as MeshInstance3D
+			var key := "%s_%d_%d" % [box.name.get_slice("_", 2), floori(box.position.x / 40.0), floori(box.position.z / 40.0)]
+			groups.get_or_add(key, []).append(box)
+	for key: String in groups:
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = (groups[key][0] as MeshInstance3D).mesh
+		batch.instance_count = groups[key].size()
+		for i: int in batch.instance_count:
+			var box: MeshInstance3D = groups[key][i]
+			batch.set_instance_transform(i, box.transform)
+			box.queue_free()
+		var instance := MultiMeshInstance3D.new()
+		instance.name = "Containers_" + key
+		instance.multimesh = batch
+		$Structures.add_child(instance)
 
 
 func _process(delta: float) -> void:

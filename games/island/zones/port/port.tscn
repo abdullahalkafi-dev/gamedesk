@@ -497,39 +497,54 @@ size = Vector3(0.62000, 1.50000, 0.66000)
 size = Vector3(1.60000, 0.08000, 0.85000)
 
 [sub_resource type="BoxShape3D" id="Shape_160"]
-size = Vector3(0.55000, 0.90000, 0.55000)
+size = Vector3(0.95000, 1.90000, 0.50000)
 
 [sub_resource type="BoxShape3D" id="Shape_161"]
-size = Vector3(1.00000, 0.80000, 1.00000)
+size = Vector3(1.80000, 0.07000, 0.42000)
 
 [sub_resource type="BoxShape3D" id="Shape_162"]
-size = Vector3(0.20000, 4.40000, 0.20000)
+size = Vector3(0.55000, 0.90000, 0.55000)
 
 [sub_resource type="BoxShape3D" id="Shape_163"]
-size = Vector3(3.20000, 2.30000, 1.35000)
+size = Vector3(1.00000, 0.80000, 1.00000)
 
 [sub_resource type="BoxShape3D" id="Shape_164"]
-size = Vector3(1.35000, 1.85000, 0.68000)
+size = Vector3(0.20000, 4.40000, 0.20000)
 
 [sub_resource type="BoxShape3D" id="Shape_165"]
-size = Vector3(0.66000, 0.62000, 0.68000)
+size = Vector3(0.15000, 3.40000, 0.15000)
 
 [sub_resource type="BoxShape3D" id="Shape_166"]
-size = Vector3(2.60000, 1.30000, 1.45000)
+size = Vector3(2.40000, 1.24000, 0.92000)
 
 [sub_resource type="BoxShape3D" id="Shape_167"]
-size = Vector3(2.30000, 1.20000, 1.20000)
+size = Vector3(2.20000, 2.40000, 0.40000)
 
 [sub_resource type="BoxShape3D" id="Shape_168"]
-size = Vector3(3.10000, 1.24000, 0.92000)
+size = Vector3(1.35000, 1.85000, 0.68000)
 
 [sub_resource type="BoxShape3D" id="Shape_169"]
-size = Vector3(3.60000, 2.40000, 0.40000)
+size = Vector3(0.66000, 0.62000, 0.68000)
 
 [sub_resource type="BoxShape3D" id="Shape_170"]
-size = Vector3(4.00000, 2.40000, 0.44000)
+size = Vector3(2.60000, 1.30000, 1.45000)
 
 [sub_resource type="BoxShape3D" id="Shape_171"]
+size = Vector3(3.20000, 2.30000, 1.35000)
+
+[sub_resource type="BoxShape3D" id="Shape_172"]
+size = Vector3(2.30000, 1.20000, 1.20000)
+
+[sub_resource type="BoxShape3D" id="Shape_173"]
+size = Vector3(3.10000, 1.24000, 0.92000)
+
+[sub_resource type="BoxShape3D" id="Shape_174"]
+size = Vector3(3.60000, 2.40000, 0.40000)
+
+[sub_resource type="BoxShape3D" id="Shape_175"]
+size = Vector3(4.00000, 2.40000, 0.44000)
+
+[sub_resource type="BoxShape3D" id="Shape_176"]
 size = Vector3(3.40000, 2.62000, 1.50000)
 
 [sub_resource type="BoxOccluder3D" id="Occluder_0"]
@@ -1916,7 +1931,7 @@ position = Vector3(55.00000, 0.82000, 69.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_40")
 
-[node name="Box_192" type="CollisionShape3D" parent="Metal"]
+[node name="Box_192" type="CollisionShape3D" parent="Collision"]
 position = Vector3(63.80000, 2.93000, 89.85000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_41")
@@ -3246,1060 +3261,1300 @@ position = Vector3(69.20000, 3.82000, 90.20000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_159")
 
-[node name="Box_458" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-42.00000, 0.56000, 46.00000)
+[node name="Box_458" type="CollisionShape3D" parent="Collision"]
+position = Vector3(65.80000, 4.00000, 92.90000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_160")
 
-[node name="Box_459" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-42.00000, 0.56000, 48.00000)
+[node name="Box_459" type="CollisionShape3D" parent="Collision"]
+position = Vector3(70.90000, 4.00000, 93.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_160")
 
-[node name="Box_460" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-42.60000, 0.56000, 47.00000)
+[node name="Box_460" type="CollisionShape3D" parent="Wood"]
+position = Vector3(65.00000, 3.50000, 86.60000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_161")
 
-[node name="Box_461" type="CollisionShape3D" parent="Metal"]
-position = Vector3(74.00000, 0.56000, 20.00000)
+[node name="Box_461" type="CollisionShape3D" parent="Wood"]
+position = Vector3(68.60000, 3.50000, 93.10000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_161")
 
 [node name="Box_462" type="CollisionShape3D" parent="Metal"]
-position = Vector3(74.00000, 0.56000, 22.00000)
+position = Vector3(-42.00000, 0.56000, 46.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_162")
 
 [node name="Box_463" type="CollisionShape3D" parent="Metal"]
-position = Vector3(28.00000, 0.56000, 55.00000)
+position = Vector3(-42.00000, 0.56000, 48.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_162")
 
 [node name="Box_464" type="CollisionShape3D" parent="Metal"]
-position = Vector3(30.00000, 0.56000, 54.60000)
+position = Vector3(-42.60000, 0.56000, 47.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_162")
 
 [node name="Box_465" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-62.00000, 0.56000, 52.00000)
+position = Vector3(74.00000, 0.56000, 20.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_162")
 
 [node name="Box_466" type="CollisionShape3D" parent="Metal"]
-position = Vector3(73.00000, 0.56000, 66.00000)
+position = Vector3(74.00000, 0.56000, 22.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_162")
 
 [node name="Box_467" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-30.00000, 0.56000, 148.00000)
+position = Vector3(28.00000, 0.56000, 55.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_160")
+shape = SubResource("Shape_162")
 
-[node name="Box_468" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(71.00000, 0.50000, -30.00000)
+[node name="Box_468" type="CollisionShape3D" parent="Metal"]
+position = Vector3(30.00000, 0.56000, 54.60000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_161")
+shape = SubResource("Shape_162")
 
-[node name="Box_469" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-41.00000, 0.50000, 80.00000)
+[node name="Box_469" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-62.00000, 0.56000, 52.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_161")
+shape = SubResource("Shape_162")
 
-[node name="Box_470" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(73.00000, 0.50000, 40.00000)
+[node name="Box_470" type="CollisionShape3D" parent="Metal"]
+position = Vector3(73.00000, 0.56000, 66.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_161")
+shape = SubResource("Shape_162")
 
 [node name="Box_471" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-20.00000, 2.30000, -34.00000)
+position = Vector3(-30.00000, 0.56000, 148.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_162")
 
-[node name="Box_472" type="CollisionShape3D" parent="Metal"]
-position = Vector3(22.00000, 2.30000, -34.00000)
+[node name="Box_472" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(71.00000, 0.50000, -30.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_163")
 
-[node name="Box_473" type="CollisionShape3D" parent="Metal"]
-position = Vector3(52.00000, 2.30000, -34.00000)
+[node name="Box_473" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-41.00000, 0.50000, 80.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_163")
 
-[node name="Box_474" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-30.00000, 2.30000, 54.00000)
+[node name="Box_474" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(73.00000, 0.50000, 40.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_163")
 
 [node name="Box_475" type="CollisionShape3D" parent="Metal"]
-position = Vector3(8.00000, 2.30000, 56.00000)
+position = Vector3(-20.00000, 2.30000, -34.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_476" type="CollisionShape3D" parent="Metal"]
-position = Vector3(50.00000, 2.30000, 52.00000)
+position = Vector3(22.00000, 2.30000, -34.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_477" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-20.00000, 2.30000, 68.00000)
+position = Vector3(52.00000, 2.30000, -34.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_478" type="CollisionShape3D" parent="Metal"]
-position = Vector3(16.00000, 2.30000, 90.00000)
+position = Vector3(-30.00000, 2.30000, 54.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_479" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-32.00000, 2.30000, -5.00000)
+position = Vector3(8.00000, 2.30000, 56.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_480" type="CollisionShape3D" parent="Metal"]
-position = Vector3(32.00000, 2.30000, 4.00000)
+position = Vector3(50.00000, 2.30000, 52.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_481" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-10.00000, 2.30000, 118.00000)
+position = Vector3(-20.00000, 2.30000, 68.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_482" type="CollisionShape3D" parent="Metal"]
-position = Vector3(38.00000, 2.30000, 132.00000)
+position = Vector3(16.00000, 2.30000, 90.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_483" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-30.00000, 2.30000, 144.00000)
+position = Vector3(-32.00000, 2.30000, -5.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_484" type="CollisionShape3D" parent="Metal"]
-position = Vector3(66.00000, 2.30000, 70.00000)
+position = Vector3(32.00000, 2.30000, 4.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_162")
+shape = SubResource("Shape_164")
 
 [node name="Box_485" type="CollisionShape3D" parent="Metal"]
-position = Vector3(28.03081, 1.15000, -29.57045)
-rotation = Vector3(0.00000, 0.03078, 0.00000)
-shape = SubResource("Shape_163")
-
-[node name="Box_486" type="CollisionShape3D" parent="Wood"]
-position = Vector3(48.85313, 1.00000, -29.09516)
-rotation = Vector3(0.00000, 0.03322, 0.00000)
+position = Vector3(-10.00000, 2.30000, 118.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_164")
 
-[node name="Box_487" type="CollisionShape3D" parent="Wood"]
-position = Vector3(49.87256, 0.42000, -29.12905)
-rotation = Vector3(0.00000, 0.03322, 0.00000)
+[node name="Box_486" type="CollisionShape3D" parent="Metal"]
+position = Vector3(38.00000, 2.30000, 132.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_164")
+
+[node name="Box_487" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-30.00000, 2.30000, 144.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_164")
+
+[node name="Box_488" type="CollisionShape3D" parent="Metal"]
+position = Vector3(66.00000, 2.30000, 70.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_164")
+
+[node name="Box_489" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-28.00000, 1.70000, 8.60000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_165")
 
-[node name="Box_488" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(56.64678, 0.70000, -29.21508)
-rotation = Vector3(0.00000, -0.12322, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_489" type="CollisionShape3D" parent="Wood"]
-position = Vector3(64.10008, 0.60000, -28.31139)
-rotation = Vector3(0.00000, 3.07077, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_490" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-26.46078, 0.72000, -21.43947)
-rotation = Vector3(0.00000, 0.17709, 0.00000)
-shape = SubResource("Shape_168")
+[node name="Box_490" type="CollisionShape3D" parent="Metal"]
+position = Vector3(30.00000, 1.70000, 8.40000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_165")
 
 [node name="Box_491" type="CollisionShape3D" parent="Metal"]
-position = Vector3(52.69683, 1.30000, -21.92891)
-rotation = Vector3(0.00000, 0.12991, 0.00000)
-shape = SubResource("Shape_169")
-
-[node name="Box_492" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(60.28694, 0.70000, -22.57778)
-rotation = Vector3(0.00000, -0.05624, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_493" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-30.42390, 1.00000, -14.27168)
-rotation = Vector3(0.00000, -0.09267, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_494" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-29.40828, 0.42000, -14.17729)
-rotation = Vector3(0.00000, -0.09267, 0.00000)
+position = Vector3(-13.00000, 1.70000, 37.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_165")
 
-[node name="Box_495" type="CollisionShape3D" parent="Collision"]
-position = Vector3(27.49903, 1.25000, -14.39072)
-rotation = Vector3(0.00000, 3.17087, 0.00000)
-shape = SubResource("Shape_170")
+[node name="Box_492" type="CollisionShape3D" parent="Metal"]
+position = Vector3(11.00000, 1.70000, 13.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_165")
+
+[node name="Box_493" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-42.00000, 1.70000, -15.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_165")
+
+[node name="Box_494" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-42.00000, 1.70000, 16.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_165")
+
+[node name="Box_495" type="CollisionShape3D" parent="Metal"]
+position = Vector3(48.50000, 1.70000, -18.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_165")
 
 [node name="Box_496" type="CollisionShape3D" parent="Metal"]
-position = Vector3(49.18072, 1.40000, -15.18360)
-rotation = Vector3(0.00000, -0.05554, 0.00000)
-shape = SubResource("Shape_171")
-
-[node name="Box_497" type="CollisionShape3D" parent="Wood"]
-position = Vector3(71.72084, 0.60000, -14.81259)
-rotation = Vector3(0.00000, -0.14705, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_498" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-26.62041, 0.82000, -8.73302)
+position = Vector3(48.50000, 1.70000, 20.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_151")
+shape = SubResource("Shape_165")
+
+[node name="Box_497" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-33.30766, 0.72000, -35.15000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_498" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-25.58009, 1.30000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_167")
 
 [node name="Box_499" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-24.52041, 0.70000, -8.73302)
+position = Vector3(-15.73746, 1.00000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_152")
-
-[node name="Box_500" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(31.93048, 0.80000, -8.35322)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_156")
-
-[node name="Box_501" type="CollisionShape3D" parent="Wood"]
-position = Vector3(50.96129, 0.77500, -8.36706)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_153")
-
-[node name="Box_502" type="CollisionShape3D" parent="Wood"]
-position = Vector3(52.21129, 0.62500, -8.36706)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_154")
-
-[node name="Box_503" type="CollisionShape3D" parent="Wood"]
-position = Vector3(53.51129, 0.40000, -8.36706)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_155")
-
-[node name="Box_504" type="CollisionShape3D" parent="Metal"]
-position = Vector3(67.63589, 1.15000, -8.46268)
-rotation = Vector3(0.00000, 3.13954, 0.00000)
-shape = SubResource("Shape_163")
-
-[node name="Box_505" type="CollisionShape3D" parent="Wood"]
-position = Vector3(28.56674, 1.00000, -0.83790)
-rotation = Vector3(0.00000, 3.03991, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_506" type="CollisionShape3D" parent="Wood"]
-position = Vector3(27.55201, 0.42000, -0.94144)
-rotation = Vector3(0.00000, 3.03991, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_507" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(34.39833, 0.70000, -1.29380)
-rotation = Vector3(0.00000, 3.16522, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_508" type="CollisionShape3D" parent="Wood"]
-position = Vector3(41.60679, 0.60000, -0.74433)
-rotation = Vector3(0.00000, 3.16429, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_509" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(49.40504, 0.72000, -0.51248)
-rotation = Vector3(0.00000, -0.10089, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_510" type="CollisionShape3D" parent="Metal"]
-position = Vector3(56.72711, 1.30000, -0.96106)
-rotation = Vector3(0.00000, -0.15034, 0.00000)
+[node name="Box_500" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-14.71746, 0.42000, -35.15000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_511" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(63.86791, 0.70000, -1.51663)
-rotation = Vector3(0.00000, 3.24075, 0.00000)
+[node name="Box_501" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-7.04323, 0.72000, -33.85000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_512" type="CollisionShape3D" parent="Wood"]
-position = Vector3(71.40658, 1.00000, -0.25302)
-rotation = Vector3(0.00000, 0.16460, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_513" type="CollisionShape3D" parent="Wood"]
-position = Vector3(72.41279, 0.42000, -0.42016)
-rotation = Vector3(0.00000, 0.16460, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_514" type="CollisionShape3D" parent="Collision"]
-position = Vector3(53.67857, 1.25000, 5.94863)
-rotation = Vector3(0.00000, 0.05784, 0.00000)
+[node name="Box_502" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(1.98180, 0.70000, -35.15000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_515" type="CollisionShape3D" parent="Metal"]
-position = Vector3(60.42174, 1.40000, 5.85514)
-rotation = Vector3(0.00000, 0.06836, 0.00000)
-shape = SubResource("Shape_171")
-
-[node name="Box_516" type="CollisionShape3D" parent="Wood"]
-position = Vector3(66.75042, 0.60000, 5.84100)
-rotation = Vector3(0.00000, 3.22938, 0.00000)
+[node name="Box_503" type="CollisionShape3D" parent="Metal"]
+position = Vector3(11.47360, 1.30000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_517" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-30.88539, 0.82000, 13.60032)
+[node name="Box_504" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(20.33009, 0.72000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_151")
-
-[node name="Box_518" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-28.78539, 0.70000, 13.60032)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_152")
-
-[node name="Box_519" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(27.78753, 0.80000, 13.47165)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_156")
-
-[node name="Box_520" type="CollisionShape3D" parent="Wood"]
-position = Vector3(55.41237, 0.77500, 12.87781)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_153")
-
-[node name="Box_521" type="CollisionShape3D" parent="Wood"]
-position = Vector3(56.66237, 0.62500, 12.87781)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_154")
-
-[node name="Box_522" type="CollisionShape3D" parent="Wood"]
-position = Vector3(57.96237, 0.40000, 12.87781)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
-shape = SubResource("Shape_155")
-
-[node name="Box_523" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-25.65854, 1.15000, 19.51812)
-rotation = Vector3(0.00000, 3.17135, 0.00000)
-shape = SubResource("Shape_163")
-
-[node name="Box_524" type="CollisionShape3D" parent="Wood"]
-position = Vector3(28.13575, 1.00000, 26.81818)
-rotation = Vector3(0.00000, -0.19776, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_525" type="CollisionShape3D" parent="Wood"]
-position = Vector3(29.13587, 0.42000, 27.01858)
-rotation = Vector3(0.00000, -0.19776, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_526" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(63.38599, 0.70000, 26.21696)
-rotation = Vector3(0.00000, -0.02744, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_527" type="CollisionShape3D" parent="Wood"]
-position = Vector3(70.67475, 0.60000, 27.57877)
-rotation = Vector3(0.00000, 0.11446, 0.00000)
+[node name="Box_505" type="CollisionShape3D" parent="Metal"]
+position = Vector3(29.05287, 1.30000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_528" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-36.33207, 0.72000, 41.75820)
-rotation = Vector3(0.00000, -0.15348, 0.00000)
+[node name="Box_506" type="CollisionShape3D" parent="Wood"]
+position = Vector3(37.84227, 1.00000, -35.15000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_529" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-29.48642, 1.30000, 40.21037)
-rotation = Vector3(0.00000, 0.07919, 0.00000)
+[node name="Box_507" type="CollisionShape3D" parent="Wood"]
+position = Vector3(38.86227, 0.42000, -35.15000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_508" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(46.86526, 0.72000, -33.85000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_509" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(56.14250, 0.70000, -35.15000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_510" type="CollisionShape3D" parent="Metal"]
+position = Vector3(64.59598, 1.30000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_167")
+
+[node name="Box_511" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-31.16065, 1.30000, 22.55000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_167")
+
+[node name="Box_512" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(29.03161, 0.72000, 21.25000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_513" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(56.12078, 0.72000, 22.55000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_514" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(64.91491, 0.70000, 21.25000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_515" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-36.10132, 0.72000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_516" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-18.72304, 1.00000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_517" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-17.70304, 0.42000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_518" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-8.85435, 0.72000, 54.65000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_519" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-0.25709, 0.70000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_520" type="CollisionShape3D" parent="Metal"]
+position = Vector3(9.55171, 1.30000, 54.65000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_167")
+
+[node name="Box_521" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(18.04504, 0.72000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_522" type="CollisionShape3D" parent="Wood"]
+position = Vector3(35.71551, 1.00000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_523" type="CollisionShape3D" parent="Wood"]
+position = Vector3(36.73551, 0.42000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_524" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(44.47382, 0.72000, 54.65000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_166")
+
+[node name="Box_525" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(54.58074, 0.70000, 53.35000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_526" type="CollisionShape3D" parent="Metal"]
+position = Vector3(62.97133, 1.30000, 54.65000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("Shape_167")
+
+[node name="Box_527" type="CollisionShape3D" parent="Metal"]
+position = Vector3(28.72792, 1.15000, -29.74066)
+rotation = Vector3(0.00000, -0.13403, 0.00000)
+shape = SubResource("Shape_171")
+
+[node name="Box_528" type="CollisionShape3D" parent="Wood"]
+position = Vector3(48.30534, 1.00000, -28.76407)
+rotation = Vector3(0.00000, -0.01162, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_529" type="CollisionShape3D" parent="Wood"]
+position = Vector3(49.32527, 0.42000, -28.75221)
+rotation = Vector3(0.00000, -0.01162, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_530" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(28.53812, 0.70000, 41.56033)
-rotation = Vector3(0.00000, -0.07902, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_531" type="CollisionShape3D" parent="Wood"]
-position = Vector3(34.59016, 1.00000, 40.56234)
-rotation = Vector3(0.00000, -0.13792, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_532" type="CollisionShape3D" parent="Wood"]
-position = Vector3(35.60047, 0.42000, 40.70257)
-rotation = Vector3(0.00000, -0.13792, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_533" type="CollisionShape3D" parent="Collision"]
-position = Vector3(41.60828, 1.25000, 41.12051)
-rotation = Vector3(0.00000, 3.05552, 0.00000)
+position = Vector3(55.92339, 0.70000, -28.33630)
+rotation = Vector3(0.00000, 0.15008, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_534" type="CollisionShape3D" parent="Metal"]
-position = Vector3(49.45536, 1.40000, 41.71958)
-rotation = Vector3(0.00000, 0.00826, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_531" type="CollisionShape3D" parent="Wood"]
+position = Vector3(63.32834, 0.60000, -29.49963)
+rotation = Vector3(0.00000, 0.07851, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_532" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-25.89567, 0.72000, -22.14055)
+rotation = Vector3(0.00000, 0.10183, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_533" type="CollisionShape3D" parent="Metal"]
+position = Vector3(52.91903, 1.30000, -21.70997)
+rotation = Vector3(0.00000, -0.19911, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_534" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(60.57853, 0.70000, -22.53138)
+rotation = Vector3(0.00000, -0.03723, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_535" type="CollisionShape3D" parent="Wood"]
-position = Vector3(56.69502, 0.60000, 40.66944)
-rotation = Vector3(0.00000, 0.15990, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(27.09843, 1.00000, -15.52643)
+rotation = Vector3(0.00000, -0.04405, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_536" type="CollisionShape3D" parent="Wood"]
-position = Vector3(61.90194, 0.82000, 41.11922)
+position = Vector3(28.11744, 0.42000, -15.48152)
+rotation = Vector3(0.00000, -0.04405, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_537" type="CollisionShape3D" parent="Collision"]
+position = Vector3(71.76040, 1.25000, -14.48235)
+rotation = Vector3(0.00000, 0.08684, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_538" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-26.32199, 1.40000, -7.54216)
+rotation = Vector3(0.00000, -0.16981, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_539" type="CollisionShape3D" parent="Wood"]
+position = Vector3(31.07268, 0.60000, -7.24542)
+rotation = Vector3(0.00000, -0.08685, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_540" type="CollisionShape3D" parent="Wood"]
+position = Vector3(67.00637, 0.82000, -7.32472)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_537" type="CollisionShape3D" parent="Wood"]
-position = Vector3(64.00194, 0.70000, 41.11922)
+[node name="Box_541" type="CollisionShape3D" parent="Wood"]
+position = Vector3(69.10637, 0.70000, -7.32472)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_538" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(10.55242, 0.80000, 47.63042)
+[node name="Box_542" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(28.06056, 0.80000, -0.86302)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_539" type="CollisionShape3D" parent="Wood"]
-position = Vector3(29.89000, 0.77500, 47.95581)
+[node name="Box_543" type="CollisionShape3D" parent="Wood"]
+position = Vector3(33.61787, 0.77500, -1.22714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_540" type="CollisionShape3D" parent="Wood"]
-position = Vector3(31.14000, 0.62500, 47.95581)
+[node name="Box_544" type="CollisionShape3D" parent="Wood"]
+position = Vector3(34.86787, 0.62500, -1.22714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_541" type="CollisionShape3D" parent="Wood"]
-position = Vector3(32.44000, 0.40000, 47.95581)
+[node name="Box_545" type="CollisionShape3D" parent="Wood"]
+position = Vector3(36.16787, 0.40000, -1.22714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_542" type="CollisionShape3D" parent="Metal"]
-position = Vector3(39.59405, 1.15000, 47.25820)
-rotation = Vector3(0.00000, -0.17175, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_546" type="CollisionShape3D" parent="Metal"]
+position = Vector3(43.23767, 1.15000, -0.62878)
+rotation = Vector3(0.00000, -0.09773, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_543" type="CollisionShape3D" parent="Wood"]
-position = Vector3(45.36497, 1.00000, 48.43723)
-rotation = Vector3(0.00000, -0.03736, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_544" type="CollisionShape3D" parent="Wood"]
-position = Vector3(46.38426, 0.42000, 48.47532)
-rotation = Vector3(0.00000, -0.03736, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_545" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(52.58463, 0.70000, 48.54885)
-rotation = Vector3(0.00000, -0.05278, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_546" type="CollisionShape3D" parent="Wood"]
-position = Vector3(67.50927, 0.60000, 48.00386)
-rotation = Vector3(0.00000, 0.03595, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_547" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-32.92695, 0.72000, 62.32448)
-rotation = Vector3(0.00000, 0.13371, 0.00000)
+[node name="Box_547" type="CollisionShape3D" parent="Wood"]
+position = Vector3(48.65923, 1.00000, -1.81798)
+rotation = Vector3(0.00000, -0.15141, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_548" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-12.23062, 1.30000, 61.21581)
-rotation = Vector3(0.00000, -0.14520, 0.00000)
+[node name="Box_548" type="CollisionShape3D" parent="Wood"]
+position = Vector3(49.66756, 0.42000, -1.66413)
+rotation = Vector3(0.00000, -0.15141, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_549" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(2.36659, 0.70000, 61.88771)
-rotation = Vector3(0.00000, 0.11782, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_550" type="CollisionShape3D" parent="Wood"]
-position = Vector3(8.74636, 1.00000, 61.88550)
-rotation = Vector3(0.00000, -0.15327, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_551" type="CollisionShape3D" parent="Wood"]
-position = Vector3(9.75440, 0.42000, 62.04122)
-rotation = Vector3(0.00000, -0.15327, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_552" type="CollisionShape3D" parent="Collision"]
-position = Vector3(24.04811, 1.25000, 62.20907)
-rotation = Vector3(0.00000, 0.01265, 0.00000)
+position = Vector3(57.23868, 0.70000, -0.83717)
+rotation = Vector3(0.00000, 3.18622, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_553" type="CollisionShape3D" parent="Metal"]
-position = Vector3(53.43138, 1.40000, 62.40189)
-rotation = Vector3(0.00000, 0.17540, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_550" type="CollisionShape3D" parent="Wood"]
+position = Vector3(64.24012, 0.60000, -1.16432)
+rotation = Vector3(0.00000, 3.04321, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_551" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(71.68757, 0.72000, -1.59250)
+rotation = Vector3(0.00000, 0.01384, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_552" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-34.08087, 1.30000, 6.63582)
+rotation = Vector3(0.00000, 3.04920, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_553" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(52.85012, 0.70000, 6.42285)
+rotation = Vector3(0.00000, -0.08614, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_554" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-36.23937, 0.60000, 69.02694)
-rotation = Vector3(0.00000, 0.02801, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(60.53287, 1.00000, 6.74418)
+rotation = Vector3(0.00000, 0.13732, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_555" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-30.91407, 0.82000, 69.56680)
+position = Vector3(61.54326, 0.42000, 6.60455)
+rotation = Vector3(0.00000, 0.13732, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_556" type="CollisionShape3D" parent="Collision"]
+position = Vector3(66.61173, 1.25000, 6.70557)
+rotation = Vector3(0.00000, 2.94546, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_557" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-29.98976, 1.40000, 13.42603)
+rotation = Vector3(0.00000, 3.11229, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_558" type="CollisionShape3D" parent="Wood"]
+position = Vector3(27.54502, 0.60000, 13.03741)
+rotation = Vector3(0.00000, 0.01740, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_559" type="CollisionShape3D" parent="Wood"]
+position = Vector3(55.82975, 0.82000, 12.88487)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_556" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-28.81407, 0.70000, 69.56680)
+[node name="Box_560" type="CollisionShape3D" parent="Wood"]
+position = Vector3(57.92975, 0.70000, 12.88487)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_557" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-15.81386, 0.80000, 68.87551)
+[node name="Box_561" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(28.10186, 0.80000, 27.00403)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_558" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-2.24795, 0.77500, 69.60354)
+[node name="Box_562" type="CollisionShape3D" parent="Wood"]
+position = Vector3(63.34849, 0.77500, 27.79131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_559" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-0.99795, 0.62500, 69.60354)
+[node name="Box_563" type="CollisionShape3D" parent="Wood"]
+position = Vector3(64.59849, 0.62500, 27.79131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_560" type="CollisionShape3D" parent="Wood"]
-position = Vector3(0.30205, 0.40000, 69.60354)
+[node name="Box_564" type="CollisionShape3D" parent="Wood"]
+position = Vector3(65.89849, 0.40000, 27.79131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_561" type="CollisionShape3D" parent="Metal"]
-position = Vector3(7.03710, 1.15000, 69.72015)
-rotation = Vector3(0.00000, -0.00794, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_565" type="CollisionShape3D" parent="Metal"]
+position = Vector3(71.20513, 1.15000, 27.19645)
+rotation = Vector3(0.00000, -0.14574, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_562" type="CollisionShape3D" parent="Wood"]
-position = Vector3(13.12892, 1.00000, 69.61883)
-rotation = Vector3(0.00000, -0.15661, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_563" type="CollisionShape3D" parent="Wood"]
-position = Vector3(14.13644, 0.42000, 69.77792)
-rotation = Vector3(0.00000, -0.15661, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_564" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(20.80517, 0.70000, 69.69472)
-rotation = Vector3(0.00000, 0.09540, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_565" type="CollisionShape3D" parent="Wood"]
-position = Vector3(34.94231, 0.60000, 68.78789)
-rotation = Vector3(0.00000, 3.09309, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_566" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-11.07761, 0.72000, 76.42901)
-rotation = Vector3(0.00000, 3.25063, 0.00000)
+[node name="Box_566" type="CollisionShape3D" parent="Wood"]
+position = Vector3(24.08741, 1.00000, 34.48657)
+rotation = Vector3(0.00000, 3.24350, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_567" type="CollisionShape3D" parent="Metal"]
-position = Vector3(2.47880, 1.30000, 75.51819)
-rotation = Vector3(0.00000, 3.21082, 0.00000)
+[node name="Box_567" type="CollisionShape3D" parent="Wood"]
+position = Vector3(23.07270, 0.42000, 34.59034)
+rotation = Vector3(0.00000, 3.24350, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_568" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(9.30136, 0.70000, 75.79353)
-rotation = Vector3(0.00000, 0.17619, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_569" type="CollisionShape3D" parent="Wood"]
-position = Vector3(17.75456, 1.00000, 75.27069)
-rotation = Vector3(0.00000, 3.06601, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_570" type="CollisionShape3D" parent="Wood"]
-position = Vector3(16.73747, 0.42000, 75.19366)
-rotation = Vector3(0.00000, 3.06601, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_571" type="CollisionShape3D" parent="Collision"]
-position = Vector3(52.45109, 1.25000, 76.62546)
-rotation = Vector3(0.00000, -0.09144, 0.00000)
+position = Vector3(-36.70029, 0.70000, 41.28584)
+rotation = Vector3(0.00000, 0.03664, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_572" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-7.75645, 1.40000, 83.25408)
-rotation = Vector3(0.00000, 0.16317, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_569" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-29.93224, 0.60000, 40.75285)
+rotation = Vector3(0.00000, -0.18039, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_570" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(13.44593, 0.72000, 40.45171)
+rotation = Vector3(0.00000, 0.03675, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_571" type="CollisionShape3D" parent="Metal"]
+position = Vector3(28.39706, 1.30000, 41.64944)
+rotation = Vector3(0.00000, 0.17176, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_572" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(34.94675, 0.70000, 40.25357)
+rotation = Vector3(0.00000, -0.19875, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_573" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-0.78493, 0.60000, 82.23033)
-rotation = Vector3(0.00000, -0.08006, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(42.00643, 1.00000, 41.47469)
+rotation = Vector3(0.00000, 3.25087, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_574" type="CollisionShape3D" parent="Wood"]
-position = Vector3(33.78650, 0.82000, 83.28946)
+position = Vector3(40.99251, 0.42000, 41.58593)
+rotation = Vector3(0.00000, 3.25087, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_575" type="CollisionShape3D" parent="Collision"]
+position = Vector3(48.88756, 1.25000, 40.78730)
+rotation = Vector3(0.00000, 3.06347, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_576" type="CollisionShape3D" parent="Metal"]
+position = Vector3(56.47880, 1.40000, 40.51819)
+rotation = Vector3(0.00000, 3.21082, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_577" type="CollisionShape3D" parent="Wood"]
+position = Vector3(64.29996, 0.60000, 41.64432)
+rotation = Vector3(0.00000, -0.14466, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_578" type="CollisionShape3D" parent="Wood"]
+position = Vector3(8.68037, 0.82000, 47.42519)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_575" type="CollisionShape3D" parent="Wood"]
-position = Vector3(35.88650, 0.70000, 83.28946)
+[node name="Box_579" type="CollisionShape3D" parent="Wood"]
+position = Vector3(10.78037, 0.70000, 47.42519)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_576" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(42.58659, 0.80000, 82.57642)
+[node name="Box_580" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(31.79935, 0.80000, 47.50213)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_577" type="CollisionShape3D" parent="Wood"]
-position = Vector3(55.39930, 0.77500, 83.15901)
+[node name="Box_581" type="CollisionShape3D" parent="Wood"]
+position = Vector3(36.88346, 0.77500, 48.35396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_578" type="CollisionShape3D" parent="Wood"]
-position = Vector3(56.64930, 0.62500, 83.15901)
+[node name="Box_582" type="CollisionShape3D" parent="Wood"]
+position = Vector3(38.13346, 0.62500, 48.35396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_579" type="CollisionShape3D" parent="Wood"]
-position = Vector3(57.94930, 0.40000, 83.15901)
+[node name="Box_583" type="CollisionShape3D" parent="Wood"]
+position = Vector3(39.43346, 0.40000, 48.35396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_580" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-33.95916, 1.15000, 89.25478)
-rotation = Vector3(0.00000, 3.33768, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_584" type="CollisionShape3D" parent="Metal"]
+position = Vector3(45.43363, 1.15000, 47.48143)
+rotation = Vector3(0.00000, 3.16839, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_581" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-5.68763, 1.00000, 90.02660)
-rotation = Vector3(0.00000, -0.19796, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_582" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-4.68755, 0.42000, 90.22720)
-rotation = Vector3(0.00000, -0.19796, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_583" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(24.34648, 0.70000, 90.00968)
-rotation = Vector3(0.00000, 0.12904, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_584" type="CollisionShape3D" parent="Wood"]
-position = Vector3(67.43906, 0.60000, 90.36709)
-rotation = Vector3(0.00000, 0.00612, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_585" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-29.77684, 0.72000, 96.70209)
-rotation = Vector3(0.00000, -0.17061, 0.00000)
+[node name="Box_585" type="CollisionShape3D" parent="Wood"]
+position = Vector3(52.23688, 1.00000, 47.69663)
+rotation = Vector3(0.00000, -0.05235, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_586" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-7.74766, 1.30000, 97.07694)
-rotation = Vector3(0.00000, -0.12998, 0.00000)
+[node name="Box_586" type="CollisionShape3D" parent="Wood"]
+position = Vector3(53.25548, 0.42000, 47.75000)
+rotation = Vector3(0.00000, -0.05235, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_587" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-1.32834, 0.70000, 96.74047)
-rotation = Vector3(0.00000, 3.17311, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_588" type="CollisionShape3D" parent="Wood"]
-position = Vector3(7.21110, 1.00000, 96.59175)
-rotation = Vector3(0.00000, 2.97441, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_589" type="CollisionShape3D" parent="Wood"]
-position = Vector3(6.20532, 0.42000, 96.42202)
-rotation = Vector3(0.00000, 2.97441, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_590" type="CollisionShape3D" parent="Collision"]
-position = Vector3(14.13000, 1.25000, 97.32970)
-rotation = Vector3(0.00000, 0.16788, 0.00000)
+position = Vector3(67.73773, 0.70000, 47.32667)
+rotation = Vector3(0.00000, 0.04689, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_591" type="CollisionShape3D" parent="Metal"]
-position = Vector3(50.16464, 1.40000, 97.36684)
-rotation = Vector3(0.00000, -0.01753, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_588" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-33.52492, 0.60000, 61.99954)
+rotation = Vector3(0.00000, -0.15718, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_589" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-12.59392, 0.72000, 62.07890)
+rotation = Vector3(0.00000, 3.33453, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_590" type="CollisionShape3D" parent="Metal"]
+position = Vector3(3.12080, 1.30000, 62.08623)
+rotation = Vector3(0.00000, -0.09799, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_591" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(9.56992, 0.70000, 62.16896)
+rotation = Vector3(0.00000, -0.04550, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_592" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-32.73123, 0.60000, 103.65929)
-rotation = Vector3(0.00000, -0.01131, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(23.43762, 1.00000, 61.74072)
+rotation = Vector3(0.00000, -0.02061, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_593" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-28.03763, 0.82000, 103.50935)
+position = Vector3(24.45740, 0.42000, 61.76175)
+rotation = Vector3(0.00000, -0.02061, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_594" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-37.54760, 1.25000, 69.21012)
+rotation = Vector3(0.00000, 0.18710, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_595" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-30.12834, 1.40000, 68.74047)
+rotation = Vector3(0.00000, 3.17311, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_596" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-15.03638, 0.60000, 69.26356)
+rotation = Vector3(0.00000, 2.96574, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_597" type="CollisionShape3D" parent="Wood"]
+position = Vector3(5.68446, 0.82000, 69.42799)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_594" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-25.93763, 0.70000, 103.50935)
+[node name="Box_598" type="CollisionShape3D" parent="Wood"]
+position = Vector3(7.78446, 0.70000, 69.42799)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_595" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-18.60140, 0.80000, 103.36818)
+[node name="Box_599" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(12.94965, 0.80000, 68.48956)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_596" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-13.39984, 0.77500, 104.42326)
+[node name="Box_600" type="CollisionShape3D" parent="Wood"]
+position = Vector3(18.85716, 0.77500, 68.45622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_597" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-12.14984, 0.62500, 104.42326)
+[node name="Box_601" type="CollisionShape3D" parent="Wood"]
+position = Vector3(20.10716, 0.62500, 68.45622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_598" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-10.84984, 0.40000, 104.42326)
+[node name="Box_602" type="CollisionShape3D" parent="Wood"]
+position = Vector3(21.40716, 0.40000, 68.45622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_599" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-4.86164, 1.15000, 104.07695)
-rotation = Vector3(0.00000, 3.17724, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_603" type="CollisionShape3D" parent="Metal"]
+position = Vector3(34.17254, 1.15000, 69.02810)
+rotation = Vector3(0.00000, 3.30710, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_600" type="CollisionShape3D" parent="Wood"]
-position = Vector3(9.64055, 1.00000, 104.12542)
-rotation = Vector3(0.00000, -0.04307, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_601" type="CollisionShape3D" parent="Wood"]
-position = Vector3(10.65961, 0.42000, 104.16934)
-rotation = Vector3(0.00000, -0.04307, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_602" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(17.54599, 0.70000, 104.78556)
-rotation = Vector3(0.00000, -0.06270, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_603" type="CollisionShape3D" parent="Wood"]
-position = Vector3(23.71424, 0.60000, 104.31926)
-rotation = Vector3(0.00000, 0.05449, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_604" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-29.01983, 0.72000, 111.59393)
-rotation = Vector3(0.00000, -0.04135, 0.00000)
+[node name="Box_604" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-11.28255, 1.00000, 75.56204)
+rotation = Vector3(0.00000, 3.32548, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_605" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-22.97850, 1.30000, 110.89567)
-rotation = Vector3(0.00000, 3.19140, 0.00000)
+[node name="Box_605" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-12.28536, 0.42000, 75.74854)
+rotation = Vector3(0.00000, 3.32548, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_606" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-14.71480, 0.70000, 110.27637)
-rotation = Vector3(0.00000, 3.24334, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_607" type="CollisionShape3D" parent="Wood"]
-position = Vector3(13.79473, 1.00000, 110.94602)
-rotation = Vector3(0.00000, 0.00172, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_608" type="CollisionShape3D" parent="Wood"]
-position = Vector3(14.81473, 0.42000, 110.94427)
-rotation = Vector3(0.00000, 0.00172, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_609" type="CollisionShape3D" parent="Collision"]
-position = Vector3(21.21439, 1.25000, 110.37924)
-rotation = Vector3(0.00000, 0.17762, 0.00000)
+position = Vector3(3.20482, 0.70000, 76.26885)
+rotation = Vector3(0.00000, -0.06352, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_610" type="CollisionShape3D" parent="Metal"]
-position = Vector3(27.52835, 1.40000, 111.20696)
-rotation = Vector3(0.00000, 3.09841, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_607" type="CollisionShape3D" parent="Wood"]
+position = Vector3(10.01277, 0.60000, 75.47308)
+rotation = Vector3(0.00000, 0.11719, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_608" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(17.10858, 0.72000, 75.60211)
+rotation = Vector3(0.00000, 3.25697, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_609" type="CollisionShape3D" parent="Metal"]
+position = Vector3(24.65356, 1.30000, 75.45867)
+rotation = Vector3(0.00000, 0.10471, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_610" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(53.40548, 0.70000, 76.46279)
+rotation = Vector3(0.00000, -0.02640, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_611" type="CollisionShape3D" parent="Wood"]
-position = Vector3(70.51915, 0.60000, 110.35283)
-rotation = Vector3(0.00000, 3.17203, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(-9.09206, 1.00000, 82.77956)
+rotation = Vector3(0.00000, 0.11450, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_612" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-34.03050, 0.82000, 117.26991)
+position = Vector3(-8.07874, 0.42000, 82.66303)
+rotation = Vector3(0.00000, 0.11450, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_613" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-0.54912, 1.25000, 82.31046)
+rotation = Vector3(0.00000, -0.18091, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_614" type="CollisionShape3D" parent="Metal"]
+position = Vector3(21.31611, 1.40000, 83.23197)
+rotation = Vector3(0.00000, 3.09113, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_615" type="CollisionShape3D" parent="Wood"]
+position = Vector3(34.78875, 0.60000, 83.15409)
+rotation = Vector3(0.00000, 2.96236, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_616" type="CollisionShape3D" parent="Wood"]
+position = Vector3(41.51150, 0.82000, 82.26422)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_613" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-31.93050, 0.70000, 117.26991)
+[node name="Box_617" type="CollisionShape3D" parent="Wood"]
+position = Vector3(43.61150, 0.70000, 82.26422)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_614" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-30.30256, 0.80000, 124.49725)
+[node name="Box_618" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-32.88795, 0.80000, 89.23220)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_615" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-24.48972, 0.77500, 125.65961)
+[node name="Box_619" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-20.73085, 0.77500, 89.35283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_616" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-23.23972, 0.62500, 125.65961)
+[node name="Box_620" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-19.48085, 0.62500, 89.35283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_617" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-21.93972, 0.40000, 125.65961)
+[node name="Box_621" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-18.18085, 0.40000, 89.35283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_618" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-14.43267, 1.15000, 125.02519)
-rotation = Vector3(0.00000, -0.08982, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_622" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-5.22519, 1.15000, 89.99745)
+rotation = Vector3(0.00000, 3.32224, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_619" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-9.02170, 1.00000, 125.69241)
-rotation = Vector3(0.00000, -0.16290, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_620" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-8.01520, 0.42000, 125.85784)
-rotation = Vector3(0.00000, -0.16290, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_621" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-0.92154, 0.70000, 124.79801)
-rotation = Vector3(0.00000, 0.14909, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_622" type="CollisionShape3D" parent="Wood"]
-position = Vector3(6.02043, 0.60000, 124.75737)
-rotation = Vector3(0.00000, 0.04940, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_623" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(20.70557, 0.72000, 124.63374)
-rotation = Vector3(0.00000, 0.11243, 0.00000)
+[node name="Box_623" type="CollisionShape3D" parent="Wood"]
+position = Vector3(23.85021, 1.00000, 89.60801)
+rotation = Vector3(0.00000, 0.13695, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_624" type="CollisionShape3D" parent="Metal"]
-position = Vector3(27.70045, 1.30000, 124.91359)
-rotation = Vector3(0.00000, -0.17718, 0.00000)
+[node name="Box_624" type="CollisionShape3D" parent="Wood"]
+position = Vector3(24.86066, 0.42000, 89.46876)
+rotation = Vector3(0.00000, 0.13695, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_625" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(35.66572, 0.70000, 124.97524)
-rotation = Vector3(0.00000, 3.18055, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_626" type="CollisionShape3D" parent="Wood"]
-position = Vector3(41.91832, 1.00000, 124.83627)
-rotation = Vector3(0.00000, 0.00558, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_627" type="CollisionShape3D" parent="Wood"]
-position = Vector3(42.93830, 0.42000, 124.83058)
-rotation = Vector3(0.00000, 0.00558, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_628" type="CollisionShape3D" parent="Collision"]
-position = Vector3(49.00677, 1.25000, 125.38025)
-rotation = Vector3(0.00000, 3.26899, 0.00000)
+position = Vector3(68.02566, 0.70000, 90.17104)
+rotation = Vector3(0.00000, 0.02602, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_629" type="CollisionShape3D" parent="Metal"]
-position = Vector3(56.95473, 1.40000, 125.08988)
-rotation = Vector3(0.00000, 3.11834, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_626" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-37.18103, 0.60000, 96.41212)
+rotation = Vector3(0.00000, 0.16322, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_627" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-30.28713, 0.72000, 97.63026)
+rotation = Vector3(0.00000, 3.05694, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_628" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-8.61889, 1.30000, 96.26101)
+rotation = Vector3(0.00000, 3.19810, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_629" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-0.81258, 0.70000, 96.85334)
+rotation = Vector3(0.00000, 0.03243, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_630" type="CollisionShape3D" parent="Wood"]
-position = Vector3(63.84252, 0.60000, 124.48974)
-rotation = Vector3(0.00000, 0.18863, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(5.76577, 1.00000, 96.85366)
+rotation = Vector3(0.00000, -0.17718, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_631" type="CollisionShape3D" parent="Wood"]
-position = Vector3(69.62734, 0.82000, 125.63058)
+position = Vector3(6.76980, 0.42000, 97.03344)
+rotation = Vector3(0.00000, -0.17718, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_632" type="CollisionShape3D" parent="Collision"]
+position = Vector3(13.67348, 1.25000, 96.74131)
+rotation = Vector3(0.00000, 0.15192, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_633" type="CollisionShape3D" parent="Metal"]
+position = Vector3(64.34914, 1.40000, 97.77211)
+rotation = Vector3(0.00000, -0.16538, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_634" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-33.88206, 0.60000, 104.10513)
+rotation = Vector3(0.00000, 3.11834, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_635" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-26.94808, 0.82000, 104.28383)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_632" type="CollisionShape3D" parent="Wood"]
-position = Vector3(71.72734, 0.70000, 125.63058)
+[node name="Box_636" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-24.84808, 0.70000, 104.28383)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_633" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(-33.60429, 0.80000, 131.75327)
+[node name="Box_637" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-18.66184, 0.80000, 103.55399)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_634" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-20.02226, 0.77500, 131.59659)
+[node name="Box_638" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-13.38924, 0.77500, 104.26637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_635" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-18.77226, 0.62500, 131.59659)
+[node name="Box_639" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-12.13924, 0.62500, 104.26637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_636" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-17.47226, 0.40000, 131.59659)
+[node name="Box_640" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-10.83924, 0.40000, 104.26637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_637" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-11.95871, 1.15000, 132.11100)
-rotation = Vector3(0.00000, -0.02992, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_641" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-4.85828, 1.15000, 103.36907)
+rotation = Vector3(0.00000, 0.11714, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_638" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-4.74612, 1.00000, 131.37577)
-rotation = Vector3(0.00000, 0.08723, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_639" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-3.73000, 0.42000, 131.28691)
-rotation = Vector3(0.00000, 0.08723, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_640" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(2.43719, 0.70000, 131.37800)
-rotation = Vector3(0.00000, 2.96199, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_641" type="CollisionShape3D" parent="Wood"]
-position = Vector3(24.49345, 0.60000, 131.97803)
-rotation = Vector3(0.00000, -0.12272, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_642" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(31.96866, 0.72000, 131.93894)
-rotation = Vector3(0.00000, 3.33306, 0.00000)
+[node name="Box_642" type="CollisionShape3D" parent="Wood"]
+position = Vector3(8.94836, 1.00000, 104.35129)
+rotation = Vector3(0.00000, 0.12434, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_643" type="CollisionShape3D" parent="Metal"]
-position = Vector3(52.70777, 1.30000, 132.05209)
-rotation = Vector3(0.00000, 3.18051, 0.00000)
+[node name="Box_643" type="CollisionShape3D" parent="Wood"]
+position = Vector3(9.96049, 0.42000, 104.22479)
+rotation = Vector3(0.00000, 0.12434, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_644" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(60.33932, 0.70000, 132.15111)
-rotation = Vector3(0.00000, -0.10497, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_645" type="CollisionShape3D" parent="Wood"]
-position = Vector3(66.72571, 1.00000, 132.12608)
-rotation = Vector3(0.00000, -0.07704, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_646" type="CollisionShape3D" parent="Wood"]
-position = Vector3(67.74269, 0.42000, 132.20459)
-rotation = Vector3(0.00000, -0.07704, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_647" type="CollisionShape3D" parent="Collision"]
-position = Vector3(-22.20485, 1.25000, 139.26471)
-rotation = Vector3(0.00000, -0.00330, 0.00000)
+position = Vector3(17.36492, 0.70000, 103.36409)
+rotation = Vector3(0.00000, -0.06722, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_648" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-15.75498, 1.40000, 139.30246)
-rotation = Vector3(0.00000, 0.10900, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_645" type="CollisionShape3D" parent="Wood"]
+position = Vector3(24.71493, 0.60000, 103.83719)
+rotation = Vector3(0.00000, 0.13504, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_646" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-29.23826, 0.72000, 110.46121)
+rotation = Vector3(0.00000, -0.02987, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_647" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-22.41179, 1.30000, 110.66180)
+rotation = Vector3(0.00000, 2.94193, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_648" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-15.76311, 0.70000, 111.29350)
+rotation = Vector3(0.00000, -0.07704, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_649" type="CollisionShape3D" parent="Wood"]
-position = Vector3(21.21423, 0.60000, 138.41449)
-rotation = Vector3(0.00000, -0.03612, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(-7.84361, 1.00000, 110.80659)
+rotation = Vector3(0.00000, 0.09380, 0.00000)
+shape = SubResource("Shape_168")
 
 [node name="Box_650" type="CollisionShape3D" parent="Wood"]
-position = Vector3(26.25680, 0.82000, 139.53486)
+position = Vector3(-6.82809, 0.42000, 110.71106)
+rotation = Vector3(0.00000, 0.09380, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_651" type="CollisionShape3D" parent="Collision"]
+position = Vector3(20.30068, 1.25000, 110.33244)
+rotation = Vector3(0.00000, 3.31366, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_652" type="CollisionShape3D" parent="Metal"]
+position = Vector3(28.10480, 1.40000, 111.46500)
+rotation = Vector3(0.00000, 2.98291, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_653" type="CollisionShape3D" parent="Wood"]
+position = Vector3(63.36234, 0.60000, 110.27905)
+rotation = Vector3(0.00000, -0.04677, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_654" type="CollisionShape3D" parent="Wood"]
+position = Vector3(70.25684, 0.82000, 111.70088)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_651" type="CollisionShape3D" parent="Wood"]
-position = Vector3(28.35680, 0.70000, 139.53486)
+[node name="Box_655" type="CollisionShape3D" parent="Wood"]
+position = Vector3(72.35684, 0.70000, 111.70088)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_652" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(34.35499, 0.80000, 138.43343)
+[node name="Box_656" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-32.51401, 0.80000, 117.89107)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_653" type="CollisionShape3D" parent="Wood"]
-position = Vector3(55.24598, 0.77500, 139.29266)
+[node name="Box_657" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-30.25988, 0.77500, 124.39207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_654" type="CollisionShape3D" parent="Wood"]
-position = Vector3(56.49598, 0.62500, 139.29266)
+[node name="Box_658" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-29.00988, 0.62500, 124.39207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_655" type="CollisionShape3D" parent="Wood"]
-position = Vector3(57.79598, 0.40000, 139.29266)
+[node name="Box_659" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-27.70988, 0.40000, 124.39207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_656" type="CollisionShape3D" parent="Metal"]
-position = Vector3(-25.65944, 1.15000, 145.21322)
-rotation = Vector3(0.00000, 0.16889, 0.00000)
-shape = SubResource("Shape_163")
+[node name="Box_660" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-22.42874, 1.15000, 124.82550)
+rotation = Vector3(0.00000, 3.08071, 0.00000)
+shape = SubResource("Shape_171")
 
-[node name="Box_657" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-19.08229, 1.00000, 145.48791)
-rotation = Vector3(0.00000, 3.29183, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_658" type="CollisionShape3D" parent="Wood"]
-position = Vector3(-20.09080, 0.42000, 145.64058)
-rotation = Vector3(0.00000, 3.29183, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_659" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(2.04510, 0.70000, 145.65278)
-rotation = Vector3(0.00000, 3.27946, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_660" type="CollisionShape3D" parent="Wood"]
-position = Vector3(9.95794, 0.60000, 145.73332)
-rotation = Vector3(0.00000, 3.20418, 0.00000)
-shape = SubResource("Shape_167")
-
-[node name="Box_661" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(24.59753, 0.72000, 146.27268)
-rotation = Vector3(0.00000, 0.17614, 0.00000)
+[node name="Box_661" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-15.78483, 1.00000, 124.76408)
+rotation = Vector3(0.00000, 3.19809, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_662" type="CollisionShape3D" parent="Metal"]
-position = Vector3(30.76990, 1.30000, 145.90541)
-rotation = Vector3(0.00000, -0.11181, 0.00000)
+[node name="Box_662" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-16.80321, 0.42000, 124.82168)
+rotation = Vector3(0.00000, 3.19809, 0.00000)
 shape = SubResource("Shape_169")
 
 [node name="Box_663" type="CollisionShape3D" parent="Cloth"]
-position = Vector3(37.96807, 0.70000, 145.49769)
-rotation = Vector3(0.00000, 3.31090, 0.00000)
-shape = SubResource("Shape_166")
-
-[node name="Box_664" type="CollisionShape3D" parent="Wood"]
-position = Vector3(45.47012, 1.00000, 146.01748)
-rotation = Vector3(0.00000, 3.02960, 0.00000)
-shape = SubResource("Shape_164")
-
-[node name="Box_665" type="CollisionShape3D" parent="Wood"]
-position = Vector3(44.45651, 0.42000, 145.90349)
-rotation = Vector3(0.00000, 3.02960, 0.00000)
-shape = SubResource("Shape_165")
-
-[node name="Box_666" type="CollisionShape3D" parent="Collision"]
-position = Vector3(52.64785, 1.25000, 145.38466)
-rotation = Vector3(0.00000, -0.01103, 0.00000)
+position = Vector3(-8.67705, 0.70000, 124.57233)
+rotation = Vector3(0.00000, -0.03944, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_667" type="CollisionShape3D" parent="Metal"]
-position = Vector3(60.53195, 1.40000, 146.21464)
-rotation = Vector3(0.00000, 3.22773, 0.00000)
-shape = SubResource("Shape_171")
+[node name="Box_664" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-1.07253, 0.60000, 124.29690)
+rotation = Vector3(0.00000, -0.03632, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_665" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(6.81369, 0.72000, 125.48828)
+rotation = Vector3(0.00000, -0.08083, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_666" type="CollisionShape3D" parent="Metal"]
+position = Vector3(20.72308, 1.30000, 124.99187)
+rotation = Vector3(0.00000, 3.26827, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_667" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(28.37640, 0.70000, 125.15156)
+rotation = Vector3(0.00000, 3.10143, 0.00000)
+shape = SubResource("Shape_170")
 
 [node name="Box_668" type="CollisionShape3D" parent="Wood"]
-position = Vector3(67.73955, 0.60000, 146.37581)
-rotation = Vector3(0.00000, 0.07726, 0.00000)
-shape = SubResource("Shape_167")
+position = Vector3(35.38205, 1.00000, 125.30508)
+rotation = Vector3(0.00000, -0.11636, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_669" type="CollisionShape3D" parent="Wood"]
+position = Vector3(36.39515, 0.42000, 125.42350)
+rotation = Vector3(0.00000, -0.11636, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_670" type="CollisionShape3D" parent="Collision"]
+position = Vector3(41.58618, 1.25000, 124.68531)
+rotation = Vector3(0.00000, 0.19044, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_671" type="CollisionShape3D" parent="Metal"]
+position = Vector3(50.19456, 1.40000, 125.65637)
+rotation = Vector3(0.00000, -0.07071, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_672" type="CollisionShape3D" parent="Wood"]
+position = Vector3(56.59222, 0.60000, 125.21747)
+rotation = Vector3(0.00000, 3.00339, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_673" type="CollisionShape3D" parent="Wood"]
+position = Vector3(61.93449, 0.82000, 124.28880)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_151")
+
+[node name="Box_674" type="CollisionShape3D" parent="Wood"]
+position = Vector3(64.03449, 0.70000, 124.28880)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_152")
+
+[node name="Box_675" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(70.50384, 0.80000, 124.33405)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_156")
+
+[node name="Box_676" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-33.92402, 0.77500, 132.20134)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_153")
+
+[node name="Box_677" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-32.67402, 0.62500, 132.20134)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_154")
+
+[node name="Box_678" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-31.37402, 0.40000, 132.20134)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_155")
+
+[node name="Box_679" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-18.83292, 1.15000, 132.44574)
+rotation = Vector3(0.00000, -0.01459, 0.00000)
+shape = SubResource("Shape_171")
+
+[node name="Box_680" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-10.66449, 1.00000, 131.78994)
+rotation = Vector3(0.00000, 3.16809, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_681" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-11.68413, 0.42000, 131.81696)
+rotation = Vector3(0.00000, 3.16809, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_682" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-4.00633, 0.70000, 132.13615)
+rotation = Vector3(0.00000, 0.02073, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_683" type="CollisionShape3D" parent="Wood"]
+position = Vector3(2.20525, 0.60000, 131.75605)
+rotation = Vector3(0.00000, 0.10367, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_684" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(17.16875, 0.72000, 132.30706)
+rotation = Vector3(0.00000, 3.18199, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_685" type="CollisionShape3D" parent="Metal"]
+position = Vector3(23.87398, 1.30000, 131.22585)
+rotation = Vector3(0.00000, 3.26489, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_686" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(31.80304, 0.70000, 132.16392)
+rotation = Vector3(0.00000, 0.18139, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_687" type="CollisionShape3D" parent="Wood"]
+position = Vector3(53.56976, 1.00000, 131.88591)
+rotation = Vector3(0.00000, 3.12903, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_688" type="CollisionShape3D" parent="Wood"]
+position = Vector3(52.54984, 0.42000, 131.87310)
+rotation = Vector3(0.00000, 3.12903, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_689" type="CollisionShape3D" parent="Collision"]
+position = Vector3(60.34311, 1.25000, 132.23702)
+rotation = Vector3(0.00000, -0.01598, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_690" type="CollisionShape3D" parent="Metal"]
+position = Vector3(68.02139, 1.40000, 132.26575)
+rotation = Vector3(0.00000, 3.00172, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_691" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-22.98399, 0.60000, 138.43082)
+rotation = Vector3(0.00000, 0.02286, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_692" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-16.21212, 0.82000, 138.77929)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_151")
+
+[node name="Box_693" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-14.11212, 0.70000, 138.77929)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_152")
+
+[node name="Box_694" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(20.45858, 0.80000, 139.39675)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_156")
+
+[node name="Box_695" type="CollisionShape3D" parent="Wood"]
+position = Vector3(26.56019, 0.77500, 139.60254)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_153")
+
+[node name="Box_696" type="CollisionShape3D" parent="Wood"]
+position = Vector3(27.81019, 0.62500, 139.60254)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_154")
+
+[node name="Box_697" type="CollisionShape3D" parent="Wood"]
+position = Vector3(29.11019, 0.40000, 139.60254)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_155")
+
+[node name="Box_698" type="CollisionShape3D" parent="Metal"]
+position = Vector3(34.70421, 1.15000, 139.75698)
+rotation = Vector3(0.00000, 3.15211, 0.00000)
+shape = SubResource("Shape_171")
+
+[node name="Box_699" type="CollisionShape3D" parent="Wood"]
+position = Vector3(41.78051, 1.00000, 139.43813)
+rotation = Vector3(0.00000, 0.14204, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_700" type="CollisionShape3D" parent="Wood"]
+position = Vector3(42.79024, 0.42000, 139.29374)
+rotation = Vector3(0.00000, 0.14204, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_701" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(56.21957, 0.70000, 139.69262)
+rotation = Vector3(0.00000, 0.11463, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_702" type="CollisionShape3D" parent="Wood"]
+position = Vector3(-26.32088, 0.60000, 146.76404)
+rotation = Vector3(0.00000, -0.12642, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_703" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(-18.24685, 0.72000, 146.28039)
+rotation = Vector3(0.00000, -0.03642, 0.00000)
+shape = SubResource("Shape_173")
+
+[node name="Box_704" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-12.11172, 1.30000, 146.02789)
+rotation = Vector3(0.00000, -0.03075, 0.00000)
+shape = SubResource("Shape_174")
+
+[node name="Box_705" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(9.46669, 0.70000, 145.98632)
+rotation = Vector3(0.00000, -0.17448, 0.00000)
+shape = SubResource("Shape_170")
+
+[node name="Box_706" type="CollisionShape3D" parent="Wood"]
+position = Vector3(23.36908, 1.00000, 146.50079)
+rotation = Vector3(0.00000, -0.13627, 0.00000)
+shape = SubResource("Shape_168")
+
+[node name="Box_707" type="CollisionShape3D" parent="Wood"]
+position = Vector3(24.37962, 0.42000, 146.63935)
+rotation = Vector3(0.00000, -0.13627, 0.00000)
+shape = SubResource("Shape_169")
+
+[node name="Box_708" type="CollisionShape3D" parent="Collision"]
+position = Vector3(31.48361, 1.25000, 145.31932)
+rotation = Vector3(0.00000, 3.30034, 0.00000)
+shape = SubResource("Shape_175")
+
+[node name="Box_709" type="CollisionShape3D" parent="Metal"]
+position = Vector3(38.37733, 1.40000, 145.43802)
+rotation = Vector3(0.00000, 0.04039, 0.00000)
+shape = SubResource("Shape_176")
+
+[node name="Box_710" type="CollisionShape3D" parent="Wood"]
+position = Vector3(45.55859, 0.60000, 145.42755)
+rotation = Vector3(0.00000, 0.14943, 0.00000)
+shape = SubResource("Shape_172")
+
+[node name="Box_711" type="CollisionShape3D" parent="Wood"]
+position = Vector3(51.55772, 0.82000, 146.59035)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_151")
+
+[node name="Box_712" type="CollisionShape3D" parent="Wood"]
+position = Vector3(53.65772, 0.70000, 146.59035)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_152")
+
+[node name="Box_713" type="CollisionShape3D" parent="Cloth"]
+position = Vector3(59.86389, 0.80000, 145.35992)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_156")
+
+[node name="Box_714" type="CollisionShape3D" parent="Wood"]
+position = Vector3(66.46094, 0.77500, 146.52224)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_153")
+
+[node name="Box_715" type="CollisionShape3D" parent="Wood"]
+position = Vector3(67.71094, 0.62500, 146.52224)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_154")
+
+[node name="Box_716" type="CollisionShape3D" parent="Wood"]
+position = Vector3(69.01094, 0.40000, 146.52224)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_155")
 
 [node name="Occluder_0" type="OccluderInstance3D" parent="."]
 position = Vector3(-65.00000, 1.39500, 20.00000)
@@ -5384,1099 +5639,1331 @@ position = Vector3(-2.00000, 0.14000, 121.90000)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_67" type="Marker3D" parent="Markers"]
-position = Vector3(27.78093, 0.14000, -31.26275)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-35.10766, 0.14000, -35.15000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_68" type="Marker3D" parent="Markers"]
-position = Vector3(27.78093, 0.14000, -27.86275)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-31.50766, 0.14000, -35.15000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_69" type="Marker3D" parent="Markers"]
-position = Vector3(49.19294, 0.14000, -30.80646)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-27.38009, 0.14000, -33.85000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_70" type="Marker3D" parent="Markers"]
-position = Vector3(49.19294, 0.14000, -27.40646)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-23.78009, 0.14000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_71" type="Marker3D" parent="Markers"]
-position = Vector3(56.64678, 0.14000, -30.91508)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-17.19746, 0.14000, -35.15000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_72" type="Marker3D" parent="Markers"]
-position = Vector3(56.64678, 0.14000, -27.51508)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-13.59746, 0.14000, -35.15000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_73" type="Marker3D" parent="Markers"]
-position = Vector3(64.10008, 0.14000, -30.01139)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-8.84323, 0.14000, -33.85000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_74" type="Marker3D" parent="Markers"]
-position = Vector3(64.10008, 0.14000, -26.61139)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-5.24323, 0.14000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_75" type="Marker3D" parent="Markers"]
-position = Vector3(-26.46078, 0.14000, -23.13947)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(0.18180, 0.14000, -35.15000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_76" type="Marker3D" parent="Markers"]
-position = Vector3(-26.46078, 0.14000, -19.73947)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(3.78180, 0.14000, -35.15000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_77" type="Marker3D" parent="Markers"]
-position = Vector3(52.69683, 0.14000, -23.62891)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(9.67360, 0.14000, -33.85000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_78" type="Marker3D" parent="Markers"]
-position = Vector3(52.69683, 0.14000, -20.22891)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(13.27360, 0.14000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_79" type="Marker3D" parent="Markers"]
-position = Vector3(60.28694, 0.14000, -24.27778)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(18.53009, 0.14000, -35.15000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_80" type="Marker3D" parent="Markers"]
-position = Vector3(60.28694, 0.14000, -20.87778)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(22.13009, 0.14000, -35.15000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_81" type="Marker3D" parent="Markers"]
-position = Vector3(-30.08536, 0.14000, -15.94022)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(27.25287, 0.14000, -33.85000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_82" type="Marker3D" parent="Markers"]
-position = Vector3(-30.08536, 0.14000, -12.54022)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(30.85287, 0.14000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_83" type="Marker3D" parent="Markers"]
-position = Vector3(27.49903, 0.14000, -16.09072)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(36.38227, 0.14000, -35.15000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_84" type="Marker3D" parent="Markers"]
-position = Vector3(27.49903, 0.14000, -12.69072)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(39.98227, 0.14000, -35.15000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_85" type="Marker3D" parent="Markers"]
-position = Vector3(49.18072, 0.14000, -16.88360)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(45.06526, 0.14000, -33.85000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_86" type="Marker3D" parent="Markers"]
-position = Vector3(49.18072, 0.14000, -13.48360)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(48.66526, 0.14000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_87" type="Marker3D" parent="Markers"]
-position = Vector3(71.72084, 0.14000, -16.51259)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(54.34250, 0.14000, -35.15000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_88" type="Marker3D" parent="Markers"]
-position = Vector3(71.72084, 0.14000, -13.11259)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(57.94250, 0.14000, -35.15000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_89" type="Marker3D" parent="Markers"]
-position = Vector3(-25.47041, 0.14000, -10.43302)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(62.79598, 0.14000, -33.85000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_90" type="Marker3D" parent="Markers"]
-position = Vector3(-25.47041, 0.14000, -7.03302)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(66.39598, 0.14000, -33.85000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_91" type="Marker3D" parent="Markers"]
-position = Vector3(31.78048, 0.14000, -10.05322)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-32.96065, 0.14000, 22.55000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_92" type="Marker3D" parent="Markers"]
-position = Vector3(31.78048, 0.14000, -6.65322)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-29.36065, 0.14000, 22.55000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_93" type="Marker3D" parent="Markers"]
-position = Vector3(52.21129, 0.14000, -10.06706)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(27.23161, 0.14000, 21.25000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_94" type="Marker3D" parent="Markers"]
-position = Vector3(52.21129, 0.14000, -6.66706)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(30.83161, 0.14000, 21.25000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_95" type="Marker3D" parent="Markers"]
-position = Vector3(67.88588, 0.14000, -10.16217)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(54.32078, 0.14000, 22.55000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_96" type="Marker3D" parent="Markers"]
-position = Vector3(67.88588, 0.14000, -6.76217)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(57.92078, 0.14000, 22.55000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_97" type="Marker3D" parent="Markers"]
-position = Vector3(28.22850, 0.14000, -2.57241)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(63.11491, 0.14000, 21.25000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_98" type="Marker3D" parent="Markers"]
-position = Vector3(28.22850, 0.14000, 0.82759)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(66.71491, 0.14000, 21.25000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_99" type="Marker3D" parent="Markers"]
-position = Vector3(34.39833, 0.14000, -2.99380)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-37.90132, 0.14000, 53.35000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_100" type="Marker3D" parent="Markers"]
-position = Vector3(34.39833, 0.14000, 0.40620)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-34.30132, 0.14000, 53.35000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_101" type="Marker3D" parent="Markers"]
-position = Vector3(41.60679, 0.14000, -2.44433)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-20.18304, 0.14000, 53.35000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_102" type="Marker3D" parent="Markers"]
-position = Vector3(41.60679, 0.14000, 0.95567)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-16.58304, 0.14000, 53.35000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_103" type="Marker3D" parent="Markers"]
-position = Vector3(49.40504, 0.14000, -2.21248)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-10.65435, 0.14000, 54.65000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_104" type="Marker3D" parent="Markers"]
-position = Vector3(49.40504, 0.14000, 1.18752)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(-7.05435, 0.14000, 54.65000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_105" type="Marker3D" parent="Markers"]
-position = Vector3(56.72711, 0.14000, -2.66106)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(-2.05709, 0.14000, 53.35000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_106" type="Marker3D" parent="Markers"]
-position = Vector3(56.72711, 0.14000, 0.73894)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(1.54291, 0.14000, 53.35000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_107" type="Marker3D" parent="Markers"]
-position = Vector3(63.86791, 0.14000, -3.21663)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(7.75171, 0.14000, 54.65000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_108" type="Marker3D" parent="Markers"]
-position = Vector3(63.86791, 0.14000, 0.18337)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(11.35171, 0.14000, 54.65000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_109" type="Marker3D" parent="Markers"]
-position = Vector3(71.74198, 0.14000, -2.00873)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(16.24504, 0.14000, 53.35000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_110" type="Marker3D" parent="Markers"]
-position = Vector3(71.74198, 0.14000, 1.39127)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(19.84504, 0.14000, 53.35000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_111" type="Marker3D" parent="Markers"]
-position = Vector3(53.67857, 0.14000, 4.24863)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(34.25551, 0.14000, 53.35000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_112" type="Marker3D" parent="Markers"]
-position = Vector3(53.67857, 0.14000, 7.64863)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(37.85551, 0.14000, 53.35000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_113" type="Marker3D" parent="Markers"]
-position = Vector3(60.42174, 0.14000, 4.15514)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(42.67382, 0.14000, 54.65000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_114" type="Marker3D" parent="Markers"]
-position = Vector3(60.42174, 0.14000, 7.55514)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(46.27382, 0.14000, 54.65000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_115" type="Marker3D" parent="Markers"]
-position = Vector3(66.75042, 0.14000, 4.14100)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(52.78074, 0.14000, 53.35000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_116" type="Marker3D" parent="Markers"]
-position = Vector3(66.75042, 0.14000, 7.54100)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(56.38074, 0.14000, 53.35000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_117" type="Marker3D" parent="Markers"]
-position = Vector3(-29.73539, 0.14000, 11.90032)
-rotation = Vector3(0.00000, 0.00000, 0.00000)
+position = Vector3(61.17133, 0.14000, 54.65000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Bot_118" type="Marker3D" parent="Markers"]
-position = Vector3(-29.73539, 0.14000, 15.30032)
-rotation = Vector3(0.00000, 3.14159, 0.00000)
+position = Vector3(64.77133, 0.14000, 54.65000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
 
 [node name="Bot_119" type="Marker3D" parent="Markers"]
-position = Vector3(27.63753, 0.14000, 11.77165)
+position = Vector3(28.48017, 0.14000, -31.47407)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_120" type="Marker3D" parent="Markers"]
-position = Vector3(27.63753, 0.14000, 15.17165)
+position = Vector3(28.48017, 0.14000, -28.07407)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_121" type="Marker3D" parent="Markers"]
-position = Vector3(56.66237, 0.14000, 11.17781)
+position = Vector3(48.64531, 0.14000, -30.46011)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_122" type="Marker3D" parent="Markers"]
-position = Vector3(56.66237, 0.14000, 14.57781)
+position = Vector3(48.64531, 0.14000, -27.06011)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_123" type="Marker3D" parent="Markers"]
-position = Vector3(-25.40865, 0.14000, 17.81069)
+position = Vector3(55.92339, 0.14000, -30.03630)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_124" type="Marker3D" parent="Markers"]
-position = Vector3(-25.40865, 0.14000, 21.21069)
+position = Vector3(55.92339, 0.14000, -26.63630)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_125" type="Marker3D" parent="Markers"]
-position = Vector3(28.46912, 0.14000, 25.18498)
+position = Vector3(63.32834, 0.14000, -31.19963)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_126" type="Marker3D" parent="Markers"]
-position = Vector3(28.46912, 0.14000, 28.58498)
+position = Vector3(63.32834, 0.14000, -27.79963)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_127" type="Marker3D" parent="Markers"]
-position = Vector3(63.38599, 0.14000, 24.51696)
+position = Vector3(-25.89567, 0.14000, -23.84055)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_128" type="Marker3D" parent="Markers"]
-position = Vector3(63.38599, 0.14000, 27.91696)
+position = Vector3(-25.89567, 0.14000, -20.44055)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_129" type="Marker3D" parent="Markers"]
-position = Vector3(70.67475, 0.14000, 25.87877)
+position = Vector3(52.91903, 0.14000, -23.40997)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_130" type="Marker3D" parent="Markers"]
-position = Vector3(70.67475, 0.14000, 29.27877)
+position = Vector3(52.91903, 0.14000, -20.00997)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_131" type="Marker3D" parent="Markers"]
-position = Vector3(-36.33207, 0.14000, 40.05820)
+position = Vector3(60.57853, 0.14000, -24.23138)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_132" type="Marker3D" parent="Markers"]
-position = Vector3(-36.33207, 0.14000, 43.45820)
+position = Vector3(60.57853, 0.14000, -20.83138)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_133" type="Marker3D" parent="Markers"]
-position = Vector3(-29.48642, 0.14000, 38.51037)
+position = Vector3(27.43810, 0.14000, -17.21146)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_134" type="Marker3D" parent="Markers"]
-position = Vector3(-29.48642, 0.14000, 41.91037)
+position = Vector3(27.43810, 0.14000, -13.81146)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_135" type="Marker3D" parent="Markers"]
-position = Vector3(28.53812, 0.14000, 39.86033)
+position = Vector3(71.76040, 0.14000, -16.18235)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_136" type="Marker3D" parent="Markers"]
-position = Vector3(28.53812, 0.14000, 43.26033)
+position = Vector3(71.76040, 0.14000, -12.78235)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_137" type="Marker3D" parent="Markers"]
-position = Vector3(34.92693, 0.14000, 38.90909)
+position = Vector3(-26.32199, 0.14000, -9.24216)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_138" type="Marker3D" parent="Markers"]
-position = Vector3(34.92693, 0.14000, 42.30909)
+position = Vector3(-26.32199, 0.14000, -5.84216)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_139" type="Marker3D" parent="Markers"]
-position = Vector3(41.60828, 0.14000, 39.42051)
+position = Vector3(31.07268, 0.14000, -8.94542)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_140" type="Marker3D" parent="Markers"]
-position = Vector3(41.60828, 0.14000, 42.82051)
+position = Vector3(31.07268, 0.14000, -5.54542)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_141" type="Marker3D" parent="Markers"]
-position = Vector3(49.45536, 0.14000, 40.01958)
+position = Vector3(68.15637, 0.14000, -9.02472)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_142" type="Marker3D" parent="Markers"]
-position = Vector3(49.45536, 0.14000, 43.41958)
+position = Vector3(68.15637, 0.14000, -5.62472)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_143" type="Marker3D" parent="Markers"]
-position = Vector3(56.69502, 0.14000, 38.96944)
+position = Vector3(27.91056, 0.14000, -2.56302)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_144" type="Marker3D" parent="Markers"]
-position = Vector3(56.69502, 0.14000, 42.36944)
+position = Vector3(27.91056, 0.14000, 0.83698)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_145" type="Marker3D" parent="Markers"]
-position = Vector3(63.05194, 0.14000, 39.41922)
+position = Vector3(34.86787, 0.14000, -2.92714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_146" type="Marker3D" parent="Markers"]
-position = Vector3(63.05194, 0.14000, 42.81922)
+position = Vector3(34.86787, 0.14000, 0.47286)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_147" type="Marker3D" parent="Markers"]
-position = Vector3(10.40242, 0.14000, 45.93042)
+position = Vector3(42.98887, 0.14000, -2.35317)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_148" type="Marker3D" parent="Markers"]
-position = Vector3(10.40242, 0.14000, 49.33042)
+position = Vector3(42.98887, 0.14000, 1.04683)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_149" type="Marker3D" parent="Markers"]
-position = Vector3(31.14000, 0.14000, 46.25581)
+position = Vector3(48.99534, 0.14000, -3.46670)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_150" type="Marker3D" parent="Markers"]
-position = Vector3(31.14000, 0.14000, 49.65581)
+position = Vector3(48.99534, 0.14000, -0.06670)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_151" type="Marker3D" parent="Markers"]
-position = Vector3(39.34773, 0.14000, 45.51548)
+position = Vector3(57.23868, 0.14000, -2.53717)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_152" type="Marker3D" parent="Markers"]
-position = Vector3(39.34773, 0.14000, 48.91548)
+position = Vector3(57.23868, 0.14000, 0.86283)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_153" type="Marker3D" parent="Markers"]
-position = Vector3(45.70473, 0.14000, 46.74992)
+position = Vector3(64.24012, 0.14000, -2.86432)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_154" type="Marker3D" parent="Markers"]
-position = Vector3(45.70473, 0.14000, 50.14992)
+position = Vector3(64.24012, 0.14000, 0.53568)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_155" type="Marker3D" parent="Markers"]
-position = Vector3(52.58463, 0.14000, 46.84885)
+position = Vector3(71.68757, 0.14000, -3.29250)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_156" type="Marker3D" parent="Markers"]
-position = Vector3(52.58463, 0.14000, 50.24885)
+position = Vector3(71.68757, 0.14000, 0.10750)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_157" type="Marker3D" parent="Markers"]
-position = Vector3(67.50927, 0.14000, 46.30386)
+position = Vector3(-34.08087, 0.14000, 4.93582)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_158" type="Marker3D" parent="Markers"]
-position = Vector3(67.50927, 0.14000, 49.70386)
+position = Vector3(-34.08087, 0.14000, 8.33582)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_159" type="Marker3D" parent="Markers"]
-position = Vector3(-32.92695, 0.14000, 60.62448)
+position = Vector3(52.85012, 0.14000, 4.72285)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_160" type="Marker3D" parent="Markers"]
-position = Vector3(-32.92695, 0.14000, 64.02448)
+position = Vector3(52.85012, 0.14000, 8.12285)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_161" type="Marker3D" parent="Markers"]
-position = Vector3(-12.23062, 0.14000, 59.51581)
+position = Vector3(60.86966, 0.14000, 4.99764)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_162" type="Marker3D" parent="Markers"]
-position = Vector3(-12.23062, 0.14000, 62.91581)
+position = Vector3(60.86966, 0.14000, 8.39764)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_163" type="Marker3D" parent="Markers"]
-position = Vector3(2.36659, 0.14000, 60.18771)
+position = Vector3(66.61173, 0.14000, 5.00557)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_164" type="Marker3D" parent="Markers"]
-position = Vector3(2.36659, 0.14000, 63.58771)
+position = Vector3(66.61173, 0.14000, 8.40557)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_165" type="Marker3D" parent="Markers"]
-position = Vector3(9.08237, 0.14000, 60.23740)
+position = Vector3(-29.98976, 0.14000, 11.72603)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_166" type="Marker3D" parent="Markers"]
-position = Vector3(9.08237, 0.14000, 63.63740)
+position = Vector3(-29.98976, 0.14000, 15.12603)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_167" type="Marker3D" parent="Markers"]
-position = Vector3(24.04811, 0.14000, 60.50907)
+position = Vector3(27.54502, 0.14000, 11.33741)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_168" type="Marker3D" parent="Markers"]
-position = Vector3(24.04811, 0.14000, 63.90907)
+position = Vector3(27.54502, 0.14000, 14.73741)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_169" type="Marker3D" parent="Markers"]
-position = Vector3(53.43138, 0.14000, 60.70189)
+position = Vector3(56.97975, 0.14000, 11.18487)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_170" type="Marker3D" parent="Markers"]
-position = Vector3(53.43138, 0.14000, 64.10189)
+position = Vector3(56.97975, 0.14000, 14.58487)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_171" type="Marker3D" parent="Markers"]
-position = Vector3(-36.23937, 0.14000, 67.32694)
+position = Vector3(27.95186, 0.14000, 25.30403)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_172" type="Marker3D" parent="Markers"]
-position = Vector3(-36.23937, 0.14000, 70.72694)
+position = Vector3(27.95186, 0.14000, 28.70403)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_173" type="Marker3D" parent="Markers"]
-position = Vector3(-29.76407, 0.14000, 67.86680)
+position = Vector3(64.59849, 0.14000, 26.09131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_174" type="Marker3D" parent="Markers"]
-position = Vector3(-29.76407, 0.14000, 71.26680)
+position = Vector3(64.59849, 0.14000, 29.49131)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_175" type="Marker3D" parent="Markers"]
-position = Vector3(-15.96386, 0.14000, 67.17551)
+position = Vector3(70.95778, 0.14000, 25.46015)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_176" type="Marker3D" parent="Markers"]
-position = Vector3(-15.96386, 0.14000, 70.57551)
+position = Vector3(70.95778, 0.14000, 28.86015)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_177" type="Marker3D" parent="Markers"]
-position = Vector3(-0.99795, 0.14000, 67.90354)
+position = Vector3(23.74917, 0.14000, 32.82116)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_178" type="Marker3D" parent="Markers"]
-position = Vector3(-0.99795, 0.14000, 71.30354)
+position = Vector3(23.74917, 0.14000, 36.22116)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_179" type="Marker3D" parent="Markers"]
-position = Vector3(6.78711, 0.14000, 68.01816)
+position = Vector3(-36.70029, 0.14000, 39.58584)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_180" type="Marker3D" parent="Markers"]
-position = Vector3(6.78711, 0.14000, 71.41816)
+position = Vector3(-36.70029, 0.14000, 42.98584)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_181" type="Marker3D" parent="Markers"]
-position = Vector3(13.46476, 0.14000, 67.97186)
+position = Vector3(-29.93224, 0.14000, 39.05285)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_182" type="Marker3D" parent="Markers"]
-position = Vector3(13.46476, 0.14000, 71.37186)
+position = Vector3(-29.93224, 0.14000, 42.45285)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_183" type="Marker3D" parent="Markers"]
-position = Vector3(20.80517, 0.14000, 67.99472)
+position = Vector3(13.44593, 0.14000, 38.75171)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_184" type="Marker3D" parent="Markers"]
-position = Vector3(20.80517, 0.14000, 71.39472)
+position = Vector3(13.44593, 0.14000, 42.15171)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_185" type="Marker3D" parent="Markers"]
-position = Vector3(34.94231, 0.14000, 67.08789)
+position = Vector3(28.39706, 0.14000, 39.94944)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_186" type="Marker3D" parent="Markers"]
-position = Vector3(34.94231, 0.14000, 70.48789)
+position = Vector3(28.39706, 0.14000, 43.34944)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_187" type="Marker3D" parent="Markers"]
-position = Vector3(-11.07761, 0.14000, 74.72901)
+position = Vector3(34.94675, 0.14000, 38.55357)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_188" type="Marker3D" parent="Markers"]
-position = Vector3(-11.07761, 0.14000, 78.12901)
+position = Vector3(34.94675, 0.14000, 41.95357)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_189" type="Marker3D" parent="Markers"]
-position = Vector3(2.47880, 0.14000, 73.81819)
+position = Vector3(41.66846, 0.14000, 39.81177)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_190" type="Marker3D" parent="Markers"]
-position = Vector3(2.47880, 0.14000, 77.21819)
+position = Vector3(41.66846, 0.14000, 43.21177)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_191" type="Marker3D" parent="Markers"]
-position = Vector3(9.30136, 0.14000, 74.09353)
+position = Vector3(48.88756, 0.14000, 39.08730)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_192" type="Marker3D" parent="Markers"]
-position = Vector3(9.30136, 0.14000, 77.49353)
+position = Vector3(48.88756, 0.14000, 42.48730)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_193" type="Marker3D" parent="Markers"]
-position = Vector3(17.41553, 0.14000, 73.54501)
+position = Vector3(56.47880, 0.14000, 38.81819)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_194" type="Marker3D" parent="Markers"]
-position = Vector3(17.41553, 0.14000, 76.94501)
+position = Vector3(56.47880, 0.14000, 42.21819)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_195" type="Marker3D" parent="Markers"]
-position = Vector3(52.45109, 0.14000, 74.92546)
+position = Vector3(64.29996, 0.14000, 39.94432)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_196" type="Marker3D" parent="Markers"]
-position = Vector3(52.45109, 0.14000, 78.32546)
+position = Vector3(64.29996, 0.14000, 43.34432)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_197" type="Marker3D" parent="Markers"]
-position = Vector3(-7.75645, 0.14000, 81.55408)
+position = Vector3(9.83037, 0.14000, 45.72519)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_198" type="Marker3D" parent="Markers"]
-position = Vector3(-7.75645, 0.14000, 84.95408)
+position = Vector3(9.83037, 0.14000, 49.12519)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_199" type="Marker3D" parent="Markers"]
-position = Vector3(-0.78493, 0.14000, 80.53033)
+position = Vector3(31.64935, 0.14000, 45.80213)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_200" type="Marker3D" parent="Markers"]
-position = Vector3(-0.78493, 0.14000, 83.93033)
+position = Vector3(31.64935, 0.14000, 49.20213)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_201" type="Marker3D" parent="Markers"]
-position = Vector3(34.93650, 0.14000, 81.58946)
+position = Vector3(38.13346, 0.14000, 46.65396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_202" type="Marker3D" parent="Markers"]
-position = Vector3(34.93650, 0.14000, 84.98946)
+position = Vector3(38.13346, 0.14000, 50.05396)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_203" type="Marker3D" parent="Markers"]
-position = Vector3(42.43659, 0.14000, 80.87642)
+position = Vector3(45.68354, 0.14000, 45.77473)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_204" type="Marker3D" parent="Markers"]
-position = Vector3(42.43659, 0.14000, 84.27642)
+position = Vector3(45.68354, 0.14000, 49.17473)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_205" type="Marker3D" parent="Markers"]
-position = Vector3(56.64930, 0.14000, 81.45901)
+position = Vector3(52.57642, 0.14000, 46.01442)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_206" type="Marker3D" parent="Markers"]
-position = Vector3(56.64930, 0.14000, 84.85901)
+position = Vector3(52.57642, 0.14000, 49.41442)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_207" type="Marker3D" parent="Markers"]
-position = Vector3(-33.71395, 0.14000, 87.50608)
+position = Vector3(67.73773, 0.14000, 45.62667)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_208" type="Marker3D" parent="Markers"]
-position = Vector3(-33.71395, 0.14000, 90.90608)
+position = Vector3(67.73773, 0.14000, 49.02667)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_209" type="Marker3D" parent="Markers"]
-position = Vector3(-5.35427, 0.14000, 88.39347)
+position = Vector3(-33.52492, 0.14000, 60.29954)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_210" type="Marker3D" parent="Markers"]
-position = Vector3(-5.35427, 0.14000, 91.79347)
+position = Vector3(-33.52492, 0.14000, 63.69954)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_211" type="Marker3D" parent="Markers"]
-position = Vector3(24.34648, 0.14000, 88.30968)
+position = Vector3(-12.59392, 0.14000, 60.37890)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_212" type="Marker3D" parent="Markers"]
-position = Vector3(24.34648, 0.14000, 91.70968)
+position = Vector3(-12.59392, 0.14000, 63.77890)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_213" type="Marker3D" parent="Markers"]
-position = Vector3(67.43906, 0.14000, 88.66709)
+position = Vector3(3.12080, 0.14000, 60.38623)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_214" type="Marker3D" parent="Markers"]
-position = Vector3(67.43906, 0.14000, 92.06709)
+position = Vector3(3.12080, 0.14000, 63.78623)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_215" type="Marker3D" parent="Markers"]
-position = Vector3(-29.77684, 0.14000, 95.00209)
+position = Vector3(9.56992, 0.14000, 60.46896)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_216" type="Marker3D" parent="Markers"]
-position = Vector3(-29.77684, 0.14000, 98.40209)
+position = Vector3(9.56992, 0.14000, 63.86896)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_217" type="Marker3D" parent="Markers"]
-position = Vector3(-7.74766, 0.14000, 95.37694)
+position = Vector3(23.77755, 0.14000, 60.04773)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_218" type="Marker3D" parent="Markers"]
-position = Vector3(-7.74766, 0.14000, 98.77694)
+position = Vector3(23.77755, 0.14000, 63.44773)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_219" type="Marker3D" parent="Markers"]
-position = Vector3(-1.32834, 0.14000, 95.04047)
+position = Vector3(-37.54760, 0.14000, 67.51012)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_220" type="Marker3D" parent="Markers"]
-position = Vector3(-1.32834, 0.14000, 98.44047)
+position = Vector3(-37.54760, 0.14000, 70.91012)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_221" type="Marker3D" parent="Markers"]
-position = Vector3(6.87584, 0.14000, 94.83517)
+position = Vector3(-30.12834, 0.14000, 67.04047)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_222" type="Marker3D" parent="Markers"]
-position = Vector3(6.87584, 0.14000, 98.23517)
+position = Vector3(-30.12834, 0.14000, 70.44047)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_223" type="Marker3D" parent="Markers"]
-position = Vector3(14.13000, 0.14000, 95.62970)
+position = Vector3(-15.03638, 0.14000, 67.56356)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_224" type="Marker3D" parent="Markers"]
-position = Vector3(14.13000, 0.14000, 99.02970)
+position = Vector3(-15.03638, 0.14000, 70.96356)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_225" type="Marker3D" parent="Markers"]
-position = Vector3(50.16464, 0.14000, 95.66684)
+position = Vector3(6.83446, 0.14000, 67.72799)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_226" type="Marker3D" parent="Markers"]
-position = Vector3(50.16464, 0.14000, 99.06684)
+position = Vector3(6.83446, 0.14000, 71.12799)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_227" type="Marker3D" parent="Markers"]
-position = Vector3(-32.73123, 0.14000, 101.95929)
+position = Vector3(12.79965, 0.14000, 66.78956)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_228" type="Marker3D" parent="Markers"]
-position = Vector3(-32.73123, 0.14000, 105.35929)
+position = Vector3(12.79965, 0.14000, 70.18956)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_229" type="Marker3D" parent="Markers"]
-position = Vector3(-26.88763, 0.14000, 101.80935)
+position = Vector3(20.10716, 0.14000, 66.75622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_230" type="Marker3D" parent="Markers"]
-position = Vector3(-26.88763, 0.14000, 105.20935)
+position = Vector3(20.10716, 0.14000, 70.15622)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_231" type="Marker3D" parent="Markers"]
-position = Vector3(-18.75140, 0.14000, 101.66818)
+position = Vector3(34.41913, 0.14000, 67.28691)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_232" type="Marker3D" parent="Markers"]
-position = Vector3(-18.75140, 0.14000, 105.06818)
+position = Vector3(34.41913, 0.14000, 70.68691)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_233" type="Marker3D" parent="Markers"]
-position = Vector3(-12.14984, 0.14000, 102.72326)
+position = Vector3(-11.61682, 0.14000, 73.92421)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_234" type="Marker3D" parent="Markers"]
-position = Vector3(-12.14984, 0.14000, 106.12326)
+position = Vector3(-11.61682, 0.14000, 77.32421)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_235" type="Marker3D" parent="Markers"]
-position = Vector3(-4.61180, 0.14000, 102.36804)
+position = Vector3(3.20482, 0.14000, 74.56885)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_236" type="Marker3D" parent="Markers"]
-position = Vector3(-4.61180, 0.14000, 105.76804)
+position = Vector3(3.20482, 0.14000, 77.96885)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_237" type="Marker3D" parent="Markers"]
-position = Vector3(9.98024, 0.14000, 102.44006)
+position = Vector3(10.01277, 0.14000, 73.77308)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_238" type="Marker3D" parent="Markers"]
-position = Vector3(9.98024, 0.14000, 105.84006)
+position = Vector3(10.01277, 0.14000, 77.17308)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_239" type="Marker3D" parent="Markers"]
-position = Vector3(17.54599, 0.14000, 103.08556)
+position = Vector3(17.10858, 0.14000, 73.90211)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_240" type="Marker3D" parent="Markers"]
-position = Vector3(17.54599, 0.14000, 106.48556)
+position = Vector3(17.10858, 0.14000, 77.30211)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_241" type="Marker3D" parent="Markers"]
-position = Vector3(23.71424, 0.14000, 102.61926)
+position = Vector3(24.65356, 0.14000, 73.75867)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_242" type="Marker3D" parent="Markers"]
-position = Vector3(23.71424, 0.14000, 106.01926)
+position = Vector3(24.65356, 0.14000, 77.15867)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_243" type="Marker3D" parent="Markers"]
-position = Vector3(-29.01983, 0.14000, 109.89393)
+position = Vector3(53.40548, 0.14000, 74.76279)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_244" type="Marker3D" parent="Markers"]
-position = Vector3(-29.01983, 0.14000, 113.29393)
+position = Vector3(53.40548, 0.14000, 78.16279)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_245" type="Marker3D" parent="Markers"]
-position = Vector3(-22.97850, 0.14000, 109.19567)
+position = Vector3(-8.75429, 0.14000, 81.04072)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_246" type="Marker3D" parent="Markers"]
-position = Vector3(-22.97850, 0.14000, 112.59567)
+position = Vector3(-8.75429, 0.14000, 84.44072)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_247" type="Marker3D" parent="Markers"]
-position = Vector3(-14.71480, 0.14000, 108.57637)
+position = Vector3(-0.54912, 0.14000, 80.61046)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_248" type="Marker3D" parent="Markers"]
-position = Vector3(-14.71480, 0.14000, 111.97637)
+position = Vector3(-0.54912, 0.14000, 84.01046)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_249" type="Marker3D" parent="Markers"]
-position = Vector3(14.13473, 0.14000, 109.24544)
+position = Vector3(21.31611, 0.14000, 81.53197)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_250" type="Marker3D" parent="Markers"]
-position = Vector3(14.13473, 0.14000, 112.64544)
+position = Vector3(21.31611, 0.14000, 84.93197)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_251" type="Marker3D" parent="Markers"]
-position = Vector3(21.21439, 0.14000, 108.67924)
+position = Vector3(34.78875, 0.14000, 81.45409)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_252" type="Marker3D" parent="Markers"]
-position = Vector3(21.21439, 0.14000, 112.07924)
+position = Vector3(34.78875, 0.14000, 84.85409)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_253" type="Marker3D" parent="Markers"]
-position = Vector3(27.52835, 0.14000, 109.50696)
+position = Vector3(42.66150, 0.14000, 80.56422)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_254" type="Marker3D" parent="Markers"]
-position = Vector3(27.52835, 0.14000, 112.90696)
+position = Vector3(42.66150, 0.14000, 83.96422)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_255" type="Marker3D" parent="Markers"]
-position = Vector3(70.51915, 0.14000, 108.65283)
+position = Vector3(-33.03795, 0.14000, 87.53220)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_256" type="Marker3D" parent="Markers"]
-position = Vector3(70.51915, 0.14000, 112.05283)
+position = Vector3(-33.03795, 0.14000, 90.93220)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_257" type="Marker3D" parent="Markers"]
-position = Vector3(-32.88050, 0.14000, 115.56991)
+position = Vector3(-19.48085, 0.14000, 87.65283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_258" type="Marker3D" parent="Markers"]
-position = Vector3(-32.88050, 0.14000, 118.96991)
+position = Vector3(-19.48085, 0.14000, 91.05283)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_259" type="Marker3D" parent="Markers"]
-position = Vector3(-30.45256, 0.14000, 122.79725)
+position = Vector3(-4.97925, 0.14000, 88.25253)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_260" type="Marker3D" parent="Markers"]
-position = Vector3(-30.45256, 0.14000, 126.19725)
+position = Vector3(-4.97925, 0.14000, 91.65253)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_261" type="Marker3D" parent="Markers"]
-position = Vector3(-23.23972, 0.14000, 123.95961)
+position = Vector3(24.18703, 0.14000, 87.86160)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_262" type="Marker3D" parent="Markers"]
-position = Vector3(-23.23972, 0.14000, 127.35961)
+position = Vector3(24.18703, 0.14000, 91.26160)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_263" type="Marker3D" parent="Markers"]
-position = Vector3(-14.68166, 0.14000, 123.30276)
+position = Vector3(68.02566, 0.14000, 88.47104)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_264" type="Marker3D" parent="Markers"]
-position = Vector3(-14.68166, 0.14000, 126.70276)
+position = Vector3(68.02566, 0.14000, 91.87104)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_265" type="Marker3D" parent="Markers"]
-position = Vector3(-8.68620, 0.14000, 124.04756)
+position = Vector3(-37.18103, 0.14000, 94.71212)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_266" type="Marker3D" parent="Markers"]
-position = Vector3(-8.68620, 0.14000, 127.44756)
+position = Vector3(-37.18103, 0.14000, 98.11212)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_267" type="Marker3D" parent="Markers"]
-position = Vector3(-0.92154, 0.14000, 123.09801)
+position = Vector3(-30.28713, 0.14000, 95.93026)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_268" type="Marker3D" parent="Markers"]
-position = Vector3(-0.92154, 0.14000, 126.49801)
+position = Vector3(-30.28713, 0.14000, 99.33026)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_269" type="Marker3D" parent="Markers"]
-position = Vector3(6.02043, 0.14000, 123.05737)
+position = Vector3(-8.61889, 0.14000, 94.56101)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_270" type="Marker3D" parent="Markers"]
-position = Vector3(6.02043, 0.14000, 126.45737)
+position = Vector3(-8.61889, 0.14000, 97.96101)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_271" type="Marker3D" parent="Markers"]
-position = Vector3(20.70557, 0.14000, 122.93374)
+position = Vector3(-0.81258, 0.14000, 95.15334)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_272" type="Marker3D" parent="Markers"]
-position = Vector3(20.70557, 0.14000, 126.33374)
+position = Vector3(-0.81258, 0.14000, 98.55334)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_273" type="Marker3D" parent="Markers"]
-position = Vector3(27.70045, 0.14000, 123.21359)
+position = Vector3(6.10045, 0.14000, 95.21359)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_274" type="Marker3D" parent="Markers"]
-position = Vector3(27.70045, 0.14000, 126.61359)
+position = Vector3(6.10045, 0.14000, 98.61359)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_275" type="Marker3D" parent="Markers"]
-position = Vector3(35.66572, 0.14000, 123.27524)
+position = Vector3(13.67348, 0.14000, 95.04131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_276" type="Marker3D" parent="Markers"]
-position = Vector3(35.66572, 0.14000, 126.67524)
+position = Vector3(13.67348, 0.14000, 98.44131)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_277" type="Marker3D" parent="Markers"]
-position = Vector3(42.25831, 0.14000, 123.13437)
+position = Vector3(64.34914, 0.14000, 96.07211)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_278" type="Marker3D" parent="Markers"]
-position = Vector3(42.25831, 0.14000, 126.53437)
+position = Vector3(64.34914, 0.14000, 99.47211)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_279" type="Marker3D" parent="Markers"]
-position = Vector3(49.00677, 0.14000, 123.68025)
+position = Vector3(-33.88206, 0.14000, 102.40513)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_280" type="Marker3D" parent="Markers"]
-position = Vector3(49.00677, 0.14000, 127.08025)
+position = Vector3(-33.88206, 0.14000, 105.80513)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_281" type="Marker3D" parent="Markers"]
-position = Vector3(56.95473, 0.14000, 123.38988)
+position = Vector3(-25.79808, 0.14000, 102.58383)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_282" type="Marker3D" parent="Markers"]
-position = Vector3(56.95473, 0.14000, 126.78988)
+position = Vector3(-25.79808, 0.14000, 105.98383)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_283" type="Marker3D" parent="Markers"]
-position = Vector3(63.84252, 0.14000, 122.78974)
+position = Vector3(-18.81184, 0.14000, 101.85399)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_284" type="Marker3D" parent="Markers"]
-position = Vector3(63.84252, 0.14000, 126.18974)
+position = Vector3(-18.81184, 0.14000, 105.25399)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_285" type="Marker3D" parent="Markers"]
-position = Vector3(70.77734, 0.14000, 123.93058)
+position = Vector3(-12.13924, 0.14000, 102.56637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_286" type="Marker3D" parent="Markers"]
-position = Vector3(70.77734, 0.14000, 127.33058)
+position = Vector3(-12.13924, 0.14000, 105.96637)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_287" type="Marker3D" parent="Markers"]
-position = Vector3(-33.75429, 0.14000, 130.05327)
+position = Vector3(-5.10657, 0.14000, 101.69829)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_288" type="Marker3D" parent="Markers"]
-position = Vector3(-33.75429, 0.14000, 133.45327)
+position = Vector3(-5.10657, 0.14000, 105.09829)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_289" type="Marker3D" parent="Markers"]
-position = Vector3(-18.77226, 0.14000, 129.89659)
+position = Vector3(9.28574, 0.14000, 102.60912)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_290" type="Marker3D" parent="Markers"]
-position = Vector3(-18.77226, 0.14000, 133.29659)
+position = Vector3(9.28574, 0.14000, 106.00912)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_291" type="Marker3D" parent="Markers"]
-position = Vector3(-12.20859, 0.14000, 130.40352)
+position = Vector3(17.36492, 0.14000, 101.66409)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_292" type="Marker3D" parent="Markers"]
-position = Vector3(-12.20859, 0.14000, 133.80352)
+position = Vector3(17.36492, 0.14000, 105.06409)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_293" type="Marker3D" parent="Markers"]
-position = Vector3(-4.40742, 0.14000, 129.64615)
+position = Vector3(24.71493, 0.14000, 102.13719)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_294" type="Marker3D" parent="Markers"]
-position = Vector3(-4.40742, 0.14000, 133.04615)
+position = Vector3(24.71493, 0.14000, 105.53719)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_295" type="Marker3D" parent="Markers"]
-position = Vector3(2.43719, 0.14000, 129.67800)
+position = Vector3(-29.23826, 0.14000, 108.76121)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_296" type="Marker3D" parent="Markers"]
-position = Vector3(2.43719, 0.14000, 133.07800)
+position = Vector3(-29.23826, 0.14000, 112.16121)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_297" type="Marker3D" parent="Markers"]
-position = Vector3(24.49345, 0.14000, 130.27803)
+position = Vector3(-22.41179, 0.14000, 108.96180)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_298" type="Marker3D" parent="Markers"]
-position = Vector3(24.49345, 0.14000, 133.67803)
+position = Vector3(-22.41179, 0.14000, 112.36180)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_299" type="Marker3D" parent="Markers"]
-position = Vector3(31.96866, 0.14000, 130.23894)
+position = Vector3(-15.76311, 0.14000, 109.59350)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_300" type="Marker3D" parent="Markers"]
-position = Vector3(31.96866, 0.14000, 133.63894)
+position = Vector3(-15.76311, 0.14000, 112.99350)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_301" type="Marker3D" parent="Markers"]
-position = Vector3(52.70777, 0.14000, 130.35209)
+position = Vector3(-7.50510, 0.14000, 109.07475)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_302" type="Marker3D" parent="Markers"]
-position = Vector3(52.70777, 0.14000, 133.75209)
+position = Vector3(-7.50510, 0.14000, 112.47475)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_303" type="Marker3D" parent="Markers"]
-position = Vector3(60.33932, 0.14000, 130.45111)
+position = Vector3(20.30068, 0.14000, 108.63244)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_304" type="Marker3D" parent="Markers"]
-position = Vector3(60.33932, 0.14000, 133.85111)
+position = Vector3(20.30068, 0.14000, 112.03244)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_305" type="Marker3D" parent="Markers"]
-position = Vector3(67.06470, 0.14000, 130.45225)
+position = Vector3(28.10480, 0.14000, 109.76500)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_306" type="Marker3D" parent="Markers"]
-position = Vector3(67.06470, 0.14000, 133.85225)
+position = Vector3(28.10480, 0.14000, 113.16500)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_307" type="Marker3D" parent="Markers"]
-position = Vector3(-22.20485, 0.14000, 137.56471)
+position = Vector3(63.36234, 0.14000, 108.57905)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_308" type="Marker3D" parent="Markers"]
-position = Vector3(-22.20485, 0.14000, 140.96471)
+position = Vector3(63.36234, 0.14000, 111.97905)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_309" type="Marker3D" parent="Markers"]
-position = Vector3(-15.75498, 0.14000, 137.60246)
+position = Vector3(71.40684, 0.14000, 110.00088)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_310" type="Marker3D" parent="Markers"]
-position = Vector3(-15.75498, 0.14000, 141.00246)
+position = Vector3(71.40684, 0.14000, 113.40088)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_311" type="Marker3D" parent="Markers"]
-position = Vector3(21.21423, 0.14000, 136.71449)
+position = Vector3(-32.66401, 0.14000, 116.19107)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_312" type="Marker3D" parent="Markers"]
-position = Vector3(21.21423, 0.14000, 140.11449)
+position = Vector3(-32.66401, 0.14000, 119.59107)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_313" type="Marker3D" parent="Markers"]
-position = Vector3(27.40680, 0.14000, 137.83486)
+position = Vector3(-29.00988, 0.14000, 122.69207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_314" type="Marker3D" parent="Markers"]
-position = Vector3(27.40680, 0.14000, 141.23486)
+position = Vector3(-29.00988, 0.14000, 126.09207)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_315" type="Marker3D" parent="Markers"]
-position = Vector3(34.20499, 0.14000, 136.73343)
+position = Vector3(-22.17920, 0.14000, 123.14071)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_316" type="Marker3D" parent="Markers"]
-position = Vector3(34.20499, 0.14000, 140.13343)
+position = Vector3(-22.17920, 0.14000, 126.54071)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_317" type="Marker3D" parent="Markers"]
-position = Vector3(56.49598, 0.14000, 137.59266)
+position = Vector3(-16.12429, 0.14000, 123.08328)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_318" type="Marker3D" parent="Markers"]
-position = Vector3(56.49598, 0.14000, 140.99266)
+position = Vector3(-16.12429, 0.14000, 126.48328)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_319" type="Marker3D" parent="Markers"]
-position = Vector3(-25.90588, 0.14000, 143.55524)
+position = Vector3(-8.67705, 0.14000, 122.87233)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_320" type="Marker3D" parent="Markers"]
-position = Vector3(-25.90588, 0.14000, 146.95524)
+position = Vector3(-8.67705, 0.14000, 126.27233)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_321" type="Marker3D" parent="Markers"]
-position = Vector3(-19.41846, 0.14000, 143.83880)
+position = Vector3(-1.07253, 0.14000, 122.59690)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_322" type="Marker3D" parent="Markers"]
-position = Vector3(-19.41846, 0.14000, 147.23880)
+position = Vector3(-1.07253, 0.14000, 125.99690)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_323" type="Marker3D" parent="Markers"]
-position = Vector3(2.04510, 0.14000, 143.95278)
+position = Vector3(6.81369, 0.14000, 123.78828)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_324" type="Marker3D" parent="Markers"]
-position = Vector3(2.04510, 0.14000, 147.35278)
+position = Vector3(6.81369, 0.14000, 127.18828)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_325" type="Marker3D" parent="Markers"]
-position = Vector3(9.95794, 0.14000, 144.03332)
+position = Vector3(20.72308, 0.14000, 123.29187)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_326" type="Marker3D" parent="Markers"]
-position = Vector3(9.95794, 0.14000, 147.43332)
+position = Vector3(20.72308, 0.14000, 126.69187)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_327" type="Marker3D" parent="Markers"]
-position = Vector3(24.59753, 0.14000, 144.57268)
+position = Vector3(28.37640, 0.14000, 123.45156)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_328" type="Marker3D" parent="Markers"]
-position = Vector3(24.59753, 0.14000, 147.97268)
+position = Vector3(28.37640, 0.14000, 126.85156)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_329" type="Marker3D" parent="Markers"]
-position = Vector3(30.76990, 0.14000, 144.20541)
+position = Vector3(35.71975, 0.14000, 123.64455)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_330" type="Marker3D" parent="Markers"]
-position = Vector3(30.76990, 0.14000, 147.60541)
+position = Vector3(35.71975, 0.14000, 127.04455)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_331" type="Marker3D" parent="Markers"]
-position = Vector3(37.96807, 0.14000, 143.79769)
+position = Vector3(41.58618, 0.14000, 122.98531)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_332" type="Marker3D" parent="Markers"]
-position = Vector3(37.96807, 0.14000, 147.19769)
+position = Vector3(41.58618, 0.14000, 126.38531)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_333" type="Marker3D" parent="Markers"]
-position = Vector3(45.13225, 0.14000, 144.27948)
+position = Vector3(50.19456, 0.14000, 123.95637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_334" type="Marker3D" parent="Markers"]
-position = Vector3(45.13225, 0.14000, 147.67948)
+position = Vector3(50.19456, 0.14000, 127.35637)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_335" type="Marker3D" parent="Markers"]
-position = Vector3(52.64785, 0.14000, 143.68466)
+position = Vector3(56.59222, 0.14000, 123.51747)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_336" type="Marker3D" parent="Markers"]
-position = Vector3(52.64785, 0.14000, 147.08466)
+position = Vector3(56.59222, 0.14000, 126.91747)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_337" type="Marker3D" parent="Markers"]
-position = Vector3(60.53195, 0.14000, 144.51464)
+position = Vector3(63.08449, 0.14000, 122.58880)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_338" type="Marker3D" parent="Markers"]
-position = Vector3(60.53195, 0.14000, 147.91464)
+position = Vector3(63.08449, 0.14000, 125.98880)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="Bot_339" type="Marker3D" parent="Markers"]
-position = Vector3(67.73955, 0.14000, 144.67581)
+position = Vector3(70.35384, 0.14000, 122.63405)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Bot_340" type="Marker3D" parent="Markers"]
-position = Vector3(67.73955, 0.14000, 148.07581)
+position = Vector3(70.35384, 0.14000, 126.03405)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_341" type="Marker3D" parent="Markers"]
+position = Vector3(-32.67402, 0.14000, 130.50134)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_342" type="Marker3D" parent="Markers"]
+position = Vector3(-32.67402, 0.14000, 133.90134)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_343" type="Marker3D" parent="Markers"]
+position = Vector3(-19.08289, 0.14000, 130.74209)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_344" type="Marker3D" parent="Markers"]
+position = Vector3(-19.08289, 0.14000, 134.14209)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_345" type="Marker3D" parent="Markers"]
+position = Vector3(-11.00437, 0.14000, 130.09895)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_346" type="Marker3D" parent="Markers"]
+position = Vector3(-11.00437, 0.14000, 133.49895)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_347" type="Marker3D" parent="Markers"]
+position = Vector3(-4.00633, 0.14000, 130.43615)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_348" type="Marker3D" parent="Markers"]
+position = Vector3(-4.00633, 0.14000, 133.83615)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_349" type="Marker3D" parent="Markers"]
+position = Vector3(2.20525, 0.14000, 130.05605)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_350" type="Marker3D" parent="Markers"]
+position = Vector3(2.20525, 0.14000, 133.45605)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_351" type="Marker3D" parent="Markers"]
+position = Vector3(17.16875, 0.14000, 130.60706)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_352" type="Marker3D" parent="Markers"]
+position = Vector3(17.16875, 0.14000, 134.00706)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_353" type="Marker3D" parent="Markers"]
+position = Vector3(23.87398, 0.14000, 129.52585)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_354" type="Marker3D" parent="Markers"]
+position = Vector3(23.87398, 0.14000, 132.92585)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_355" type="Marker3D" parent="Markers"]
+position = Vector3(31.80304, 0.14000, 130.46392)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_356" type="Marker3D" parent="Markers"]
+position = Vector3(31.80304, 0.14000, 133.86392)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_357" type="Marker3D" parent="Markers"]
+position = Vector3(53.22979, 0.14000, 130.18164)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_358" type="Marker3D" parent="Markers"]
+position = Vector3(53.22979, 0.14000, 133.58164)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_359" type="Marker3D" parent="Markers"]
+position = Vector3(60.34311, 0.14000, 130.53702)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_360" type="Marker3D" parent="Markers"]
+position = Vector3(60.34311, 0.14000, 133.93702)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_361" type="Marker3D" parent="Markers"]
+position = Vector3(68.02139, 0.14000, 130.56575)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_362" type="Marker3D" parent="Markers"]
+position = Vector3(68.02139, 0.14000, 133.96575)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_363" type="Marker3D" parent="Markers"]
+position = Vector3(-22.98399, 0.14000, 136.73082)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_364" type="Marker3D" parent="Markers"]
+position = Vector3(-22.98399, 0.14000, 140.13082)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_365" type="Marker3D" parent="Markers"]
+position = Vector3(-15.06212, 0.14000, 137.07929)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_366" type="Marker3D" parent="Markers"]
+position = Vector3(-15.06212, 0.14000, 140.47929)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_367" type="Marker3D" parent="Markers"]
+position = Vector3(20.30858, 0.14000, 137.69675)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_368" type="Marker3D" parent="Markers"]
+position = Vector3(20.30858, 0.14000, 141.09675)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_369" type="Marker3D" parent="Markers"]
+position = Vector3(27.81019, 0.14000, 137.90254)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_370" type="Marker3D" parent="Markers"]
+position = Vector3(27.81019, 0.14000, 141.30254)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_371" type="Marker3D" parent="Markers"]
+position = Vector3(34.95420, 0.14000, 138.05435)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_372" type="Marker3D" parent="Markers"]
+position = Vector3(34.95420, 0.14000, 141.45435)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_373" type="Marker3D" parent="Markers"]
+position = Vector3(42.11708, 0.14000, 137.69000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_374" type="Marker3D" parent="Markers"]
+position = Vector3(42.11708, 0.14000, 141.09000)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_375" type="Marker3D" parent="Markers"]
+position = Vector3(56.21957, 0.14000, 137.99262)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_376" type="Marker3D" parent="Markers"]
+position = Vector3(56.21957, 0.14000, 141.39262)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_377" type="Marker3D" parent="Markers"]
+position = Vector3(-26.32088, 0.14000, 145.06404)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_378" type="Marker3D" parent="Markers"]
+position = Vector3(-26.32088, 0.14000, 148.46404)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_379" type="Marker3D" parent="Markers"]
+position = Vector3(-18.24685, 0.14000, 144.58039)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_380" type="Marker3D" parent="Markers"]
+position = Vector3(-18.24685, 0.14000, 147.98039)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_381" type="Marker3D" parent="Markers"]
+position = Vector3(-12.11172, 0.14000, 144.32789)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_382" type="Marker3D" parent="Markers"]
+position = Vector3(-12.11172, 0.14000, 147.72789)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_383" type="Marker3D" parent="Markers"]
+position = Vector3(9.46669, 0.14000, 144.28632)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_384" type="Marker3D" parent="Markers"]
+position = Vector3(9.46669, 0.14000, 147.68632)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_385" type="Marker3D" parent="Markers"]
+position = Vector3(23.70593, 0.14000, 144.84698)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_386" type="Marker3D" parent="Markers"]
+position = Vector3(23.70593, 0.14000, 148.24698)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_387" type="Marker3D" parent="Markers"]
+position = Vector3(31.48361, 0.14000, 143.61932)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_388" type="Marker3D" parent="Markers"]
+position = Vector3(31.48361, 0.14000, 147.01932)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_389" type="Marker3D" parent="Markers"]
+position = Vector3(38.37733, 0.14000, 143.73802)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_390" type="Marker3D" parent="Markers"]
+position = Vector3(38.37733, 0.14000, 147.13802)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_391" type="Marker3D" parent="Markers"]
+position = Vector3(45.55859, 0.14000, 143.72755)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_392" type="Marker3D" parent="Markers"]
+position = Vector3(45.55859, 0.14000, 147.12755)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_393" type="Marker3D" parent="Markers"]
+position = Vector3(52.70772, 0.14000, 144.89035)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_394" type="Marker3D" parent="Markers"]
+position = Vector3(52.70772, 0.14000, 148.29035)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_395" type="Marker3D" parent="Markers"]
+position = Vector3(59.71389, 0.14000, 143.65992)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_396" type="Marker3D" parent="Markers"]
+position = Vector3(59.71389, 0.14000, 147.05992)
+rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Bot_397" type="Marker3D" parent="Markers"]
+position = Vector3(67.71094, 0.14000, 144.82224)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Bot_398" type="Marker3D" parent="Markers"]
+position = Vector3(67.71094, 0.14000, 148.22224)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 
 [node name="WarehouseSign" type="Label3D" parent="."]
@@ -7328,7 +7815,7 @@ distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Lamp_43" type="OmniLight3D" parent="Near"]
-position = Vector3(-28.00000, 3.30000, 5.00000)
+position = Vector3(-28.00000, 3.30000, 8.60000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 2.4
 omni_range = 11
@@ -7338,7 +7825,7 @@ distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Lamp_44" type="OmniLight3D" parent="Near"]
-position = Vector3(30.00000, 3.30000, 5.00000)
+position = Vector3(30.00000, 3.30000, 8.40000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 2.4
 omni_range = 11
@@ -7368,7 +7855,7 @@ distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Lamp_47" type="OmniLight3D" parent="Near"]
-position = Vector3(62.00000, 3.30000, 80.00000)
+position = Vector3(-42.00000, 3.30000, -15.00000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 2.4
 omni_range = 11
@@ -7378,7 +7865,27 @@ distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Lamp_48" type="OmniLight3D" parent="Near"]
-position = Vector3(40.00000, 3.30000, 64.00000)
+position = Vector3(-42.00000, 3.30000, 16.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 2.4
+omni_range = 11
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_49" type="OmniLight3D" parent="Near"]
+position = Vector3(48.50000, 3.30000, -18.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 2.4
+omni_range = 11
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_50" type="OmniLight3D" parent="Near"]
+position = Vector3(48.50000, 3.30000, 20.00000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 2.4
 omni_range = 11

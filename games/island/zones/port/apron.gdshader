@@ -24,7 +24,9 @@ void fragment() {
 	float waterline = mix(0.08, 0.70, wetness);
 	float puddle = 1.0 - smoothstep(waterline - 0.028, waterline, height);
 	float damp = 1.0 - smoothstep(waterline, waterline + 0.16, height);
-	ALBEDO = base * 1.45 * mix(0.86, 1.14, mid) * mix(1.0, 0.64, max(puddle, damp));
+	// Each poured slab aged its own way.
+	float slab = texture(noise_tex, (floor(world.xz / 8.0) + 0.5) * 0.137).r;
+	ALBEDO = base * vec3(1.18, 1.12, 1.02) * mix(0.84, 1.14, slab) * mix(0.86, 1.14, mid) * mix(1.0, 0.64, max(puddle, damp));
 	NORMAL_MAP = mix(n, vec3(0.5, 0.5, 1.0), puddle);
 	ROUGHNESS = mix(mix(orm.g, 0.40, damp), 0.035, puddle);
 	AO = mix(orm.r, 1.0, puddle);

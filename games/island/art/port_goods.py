@@ -87,7 +87,8 @@ def forklift(at, rng):
         at.box("steel", 1.65, .2, o * .5, (1.15, .07, .14))
     for h in (.4, 1.45, 2.5):
         at.box("steel", 1.02, h, 0, (.08, .12, .8))
-    at.box("orange", -.55, 2.36, 0, (.16, .14, .16))
+    at.box("black", -.22, 2.29, 0, (1.3, .06, 1.1))
+    at.box("orange", -.55, 2.39, 0, (.16, .14, .16))
     for i in range(3):
         at.box("wood", 1.65, .28 + i * .06, 0, (1.05, .045, .9))
     for level in range(2):

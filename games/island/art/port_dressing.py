@@ -56,11 +56,40 @@ def dress(kit, containers):
     litter(kit, rng)
     lane_lamps(kit)
     goods.yard_walls(kit, rng)
+    markers += lane_cover(kit, rng)
     kit.group("Goods")
     for x, z in goods.fill(kit, rng, builders):
         markers += [(x, z - 1.7, 0), (x, z + 1.7, math.pi)]
     goods.ground_wear(kit, rng)
     return markers
+
+
+def lane_cover(kit, rng):
+    """Something to duck behind every few metres along the three lanes, on alternating sides of the middle line,
+    so no lane is one long line of sight."""
+    kit.group("LaneCover")
+    places = []
+    for lane, spans in ((-34.5, ((-34, 68),)), (21.9, ((-40, -26), (29, 70))), (54.0, ((-36, 68),))):
+        for start, end in spans:
+            x, n = start, 0
+            while x <= end:
+                z = lane + (.65 if n % 2 else -.65)
+                px = x + rng.uniform(-.7, .7)
+                if kit.free(px, z, 1.2, .7, .15):
+                    at = goods.At(kit, px, z)
+                    kind = ("sacks", "tin", "crates", "sacks", "covered", "tin")[n % 6]
+                    if kind == "sacks":
+                        goods.sack_wall(at, rng, 2.4, 4)
+                    elif kind == "tin":
+                        goods.tin_wall(goods.At(kit, px, z, math.pi / 2), rng, 2.2)
+                    elif kind == "crates":
+                        goods.tea_crates(at, rng)
+                    else:
+                        goods.covered(at, rng)
+                    places += [(px - 1.8, z, -math.pi / 2), (px + 1.8, z, math.pi / 2)]
+                x += 9.0
+                n += 1
+    return places
 
 
 def markings(kit, containers, rng):
@@ -268,6 +297,19 @@ def office(kit, rng):
                 kit.box("steel", (x + dx, 3.28, z + .85 + dz), (.05, .48, .05))
     for _ in range(14):
         kit.box("white", (rng.uniform(57, 71), 3.056 + rng.uniform(0, .004), rng.uniform(87, 92.8)), (.21, .004, .3), rng.uniform(0, 3.1))
+    # a steel almirah, a bench for callers and a water jar in the corners
+    for x, z in ((65.8, 92.9), (70.9, 93.0)):
+        kit.box("teal", (x, 4.0, z), (.95, 1.9, .5), solid=True)
+        for dx in (-.07, .07):
+            kit.box("steel", (x + dx, 4.0, z - .26), (.03, .3, .03))
+        kit.box("black", (x, 4.0, z - .253), (.015, 1.8, .01))
+    for x, z in ((65.0, 86.6), (68.6, 93.1)):
+        kit.box("wood", (x, 3.5, z), (1.8, .07, .42), solid=True)
+        for dx in (-.8, .8):
+            kit.box("wood", (x + dx, 3.28, z), (.08, .44, .38))
+    for x, z in ((56.6, 86.7), (71.0, 86.7)):
+        kit.cylinder("rust", (x, 3.3, z), .2, .5, 12, .12)
+        kit.cylinder("steel", (x, 3.62, z), .07, .14, 10)
     # the river map, a wall board and posters
     kit.box("cream", (63.7, 4.5, 93.57), (3.6, 1.7, .05))
     hanging(kit, "blue", (62.1, 4.1, 93.52), (65.3, 4.9, 93.52), .35, .09, 9)
@@ -286,7 +328,7 @@ def office(kit, rng):
         kit.cylinder("black", (x, 5.36, 90.6), .13, .1, 10)
         for i in range(3):
             a = i * math.tau / 3 + x
-            kit.beam("wood", (x, 5.36, 90.6), (x + .75 * math.cos(a), 5.36, 90.6 + .75 * math.sin(a)), .15, .02)
+            kit.beam("cream", (x, 5.36, 90.6), (x + .75 * math.cos(a), 5.36, 90.6 + .75 * math.sin(a)), .15, .02)
 
 
 def litter(kit, rng):
@@ -321,6 +363,9 @@ def lane_lamps(kit):
         kit.box("glow", (x, 4.36, z + .9), (.32, .05, .4))
         kit.collide((x, 2.3, z), (.2, 4.4, .2), "metal")
         kit.lamp((x, 4.1, z + .9), 3.6, 14)
-    for x, z in ((-28, 5), (30, 5), (-13, 37), (11, 13), (62, 80), (40, 64)):
-        kit.box("glow", (x, 3.4, z), (.3, .1, .3))
+    # short posts by the yard's stairs and at each spawn
+    for x, z in ((-28, 8.6), (30, 8.4), (-13, 37), (11, 13), (-42, -15), (-42, 16), (48.5, -18), (48.5, 20)):
+        kit.cylinder("steel", (x, 1.7, z), .06, 3.4, 8)
+        kit.box("glow", (x, 3.45, z), (.3, .12, .3))
+        kit.collide((x, 1.7, z), (.15, 3.4, .15), "metal")
         kit.lamp((x, 3.3, z), 2.4, 11)
