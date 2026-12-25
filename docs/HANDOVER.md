@@ -6,8 +6,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
 - `main` runs as a real Windows exe. Last check: 25 s without script errors, 95 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.06 GB.
-- Four parts were stopped half way. Each sits **committed on its own branch, not merged**, with its own note (see "Work in progress").
-- The rules of the army camp are designed but not written.
+- Seven parts are being built at the same time, each on its own branch with its own note (see "Work in progress").
 
 ## Done and on `main`
 
@@ -28,22 +27,22 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Network for 8, voice, chat, map, compass, menus | done; voice to be tried with real microphones | `core/net.gd`, `audio/voice.gd`, `ui/` |
 | Exploration: 42 relics, puzzles, journal, lookouts | done; rewards cannot be worn yet | `activities/exploration/`, [exploration.md](handover/exploration.md) |
 | Hands on all ten guns | works; the hand hides the sight of the shotgun | `characters/arms.gd` |
+| Lighthouse and shared house with 42 shelves | done | `zones/lighthouse`, `zones/home`, [lighthouse-home.md](handover/lighthouse-home.md) |
+| Army camp, the place | done; the view west over the camp is over the drawing budget | `zones/camp`, [camp.md](handover/camp.md) |
+| Character voices, sounds for each situation, music | done; nobody has listened yet, some sounds are not connected | `audio/`, [sound.md](handover/sound.md) |
 
 ## Work in progress
 
-Started again on 25 December at 08:15, nine parts at the same time. Each has its own folder and branch, and commits there often. Not merged into `main` yet. Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
+Started again on 25 December at 08:15, nine parts at the same time; the finished ones are merged and moved to the table above. Each has its own folder and branch, and commits there often. Not merged into `main` yet. Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
 
 | Part | Folder | Starts from | Note |
 |---|---|---|---|
-| Army camp, the place | `agent-ae99d89f796bd1c11` | `worktree-agent-a64d9165ca532c306` | [camp.md](handover/camp.md) |
 | Camp raid rules, guard bots | `agent-a56cadcf397cf4450` | camp branch | [11-activities.md](11-activities.md) |
 | Horror night | `agent-a54907db74c22c97d` | `worktree-agent-afc385d2825052c5b` | [horror.md](handover/horror.md) |
-| Lighthouse and shared house | `agent-abb74ab8464a9fa4b` | `main` | [08-island.md](08-island.md) |
 | Arms: main part merged; now clear sight when aiming the shotgun, small flaws, wearable rewards | `agent-a35714b433072b46f` | `main` | [people.md](handover/people.md) |
 | Speed: draw calls, stutters | `agent-ab48f20e7c165fb7d` | `worktree-agent-a47472d867906c070` | [speed.md](handover/speed.md) |
 | Port, villages, sitting, notice board | `agent-a7e0633d17fddcb6b` | `main` | "Known faults" below |
 | Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
-| Character voices, sounds for each situation, music | `agent-a4b7f5d9a2c0458ec` | `main` | `assets_src/sounds/list.json` |
 | Helicopter with parachutes and helipads | `agent-aa4aaf30064c7b871` | `main` | [10-working-on-a-part.md](10-working-on-a-part.md) |
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
@@ -87,7 +86,7 @@ A good test in the editor program is not enough: the release engine is stricter.
 
 - Private and non-commercial, for 5 to 8 friends. Graphics come first, but it must stay fast. High quality for strong cards, a Low level for a PC without a card.
 - Commits stay local. Nothing is pushed or published. The server is not touched without a clear yes.
-- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 9,500 of 10,000 credits, about 6,800 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
+- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 9,500 of 10,000 credits, about 9,390 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
 - Only CC0 assets from outside. Exceptions and open questions: [../assets_src/SOURCES.md](../assets_src/SOURCES.md).
 - No names of tools, assistants or co-authors in code, docs or commits.
 - Simple English on screen and in docs. Clean code, no unused files.

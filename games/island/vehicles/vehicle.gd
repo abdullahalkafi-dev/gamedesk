@@ -61,7 +61,7 @@ func _build() -> void:
 	pass
 
 
-func add_seat(at: Vector3, boarding: Vector3, eye_height: float = 1.1) -> void:
+func add_seat(at: Vector3, boarding: Vector3, eye_height: float, hips: Vector3, size := 1.0) -> void:
 	var place := VehicleSeat.new()
 	place.name = "Seat%d" % seats.size()
 	place.vehicle = self
@@ -69,6 +69,8 @@ func add_seat(at: Vector3, boarding: Vector3, eye_height: float = 1.1) -> void:
 	place.position = at
 	place.entry = boarding
 	place.eye.y = eye_height
+	place.hips = hips
+	place.size = size
 	var shape := CollisionShape3D.new()
 	var ball := SphereShape3D.new()
 	ball.radius = 0.38
@@ -91,8 +93,14 @@ func camera_view(seated: VehicleSeat) -> Dictionary:
 		"speed": speed, "eye": eye, "yaw": atan2(-rendered.basis.z.x, -rendered.basis.z.z)}
 
 
-func drive_targets(_place: VehicleSeat) -> Dictionary:
+## Places for the hands and feet of whoever sits there, in the seat's space.
+func limb_targets(_place: VehicleSeat) -> Dictionary:
 	return {}
+
+
+## How far the driver's wheel or bar is turned, -1 right to 1 left.
+func steer_amount() -> float:
+	return 0.0
 
 
 func ask_board(index: int) -> void:

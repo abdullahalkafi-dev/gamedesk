@@ -4,7 +4,8 @@ extends CanvasLayer
 
 const START := preload("res://ui/start_menu.tscn")
 const PAUSE := preload("res://ui/pause_menu.tscn")
-const PANELS := {"character": preload("res://ui/character_menu.tscn"), "settings": preload("res://ui/settings_menu.tscn"), "map": preload("res://ui/map.tscn"), "journal": preload("res://ui/journal.tscn")}
+const PANELS := {"character": preload("res://ui/character_menu.tscn"), "settings": preload("res://ui/settings_menu.tscn"), "map": preload("res://ui/map.tscn"),
+	"journal": preload("res://ui/journal.tscn"), "notices": preload("res://zones/bazaar/notice_panel.tscn")}
 const COMPASS := preload("res://ui/compass.gd")
 const EMOTES := preload("res://ui/emotes.gd")
 const TOAST_TIME := 6.0
@@ -77,6 +78,11 @@ func open_relic(id: String) -> void:
 static func say(text: String) -> void:
 	if is_instance_valid(current):
 		current._toast(text)
+
+
+static func open(id: String) -> void:
+	if is_instance_valid(current):
+		current._open(id)
 
 
 func _build_game() -> void:

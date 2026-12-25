@@ -9,6 +9,7 @@ signal closed(reason: String)
 const PORT := 24545
 const MOST_PEOPLE := 8
 
+var port := PORT   # where to host
 var people := {}
 var me := {"name": "Player", "look": {}}
 
@@ -36,7 +37,7 @@ func my_id() -> int:
 ## Starts a game that friends can join. `dedicated` is for a server without its own player.
 func host(dedicated := false) -> Error:
 	var peer := ENetMultiplayerPeer.new()
-	var error := peer.create_server(PORT, MOST_PEOPLE)
+	var error := peer.create_server(port, MOST_PEOPLE)
 	if error != OK:
 		return error
 	multiplayer.multiplayer_peer = peer

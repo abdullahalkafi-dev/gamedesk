@@ -10,7 +10,7 @@ const SPOTS := [
 	["BanglaCoupe", "coupe", -190.0, 491.0, 80.0],
 	["GhatNouka", "nouka", -372.0, 447.0, 90.0],
 	["RiverNouka", "nouka", 141.0, 429.0, 180.0],
-	["JettyMotor", "motor_boat", 625.0, 275.0, 90.0],
+	["JettyMotor", "motor_boat", 84.6, 44.0, 0.0],   # alongside the bazaar jetty, in deep water
 	["BazaarRickshaw", "rickshaw", -86.0, 79.0, 30.0],
 	["BazaarRickshaw2", "rickshaw", -83.0, 79.0, 30.0],
 	["BanglaRickshaw", "rickshaw", -310.0, 485.0, 90.0]

@@ -128,9 +128,7 @@ func _process(delta: float) -> void:
 
 func _show_human() -> void:
 	if seat:
-		human.global_transform = seat.get_global_transform_interpolated()
-		if human.has_method("set_drive_targets") and seat.has_method("drive_targets"):
-			human.call("set_drive_targets", seat.drive_targets())
+		seat.pose(human)
 	else:
 		var at := get_global_transform_interpolated().origin if is_mine() else global_position
 		human.global_transform = Transform3D(Basis(Vector3.UP, facing + PI), at)     # the model looks along +Z
@@ -214,8 +212,7 @@ func set_vehicle_seat(place: Node3D, driving := false) -> void:
 		facing = yaw
 		stance = &"ground"
 		_track = RemoteTrack.new()
-		if human.has_method("set_drive_targets"):
-			human.call("set_drive_targets", {})
+		SeatRig.release(human)
 	if arms.drawn:
 		view.set_first_person(true)
 	view.snap()
