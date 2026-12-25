@@ -64,6 +64,10 @@ func fresh() -> Dictionary:
 	return {"village": 0, "stage": "gather", "left": 0.0, "round": 0, "props": {}, "decoys": []}
 
 
+func may_join() -> bool:
+	return phase in [&"open", &"countdown"]
+
+
 func _on_board(peer: int, village: int) -> void:
 	if peer != multiplayer.get_unique_id():
 		return

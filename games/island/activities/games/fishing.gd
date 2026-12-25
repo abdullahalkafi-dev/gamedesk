@@ -44,6 +44,10 @@ func _ready() -> void:
 		_build_stand(at + Vector3.RIGHT.rotated(Vector3.UP, turn) * 1.1, turn)
 
 
+func may_join() -> bool:
+	return phase == &"open"
+
+
 func _build_stand(at: Vector3, turn: float) -> void:
 	var thing := Interactable.new()
 	thing.prompt = "Take a fishing rod"

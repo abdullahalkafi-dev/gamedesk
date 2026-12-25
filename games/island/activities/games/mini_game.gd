@@ -78,6 +78,14 @@ func quit_member(peer: int) -> void:
 	drop(peer)
 
 
+func time_left() -> float:
+	return data.get("left", -1.0)
+
+
+func set_time_left(seconds: float) -> void:
+	data.left = seconds
+
+
 ## Whether this one won the game that just ended; the music asks.
 func won(_peer: int) -> bool:
 	return false

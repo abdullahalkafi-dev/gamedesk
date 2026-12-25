@@ -168,7 +168,6 @@ func remove_player(peer: int) -> void:
 		rules.drop(peer)
 	_stop_job(peer)
 	_back.erase(peer)
-	_unseat(peer)
 	_put_back(peer)
 	members.erase(peer)
 	state.disguised.erase(peer)
@@ -258,14 +257,12 @@ func _dress() -> void:
 		var player: Player = Player.all[peer]
 		var inside := members.has(peer) and phase != &"open"
 		if inside:
-			var look: Dictionary = Net.people.get(peer, {}).get("look", {}).duplicate()
 			var side := team_of(peer)
-			look.merge(_uniform(peer) if side == GUARDS or peer in state.disguised else look_of_raider(), true)
-			player.human.set_look(look)
+			player.wear(_uniform(peer) if side == GUARDS or peer in state.disguised else look_of_raider())
 			player.set_meta("camp", true)
 		elif player.has_meta("camp"):
 			player.remove_meta("camp")
-			player.apply_info()
+			player.wear({})
 			player.arms.quiet = false
 			_shoes(player, -1)
 		if inside:
@@ -447,7 +444,7 @@ func _close() -> void:
 	var i := 0
 	for peer: int in people():
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_place.rpc(peer, props.gate_spot(i))
+		_put(peer, props.gate_spot(i))
 		i += 1
 	members.clear()
 	rules = null
@@ -494,6 +491,14 @@ func _process(delta: float) -> void:
 			_after_results()
 
 
+func time_left() -> float:
+	return state.left
+
+
+func set_time_left(seconds: float) -> void:
+	state.left = seconds
+
+
 func rules_length() -> float:
 	return Mission.LENGTH if state.mode == &"mission" else Secrets.LENGTH
 
@@ -536,6 +541,13 @@ func _open_for_bots() -> void:
 
 
 # ---------------------------------------------------------------- spawns
+## Host only: a seat would pull them back to where it stands.
+func _put(peer: int, at: Transform3D) -> void:
+	if Player.all.has(peer):
+		Player.all[peer].release_seat()
+	_place.rpc(peer, at)
+
+
 func _spawn(id: int) -> void:
 	_safe[id] = SAFE
 	_stop_job(id)
@@ -543,7 +555,7 @@ func _spawn(id: int) -> void:
 	if id > 0:
 		if Player.all.has(id):
 			Player.all[id].set_health(Player.FULL_HEALTH)
-		_place.rpc(id, at)
+		_put(id, at)
 	elif Bot.all.has(id):
 		var bot: Bot = Bot.all[id]
 		if bot is Guard:
@@ -833,12 +845,7 @@ func _crackle(at: Vector3) -> void:
 	Hud.say("Radio crackle: a guard is waiting near a secret")
 
 
-func _unseat(peer: int) -> void:
-	for vehicle: Vehicle in ways_out():
-		vehicle.eject(peer)
-
-
 func _put_back(peer: int) -> void:
 	if Player.all.has(peer) and phase != &"open":
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_place.rpc(peer, props.gate_spot(0))
+		_put(peer, props.gate_spot(0))

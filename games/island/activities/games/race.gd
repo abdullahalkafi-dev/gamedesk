@@ -160,12 +160,16 @@ func details_for(_peer: int) -> Dictionary:
 	return {}
 
 
+func may_join() -> bool:
+	return phase == &"open" or phase == &"countdown" and not data.grid
+
+
 func _on_board(peer: int) -> void:
 	if peer != multiplayer.get_unique_id():
 		return
 	if members.has(peer):
 		_start_now.rpc_id(1)
-	elif phase == &"open" or phase == &"countdown" and not data.grid:
+	elif may_join():
 		ask_join()
 	else:
 		Hud.say("A race is on. Wait for it to end.")
@@ -246,8 +250,6 @@ func _fill_grid() -> void:
 	await get_tree().create_timer(0.8).timeout
 	for peer: int in members:
 		if peer > 0 and _cars.has(peer):
-			if Player.all[peer].has_method(&"release_seat"):
-				Player.all[peer].release_seat()       # off a bench or out of another car first
 			_cars[peer].put_driver(peer)
 
 
@@ -400,7 +402,7 @@ func _add_car(peer: int, name_: String) -> void:
 	car.kind = _spec.vehicle
 	car.transform = _grid[members[peer].slot]
 	car.held = true
-	car.set(&"reserved_for", peer)                   # nobody else takes this wheel
+	car.reserved_for = peer                          # nobody else takes this wheel
 	add_child(car)
 	if car is Car:
 		car.set_paint(members[peer].slot)             # every racer in another colour

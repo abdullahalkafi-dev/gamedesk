@@ -100,6 +100,7 @@ func _match_people() -> void:
 		player.teleport(_spot_for(id))
 	for player in players.get_children():
 		if not Net.people.has(player.name.to_int()):
+			Net.last_positions[player.peer] = player.global_position
 			players.remove_child(player)
 			player.queue_free()
 

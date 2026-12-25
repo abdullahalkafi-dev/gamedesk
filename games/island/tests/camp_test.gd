@@ -377,6 +377,7 @@ func _secrets() -> void:
 	var watcher: Node3D = _bots[guards[0]]
 	watcher.global_position = state.items[4].at + Vector3(6, 0, 0)
 	_game.hud._crackle_left = 0.0
+	_game.rules._near.clear()
 	_game.rules.think(19.0)
 	_check(_game.hud._crackle_left <= 0.0, "no crackle before 20 s")
 	_game.rules.think(2.0)

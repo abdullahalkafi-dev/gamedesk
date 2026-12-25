@@ -16,7 +16,7 @@ var _bones := {}                           # bone name -> index
 
 ## `hips` is where the hips belong, in the seat's space. `wheel` is true for the driving clip.
 static func place(human: Human, on: Node3D, hips: Vector3, wheel: bool, size := 1.0, reach := {}, bend := 0.0) -> void:
-	var kept: Variant = human.get_meta(&"seat_rig", null)   # freed with the body it was made for
+	var kept: Variant = human.get_meta(&"seat_rig") if human.has_meta(&"seat_rig") else null   # freed with the body it was made for
 	if not is_instance_valid(kept):
 		kept = _fit(human)
 		if kept == null:
@@ -40,12 +40,16 @@ static func _fit(human: Human) -> SeatRig:
 	var rig := SeatRig.new()
 	rig.name = "SeatRig"
 	rig._standing = human.to_local(skeleton.to_global(skeleton.get_bone_global_rest(skeleton.find_bone("Hips")).origin))
-	for end: String in LIMBS:
-		for bone: String in [end, LIMBS[end][0]]:
-			rig._bones[bone] = skeleton.find_bone(bone)
-	rig._bones["Spine"] = skeleton.find_bone("Spine")
 	skeleton.add_child(rig)
 	return rig
+
+
+func _ready() -> void:
+	var skeleton := get_skeleton()
+	for end: String in LIMBS:
+		for bone: String in [end, LIMBS[end][0]]:
+			_bones[bone] = skeleton.find_bone(bone)
+	_bones["Spine"] = skeleton.find_bone("Spine")
 
 
 static func release(human: Human) -> void:

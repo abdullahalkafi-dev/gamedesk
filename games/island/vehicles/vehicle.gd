@@ -36,6 +36,7 @@ var submerged := false
 var held := false                      # no throttle: a race has not started
 var boost := 1.0                       # engine strength, to help those behind in a race
 var pilot := Callable()                # drives without a player: returns (throttle, steering, handbrake)
+var reserved_for: int = 0              # the only one who may take the wheel, 0 for anybody
 
 var _owners: Array[int] = []
 var _revision := 0
@@ -70,7 +71,7 @@ func _ready() -> void:
 	add_to_group("shared_state")
 	add_to_group("vehicles")
 	parking_place = global_transform
-	multiplayer.peer_disconnected.connect(eject)
+	multiplayer.peer_disconnected.connect(release_peer)
 	Net.people_changed.connect(_people_changed)
 	Net.closed.connect(_forget)
 	_build()
@@ -153,7 +154,28 @@ func ask_exit() -> void:
 
 ## Host only: seats a player as driver from anywhere, for a race grid.
 func put_driver(peer: int) -> void:
+	var player: Player = Player.all.get(peer)
+	if not multiplayer.is_server() or _owners.is_empty() or not player or player.health <= 0 or not _driver_allowed(peer):
+		return
+	player.release_seat()
+	if driver_taken():
+		release_peer(_owners[0])
 	_owners[0] = peer
+	_share_seats()
+
+
+func _driver_allowed(peer: int) -> bool:
+	return reserved_for == 0 or reserved_for == peer
+
+
+## Host only: releases ownership without the normal exit placement.
+func release_peer(peer: int) -> void:
+	if not multiplayer.is_server() or peer == 0 or not _owners.has(peer):
+		return
+	for index in _owners.size():
+		if _owners[index] == peer:
+			_owners[index] = 0
+	_exit_points.erase(peer)
 	_share_seats()
 
 
@@ -169,6 +191,8 @@ func _board(index: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	var player: Player = Player.all.get(id)
 	if not is_instance_valid(player) or player.health <= 0 or player.seat or _owners[index] != 0:
+		return
+	if index == 0 and not _driver_allowed(id):
 		return
 	if player.global_position.distance_to(to_global(seats[index].entry)) > BOARD_REACH or current_velocity().length() > EXIT_SPEED:
 		return
@@ -335,7 +359,7 @@ func _people_changed() -> void:
 	if multiplayer.is_server():
 		for id in _owners.duplicate():
 			if id != 0 and not Net.people.has(id):
-				eject(id)
+				release_peer(id)
 
 
 ## After leaving a game the vehicle is parked and empty again, ready for the next one.
@@ -357,13 +381,6 @@ func _forget(_reason: String) -> void:
 	place(parking_place)
 
 
-## Host only: empties the seat of `id`, if it sits here.
-func eject(id: int) -> void:
-	if multiplayer.is_server() and id in _owners:
-		_owners[_owners.find(id)] = 0
-		_share_seats()
-
-
 func _physics_process(delta: float) -> void:
 	_hear_crash(delta)
 	if _needs_seats:
@@ -381,7 +398,8 @@ func _physics_process(delta: float) -> void:
 		_play_motion(delta)
 		speed = current_velocity().dot(global_basis.z)
 		return
-	var driving := not _owners.is_empty() and _owners[0] != 0 and Controls.active()
+	var driver: Player = Player.all.get(driver_id()) if driver_taken() else null
+	var driving := is_instance_valid(driver) and driver.health > 0 and Controls.active()
 	throttle = Input.get_axis("back", "forward") if driving else 0.0
 	steer_input = Input.get_axis("right", "left") if driving else 0.0
 	handbrake = driving and Input.is_action_pressed("handbrake")

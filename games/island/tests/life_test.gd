@@ -243,24 +243,24 @@ func _things() -> void:
 	_check(all.size() >= 20 and lost.is_empty(), "%d of %d things show their prompt to somebody beside them" % [reachable, all.size()])
 
 	var gate: Node = things.get_node("Garden")
-	gate.use()
+	await _use(gate)
 	await _seconds(0.8)
 	_check(gate.state == 1 and gate.prompt == "Close the gate" and gate._leaf.rotation.y > 1.5, "the gate opens")
 	var radio: Node = things.get_node("Radio")
-	radio.use()
+	await _use(radio)
 	await _seconds(0.2)
 	_check(radio._voice.playing and radio.prompt == "Turn radio off", "the radio plays")
 	var lamp: Node = things.get_node("LampStage")
-	lamp.use()
+	await _use(lamp)
 	await _seconds(1.0)
 	_check(lamp.state == 1 and not lamp._lamp.visible, "a lamp is switched off")
 	var fireworks: Node = things.get_node("Fireworks")
-	fireworks.use()
+	await _use(fireworks)
 	await _seconds(0.5)
 	_check(fireworks._lit == 0 and "night" in fireworks.prompt, "no fireworks by day")
 	daylight.hour = 22.0
 	await _seconds(0.3)
-	fireworks.use()
+	await _use(fireworks)
 	await _seconds(2.0)
 	_check(fireworks._lit == 1 and not fireworks.find_children("*", "CPUParticles3D", false, false).is_empty(), "fireworks burst at night")
 	var food: Node3D = things.get_node("Food_fuchka")
@@ -270,7 +270,7 @@ func _things() -> void:
 	await _seconds(0.3)
 	_check(_me.health == 60 and _me.human.has_node("TeaCup"), "food in the hand makes a hurt person a little better")
 	var edge: Node = things.get_node("Water1")
-	edge.use()
+	await _use(edge)
 	await _seconds(0.5)
 	_check(edge._lanterns.size() == 1 and absf(edge._lanterns[0].global_position.y) < 0.1, "a paper lantern floats on the river")
 	var swing: Node = things.get_node("SwingVillage")
@@ -310,7 +310,7 @@ func _folk(role: String) -> void:
 	_check(await _until(func() -> bool: return seller.ducking > 0.0, 5.0), "and everybody sees the seller duck at a shot")
 	var gate := _main.get_node("Island/Things/Garden")
 	if _me.peer == _friends()[0]:
-		gate.use()
+		await _use(gate)
 	_check(await _until(func() -> bool: return gate.state == 1, 5.0), "a gate one friend opens is open for all")
 	await create_timer(3.0).timeout
 
@@ -401,6 +401,13 @@ func _board(vehicle: Node3D, index: int) -> void:
 	await create_timer(0.6).timeout
 	vehicle.ask_board(index)
 	await create_timer(0.5).timeout
+
+
+## The host refuses hands from far away.
+func _use(thing: Node3D) -> void:
+	_me.teleport(thing.global_position + Vector3.LEFT)
+	await _seconds(0.1)
+	thing.use()
 
 
 func _seconds(seconds: float) -> void:

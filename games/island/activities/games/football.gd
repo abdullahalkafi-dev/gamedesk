@@ -51,6 +51,10 @@ func _ready() -> void:
 	_build_ball()
 
 
+func may_join() -> bool:
+	return phase in [&"open", &"running"]
+
+
 func fresh() -> Dictionary:
 	return {"score": [0, 0], "news": ""}
 

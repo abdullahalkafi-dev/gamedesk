@@ -27,9 +27,12 @@ var health := FULL_HEALTH
 var seat: Node3D                       # the seat or vehicle place the player sits on
 var aiming := false
 var talking := 0.0                     # voice level 0-1
-var nearest: Interactable              # what F would use now
+var nearest: Interactable:             # what F would use now
+	get:
+		return nearest if is_instance_valid(nearest) and nearest.enabled and nearest.offered else null
 var hit_boxes: HitBoxes
 var ghost := false                     # flies through walls and cannot be hurt
+var outfit: Dictionary = {}            # clothes of an activity, laid over the own look
 
 var _send_wait := 0.0
 var _look_wait := 0.0
@@ -84,7 +87,28 @@ func is_mine() -> bool:
 func apply_info() -> void:
 	var info: Dictionary = Net.people.get(peer, Net.me)
 	tag.text = info.name
-	human.set_look(info.look if info.look else Human.random_look(peer))
+	var clothes := outfit
+	# Older activities dress the body directly and mark their members.
+	if clothes.is_empty():
+		var activity := Activity.of(peer)
+		if activity is PortMatch and get_meta("dressed", false):
+			clothes = activity.look_of(peer)
+	_apply_look(clothes)
+
+
+## Clothes of an activity, on every PC; {} takes them off.
+func wear(clothes: Dictionary) -> void:
+	outfit = clothes.duplicate(true)
+	_apply_look(outfit)
+
+
+func _apply_look(clothes: Dictionary) -> void:
+	var info: Dictionary = Net.people.get(peer, Net.me)
+	var look := Human.random_look(peer)
+	look["hat"] = ""
+	look.merge(info.look, true)
+	look.merge(clothes, true)
+	human.set_look(look)
 
 
 func set_stance(value: StringName) -> void:
@@ -162,7 +186,7 @@ func _look_around(delta: float) -> void:
 	var best := 0.35
 	for hit in get_world_3d().direct_space_state.intersect_shape(ask, 12):
 		var thing := hit.collider as Interactable
-		if thing and thing.enabled:
+		if thing and thing.enabled and thing.offered:
 			var score := forward.dot((thing.global_position - view.camera.global_position).normalized())
 			if score > best:
 				best = score
@@ -200,6 +224,16 @@ func set_ghost(on: bool) -> void:
 		teleport(global_position)
 
 
+## Host only: clears the seat without finding an exit or moving the player there.
+func release_seat() -> void:
+	if not multiplayer.is_server():
+		return
+	if seat is VehicleSeat:
+		seat.vehicle.release_peer(peer)
+	elif seat is SitSpot:
+		seat.release_peer(peer)
+
+
 func set_vehicle_seat(place: Node3D, driving := false) -> void:
 	var old := seat
 	seat = place
@@ -215,7 +249,7 @@ func set_vehicle_seat(place: Node3D, driving := false) -> void:
 		if is_instance_valid(old):
 			yaw += atan2(-old.global_basis.z.x, -old.global_basis.z.z)
 		facing = yaw
-		stance = &"ground"
+		stance = &"ground" if health > 0 else &"dead"
 		_track = RemoteTrack.new()
 		SeatRig.release(human)
 	if arms.drawn:
@@ -269,7 +303,7 @@ func _receive(data: PackedByteArray) -> void:
 		return
 	if not seat and stance_ not in [&"sit", &"drive"]:
 		_track.add(at, turn, speed, data.decode_u32(0) * 0.001)
-		stance = stance_
+		stance = stance_ if health > 0 else &"dead"
 	aiming = data[29] != 0
 	talking = data[30] / 255.0
 
@@ -292,7 +326,7 @@ func _ask_hit(damage: int, part: StringName) -> void:
 ## Host only.
 func hurt(damage: int, by: int, part: StringName) -> void:
 	if health > 0 and Activity.may_hurt(by, peer):
-		_set_health.rpc(maxi(health - clampi(damage, 0, 200), 0), by, part)
+		set_health(maxi(health - clampi(damage, 0, 200), 0), by, part)
 
 
 func take_fall(speed: float) -> void:
@@ -306,8 +340,10 @@ func _ask_fall(damage: int) -> void:
 
 
 ## Host only.
-func set_health(value: int, by := 0) -> void:
-	_set_health.rpc(value, by)
+func set_health(value: int, by := 0, part := &"") -> void:
+	if value <= 0:
+		release_seat()
+	_set_health.rpc(value, by, part)
 
 
 func send_state_to(to: int) -> void:
@@ -330,8 +366,7 @@ func _set_health(value: int, by: int, part := &"") -> void:
 		var activity := Activity.of(peer)
 		if activity:
 			activity.on_death(peer, by, part)
-	if is_mine():
-		if value <= 0:
-			stance = &"dead"
-		elif stance == &"dead":
-			stance = &"ground"
+	if health <= 0:
+		stance = &"dead"
+	elif stance == &"dead":
+		stance = &"ground"

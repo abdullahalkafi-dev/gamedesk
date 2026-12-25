@@ -37,7 +37,7 @@ var _fall_speed := 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not player.is_mine() or not Controls.active() or player.seat:
+	if not player.is_mine() or not Controls.active() or player.seat or pace <= 0.0:
 		return
 	if event.is_action_pressed("crouch"):
 		if Input.is_action_pressed("sprint") and _flat_speed() > 5.0 and player.is_on_floor():
@@ -50,6 +50,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if pace <= 0.0 and player.health > 0 and not player.seat:
+		player.velocity = Vector3.ZERO
+		slide = 0.0
+		climb_time = 0.0
+		_fall_speed = 0.0
+		return
 	if player.ghost:
 		_drift(delta)
 		return
