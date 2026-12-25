@@ -11,7 +11,7 @@ const RIGHT_TIME := 3.0
 const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
 const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
 const STILL_TURN := 0.02
-const ENGINES := {"coupe": "engine", "truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
+const ENGINES := {"coupe": "engine", "truck": "engine_truck", "army_truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
 const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
 const CRASH_WITHIN := 0.1
 
@@ -53,7 +53,7 @@ func _ready() -> void:
 	add_to_group("shared_state")
 	add_to_group("vehicles")
 	parking_place = global_transform
-	multiplayer.peer_disconnected.connect(_peer_left)
+	multiplayer.peer_disconnected.connect(eject)
 	Net.people_changed.connect(_people_changed)
 	Net.closed.connect(_forget)
 	_build()
@@ -252,9 +252,18 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 		if is_instance_valid(player) and player.seat is VehicleSeat and player.seat in seats and not _owners.has(player.peer):
 			player.set_vehicle_seat(null)
 			if exits.has(player.peer):
-				player.teleport(exits[player.peer])
+				_step_out(player, exits[player.peer])
 	_needs_seats = true
 	_attach_players()
+
+
+## A body moved out in one step counts as very fast to the physics, and would throw the vehicle.
+func _step_out(player: Player, at: Vector3) -> void:
+	add_collision_exception_with(player)
+	player.teleport(at)
+	get_tree().create_timer(0.2, true, true).timeout.connect(func() -> void:
+		if is_instance_valid(player):
+			remove_collision_exception_with(player))
 
 
 func _attach_players() -> void:
@@ -275,7 +284,7 @@ func _people_changed() -> void:
 	if multiplayer.is_server():
 		for id in _owners.duplicate():
 			if id != 0 and not Net.people.has(id):
-				_peer_left(id)
+				eject(id)
 
 
 ## After leaving a game the vehicle is parked and empty again, ready for the next one.
@@ -296,7 +305,8 @@ func _forget(_reason: String) -> void:
 	place(parking_place)
 
 
-func _peer_left(id: int) -> void:
+## Host only: empties the seat of `id`, if it sits here.
+func eject(id: int) -> void:
 	if multiplayer.is_server() and id in _owners:
 		_owners[_owners.find(id)] = 0
 		_share_seats()
@@ -404,6 +414,18 @@ func _current_spin() -> Vector3:
 	return angular_velocity if is_multiplayer_authority() else _observed_spin
 
 
+## Host only: everybody out and back to where it was parked.
+func send_home() -> void:
+	for seated in seats:                  # out beside it, or their bodies throw it when it is put back
+		var point := _free_exit(seated) if _owners[seated.index] != 0 else Vector3.INF
+		if point != Vector3.INF:
+			_exit_points[_owners[seated.index]] = point
+	_owners.fill(0)
+	_share_seats()
+	_exit_points.clear()
+	_reset.rpc_id(1, parking_place)
+
+
 func _right_vehicle() -> void:
 	var at := global_transform
 	at.basis = Basis(Vector3.UP, atan2(global_basis.z.x, global_basis.z.z))
@@ -466,9 +488,9 @@ func _hear_seats() -> void:
 	if _owners == _heard_owners:
 		return
 	if not _heard_owners.is_empty():
-		if kind in ["coupe", "truck"]:
+		if self is Car:
 			play_once("vehicles/door", -6.0)
-		if kind in ["coupe", "truck", "motor_boat"] and _heard_owners[0] == 0 and _owners[0] != 0:
+		if (self is Car or kind == "motor_boat") and _heard_owners[0] == 0 and _owners[0] != 0:
 			play_once("vehicles/start", -8.0)
 	_heard_owners = _owners.duplicate()
 
@@ -498,9 +520,9 @@ func _process(delta: float) -> void:
 	if kind == "rickshaw":
 		_loop_sound("engine", manned and absf(speed) > 0.4, 0.8 + absf(speed) * 0.09, -10.0)
 	else:
-		_loop_sound("engine", manned and not submerged, (0.85 if kind == "truck" else 0.75) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
+		_loop_sound("engine", manned and not submerged, (0.75 if kind == "coupe" else 0.85) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
 	_loop_sound("horn", _horn_down, 1.0, -5.0)
-	_loop_sound("tyre", kind in ["coupe", "truck"] and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
+	_loop_sound("tyre", self is Car and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
 	_loop_sound("splash", (submerged or kind in ["nouka", "motor_boat"]) and absf(speed) > 0.7, 1.0, -15.0)
 
 

@@ -1,11 +1,16 @@
 extends SceneTree
 ## The camp raid alone with bots and one stand-in friend: the board, both modes from start to result,
 ## what the guards notice, drops, the radio crackle, the change of sides, medkits and helping up.
+## All of it runs in one go, or in three parts side by side: `-- part=guards`, `part=friends`, `part=raiders`.
 
 const FRIEND := 2
+const PARTS := ["guards", "friends", "raiders"]
+const PORT := 24547                  # each part hosts on its own: this one and the two after it, never the game's
+const FASTER := 2                    # the game runs this many times faster, with steps as short as in play
 enum { CALM, SUSPICIOUS, SEARCHING, FIGHTING }
 
 var _failed := 0
+var net_port := PORT
 var _game: Node
 var _camp: Node3D
 var _me: Node3D
@@ -18,6 +23,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	seed(7)
+	Engine.physics_ticks_per_second *= FASTER
+	Engine.max_physics_steps_per_frame *= FASTER
+	Engine.time_scale = FASTER
 	var main: Node = load("res://core/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -30,13 +38,26 @@ func _run() -> void:
 	_me = load("res://player/player.gd").mine
 	_bots = load("res://activities/bot.gd").all
 	await _ground()
-	_senses()
-	await _board()
-	await _stealth()
-	await _mission()
-	await _mission_lost()
-	await _secrets()
-	await _server()
+	var parts := PARTS
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("part="):
+			parts = [arg.trim_prefix("part=")]
+	for part: String in parts:
+		net_port = PORT + PARTS.find(part)
+		match part:
+			"guards":
+				_senses()
+				await _board()
+				await _stealth()
+				await _server()
+			"friends":
+				await _start_mission()
+				await _mission()
+				await _mission_lost()
+				await _leavers()
+				await _faults()
+			"raiders":
+				await _secrets()
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
 	quit(_failed)
 
@@ -129,6 +150,20 @@ func _board() -> void:
 	_check(_guards().all(func(g: Node3D) -> bool: return g.mood == CALM), "nobody has noticed anything")
 
 
+## The mission under way with its guards standing still.
+func _start_mission() -> void:
+	_game.ask_raid(&"mission", "Normal", 0)
+	_game.ask_start()
+	await _seconds(3.5)
+	_freeze_guards()
+
+
+func _freeze_guards() -> void:
+	for guard: Node3D in _guards():
+		guard.process_mode = Node.PROCESS_MODE_DISABLED
+		guard.station(Transform3D(Basis.IDENTITY, guard.post), guard.route)
+
+
 func _stealth() -> void:
 	var guards := _guards()
 	var guard: Node3D = guards.filter(func(g: Node3D) -> bool: return not g.route.is_empty())[0]
@@ -179,9 +214,36 @@ func _stealth() -> void:
 	_check(guard.mood == CALM, "a silenced shot 32 m away is not heard")
 	_game.garrison.sound(_spot(20, 17), "shot", 0)
 	_check(guard.mood == SEARCHING, "a loud shot is")
-	for other: Node3D in guards:
-		other.process_mode = Node.PROCESS_MODE_DISABLED
-		other.station(Transform3D(Basis.IDENTITY, other.post), other.route)
+	await _bodies(guard, guards[1], stand)
+	_game.ask_quit()
+	await _seconds(0.5)
+
+
+## A fallen guard is found by a friend who comes upon him, who then searches around that spot and no farther.
+func _bodies(finder: Node3D, victim: Node3D, stand: Transform3D) -> void:
+	finder.process_mode = Node.PROCESS_MODE_INHERIT
+	finder.station(stand, [])
+	finder.yaw = -PI / 2
+	_game.state.alarm = false
+	_game.share_state()
+	_me.teleport(_spot(30, -40))
+	await _seconds(0.5)
+	var lies := _spot(-2, 17)
+	victim.global_position = lies
+	victim.hurt(200, _me.peer, &"head")
+	_check(victim.health == 0 and victim.collision_layer == 0, "nobody bumps into a fallen guard")
+	await _seconds(0.8)
+	_check(finder.mood == SEARCHING and finder.caller and finder.goal.distance_to(lies) < 2.0, "a friend who sees the body searches there and runs for the alarm")
+	_game.state.armed = false
+	_game.garrison.stand_down()
+	_check(not finder.caller, "with the alarm switched off nobody runs for it")
+	_game.state.alarm = true
+	var farthest := 0.0
+	for i in 40:
+		await _seconds(0.5)
+		farthest = maxf(farthest, finder.goal.distance_to(lies))
+	_check(finder.mood == SEARCHING and farthest < 17.0, "while the alarm lasts it searches, never far from there (%.0f m)" % farthest)
+	_game.state.alarm = false
 
 
 func _mission() -> void:
@@ -201,7 +263,7 @@ func _mission() -> void:
 	await _seconds(0.3)
 	clothes.use()
 	await _seconds(0.2)
-	_check(_me.peer in state.disguised and _me.human.look.outfit == "port", "a uniform disguises")
+	_check(_me.peer in state.disguised and _me.human.look.outfit == "guard", "a uniform disguises")
 	_me.arms.shot.emit(PackedVector3Array([Vector3.ZERO]))
 	await _seconds(0.2)
 	_check(not _me.peer in state.disguised, "shooting gives the wearer away")
@@ -224,11 +286,26 @@ func _mission() -> void:
 	state.charge = 0.2
 	await _seconds(0.8)
 	_check(state.step == 3 and not state.radar and not _camp.radar, "the radar blows up")
-	_me.teleport(_camp.exits()[1].global_position)
-	await _seconds(0.6)
-	_check(_game.phase == &"results" and state.result.begins_with("Mission complete"), "the files leave by truck")
+	var truck: Node3D = root.get_node("Main/Island").find_child("CampTruck", true, false)
+	_me.teleport(truck.global_position + Vector3(0, 0, 6.0))
+	await _seconds(0.5)
+	_check(_game.phase == &"running" and state.leaving < 0.0, "standing beside the truck is not enough")
+	_me.teleport(truck.to_global(truck.seats[0].entry))
+	await _seconds(0.3)
+	truck.ask_board(0)
+	await _seconds(0.5)
+	_check(_me.seat != null and state.leaving > 0.0, "aboard with the files, the way out begins")
+	truck.ask_exit()
+	await _seconds(0.5)
+	_check(_me.seat == null and state.leaving < 0.0, "getting out again stops it")
+	_me.teleport(truck.to_global(truck.seats[0].entry))
+	truck.ask_board(0)
+	await _seconds(6.8)
+	_check(_game.phase == &"results" and state.winner == 0 and state.result == "The files are out", "the files leave by truck")
+	_check(_game.hud._outcome.text == "MISSION COMPLETE", "a success screen says so")
 	state.left = 0.1
 	await _seconds(0.5)
+	_check(_me.seat == null and truck.global_position.distance_to(truck.parking_place.origin) < 2.0, "out of the truck, which is back at the gate")
 	_check(_game.phase == &"open" and _game.members.is_empty() and _bots.is_empty(), "back at the gate, the guards are gone")
 	_check(not _me.arms.drawn and _me.arms.loadout.is_empty() and _me.health == 100 and _camp.power and _camp.radar, "guns away, the camp as before")
 
@@ -263,7 +340,7 @@ func _mission_lost() -> void:
 	friend.hurt(200, _guards()[0].peer, &"body")
 	_me.hurt(200, _guards()[0].peer, &"body")
 	await _seconds(0.3)
-	_check(_game.phase == &"results" and _game.state.result.begins_with("Mission lost"), "all raiders down: lost")
+	_check(_game.phase == &"results" and _game.state.result == "All raiders are down", "all raiders down: lost")
 	_game.state.left = 0.1
 	await _seconds(0.5)
 	net.people.erase(FRIEND)
@@ -295,6 +372,7 @@ func _secrets() -> void:
 	_check(after < before - 8.0 or state.items.any(func(i: Dictionary) -> bool: return i.carrier == bot.peer), "the raider bot makes for a secret (%.0f to %.0f m)" % [before, after])
 	bot.process_mode = Node.PROCESS_MODE_DISABLED
 	_game.rules.drop(bot.peer)
+	bot.global_position = _spot(-70, -70)      # or it would pick its secret up again
 	# camping guard
 	var watcher: Node3D = _bots[guards[0]]
 	watcher.global_position = state.items[4].at + Vector3(6, 0, 0)
@@ -324,8 +402,10 @@ func _secrets() -> void:
 		_me.teleport(_camp.exits()[1].global_position)
 		await _seconds(0.6)
 	_check(state.out == 3 and state.totals[0] == 3 and _game.phase == &"results", "3 secrets out win the round")
+	state.disguised.append(_me.peer)
 	state.left = 0.1
 	await _seconds(0.5)
+	_check(state.disguised.is_empty(), "nobody keeps a uniform into the next round")
 	_check(state.round == 2 and _game.phase == &"countdown" and _game.team_of(_me.peer) == 1, "round 2: sides change")
 	_check(_game.side_members(0).size() == 2 and _game.side_members(1).size() == 2 and not _me.arms.quiet and _me.arms.gun.guns.size() == 4, "and the guns")
 	state.left = 0.1
@@ -357,7 +437,7 @@ func _server() -> void:
 	var net := root.get_node("Net")
 	net.leave()
 	await _seconds(0.5)
-	net.port = 24547   # not the game's port: a running game may hold that one
+	net.port = net_port
 	_check(net.host(true) == OK, "a dedicated server starts")
 	net.people[FRIEND] = {"name": "Friend", "look": {}}
 	net.people_changed.emit()
@@ -382,6 +462,64 @@ func _server() -> void:
 	await _seconds(0.5)
 	_check(_game.phase == &"open" and _bots.is_empty(), "the server is ready for the next raid")
 	net.leave()
+
+
+## A friend who joins late, carries the files and leaves the game while the other one is down.
+func _leavers() -> void:
+	var net := root.get_node("Net")
+	await _start_mission()
+	net.people[FRIEND] = {"name": "Friend", "look": {}}
+	net.people_changed.emit()
+	await _seconds(0.3)
+	var friend: Node3D = load("res://player/player.gd").all[FRIEND]
+	friend.motion.set_physics_process(false)
+	_game.add_player(FRIEND, &"mission", "Easy", 0)
+	await _seconds(0.3)
+	_check(_guards().size() == 8, "a late friend does not make new guards appear")
+	_check(_game._spawn_at(FRIEND).origin.distance_to(_camp.raider_starts()[_game._start_group * 4 + 1].global_position) < 0.1, "and is given the place beside the others")
+	var state: Dictionary = _game.state
+	state.step = 2
+	_game.share_state()
+	var files: Node3D = _game.props.get_node("Item_0")
+	friend.teleport(files.global_position + Vector3(-1.2, -0.6, 0))
+	_game.rules.take_item(0, FRIEND)
+	var last := _spot(-4, 17)
+	friend.teleport(last)
+	await _seconds(3.5)
+	_me.hurt(200, _guards()[0].peer, &"body")
+	await _seconds(0.3)
+	_check(_game.phase == &"running", "one down, one standing: the raid goes on")
+	net.people.erase(FRIEND)
+	net.people_changed.emit()
+	_game._on_left(FRIEND)
+	_check(state.items[0].carrier == 0 and state.items[0].at.distance_to(last) < 1.5, "a friend who leaves drops the files where he was")
+	await _seconds(0.5)
+	_check(_game.phase == &"results" and state.result == "All raiders are down", "and with nobody left standing the raid is lost")
+	state.left = 0.1
+	await _seconds(0.5)
+	_check(_game.phase == &"open" and _me.health == 100 and not _me.arms.drawn, "back at the gate with own guns and health")
+
+
+## Faults a review found: revival seen by a friend's copy, camera marks, late deliveries, spawn places, guns lent by others.
+func _faults() -> void:
+	await _start_mission()
+	var guard: Node3D = _guards()[0]
+	guard.show_health(0, _me.peer, &"head")
+	guard.show_health(100, 0, &"")
+	_check(guard.stance == &"ground" and guard.collision_layer != 0, "a guard sent back stands up again on a friend's screen")
+	_game.garrison.marked[_me.peer] = [5.0, Vector3(1, 2, 3)]
+	_check(_game.garrison.known_to(guard.peer) == [Vector3(1, 2, 3)], "a camera mark stays where the camera saw it")
+	var places := {}
+	for i in 8:
+		places[_game.camp.raider_starts()[i].global_position] = true
+	_check(places.size() == 8, "eight raiders have eight places")
+	_game.ask_quit()
+	await _seconds(0.5)
+	_me.arms.loadout.assign([&"ump"])
+	_game.share()
+	await _seconds(0.3)
+	_check(_me.arms.loadout.size() == 1, "guns another activity lent stay")
+	_me.arms.loadout.clear()
 
 
 ## Stands beside a secret and takes it.
@@ -411,15 +549,19 @@ func _guards() -> Array:
 
 
 func _until(done: Callable, most: float) -> void:
-	for i in ceili(most * Engine.physics_ticks_per_second):
+	for i in _frames(most):
 		if done.call():
 			return
 		await physics_frame
 
 
 func _seconds(s: float) -> void:
-	for i in ceili(s * Engine.physics_ticks_per_second):
+	for i in _frames(s):
 		await physics_frame
+
+
+func _frames(seconds: float) -> int:
+	return ceili(seconds * Engine.physics_ticks_per_second / FASTER)
 
 
 func _check(ok: bool, what: String) -> void:

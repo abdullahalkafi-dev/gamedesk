@@ -388,11 +388,11 @@ def extras(m):
         with m.at((x, 0, z)):
             camo_net(m, w, d, h)
     for x0, x1 in ((-14.0, -2.0), (4.0, 18.0)):
-        out.bank(m, x0, x1, 60.5, 61.5, 1.05, 1.4, 1.4, 1.2, 1.2, "earth")
+        out.bank(m, x0, x1, 60.5, 61.5, 1.05, 1.4, 1.4, 1.2, 1.2)
         for k in range(int((x1 - x0) * 3)):
             z = RNG.uniform(-1.4, 1.4)
             size = RNG.uniform(0.12, 0.45)
-            m.rock((RNG.uniform(x0 - 0.4, x1 + 0.4), 1.05 - max(0.0, abs(z) - 0.5) * 0.85, 61.0 + z), (size, size * 0.6, size), "rock" if k % 3 else "turf", 1)
+            m.rock((RNG.uniform(x0 - 0.4, x1 + 0.4), 1.05 - max(0.0, abs(z) - 0.5) * 0.85, 61.0 + z), (size, size * 0.6, size), "rock" if k % 4 == 0 else "turf", 1)
         m.hull([(x0 - 1.4, 0, 59.3), (x0 - 1.4, 0, 62.7), (x1 + 1.4, 0, 59.3), (x1 + 1.4, 0, 62.7), (x0, 1.05, 60.5), (x1, 1.05, 60.5), (x0, 1.05, 61.5), (x1, 1.05, 61.5)])
         sandbags(m, (x0 + 1, 58.4), (x1 - 1, 58.4), 0, False)
     for i, (x, z) in enumerate(((-97, -26), (-96, 14))):
@@ -615,7 +615,12 @@ def main():
              ["Patrol_hangar_1", "Patrol_hangar_2", "Patrol_hangar_3", "Patrol_power_1", "Patrol_radar_1", "Patrol_comms_1"]]
 
     sizes = {k: json.loads((ZONE / "models" / ("prop_%s.json" % k)).read_text())["size"] for k in PROPS}
-    data = {"pieces": PIECES, "fence": panels, "cuts": cuts, "rocks": rocks, "markers": markers, "routes": routes, "named_routes": named,
+    # bushes on the slopes of the bunker mound: (kind, place from the bunker, how far up the slope, size)
+    bushes = [[kind, 4 + x, round(3.6 * up - 0.1, 2), 6 + z, RNG.randrange(360), size] for kind, x, z, up, size in (
+        ("bush_a", -13.2, 6.4, 0.3, 0.8), ("bush_b", -12.0, -7.4, 0.25, 1.0), ("bush_c", -5.0, 7.6, 0.3, 0.7),
+        ("bush_b", 6.5, 8.2, 0.15, 0.9), ("bush_a", 12.6, 6.6, 0.35, 0.9), ("bush_c", 13.4, -5.8, 0.3, 0.8),
+        ("bush_a", 2.0, -7.9, 0.22, 0.7), ("bush_b", -8.0, -6.6, 0.55, 0.6))]
+    data = {"pieces": PIECES, "bushes": bushes, "fence": panels, "cuts": cuts, "rocks": rocks, "markers": markers, "routes": routes, "named_routes": named,
             "searchlights": searchlights, "cameras": cameras, "sirens": sirens, "dish": [44, 8.95, -52], "boom": [-27.45, 1.05, 48.8],
             "gates": [["gate3", -27.0, 52.0, 0, 100], ["gate3", -21.0, 52.0, 180, -100], ["gate3", -27.0, 55.5, 0, 100], ["gate3", -21.0, 55.5, 180, -100],
                       ["gate2", 24.05, 52.0, 0, 100], ["gate2", 27.95, 52.0, 180, -100], ["gate2", 24.05, 55.5, 0, 100], ["gate2", 27.95, 55.5, 180, -100]],

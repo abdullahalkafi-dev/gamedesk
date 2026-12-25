@@ -16,12 +16,13 @@ const POSTS: Array[String] = ["Post_gate_main", "Post_hq_door", "Post_tower_1", 
 	"Post_bunker_top", "Post_tower_4", "Post_hq_roof", "Post_platform"]
 
 var raid: CampRaid
-var marked := {}                     # raider -> seconds it stays known to the guards
+var marked := {}                     # raider -> [seconds it stays known, where the camera saw it]
 
 var _quiet := 0.0
 var _caller := 0
 var _camera_seen := {}               # raider -> seconds in front of a camera
 var _step := {}                      # raider -> seconds until the next footstep counts
+var _found := {}                     # fallen guard -> true once a friend has seen the body
 var _lamps: Array[Node] = []
 
 
@@ -37,6 +38,7 @@ func reset() -> void:
 	_caller = 0
 	_quiet = 0.0
 	_camera_seen.clear()
+	_found.clear()
 	marked.clear()
 	_lamps = raid.camp.find_children("*", "OmniLight3D", true, false)
 
@@ -111,12 +113,13 @@ func fell(victim: int) -> void:
 
 func think(delta: float) -> void:
 	for id: int in marked.keys():
-		marked[id] -= delta
-		if marked[id] <= 0.0:
+		marked[id][0] -= delta
+		if marked[id][0] <= 0.0:
 			marked.erase(id)
 	for id: int in raid.side_members(CampRaid.RAIDERS):
 		_hear_steps(id, delta)
 	_watch_cameras(delta)
+	_find_bodies()
 	if raid.state.alarm:
 		_quiet += delta
 		if _quiet > ALARM_QUIET:
@@ -137,6 +140,31 @@ func _hear_steps(id: int, delta: float) -> void:
 	if kind:
 		_step[id] = 0.5
 		sound(person.global_position, kind, CampRaid.RAIDERS)
+
+
+## A guard who comes upon a fallen friend searches there and raises the alarm.
+func _find_bodies() -> void:
+	for body: Bot in raid.bots():
+		if not body is Guard or body.health > 0:
+			_found.erase(body.peer)
+			continue
+		if _found.has(body.peer):
+			continue
+		for guard: Guard in guards():
+			if guard.mood != Guard.Mood.FIGHTING and guard.finds(body):
+				_found[body.peer] = true
+				_quiet = 0.0
+				CharacterVoice.say(guard, &"guard_man_down")
+				guard.alert(body.global_position)
+				_call_alarm(guard)
+				break
+
+
+## The alarm has been switched off: nobody runs for it any more.
+func stand_down() -> void:
+	for guard: Guard in guards():
+		guard.caller = false
+	_caller = 0
 
 
 ## A guard is sure of a raider: the friends near it are told, and somebody runs to the alarm.
@@ -195,6 +223,7 @@ func raise_alarm(guard: Guard) -> void:
 	if not raid.state.armed or raid.state.alarm:
 		return
 	raid.state.alarm = true
+	raid.state.alarms += 1
 	_quiet = 0.0
 	raid.say("ALARM in the camp!")
 	var where := guard.goal
@@ -227,7 +256,7 @@ func _watch_cameras(delta: float) -> void:
 
 func _camera_found(id: int, person: Node3D) -> void:
 	_camera_seen[id] = 0.0
-	marked[id] = MARK_TIME
+	marked[id] = [MARK_TIME, person.global_position]
 	_quiet = 0.0
 	raid.say("A camera has seen %s" % raid.name_of(id))
 	var nearest: Guard = null
@@ -274,7 +303,7 @@ func work_on(guard: Guard) -> void:
 func known_to(peer: int) -> Array:
 	if raid.team_of(peer) != CampRaid.GUARDS:
 		return []
-	return marked.keys().map(func(id: int) -> Vector3: return Activity.position_of(id))
+	return marked.values().map(func(mark: Array) -> Vector3: return mark[1])
 
 
 ## What a raider's screen shows about guards who notice them: [[where the guard is, how sure it is]].

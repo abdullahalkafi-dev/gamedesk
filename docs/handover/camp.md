@@ -23,7 +23,7 @@ Read `docs/10-working-on-a-part.md`, `08-island.md`, `09-building-guide.md` firs
 - West hills are 45 to 54 degrees steep: raiders from the plateau walk round the north or south end.
 
 ## Commands (from `games/island`)
-- `python art/camp_tex.py` (project venv), `python art/camp_sound.py`
+- `python art/camp_tex.py` (project venv), `python art/camp_sound.py`; `art/camp_raid_things.py`, `art/camp_truck.py` in Blender
 - `blender -b --factory-startup -P art/camp_build.py [-- model names]` (about 1 min), then import
 - `<godot> --headless --path . -s zones/camp/bake_navigation.gd` after any model change
 - `python ../../tools/gpu.py -- <godot> --path . --windowed --resolution 640x360 -s zones/camp/check_walk.gd` (about 2 min)

@@ -13,6 +13,10 @@ const GIVE_UP := 25.0                # seconds it tries to get there
 const CALL_MOST := 30.0              # after this it calls the alarm by radio
 const SEARCH_TIME := 22.0
 const SEARCH_RADIUS := 11.0
+const BODY_SEEN := 22.0              # a fallen friend is noticed this near, by the guard looking that way
+const CHAT_REACH := 4.0              # two idle guards this near turn to each other
+const IDLE_EVERY := 7.0              # about this long between the things a guard does while waiting
+const IDLE_CLIPS: Array[StringName] = [&"talk", &"point", &"laugh"]
 const CALM_PACE := 0.34              # share of the running speed
 const CAUTIOUS_PACE := 0.52
 const FIXED_HEIGHT := 2.5            # guards on towers and roofs never leave them
@@ -38,6 +42,8 @@ var _sweep := randf() * TAU
 var _looked := 0.0
 var _calling := 0.0
 var _mark: Label3D
+var _centre := Vector3.ZERO          # what it searches around
+var _idle := randf() * IDLE_EVERY
 
 
 func _ready() -> void:
@@ -110,7 +116,16 @@ func alert(at: Vector3) -> void:
 	if mood == Mood.FIGHTING or health <= 0:
 		return
 	goal = at
+	_centre = at
 	_become(Mood.SEARCHING)
+
+
+## Whether it is looking at somebody lying there.
+func finds(body: Node3D) -> bool:
+	var way := body.global_position - global_position
+	if way.length() > BODY_SEEN or Vector3.FORWARD.rotated(Vector3.UP, yaw).dot(Vector3(way.x, 0, way.z).normalized()) < Senses.WIDE:
+		return false
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye(), body.global_position + Vector3.UP * 0.4, Layers.WORLD)).is_empty()
 
 
 ## A quiet sound: it walks there and looks.
@@ -168,6 +183,7 @@ func _look_for_enemies() -> void:
 		_miss = Vector2.from_angle(randf() * TAU) * randf_range(0.6, 1.0)
 	if best:
 		goal = best.global_position
+		_centre = goal
 		_become(Mood.FIGHTING)
 		match_.guard_sees(self, best)
 	elif _target and mood == Mood.FIGHTING:
@@ -198,7 +214,7 @@ func _choose_way() -> void:
 		Mood.SEARCHING:
 			if _arrived() or _stuck > 1.5:
 				_stuck = 0.0
-				goal += Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * SEARCH_RADIUS
+				goal = _centre + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * SEARCH_RADIUS
 			_agent.target_position = goal
 			if _mood_time > SEARCH_TIME and not match_.alarmed():
 				_become(Mood.CALM)
@@ -228,12 +244,13 @@ func _walk(delta: float) -> Vector3:
 	if is_fixed():
 		wish = Vector3.ZERO
 	elif caller:
-		var way := _agent.get_next_path_position() - global_position
-		wish = Vector3(way.x, 0, way.z).normalized() * RUN
+		wish = _next_step().normalized() * RUN
 	if wish.length() < 0.2:
 		_stuck = 0.0
 		if not _target:
 			_turn_about(delta)
+			if mood == Mood.CALM and duty == Vector3.INF:
+				_wait_about(delta)
 	if caller:
 		return wish
 	match mood:
@@ -242,6 +259,22 @@ func _walk(delta: float) -> Vector3:
 		Mood.SUSPICIOUS:
 			return wish * CAUTIOUS_PACE
 	return wish
+
+
+## Waiting at a post it talks into its radio, points something out or laughs; with a friend near, they chat.
+func _wait_about(delta: float) -> void:
+	var friend: Guard = null
+	for other: Node in get_parent().get_children():
+		if other != self and other is Guard and other.health > 0 and other.mood == Mood.CALM and global_position.distance_to(other.global_position) < CHAT_REACH:
+			friend = other
+			break
+	if friend:
+		var to := friend.global_position - global_position
+		yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 - exp(-TURN * delta))
+	_idle -= delta
+	if _idle <= 0.0:
+		_idle = IDLE_EVERY * randf_range(0.6, 1.5)
+		match_.show_bot_gesture(peer, IDLE_CLIPS.pick_random() if friend else &"talk")
 
 
 ## Standing still it looks around: at the thing it suspects, or left and right from its post.
