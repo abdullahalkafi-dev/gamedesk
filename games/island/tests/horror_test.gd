@@ -287,9 +287,13 @@ func _the_ghost() -> void:
 	mind._wait = 0.0
 	mind._call_in = 1e9
 	_me.teleport(_house.starts()[0].global_position)
-	var from: Vector3 = mind.at
-	await _seconds(10.0)
-	_check(mind.at.distance_to(from) > 3.0, "it walks (%.1f m in 10 s)" % mind.at.distance_to(from))
+	var last: Vector3 = mind.at
+	var way := 0.0        # she may stop to listen or turn back, so the way counts, not the place
+	for i in 100:
+		await _seconds(0.1)
+		way += last.distance_to(mind.at)
+		last = mind.at
+	_check(way > 3.0, "it walks (%.1f m in 10 s)" % way)
 	var far: int = 0
 	for point: Marker3D in _house.patrols():
 		var route := NavigationServer3D.map_get_path(_night.get_world_3d().navigation_map, _house.ghost_spawns()[0].global_position, point.global_position, true)
