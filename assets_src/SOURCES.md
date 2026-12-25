@@ -9,6 +9,7 @@
 | Cars, base human, scenery parts | Supplied by the owner from own Blender files | For private use |
 | Human base mesh and skins (new people) | MakeHuman assets | CC0. Its program code is AGPL and is not used |
 | Island, places, plants, boats, relics, sounds in `games/island` | Made by the scripts in `games/island/art/` and `tools/` | Ours |
+| Recorded-style sounds listed in `assets_src/sounds/list.json` | elevenlabs.io, made with `tools/fetch_sounds.py` (free plan) | Private use, with credit to elevenlabs.io |
 
 **Before anything is published:** the file names of AUG, P90 and MAC-10 say they come from Counter-Strike, and two gun skins carry Naruto and Venom artwork. They must be cleared or replaced first.
 
