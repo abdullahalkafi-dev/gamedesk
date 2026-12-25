@@ -9,6 +9,8 @@ const Senses := preload("res://activities/camp/camp_senses.gd")
 const SUSPECT := 0.3                 # awareness at which it goes to look
 const FADE := 0.22                   # awareness lost a second
 const LOOK_TIME := 5.0               # seconds it looks around a suspicious place
+const GIVE_UP := 25.0                # seconds it tries to get there
+const CALL_MOST := 30.0              # after this it calls the alarm by radio
 const SEARCH_TIME := 22.0
 const SEARCH_RADIUS := 11.0
 const CALM_PACE := 0.34              # share of the running speed
@@ -33,6 +35,8 @@ var duty := Vector3.INF              # something broken it goes to repair
 var _leg := 0
 var _mood_time := 0.0
 var _sweep := randf() * TAU
+var _looked := 0.0
+var _calling := 0.0
 var _mark: Label3D
 
 
@@ -120,6 +124,7 @@ func hear(_at: Vector3) -> void:
 
 func _become(value: Mood) -> void:
 	_mood_time = 0.0
+	_looked = 0.0
 	if value != mood:
 		match_.show_mood(peer, value)
 
@@ -169,19 +174,22 @@ func _look_for_enemies() -> void:
 func _choose_way() -> void:
 	_mood_time += THINK_EVERY
 	if caller:
+		_calling += THINK_EVERY
 		_agent.target_position = call_point
-		if global_position.distance_to(call_point) < CALL_REACH:
+		if global_position.distance_to(call_point) < CALL_REACH or _calling > CALL_MOST:
+			_calling = 0.0
 			match_.raise_alarm(self)
 		return
+	_calling = 0.0
 	match mood:
 		Mood.FIGHTING:
 			var range_ := 12.0 if gun.sound_set == &"shotgun" else 38.0
 			_agent.target_position = goal if _target and global_position.distance_to(goal) > range_ else global_position
 		Mood.SUSPICIOUS:
 			_agent.target_position = goal
-			if not _arrived():
-				_mood_time = minf(_mood_time, LOOK_TIME * 1.6)      # it gives up if it cannot get there
-			if _mood_time > (LOOK_TIME if _arrived() else LOOK_TIME * 2.5):
+			if _arrived():
+				_looked += THINK_EVERY
+			if _looked > LOOK_TIME or _mood_time > GIVE_UP:
 				_become(Mood.CALM)
 		Mood.SEARCHING:
 			if _arrived() or _stuck > 1.5:

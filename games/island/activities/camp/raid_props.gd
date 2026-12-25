@@ -16,13 +16,14 @@ const UNIFORMS := [["Patrol_barracks_a_2", Vector3(-0.8, 0, 0)], ["Patrol_barrac
 const COMPUTER := ["Patrol_comms_1", Vector3(1.1, 0, 0.4)]
 const RADAR_TOWER := Vector3(44, 7, -52)
 const NOISE_TIME := 6.0
-const BOOT_STRIDE := 1.5
+const AUDIO := "res://audio/camp/"
 
 var raid: CampRaid
 var panel: CanvasLayer
 
 var _items: Array[Interactable] = []
-var _strides := {}                   # guard number -> [last place, metres since the last step]
+var _generator: AudioStreamPlayer3D
+var _powered := true
 
 
 func _ready() -> void:
@@ -44,6 +45,12 @@ func _ready() -> void:
 		var item := _thing("item", i, "Take it", Vector3(1.0, 0.9, 1.0), Vector3.ZERO)
 		item.add_child(Models.secret())
 		_items.append(item)
+	_generator = _voice(load(AUDIO + "generator.ogg"), 40.0)
+	(_generator.stream as AudioStreamOggVorbis).loop = true
+	_generator.position = to_local((raid.camp.jobs()[0] as Node3D).global_position)
+	_generator.play()
+	for cut: Node in get_tree().get_nodes_in_group("fence_cut"):
+		cut.opened.connect(func() -> void: sound_at("fence_cut", cut.get_node("Use").global_position, 30.0))
 	refresh()
 
 
@@ -72,6 +79,10 @@ func _thing(kind: String, number: int, prompt: String, size: Vector3, at: Vector
 	use.used.connect(func(peer: int) -> void:
 		if multiplayer.is_server():
 			raid.use_thing(kind, number, peer))
+	if kind == "medkit":
+		use.state_changed.connect(func(state: int, instant: bool) -> void:
+			if state == 1 and not instant:
+				sound_at("medkit", use.global_position, 15.0))
 	return use
 
 
@@ -115,6 +126,11 @@ func radar_spot() -> Vector3:
 
 ## What can be seen and used, after the state changed.
 func refresh() -> void:
+	if _powered != raid.state.power:
+		_powered = raid.state.power
+		_generator.playing = _powered
+		if not _powered:
+			sound_at("generator_off", _generator.global_position, 90.0)
 	var items: Array = raid.state.items
 	for i in _items.size():
 		var there: bool = raid.my_side() == CampRaid.RAIDERS and i < items.size() and items[i].carrier == 0 and not items[i].out
@@ -147,34 +163,26 @@ func _process(delta: float) -> void:
 				(node as Node3D).global_position = Activity.position_of(id) + Vector3.UP * 0.4
 			if down != (node as Node3D).visible:
 				_show_thing(node, down)
-	if raid.running():
-		_boots()
 
 
-## Guards walk in noisy boots.
-func _boots() -> void:
-	for id: int in raid.members:
-		var person := Activity.person_of(id)
-		if person == null or raid.team_of(id) != CampRaid.GUARDS or person.health <= 0 or id == Net.my_id():
-			continue
-		var stride: Array = _strides.get_or_add(id, [person.global_position, 0.0])
-		var moved: float = person.global_position.distance_to(stride[0])
-		stride[0] = person.global_position
-		if moved > 3.0 or person.stance != &"ground":
-			continue
-		stride[1] += moved
-		if stride[1] >= BOOT_STRIDE:
-			stride[1] = 0.0
-			sound_at("boot", person.global_position, 22.0)
+## A sound of the camp's own files, or one made from tones.
+func _stream(name: String) -> AudioStream:
+	var file := AUDIO + name + ".ogg"
+	return load(file) if ResourceLoader.exists(file) else Sounds.stream(name)
 
 
-func sound_at(name: String, at: Vector3, reach := 45.0) -> void:
+func _voice(stream: AudioStream, reach: float) -> AudioStreamPlayer3D:
 	var voice := AudioStreamPlayer3D.new()
-	voice.stream = Sounds.stream(name)
+	voice.stream = stream
 	voice.bus = &"Effects"
 	voice.unit_size = 5.0
 	voice.max_distance = reach
 	add_child(voice)
+	return voice
+
+
+func sound_at(name: String, at: Vector3, reach := 45.0) -> void:
+	var voice := _voice(_stream(name), reach)
 	voice.global_position = at
 	voice.finished.connect(voice.queue_free)
 	voice.play()
@@ -182,7 +190,7 @@ func sound_at(name: String, at: Vector3, reach := 45.0) -> void:
 
 func sound_here(name: String) -> void:
 	var voice := AudioStreamPlayer.new()
-	voice.stream = Sounds.stream(name)
+	voice.stream = _stream(name)
 	voice.bus = &"Effects"
 	add_child(voice)
 	voice.finished.connect(voice.queue_free)

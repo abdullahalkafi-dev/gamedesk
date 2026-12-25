@@ -43,6 +43,8 @@ func _run() -> void:
 ## Until the camp brings its own navigation mesh, one is baked here from its walls and flat ground.
 func _ground() -> void:
 	var region: NavigationRegion3D = _camp.get_node("NavigationRegion3D")
+	if region.navigation_mesh == null and ResourceLoader.exists("res://zones/camp/navigation.tres"):
+		region.navigation_mesh = load("res://zones/camp/navigation.tres")
 	if region.navigation_mesh == null:
 		var nav := NavigationMesh.new()
 		nav.agent_radius = 0.25
@@ -111,6 +113,8 @@ func _stealth() -> void:
 	var stand := Transform3D(Basis(Vector3.UP, -PI / 2), _spot(-12, 17))     # looking east
 	guard.station(stand, [])
 	guard._reload = 9999.0                      # it must not shoot the test away
+	_game.state.cameras = false                 # they would tell on the test
+	_game.share_state()
 	_me.teleport(_spot(30, 17), PI / 2)
 	await _seconds(0.8)
 	_check(guard.aware.get(_me.peer, 0.0) > 0.0 and guard.mood < FIGHTING, "at 42 m the guard only begins to wonder (%.2f)" % guard.aware.get(_me.peer, 0.0))
@@ -122,7 +126,7 @@ func _stealth() -> void:
 	await _seconds(2.0)
 	var walked: float = guard.global_position.distance_to(stand.origin)
 	_check(walked > 1.5, "it walks over to look (%.1f m)" % walked)
-	await _until(func() -> bool: return guard.mood == CALM, 30.0)
+	await _until(func() -> bool: return guard.mood == CALM, 34.0)
 	_check(guard.mood == CALM, "finding nothing it calms down")
 	guard.station(stand, [])
 	_me.teleport(_spot(2, 17), PI / 2)
@@ -259,6 +263,7 @@ func _secrets() -> void:
 	var bot: Node3D = _bots[raiders.filter(func(id: int) -> bool: return id < 0)[0]]
 	for id: int in guards:
 		_bots[id].process_mode = Node.PROCESS_MODE_DISABLED
+	bot.place(Transform3D(Basis.IDENTITY, _spot(-4, 17)))
 	var before: float = bot.global_position.distance_to(_game.rules.goal_of(bot))
 	await _seconds(10.0)
 	var after: float = bot.global_position.distance_to(_game.rules.goal_of(bot))
@@ -311,6 +316,9 @@ func _secrets() -> void:
 	_game.share_state()
 	await _until(func() -> bool: return state.cameras, 60.0)
 	_check(state.cameras, "a guard bot repairs the cameras")
+	if not state.cameras:
+		var desk: Vector3 = _camp.jobs()[2].global_position
+		print("      guard at %s mood %d duty %s desk %s busy %s" % [helper.global_position, helper.mood, helper.duty, desk, _game.busy(helper.peer)])
 	state.left = 0.1
 	await _seconds(0.5)
 	_check(_game.phase == &"results" and "Team A wins" in state.result, "time is up: the better total wins (%s)" % state.result.replace("\n", " / "))

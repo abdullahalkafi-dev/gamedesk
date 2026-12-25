@@ -217,7 +217,7 @@ func make_bot(id: int) -> Bot:
 func look_of(id: int) -> Dictionary:
 	if team_of(id) == GUARDS:
 		return _uniform(absi(id))
-	return {"outfit": "casual", "top_color": COLORS[RAIDERS], "bottom_color": COLORS[RAIDERS].darkened(0.3), "team_color": COLORS[RAIDERS]}
+	return look_of_raider()
 
 
 func _uniform(number: int) -> Dictionary:
@@ -247,6 +247,9 @@ func _dress() -> void:
 			player.remove_meta("camp")
 			player.apply_info()
 		player.arms.quiet = inside and team_of(peer) == RAIDERS
+		_shoes(player, team_of(peer) if inside else -1)
+	for bot: Bot in _bots.get_children():
+		_shoes(bot, team_of(bot.peer))
 	var mine := Player.mine
 	if mine == null:
 		return
@@ -263,6 +266,14 @@ func _dress() -> void:
 
 func look_of_raider() -> Dictionary:
 	return {"outfit": "casual", "top_color": COLORS[RAIDERS], "bottom_color": COLORS[RAIDERS].darkened(0.3), "team_color": COLORS[RAIDERS]}
+
+
+## Guards walk in noisy boots, raiders in quiet shoes: how far their steps carry to human ears.
+func _shoes(person: Node, side: int) -> void:
+	for steps: Node in person.get_children():
+		if steps is Footsteps:
+			steps.max_distance = Footsteps.HEARD if side != RAIDERS else 14.0
+			steps.unit_size = 8.0 if side == GUARDS else 2.0 if side == RAIDERS else 5.0
 
 
 ## The host hears every player's shots.
@@ -746,7 +757,7 @@ func crackle(at: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func _crackle(at: Vector3) -> void:
 	hud.crackle(at)
-	props.sound_here("crackle")
+	props.sound_here("radio_crackle")
 	Hud.say("Radio crackle: a guard is waiting near a secret")
 
 

@@ -72,6 +72,7 @@ func _ready() -> void:
 	human = load("res://characters/human.tscn").instantiate()
 	human.top_level = true
 	add_child(human)
+	Footsteps.attach(self)
 	var look: Dictionary = Human.random_look(peer)
 	look.merge(match_.look_of(peer), true)
 	human.set_look(look)
