@@ -4,8 +4,8 @@ extends SceneTree
 ## "-- server" for a host without a player, like a server without a screen, with the friends a and b)
 ## The copies wait for each other through small files; every copy checks what it sees.
 
-const PORT := 24677
-const LAG_PORT := 24678
+const PORT := 25110
+const LAG_PORT := 25111
 const WAIT := 60.0
 
 var _role := "host"

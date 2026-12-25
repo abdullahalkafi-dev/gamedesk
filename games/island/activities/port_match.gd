@@ -26,6 +26,7 @@ var _safe := {}                      # host: number -> seconds of protection lef
 
 func _ready() -> void:
 	title = "Port arena"
+	can_quit = true
 	_port = get_parent()
 	super._ready()
 	_port.get_node("Team_red").used.connect(_on_board.bind(RED))
@@ -35,9 +36,8 @@ func _ready() -> void:
 	add_child(hud)
 	phase_changed.connect(_on_phase)
 	multiplayer.peer_disconnected.connect(func(peer: int) -> void:
-		if multiplayer.is_server() and members.erase(peer):
-			_fill()
-			share())
+		if multiplayer.is_server():
+			quit_member(peer))
 	Net.closed.connect(func(_reason: String) -> void: _forget_all())
 
 
@@ -51,15 +51,41 @@ func _on_board(peer: int, team: int) -> void:
 ## Host only.
 func add_player(peer: int, team: int) -> void:
 	var other := Activity.of(peer)
-	if (other != null and other != self) or not Player.all.has(peer):
+	if not Player.all.has(peer):
+		return
+	if other != null and other != self:
+		tell(peer, "You are busy with %s. Leave it first (Esc)." % other.title)
+		return
+	if members.has(peer) and members[peer].team == team:
 		return
 	members[peer] = {"team": team, "kills": 0, "deaths": 0, "name": Net.people[peer].name}
+	var arms: PlayerArms = Player.all[peer].arms
+	if not arms.shot.is_connected(_on_shot):
+		arms.shot.connect(_on_shot.bind(peer))
 	_fill()
 	if phase == &"open":
 		_go(&"countdown", COUNTDOWN)
 	elif phase == &"running":
 		_spawn(peer)
 	share()
+
+
+## Host only: guns away, health back and to the gate.
+func quit_member(peer: int) -> void:
+	if not members.erase(peer):
+		return
+	_back.erase(peer)
+	_safe.erase(peer)
+	if Player.all.has(peer):
+		Player.all[peer].set_health(Player.FULL_HEALTH)
+		_place.rpc(peer, _port.gate_places()[absi(peer) % 8].global_transform)
+	_fill()
+	share()
+
+
+## Who shoots gives up the protection of a fresh spawn.
+func _on_shot(_points: PackedVector3Array, peer: int) -> void:
+	_safe.erase(peer)
 
 
 ## Puts in or takes out bots so that both teams have the same size.
@@ -127,6 +153,8 @@ func _phase(to: StringName, seconds: float, scores_: Array) -> void:
 	left = seconds
 	scores.assign(scores_)
 	phase = to
+	_back.clear()
+	_safe.clear()
 	_show_scores()
 	phase_changed.emit(to)
 
@@ -242,12 +270,54 @@ func _place(id: int, at: Transform3D) -> void:
 		if bot:
 			bot.place(at)
 	elif Player.mine and Player.mine.peer == id:
+		if Player.mine.seat and Player.mine.seat.has_method("leave"):
+			Player.mine.seat.leave()
 		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
 		Player.mine.arms.refill()
 
 
-func roam_point(_bot: Bot) -> Vector3:
-	return (_port.covers().pick_random() as Marker3D).global_position
+func make_bot(_id: int) -> Bot:
+	return PortBot.new()
+
+
+func cover_points() -> Array:
+	return _port.covers().map(func(marker: Marker3D) -> Vector3: return marker.global_position)
+
+
+## Each bot keeps to one side of the yard or the middle, so they do not all run the same way.
+func roam_point(bot: Bot) -> Vector3:
+	var points := cover_points()
+	points.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _port.to_local(a).x < _port.to_local(b).x)
+	var third := points.size() / 3
+	var lane := points.slice(third * posmod(bot.peer, 3), third * (posmod(bot.peer, 3) + 1))
+	var far := lane.filter(func(at: Vector3) -> bool: return at.distance_to(bot.global_position) > 15.0)
+	return (far if not far.is_empty() else points).pick_random()
+
+
+# ---------------------------------------------------------------- bot grenades
+func bot_grenade(id: int, from: Vector3, speed: Vector3) -> void:
+	_bot_grenade.rpc(id, from, speed)
+
+
+@rpc("authority", "call_local", "reliable")
+func _bot_grenade(id: int, from: Vector3, speed: Vector3) -> void:
+	var grenade := Grenade.throw(get_tree().current_scene, &"frag", from, speed, false)
+	if multiplayer.is_server():
+		grenade.exploded.connect(func(_kind: StringName, at: Vector3) -> void: _blast(id, at))
+
+
+## Host only: the harm of a bot's grenade counts as the bot's.
+func _blast(by: int, at: Vector3) -> void:
+	var space := get_world_3d().direct_space_state
+	for id: int in members.keys():
+		var person := Activity.person_of(id)
+		if person == null or person.health <= 0:
+			continue
+		var chest := person.global_position + Vector3.UP
+		var away := at.distance_to(chest)
+		if away < Grenade.FRAG_RADIUS and space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.2, chest, Layers.WORLD)).is_empty():
+			var share := clampf((Grenade.FRAG_RADIUS - away) / (Grenade.FRAG_RADIUS - Grenade.FULL_DAMAGE_RADIUS), 0.0, 1.0)
+			person.hurt(roundi(Grenade.FRAG_DAMAGE * share), by, &"body")
 
 
 # ---------------------------------------------------------------- fighting
