@@ -23,6 +23,8 @@ func _ready() -> void:
 			place.position = position_of(id)
 			add_child(place)
 	set_process(false)
+	# After the rest of the island has loaded its textures.
+	Graphics.fit_textures.call_deferred()
 	if merging:
 		_merge = ZoneMerge.new(get_children())
 		if _merge.count() > 0:

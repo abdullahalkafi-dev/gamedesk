@@ -33,6 +33,12 @@ func _ready() -> void:
 	_add_grass("rice_gold", _gold_rice, 0.34)
 
 
+## Grass bends away from where this PC's player stands.
+func _process(_delta: float) -> void:
+	if Player.mine:
+		RenderingServer.global_shader_parameter_set("player_pos", Player.mine.global_position)
+
+
 func _plan() -> Dictionary[String, Array]:
 	var counts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "plants.json"))
 	var numbers := FileAccess.get_file_as_bytes(FOLDER + "plants.r32").to_float32_array()

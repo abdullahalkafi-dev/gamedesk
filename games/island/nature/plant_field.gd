@@ -84,7 +84,7 @@ func _rebuild() -> void:
 	_finish()
 	_results.clear()
 	for child in get_children():
-		if child not in _body:
+		if child is not StaticBody3D:
 			child.queue_free()
 	_blocks.clear()
 	_seen = Vector3.INF
