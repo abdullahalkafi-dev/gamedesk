@@ -82,9 +82,7 @@ func kill_feed(killer: String, weapon: String, victim: String, headshot := false
 	_feed.add_child(line)
 	if _feed.get_child_count() > KILL_LINES:
 		_feed.get_child(0).queue_free()
-	get_tree().create_timer(KILL_TIME, false).timeout.connect(func() -> void:
-		if is_instance_valid(line):
-			line.queue_free())
+	line.create_tween().tween_callback(line.queue_free).set_delay(KILL_TIME)
 
 
 func flash(strength: float) -> void:
