@@ -30,7 +30,9 @@ import tactical as T
 from sdf import A, axis, step
 
 FEMALE = SEX == "f"
-CHARS = [mh.character(FEMALE, race, {**people.NEUTRAL, **features}) + mh.expression(FEMALE, people.SMILE) for race, features in people.FACES[SEX]]
+CHARS = [mh.character(FEMALE, race, {**people.NEUTRAL, **features}) for race, features in people.FACES[SEX]]
+MADE_UP = people.MADE_UP.get(SEX)
+CHARS = [mh.slim(v, .06, .08, .085) if k == MADE_UP else v + mh.expression(FEMALE, people.SMILE) for k, v in enumerate(CHARS)]
 # the skeleton takes its finger bones from the first character, so they are measured before it is imported
 B.FINGERS.update({name: (points, None) for name, points in mh.Body(CHARS[0]).fingers().items()})
 
@@ -518,10 +520,11 @@ class Pieces:
     """Gathers the pieces of one mesh with their shapes."""
 
     def __init__(self, names):
-        self.geo, self.uv, self.weights, self.paint = [], [], [], []
+        self.geo, self.uv, self.weights, self.paint, self.places = [], [], [], [], []
         self.keys = {n: [] for n in names}
 
-    def add(self, v, f, mat, uv, weights, keys, paint=None):
+    def add(self, v, f, mat, uv, weights, keys, paint=None, places=None):
+        self.places.append(np.full((len(v), 2), .3) if places is None else places)
         self.paint.append(np.ones((len(v), 3)) if paint is None else paint)
         self.geo.append(Geo(v, f, [mat]))
         self.uv.append(uv)
@@ -530,7 +533,8 @@ class Pieces:
             list_.append(keys.get(name, np.zeros_like(v)))
 
     def make(self, name, rig, normals=None):
-        make(name, merge(*self.geo), np.concatenate(self.weights), rig, np.concatenate(self.uv), np.concatenate(self.paint), keys={k: np.concatenate(d) for k, d in self.keys.items()})
+        make(name, merge(*self.geo), np.concatenate(self.weights), rig, np.concatenate(self.uv), np.concatenate(self.paint), keys={k: np.concatenate(d) for k, d in self.keys.items()},
+             uv2=np.concatenate(self.places))
 
 
 def accessory_keys(acc, rest, moves_):
@@ -555,6 +559,31 @@ def blush(v):
     return 1.0 - np.clip(red, 0, 1)[:, None] * A([.01, .13, .12])
 
 
+def made_up_shape(folder, at):
+    """How the made-up face wears a brow or lash mesh, as moves of its points at: a flatter brow, lashes drawn out into a wing."""
+    d = np.zeros_like(at)
+    eye = FITTED[MADE_UP][EYE_POINTS["Left"]].mean(0)
+    for side in (1, -1):
+        mine = at[:, 0] * side > 0
+        x = at[mine, 0] * side
+        if folder.startswith("eyebrows"):
+            curve = np.polyval(np.polyfit(x, at[mine, 2], 2), x)
+            d[mine, 2] = (curve.mean() - curve) * .45
+        else:
+            wing = step(eye[0] + .002, eye[0] + .016, x) * step(eye[2] - .004, eye[2] + .001, at[mine, 2])
+            d[mine, 0] = .0022 * wing * side
+            d[mine, 2] = .0020 * wing
+            d[mine, 1] = .0006 * step(eye[2], eye[2] + .004, at[mine, 2])
+    return d
+
+
+def face_places(v):
+    """Where the points of the face lie on the made-up face: across, and up from its eyes. The shader paints by these."""
+    at = v[:, [0, 2]] - [0, FITTED[MADE_UP][EYE_POINTS["Left"]].mean(0)[2]]
+    at[v[:, 1] < FITTED[MADE_UP][EYE_POINTS["Left"]].mean(0)[1] - .045] = (.3, .3)       # not the back of the head
+    return at
+
+
 def head_object(rig):
     moves_ = shapes()
     ident = [f"id_{k}" for k in range(1, len(CHARS))]
@@ -569,7 +598,8 @@ def head_object(rig):
     weights = blend(R.body_weights(v), W[ids], step(1.45, 1.53, v[:, 2]))
     keys = {n: FITS[0].offset(d[ids], W[ids]) for n, d in moves_.items()}
     keys.update({f"id_{k}": FITTED[k][ids] - v for k in range(1, len(CHARS))})
-    pieces.add(v, faces, "SKIN", uv, weights, keys, blush(v))
+    places = None if MADE_UP is None else face_places(FITTED[MADE_UP][ids])
+    pieces.add(v, faces, "SKIN", uv, weights, keys, blush(v), places)
 
     for name, ids_ in EYE_POINTS.items():
         centres = [f[ids_].mean(0) for f in FITTED]
@@ -582,7 +612,10 @@ def head_object(rig):
     for folder, mat in (("eyebrows/" + people.BROWS[SEX], "BROW"), ("eyelashes/" + people.LASHES[SEX], "LASH"), ("tongue/tongue01", "TONGUE")):
         acc = mh.Accessory(folder, folder.split("/")[1])
         rest = FITS[0](acc.points(CHARS[0]), acc.carried(W))
-        pieces.add(rest, [f for f, _ in acc.faces], mat, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), R.one_bone(len(rest), "Head"), accessory_keys(acc, rest, moves_))
+        keys = accessory_keys(acc, rest, moves_)
+        if MADE_UP is not None and mat != "TONGUE":
+            keys[f"id_{MADE_UP}"] = keys[f"id_{MADE_UP}"] + made_up_shape(folder, rest + keys[f"id_{MADE_UP}"])
+        pieces.add(rest, [f for f, _ in acc.faces], mat, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), R.one_bone(len(rest), "Head"), keys)
 
     acc = mh.Accessory("teeth/teeth_base", "teeth_base")
     rest = FITS[0](acc.points(CHARS[0]), acc.carried(W))
@@ -600,6 +633,8 @@ def head_object(rig):
         sizes = np.cumsum([0] + [len(f) for f in faces])
         tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 900)
         keys = {f"id_{k}": np.tile(FITTED[k][jaw_points].mean(0) - start.mean(0), (len(tv), 1)) for k in range(1, len(CHARS))}
+        if MADE_UP is not None:
+            keys[f"id_{MADE_UP}"] = keys[f"id_{MADE_UP}"] - [0, .0025, 0]      # its unsmiling lips need the teeth further in
         if low:
             keys.update({n: tv @ rot.T + off - tv for n, (rot, off) in turns.items()})
         pieces.add(tv, tf, "TEETH", tu, R.one_bone(len(tv), "Head"), keys)

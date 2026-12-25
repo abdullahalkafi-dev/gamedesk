@@ -40,6 +40,7 @@ def eye_picture(n=512):
     t = r / .31
     iris = A([.085, .034, .012]) * (1 + .38 * streak[..., None]) + A([.085, .044, .014]) * (bump(t, .52, .16) * (.7 + .3 * streak))[..., None]
     iris = iris + (step(.1, -.8, yy / .31) * bump(t, .65, .25))[..., None] * A([.09, .045, .012])   # light gathered low
+    iris = iris * .6                                                   # a dark brown
     iris = iris * (1 - .80 * step(.76, 1.0, t))[..., None] * (1 - .35 * step(-.2, .9, yy / .285))[..., None]
     iris = np.where((t < .37)[..., None], .008, iris)
     edge = step(.36, .41, t)[..., None]

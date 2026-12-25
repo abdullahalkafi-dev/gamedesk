@@ -17,7 +17,7 @@ One run takes about a minute and writes `games/island/characters/models/human_<s
 | Script | What it makes |
 |---|---|
 | `spec.py` | the values that differ between the man and the woman |
-| `people.py` | the six faces of each body, the face shapes and which MakeHuman parts they wear |
+| `people.py` | the faces of each body (the woman's seventh wears make-up), the face shapes and which MakeHuman parts they wear |
 | `mh.py` | reads the MakeHuman files and fits them to the skeleton |
 | `eyes.py` | eyeballs |
 | `body.py`, `clothes.py` | the forms clothes are shaped around, garments, shoes, cap, scarf |

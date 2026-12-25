@@ -6,8 +6,11 @@ const BODIES := ["m", "f"]
 const HEIGHT := {"m": 1.0, "f": 0.935}
 const HAIR := {"m": ["short", "side", "messy", "undercut"], "f": ["long", "pony", "bun", "bob", "high_pony"]}
 const OUTFITS := ["casual", "bangla", "japan", "port", "swim", "tactical"]
-## Six faces a body: 0 is the mesh as built, the others are its id_* shapes.
-const FACES := {"m": [0, 1, 2, 3, 4, 5], "f": [0, 1, 2, 3, 4, 5]}
+## Faces of each body: 0 is the mesh as built, the others are its id_* shapes.
+const FACES := {"m": [0, 1, 2, 3, 4, 5], "f": [0, 1, 2, 3, 4, 5, 6]}
+## The woman's face with make-up, worn by the ready-made tactical woman. Random people do not get it.
+const MADE_UP_FACE := 6
+const PLAIN_FACES := 6
 const FACE_HAIR := {"BROW_m": "eyebrow012", "BROW_f": "eyebrow001", "LASH_m": "eyelashes01", "LASH_f": "eyelashes02"}
 const SKINS := [Color(0.89, 0.69, 0.56), Color(0.82, 0.60, 0.46), Color(0.74, 0.52, 0.37), Color(0.58, 0.38, 0.26), Color(0.42, 0.27, 0.19)]
 const HAIR_COLORS := [Color(0.07, 0.055, 0.05), Color(0.16, 0.09, 0.05), Color(0.30, 0.17, 0.08), Color(0.42, 0.14, 0.08), Color(0.55, 0.40, 0.20)]
@@ -16,7 +19,7 @@ const TOP_COLORS := [Color(0.19, 0.36, 0.52), Color(0.65, 0.16, 0.14), Color(0.1
 const REWARD_COLORS := {"colour_indigo": Color(0.10, 0.11, 0.38), "colour_jamdani": Color(0.55, 0.03, 0.09), "colour_sakura": Color(0.95, 0.66, 0.74)}
 const HATS := ["hat_straw", "hat_fox_mask"]
 ## The ready-made tactical woman of the character screen.
-const TACTICAL_WOMAN := {"body": "f", "face": 3, "hair": 4, "skin": 0, "hair_color": Color(0.07, 0.055, 0.05), "outfit": "tactical", "hat": ""}
+const TACTICAL_WOMAN := {"body": "f", "face": MADE_UP_FACE, "hair": 4, "skin": 0, "hair_color": Color(0.07, 0.055, 0.05), "outfit": "tactical", "hat": ""}
 const BOTTOM_COLORS := [Color(0.16, 0.18, 0.24), Color(0.30, 0.27, 0.22), Color(0.10, 0.10, 0.11), Color(0.20, 0.30, 0.45), Color(0.80, 0.76, 0.68)]
 
 ## Height of the lowest ends of the hanging hair styles at rest.
@@ -45,7 +48,7 @@ static func random_look(seed_value: int) -> Dictionary:
 	var body: String = BODIES[rng.randi() % 2]
 	return {
 		"body": body,
-		"face": rng.randi() % FACES[body].size(),
+		"face": rng.randi() % PLAIN_FACES,
 		"hair": rng.randi() % 4,
 		"skin": rng.randi() % SKINS.size(),
 		"hair_color": HAIR_COLORS[rng.randi() % 3],

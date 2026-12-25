@@ -7,7 +7,7 @@ from functools import lru_cache
 import numpy as np
 
 import body as B
-from sdf import A, length
+from sdf import A, length, step
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "makehuman")
 FINGER_BONES = {"Thumb": (1, ("Metacarpal", "Proximal", "Distal")), "Index": (2, ("Proximal", "Intermediate", "Distal")),
@@ -90,6 +90,19 @@ def character(female, race, features):
         for side in (("l-", "r-") if "/*-" in name else ("",)):
             add(v, name.replace("*-", side), k)
     return v
+
+
+def slim(v, jaw, nose, short):
+    """Narrows the lower face towards the chin by the share jaw and the nose by the share nose, and takes the share short
+    off the height below the nose."""
+    eyes = v[14598:14742].mean(0)
+    x, down, back = v[:, 0], eyes[1] - v[:, 1], eyes[2] - v[:, 2]
+    low = step(.15, .75, down) * step(1.55, 1.15, down) * step(1.0, .6, back)
+    middle = step(.10, .30, down) * step(.62, .48, down) * step(.26, .14, np.abs(x)) * step(.15, -.05, back)
+    out = v.copy()
+    out[:, 0] *= 1 - jaw * low - nose * middle
+    out[:, 1] += short * np.clip(down - .25, 0, .8) * step(1.8, 1.15, down) * step(1.0, .6, back)
+    return out
 
 
 def expression(female, units):
