@@ -29,6 +29,7 @@ const BURSTS := {
 const IMPACTS := {&"metal": [&"sparks"], &"concrete": [&"dust", &"grit"], &"wood": [&"splinters", &"dust"], &"earth": [&"earth", &"dust"], &"water": [&"spray"]}
 
 static var _current: Effects
+static var _off := OS.has_feature("dedicated_server")     # nobody sees or hears a server
 
 var _bursts := {}
 var _red: StandardMaterial3D
@@ -71,6 +72,9 @@ static func surface_of(collider: Object) -> StringName:
 
 ## Loads what the first shot and the first explosion need, so neither stutters.
 func _ready() -> void:
+	if _off:
+		set_process(false)
+		return
 	for sound_name in ["shot_rifle", "shot_smg", "shot_pistol", "shot_shotgun", "shot_sniper", "explosion", "burn", "bounce", "hit", "headshot",
 			"impact_metal", "impact_concrete", "impact_wood", "impact_earth", "impact_water", "shell_casing", "shell_shot"]:
 		_stream(sound_name)
@@ -83,8 +87,10 @@ func _ready() -> void:
 
 ## Plays `name` or one of name_0, name_1 ... At a position in the world, or straight to the ears.
 func sound(sound_name: String, at: Variant = null, volume := 0.0, pitch := 1.0) -> void:
+	if _off or not is_inside_tree():
+		return
 	var stream := _stream(sound_name)
-	if stream == null or not is_inside_tree():
+	if stream == null:
 		return
 	var voice: Node
 	if at == null:
@@ -126,6 +132,8 @@ func _pooled(pool: Array, key: String, limit: int, create: Callable) -> Node:
 # --- Light and shake ---
 
 func flash_light(at: Vector3, energy: float, time: float, color := Color(1.0, 0.72, 0.4), reach := 9.0) -> void:
+	if _off or not is_inside_tree():
+		return
 	var light: OmniLight3D = _pooled(_lights, "light", LIGHTS, func() -> Node: return OmniLight3D.new())
 	light.position = at
 	light.light_color = color
@@ -142,6 +150,8 @@ func shake(strength: float) -> void:
 # --- Shots ---
 
 func tracer(from: Vector3, to: Vector3) -> void:
+	if _off or not is_inside_tree():
+		return
 	var length := from.distance_to(to)
 	if length < 3.0:
 		return
@@ -182,10 +192,14 @@ func _place_tracer(flight: Dictionary) -> void:
 
 
 func wisp(at: Vector3, direction: Vector3) -> void:
+	if _off or not is_inside_tree():
+		return
 	_burst(&"wisp", at, direction)
 
 
 func casing(gun_transform: Transform3D, port: Vector3, shotgun: bool) -> void:
+	if _off or not is_inside_tree():
+		return
 	var item: Dictionary
 	if _casings.size() < MAX_CASINGS:
 		var mesh: Node3D = _shell.instantiate()
@@ -223,6 +237,8 @@ func _red_case() -> StandardMaterial3D:
 
 
 func impact(at: Vector3, normal: Vector3, surface: StringName, collider: Object = null) -> void:
+	if _off or not is_inside_tree():
+		return
 	if not IMPACTS.has(surface):
 		surface = &"concrete"
 	for burst: StringName in IMPACTS[surface]:
@@ -272,6 +288,8 @@ func _stick(decal: Decal, at: Vector3, normal: Vector3, collider: Object) -> voi
 # --- Explosions ---
 
 func explosion(at: Vector3) -> void:
+	if _off or not is_inside_tree():
+		return
 	for burst: StringName in [&"fire", &"blast_smoke", &"debris", &"embers"]:
 		_burst(burst, at + Vector3.UP * 0.3, Vector3.UP)
 	flash_light(at + Vector3.UP * 1.0, 9.0, 0.45, Color(1.0, 0.6, 0.25), 22.0)

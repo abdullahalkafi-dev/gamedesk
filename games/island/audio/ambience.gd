@@ -45,6 +45,9 @@ var _flash: DirectionalLight3D
 
 
 func _ready() -> void:
+	if OS.has_feature("dedicated_server"):
+		set_process(false)
+		return
 	_daylight = get_parent().get_node("Daylight")
 	for id: String in LOUDNESS:
 		var player := AudioStreamPlayer.new()

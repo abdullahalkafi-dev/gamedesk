@@ -26,6 +26,8 @@ var _last := -1
 
 
 static func attach(to: CharacterBody3D) -> void:
+	if OS.has_feature("dedicated_server"):
+		return
 	var steps := Footsteps.new()
 	steps.person = to
 	to.add_child(steps)

@@ -27,6 +27,8 @@ func _ready() -> void:
 		add_child(field)
 		var copies: Array[Transform3D] = plants[id]
 		field.setup(id, copies)
+	if OS.has_feature("dedicated_server"):
+		return
 	_add_grass("grass_short", _meadow, 0.42)
 	_add_grass("grass_tall", _tall, 1.3)
 	_add_grass("rice_young", _young_rice, 0.34)
