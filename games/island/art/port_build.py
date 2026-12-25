@@ -40,7 +40,7 @@ PALETTE = {
     "glow": (.99, .88, .66), "wood": (.59, .43, .26),
     "black": (.10, .12, .12), "orange": (.90, .39, .11),
     "tarp_blue": (.08, .2, .4), "tarp_green": (.12, .26, .18), "tarp_orange": (.6, .25, .08), "cement": (.5, .5, .47), "weed": (.2, .3, .08),
-    "patch": (.55, .55, .52), "plaster": (.72, .68, .55), "signs": (.8, .8, .8), "window": (.9, .75, .5),
+    "patch": (.55, .55, .52), "plaster": (.72, .68, .55), "dado": (.2, .32, .26), "signs": (.8, .8, .8), "window": (.9, .75, .5),
     "mesh": (.45, .49, .46), "sack": (.6, .52, .38), "rope": (.5, .41, .27), "puddle": (.05, .06, .06), "stain": (.08, .07, .06), "deck": (.45,.48,.47), "poster": (.8,.8,.8),
 }
 
@@ -458,18 +458,24 @@ def windowed(x0,z0,x1,z1,openings):
     length=math.hypot(x1-x0,z1-z0)
     at=lambda d:(x0+(x1-x0)*d/length,z0+(z1-z0)*d/length)
     done=0
+    # the darker painted lower wall that hands and chairs rub against
+    band=lambda lo,hi:wall("dado",*at(lo),*at(hi),.9,3.05,.2,False)
     for lo,hi,sill in openings:
         wall("plaster",*at(done),*at(lo),2.7,3.05,.18)
+        band(done,lo)
         if sill:
+            band(lo,hi)
             wall("plaster",*at(lo),*at(hi),sill,3.05,.18)
             wall("steel",*at(lo),*at(hi),.07,3.05+sill,.30,solid=False)
         wall("plaster",*at(lo),*at(hi),.5,5.25,.18)
         done=hi
     wall("plaster",*at(done),*at(length),2.7,3.05,.18)
+    band(done,length)
 windowed(56,86,71.6,86,[(1.3,3.9,1.0),(6.0,7.7,0),(9.2,11.6,1.0),(12.6,14.9,1.0)])
 windowed(56,86,56,93.7,[(1.2,3.0,1.0)])
 windowed(71.6,86,71.6,93.7,[(1.2,3.6,1.0),(4.6,6.6,1.0)])
 wall("plaster",56,93.7,71.6,93.7,2.7,3.05,.18)
+wall("dado",56,93.7,71.6,93.7,.9,3.05,.2,False)
 for x in (60.8,66.6):
     windowed(x,86,x,93.7,[(2.0,3.5,0)])
 box("roof",(63.8,5.85,89.85),(16,.24,8.0))

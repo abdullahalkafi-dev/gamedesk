@@ -59,6 +59,8 @@ func _create(id: String) -> Material:
 			return poster
 		"plaster":
 			return _building("concrete_wall_007", Color(1.55, 1.48, 1.22))
+		"dado":
+			return _building("concrete_wall_007", Color(0.46, 0.66, 0.56))
 		"patch":
 			return _building("concrete_floor_worn_001", Color(0.8, 0.79, 0.75))
 		"signs":
@@ -78,7 +80,7 @@ func _create(id: String) -> Material:
 		"rust":
 			return _building("rusty_metal_02", Color(0.86, 0.63, 0.45))
 		"wood":
-			return _building("wooden_military_crate", Color(1.7, 1.52, 1.22), true)
+			return _building("weathered_brown_planks", Color(1.25, 1.17, 1.05))
 		"brick":
 			var params := _pbr("concrete_wall_007")
 			params.erase("orm_tex")

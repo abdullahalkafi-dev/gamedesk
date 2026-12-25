@@ -310,6 +310,22 @@ def office(kit, rng):
     for x, z in ((56.6, 86.7), (71.0, 86.7)):
         kit.cylinder("rust", (x, 3.3, z), .2, .5, 12, .12)
         kit.cylinder("steel", (x, 3.62, z), .07, .14, 10)
+    # patches where the paint has flaked off: on the back wall, the end walls and beside the door
+    flaking = random.Random(3)
+    for x, z, along, size in ((67.6, 93.6, 0, .42), (61.5, 93.6, 0, .3), (58.0, 93.6, 0, .26), (56.1, 92.0, 1, .4),
+                              (71.5, 90.1, 1, .24), (60.3, 86.1, 0, .28)):
+        y = flaking.uniform(4.6, 5.0) if size < .35 else 4.65
+        ring = []
+        for i in range(10):
+            r = size * flaking.uniform(.55, 1.0)
+            a, h = r * math.cos(i * math.tau / 10), y + r * .75 * math.sin(i * math.tau / 10)
+            ring.append((x, h, z + a) if along else (x + a, h, z))
+        # turned to face into the room
+        if z > 90 and not along or along and x < 60:
+            ring.reverse()
+        middle = (x, y, z)
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            kit.quad("cement", [middle, p, q, middle])
     # the river map, a wall board and posters
     kit.box("cream", (63.7, 4.5, 93.57), (3.6, 1.7, .05))
     hanging(kit, "blue", (62.1, 4.1, 93.52), (65.3, 4.9, 93.52), .35, .09, 9)
@@ -364,7 +380,7 @@ def lane_lamps(kit):
         kit.collide((x, 2.3, z), (.2, 4.4, .2), "metal")
         kit.lamp((x, 4.1, z + .9), 3.6, 14)
     # short posts by the yard's stairs and at each spawn
-    for x, z in ((-28, 8.6), (30, 8.4), (-13, 37), (11, 13), (-42, -15), (-42, 16), (48.5, -18), (48.5, 20)):
+    for x, z in ((-28, 8.6), (30, 8.4), (-13, 37), (11, 13), (-42, -15), (-42, 16), (48.5, -18), (48.5, 20), (-30.5, 80)):
         kit.cylinder("steel", (x, 1.7, z), .06, 3.4, 8)
         kit.box("glow", (x, 3.45, z), (.3, .12, .3))
         kit.collide((x, 1.7, z), (.15, 3.4, .15), "metal")

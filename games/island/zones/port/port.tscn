@@ -3465,1102 +3465,1107 @@ position = Vector3(48.50000, 1.70000, 20.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_165")
 
-[node name="Box_497" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_497" type="CollisionShape3D" parent="Metal"]
+position = Vector3(-30.50000, 1.70000, 80.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+shape = SubResource("Shape_165")
+
+[node name="Box_498" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-33.30766, 0.72000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_498" type="CollisionShape3D" parent="Metal"]
+[node name="Box_499" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-25.58009, 1.30000, -33.85000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_499" type="CollisionShape3D" parent="Wood"]
+[node name="Box_500" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-15.73746, 1.00000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_500" type="CollisionShape3D" parent="Wood"]
+[node name="Box_501" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-14.71746, 0.42000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_501" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_502" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-7.04323, 0.72000, -33.85000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_502" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_503" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(1.98180, 0.70000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_503" type="CollisionShape3D" parent="Metal"]
+[node name="Box_504" type="CollisionShape3D" parent="Metal"]
 position = Vector3(11.47360, 1.30000, -33.85000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_504" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_505" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(20.33009, 0.72000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_505" type="CollisionShape3D" parent="Metal"]
+[node name="Box_506" type="CollisionShape3D" parent="Metal"]
 position = Vector3(29.05287, 1.30000, -33.85000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_506" type="CollisionShape3D" parent="Wood"]
+[node name="Box_507" type="CollisionShape3D" parent="Wood"]
 position = Vector3(37.84227, 1.00000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_507" type="CollisionShape3D" parent="Wood"]
+[node name="Box_508" type="CollisionShape3D" parent="Wood"]
 position = Vector3(38.86227, 0.42000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_508" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_509" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(46.86526, 0.72000, -33.85000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_509" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_510" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(56.14250, 0.70000, -35.15000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_510" type="CollisionShape3D" parent="Metal"]
+[node name="Box_511" type="CollisionShape3D" parent="Metal"]
 position = Vector3(64.59598, 1.30000, -33.85000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_511" type="CollisionShape3D" parent="Metal"]
+[node name="Box_512" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-31.16065, 1.30000, 22.55000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_512" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_513" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(29.03161, 0.72000, 21.25000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_513" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_514" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(56.12078, 0.72000, 22.55000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_514" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_515" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(64.91491, 0.70000, 21.25000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_515" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_516" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-36.10132, 0.72000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_516" type="CollisionShape3D" parent="Wood"]
+[node name="Box_517" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-18.72304, 1.00000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_517" type="CollisionShape3D" parent="Wood"]
+[node name="Box_518" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-17.70304, 0.42000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_518" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_519" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-8.85435, 0.72000, 54.65000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_519" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_520" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-0.25709, 0.70000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_520" type="CollisionShape3D" parent="Metal"]
+[node name="Box_521" type="CollisionShape3D" parent="Metal"]
 position = Vector3(9.55171, 1.30000, 54.65000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_521" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_522" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(18.04504, 0.72000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_522" type="CollisionShape3D" parent="Wood"]
+[node name="Box_523" type="CollisionShape3D" parent="Wood"]
 position = Vector3(35.71551, 1.00000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_523" type="CollisionShape3D" parent="Wood"]
+[node name="Box_524" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.73551, 0.42000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_524" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_525" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(44.47382, 0.72000, 54.65000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_166")
 
-[node name="Box_525" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_526" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(54.58074, 0.70000, 53.35000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_526" type="CollisionShape3D" parent="Metal"]
+[node name="Box_527" type="CollisionShape3D" parent="Metal"]
 position = Vector3(62.97133, 1.30000, 54.65000)
 rotation = Vector3(0.00000, 1.57080, 0.00000)
 shape = SubResource("Shape_167")
 
-[node name="Box_527" type="CollisionShape3D" parent="Metal"]
+[node name="Box_528" type="CollisionShape3D" parent="Metal"]
 position = Vector3(28.72792, 1.15000, -29.74066)
 rotation = Vector3(0.00000, -0.13403, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_528" type="CollisionShape3D" parent="Wood"]
+[node name="Box_529" type="CollisionShape3D" parent="Wood"]
 position = Vector3(48.30534, 1.00000, -28.76407)
 rotation = Vector3(0.00000, -0.01162, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_529" type="CollisionShape3D" parent="Wood"]
+[node name="Box_530" type="CollisionShape3D" parent="Wood"]
 position = Vector3(49.32527, 0.42000, -28.75221)
 rotation = Vector3(0.00000, -0.01162, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_530" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_531" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(55.92339, 0.70000, -28.33630)
 rotation = Vector3(0.00000, 0.15008, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_531" type="CollisionShape3D" parent="Wood"]
+[node name="Box_532" type="CollisionShape3D" parent="Wood"]
 position = Vector3(63.32834, 0.60000, -29.49963)
 rotation = Vector3(0.00000, 0.07851, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_532" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_533" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-25.89567, 0.72000, -22.14055)
 rotation = Vector3(0.00000, 0.10183, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_533" type="CollisionShape3D" parent="Metal"]
+[node name="Box_534" type="CollisionShape3D" parent="Metal"]
 position = Vector3(52.91903, 1.30000, -21.70997)
 rotation = Vector3(0.00000, -0.19911, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_534" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_535" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(60.57853, 0.70000, -22.53138)
 rotation = Vector3(0.00000, -0.03723, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_535" type="CollisionShape3D" parent="Wood"]
+[node name="Box_536" type="CollisionShape3D" parent="Wood"]
 position = Vector3(27.09843, 1.00000, -15.52643)
 rotation = Vector3(0.00000, -0.04405, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_536" type="CollisionShape3D" parent="Wood"]
+[node name="Box_537" type="CollisionShape3D" parent="Wood"]
 position = Vector3(28.11744, 0.42000, -15.48152)
 rotation = Vector3(0.00000, -0.04405, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_537" type="CollisionShape3D" parent="Collision"]
+[node name="Box_538" type="CollisionShape3D" parent="Collision"]
 position = Vector3(71.76040, 1.25000, -14.48235)
 rotation = Vector3(0.00000, 0.08684, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_538" type="CollisionShape3D" parent="Metal"]
+[node name="Box_539" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-26.32199, 1.40000, -7.54216)
 rotation = Vector3(0.00000, -0.16981, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_539" type="CollisionShape3D" parent="Wood"]
+[node name="Box_540" type="CollisionShape3D" parent="Wood"]
 position = Vector3(31.07268, 0.60000, -7.24542)
 rotation = Vector3(0.00000, -0.08685, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_540" type="CollisionShape3D" parent="Wood"]
+[node name="Box_541" type="CollisionShape3D" parent="Wood"]
 position = Vector3(67.00637, 0.82000, -7.32472)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_541" type="CollisionShape3D" parent="Wood"]
+[node name="Box_542" type="CollisionShape3D" parent="Wood"]
 position = Vector3(69.10637, 0.70000, -7.32472)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_542" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_543" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(28.06056, 0.80000, -0.86302)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_543" type="CollisionShape3D" parent="Wood"]
+[node name="Box_544" type="CollisionShape3D" parent="Wood"]
 position = Vector3(33.61787, 0.77500, -1.22714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_544" type="CollisionShape3D" parent="Wood"]
+[node name="Box_545" type="CollisionShape3D" parent="Wood"]
 position = Vector3(34.86787, 0.62500, -1.22714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_545" type="CollisionShape3D" parent="Wood"]
+[node name="Box_546" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.16787, 0.40000, -1.22714)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_546" type="CollisionShape3D" parent="Metal"]
+[node name="Box_547" type="CollisionShape3D" parent="Metal"]
 position = Vector3(43.23767, 1.15000, -0.62878)
 rotation = Vector3(0.00000, -0.09773, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_547" type="CollisionShape3D" parent="Wood"]
+[node name="Box_548" type="CollisionShape3D" parent="Wood"]
 position = Vector3(48.65923, 1.00000, -1.81798)
 rotation = Vector3(0.00000, -0.15141, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_548" type="CollisionShape3D" parent="Wood"]
+[node name="Box_549" type="CollisionShape3D" parent="Wood"]
 position = Vector3(49.66756, 0.42000, -1.66413)
 rotation = Vector3(0.00000, -0.15141, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_549" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_550" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(57.23868, 0.70000, -0.83717)
 rotation = Vector3(0.00000, 3.18622, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_550" type="CollisionShape3D" parent="Wood"]
+[node name="Box_551" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.24012, 0.60000, -1.16432)
 rotation = Vector3(0.00000, 3.04321, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_551" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_552" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(71.68757, 0.72000, -1.59250)
 rotation = Vector3(0.00000, 0.01384, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_552" type="CollisionShape3D" parent="Metal"]
+[node name="Box_553" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-34.08087, 1.30000, 6.63582)
 rotation = Vector3(0.00000, 3.04920, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_553" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_554" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(52.85012, 0.70000, 6.42285)
 rotation = Vector3(0.00000, -0.08614, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_554" type="CollisionShape3D" parent="Wood"]
+[node name="Box_555" type="CollisionShape3D" parent="Wood"]
 position = Vector3(60.53287, 1.00000, 6.74418)
 rotation = Vector3(0.00000, 0.13732, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_555" type="CollisionShape3D" parent="Wood"]
+[node name="Box_556" type="CollisionShape3D" parent="Wood"]
 position = Vector3(61.54326, 0.42000, 6.60455)
 rotation = Vector3(0.00000, 0.13732, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_556" type="CollisionShape3D" parent="Collision"]
+[node name="Box_557" type="CollisionShape3D" parent="Collision"]
 position = Vector3(66.61173, 1.25000, 6.70557)
 rotation = Vector3(0.00000, 2.94546, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_557" type="CollisionShape3D" parent="Metal"]
+[node name="Box_558" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-29.98976, 1.40000, 13.42603)
 rotation = Vector3(0.00000, 3.11229, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_558" type="CollisionShape3D" parent="Wood"]
+[node name="Box_559" type="CollisionShape3D" parent="Wood"]
 position = Vector3(27.54502, 0.60000, 13.03741)
 rotation = Vector3(0.00000, 0.01740, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_559" type="CollisionShape3D" parent="Wood"]
+[node name="Box_560" type="CollisionShape3D" parent="Wood"]
 position = Vector3(55.82975, 0.82000, 12.88487)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_560" type="CollisionShape3D" parent="Wood"]
+[node name="Box_561" type="CollisionShape3D" parent="Wood"]
 position = Vector3(57.92975, 0.70000, 12.88487)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_561" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_562" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(28.10186, 0.80000, 27.00403)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_562" type="CollisionShape3D" parent="Wood"]
+[node name="Box_563" type="CollisionShape3D" parent="Wood"]
 position = Vector3(63.34849, 0.77500, 27.79131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_563" type="CollisionShape3D" parent="Wood"]
+[node name="Box_564" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.59849, 0.62500, 27.79131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_564" type="CollisionShape3D" parent="Wood"]
+[node name="Box_565" type="CollisionShape3D" parent="Wood"]
 position = Vector3(65.89849, 0.40000, 27.79131)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_565" type="CollisionShape3D" parent="Metal"]
+[node name="Box_566" type="CollisionShape3D" parent="Metal"]
 position = Vector3(71.20513, 1.15000, 27.19645)
 rotation = Vector3(0.00000, -0.14574, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_566" type="CollisionShape3D" parent="Wood"]
+[node name="Box_567" type="CollisionShape3D" parent="Wood"]
 position = Vector3(24.08741, 1.00000, 34.48657)
 rotation = Vector3(0.00000, 3.24350, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_567" type="CollisionShape3D" parent="Wood"]
+[node name="Box_568" type="CollisionShape3D" parent="Wood"]
 position = Vector3(23.07270, 0.42000, 34.59034)
 rotation = Vector3(0.00000, 3.24350, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_568" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_569" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-36.70029, 0.70000, 41.28584)
 rotation = Vector3(0.00000, 0.03664, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_569" type="CollisionShape3D" parent="Wood"]
+[node name="Box_570" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-29.93224, 0.60000, 40.75285)
 rotation = Vector3(0.00000, -0.18039, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_570" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_571" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(13.44593, 0.72000, 40.45171)
 rotation = Vector3(0.00000, 0.03675, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_571" type="CollisionShape3D" parent="Metal"]
+[node name="Box_572" type="CollisionShape3D" parent="Metal"]
 position = Vector3(28.39706, 1.30000, 41.64944)
 rotation = Vector3(0.00000, 0.17176, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_572" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_573" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(34.94675, 0.70000, 40.25357)
 rotation = Vector3(0.00000, -0.19875, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_573" type="CollisionShape3D" parent="Wood"]
+[node name="Box_574" type="CollisionShape3D" parent="Wood"]
 position = Vector3(42.00643, 1.00000, 41.47469)
 rotation = Vector3(0.00000, 3.25087, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_574" type="CollisionShape3D" parent="Wood"]
+[node name="Box_575" type="CollisionShape3D" parent="Wood"]
 position = Vector3(40.99251, 0.42000, 41.58593)
 rotation = Vector3(0.00000, 3.25087, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_575" type="CollisionShape3D" parent="Collision"]
+[node name="Box_576" type="CollisionShape3D" parent="Collision"]
 position = Vector3(48.88756, 1.25000, 40.78730)
 rotation = Vector3(0.00000, 3.06347, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_576" type="CollisionShape3D" parent="Metal"]
+[node name="Box_577" type="CollisionShape3D" parent="Metal"]
 position = Vector3(56.47880, 1.40000, 40.51819)
 rotation = Vector3(0.00000, 3.21082, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_577" type="CollisionShape3D" parent="Wood"]
+[node name="Box_578" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.29996, 0.60000, 41.64432)
 rotation = Vector3(0.00000, -0.14466, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_578" type="CollisionShape3D" parent="Wood"]
+[node name="Box_579" type="CollisionShape3D" parent="Wood"]
 position = Vector3(8.68037, 0.82000, 47.42519)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_579" type="CollisionShape3D" parent="Wood"]
+[node name="Box_580" type="CollisionShape3D" parent="Wood"]
 position = Vector3(10.78037, 0.70000, 47.42519)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_580" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_581" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(31.79935, 0.80000, 47.50213)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_581" type="CollisionShape3D" parent="Wood"]
+[node name="Box_582" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.88346, 0.77500, 48.35396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_582" type="CollisionShape3D" parent="Wood"]
+[node name="Box_583" type="CollisionShape3D" parent="Wood"]
 position = Vector3(38.13346, 0.62500, 48.35396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_583" type="CollisionShape3D" parent="Wood"]
+[node name="Box_584" type="CollisionShape3D" parent="Wood"]
 position = Vector3(39.43346, 0.40000, 48.35396)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_584" type="CollisionShape3D" parent="Metal"]
+[node name="Box_585" type="CollisionShape3D" parent="Metal"]
 position = Vector3(45.43363, 1.15000, 47.48143)
 rotation = Vector3(0.00000, 3.16839, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_585" type="CollisionShape3D" parent="Wood"]
+[node name="Box_586" type="CollisionShape3D" parent="Wood"]
 position = Vector3(52.23688, 1.00000, 47.69663)
 rotation = Vector3(0.00000, -0.05235, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_586" type="CollisionShape3D" parent="Wood"]
+[node name="Box_587" type="CollisionShape3D" parent="Wood"]
 position = Vector3(53.25548, 0.42000, 47.75000)
 rotation = Vector3(0.00000, -0.05235, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_587" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_588" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(67.73773, 0.70000, 47.32667)
 rotation = Vector3(0.00000, 0.04689, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_588" type="CollisionShape3D" parent="Wood"]
+[node name="Box_589" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-33.52492, 0.60000, 61.99954)
 rotation = Vector3(0.00000, -0.15718, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_589" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_590" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-12.59392, 0.72000, 62.07890)
 rotation = Vector3(0.00000, 3.33453, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_590" type="CollisionShape3D" parent="Metal"]
+[node name="Box_591" type="CollisionShape3D" parent="Metal"]
 position = Vector3(3.12080, 1.30000, 62.08623)
 rotation = Vector3(0.00000, -0.09799, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_591" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_592" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(9.56992, 0.70000, 62.16896)
 rotation = Vector3(0.00000, -0.04550, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_592" type="CollisionShape3D" parent="Wood"]
+[node name="Box_593" type="CollisionShape3D" parent="Wood"]
 position = Vector3(23.43762, 1.00000, 61.74072)
 rotation = Vector3(0.00000, -0.02061, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_593" type="CollisionShape3D" parent="Wood"]
+[node name="Box_594" type="CollisionShape3D" parent="Wood"]
 position = Vector3(24.45740, 0.42000, 61.76175)
 rotation = Vector3(0.00000, -0.02061, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_594" type="CollisionShape3D" parent="Collision"]
+[node name="Box_595" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-37.54760, 1.25000, 69.21012)
 rotation = Vector3(0.00000, 0.18710, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_595" type="CollisionShape3D" parent="Metal"]
+[node name="Box_596" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-30.12834, 1.40000, 68.74047)
 rotation = Vector3(0.00000, 3.17311, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_596" type="CollisionShape3D" parent="Wood"]
+[node name="Box_597" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-15.03638, 0.60000, 69.26356)
 rotation = Vector3(0.00000, 2.96574, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_597" type="CollisionShape3D" parent="Wood"]
+[node name="Box_598" type="CollisionShape3D" parent="Wood"]
 position = Vector3(5.68446, 0.82000, 69.42799)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_598" type="CollisionShape3D" parent="Wood"]
+[node name="Box_599" type="CollisionShape3D" parent="Wood"]
 position = Vector3(7.78446, 0.70000, 69.42799)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_599" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_600" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(12.94965, 0.80000, 68.48956)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_600" type="CollisionShape3D" parent="Wood"]
+[node name="Box_601" type="CollisionShape3D" parent="Wood"]
 position = Vector3(18.85716, 0.77500, 68.45622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_601" type="CollisionShape3D" parent="Wood"]
+[node name="Box_602" type="CollisionShape3D" parent="Wood"]
 position = Vector3(20.10716, 0.62500, 68.45622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_602" type="CollisionShape3D" parent="Wood"]
+[node name="Box_603" type="CollisionShape3D" parent="Wood"]
 position = Vector3(21.40716, 0.40000, 68.45622)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_603" type="CollisionShape3D" parent="Metal"]
+[node name="Box_604" type="CollisionShape3D" parent="Metal"]
 position = Vector3(34.17254, 1.15000, 69.02810)
 rotation = Vector3(0.00000, 3.30710, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_604" type="CollisionShape3D" parent="Wood"]
+[node name="Box_605" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-11.28255, 1.00000, 75.56204)
 rotation = Vector3(0.00000, 3.32548, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_605" type="CollisionShape3D" parent="Wood"]
+[node name="Box_606" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-12.28536, 0.42000, 75.74854)
 rotation = Vector3(0.00000, 3.32548, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_606" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_607" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(3.20482, 0.70000, 76.26885)
 rotation = Vector3(0.00000, -0.06352, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_607" type="CollisionShape3D" parent="Wood"]
+[node name="Box_608" type="CollisionShape3D" parent="Wood"]
 position = Vector3(10.01277, 0.60000, 75.47308)
 rotation = Vector3(0.00000, 0.11719, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_608" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_609" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(17.10858, 0.72000, 75.60211)
 rotation = Vector3(0.00000, 3.25697, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_609" type="CollisionShape3D" parent="Metal"]
+[node name="Box_610" type="CollisionShape3D" parent="Metal"]
 position = Vector3(24.65356, 1.30000, 75.45867)
 rotation = Vector3(0.00000, 0.10471, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_610" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_611" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(53.40548, 0.70000, 76.46279)
 rotation = Vector3(0.00000, -0.02640, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_611" type="CollisionShape3D" parent="Wood"]
+[node name="Box_612" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-9.09206, 1.00000, 82.77956)
 rotation = Vector3(0.00000, 0.11450, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_612" type="CollisionShape3D" parent="Wood"]
+[node name="Box_613" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-8.07874, 0.42000, 82.66303)
 rotation = Vector3(0.00000, 0.11450, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_613" type="CollisionShape3D" parent="Collision"]
+[node name="Box_614" type="CollisionShape3D" parent="Collision"]
 position = Vector3(-0.54912, 1.25000, 82.31046)
 rotation = Vector3(0.00000, -0.18091, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_614" type="CollisionShape3D" parent="Metal"]
+[node name="Box_615" type="CollisionShape3D" parent="Metal"]
 position = Vector3(21.31611, 1.40000, 83.23197)
 rotation = Vector3(0.00000, 3.09113, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_615" type="CollisionShape3D" parent="Wood"]
+[node name="Box_616" type="CollisionShape3D" parent="Wood"]
 position = Vector3(34.78875, 0.60000, 83.15409)
 rotation = Vector3(0.00000, 2.96236, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_616" type="CollisionShape3D" parent="Wood"]
+[node name="Box_617" type="CollisionShape3D" parent="Wood"]
 position = Vector3(41.51150, 0.82000, 82.26422)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_617" type="CollisionShape3D" parent="Wood"]
+[node name="Box_618" type="CollisionShape3D" parent="Wood"]
 position = Vector3(43.61150, 0.70000, 82.26422)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_618" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_619" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-32.88795, 0.80000, 89.23220)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_619" type="CollisionShape3D" parent="Wood"]
+[node name="Box_620" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-20.73085, 0.77500, 89.35283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_620" type="CollisionShape3D" parent="Wood"]
+[node name="Box_621" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-19.48085, 0.62500, 89.35283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_621" type="CollisionShape3D" parent="Wood"]
+[node name="Box_622" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-18.18085, 0.40000, 89.35283)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_622" type="CollisionShape3D" parent="Metal"]
+[node name="Box_623" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-5.22519, 1.15000, 89.99745)
 rotation = Vector3(0.00000, 3.32224, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_623" type="CollisionShape3D" parent="Wood"]
+[node name="Box_624" type="CollisionShape3D" parent="Wood"]
 position = Vector3(23.85021, 1.00000, 89.60801)
 rotation = Vector3(0.00000, 0.13695, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_624" type="CollisionShape3D" parent="Wood"]
+[node name="Box_625" type="CollisionShape3D" parent="Wood"]
 position = Vector3(24.86066, 0.42000, 89.46876)
 rotation = Vector3(0.00000, 0.13695, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_625" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_626" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(68.02566, 0.70000, 90.17104)
 rotation = Vector3(0.00000, 0.02602, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_626" type="CollisionShape3D" parent="Wood"]
+[node name="Box_627" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-37.18103, 0.60000, 96.41212)
 rotation = Vector3(0.00000, 0.16322, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_627" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_628" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-30.28713, 0.72000, 97.63026)
 rotation = Vector3(0.00000, 3.05694, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_628" type="CollisionShape3D" parent="Metal"]
+[node name="Box_629" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-8.61889, 1.30000, 96.26101)
 rotation = Vector3(0.00000, 3.19810, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_629" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_630" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-0.81258, 0.70000, 96.85334)
 rotation = Vector3(0.00000, 0.03243, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_630" type="CollisionShape3D" parent="Wood"]
+[node name="Box_631" type="CollisionShape3D" parent="Wood"]
 position = Vector3(5.76577, 1.00000, 96.85366)
 rotation = Vector3(0.00000, -0.17718, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_631" type="CollisionShape3D" parent="Wood"]
+[node name="Box_632" type="CollisionShape3D" parent="Wood"]
 position = Vector3(6.76980, 0.42000, 97.03344)
 rotation = Vector3(0.00000, -0.17718, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_632" type="CollisionShape3D" parent="Collision"]
+[node name="Box_633" type="CollisionShape3D" parent="Collision"]
 position = Vector3(13.67348, 1.25000, 96.74131)
 rotation = Vector3(0.00000, 0.15192, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_633" type="CollisionShape3D" parent="Metal"]
+[node name="Box_634" type="CollisionShape3D" parent="Metal"]
 position = Vector3(64.34914, 1.40000, 97.77211)
 rotation = Vector3(0.00000, -0.16538, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_634" type="CollisionShape3D" parent="Wood"]
+[node name="Box_635" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-33.88206, 0.60000, 104.10513)
 rotation = Vector3(0.00000, 3.11834, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_635" type="CollisionShape3D" parent="Wood"]
+[node name="Box_636" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-26.94808, 0.82000, 104.28383)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_636" type="CollisionShape3D" parent="Wood"]
+[node name="Box_637" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-24.84808, 0.70000, 104.28383)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_637" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_638" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-18.66184, 0.80000, 103.55399)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_638" type="CollisionShape3D" parent="Wood"]
+[node name="Box_639" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-13.38924, 0.77500, 104.26637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_639" type="CollisionShape3D" parent="Wood"]
+[node name="Box_640" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-12.13924, 0.62500, 104.26637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_640" type="CollisionShape3D" parent="Wood"]
+[node name="Box_641" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-10.83924, 0.40000, 104.26637)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_641" type="CollisionShape3D" parent="Metal"]
+[node name="Box_642" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-4.85828, 1.15000, 103.36907)
 rotation = Vector3(0.00000, 0.11714, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_642" type="CollisionShape3D" parent="Wood"]
+[node name="Box_643" type="CollisionShape3D" parent="Wood"]
 position = Vector3(8.94836, 1.00000, 104.35129)
 rotation = Vector3(0.00000, 0.12434, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_643" type="CollisionShape3D" parent="Wood"]
+[node name="Box_644" type="CollisionShape3D" parent="Wood"]
 position = Vector3(9.96049, 0.42000, 104.22479)
 rotation = Vector3(0.00000, 0.12434, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_644" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_645" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(17.36492, 0.70000, 103.36409)
 rotation = Vector3(0.00000, -0.06722, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_645" type="CollisionShape3D" parent="Wood"]
+[node name="Box_646" type="CollisionShape3D" parent="Wood"]
 position = Vector3(24.71493, 0.60000, 103.83719)
 rotation = Vector3(0.00000, 0.13504, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_646" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_647" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-29.23826, 0.72000, 110.46121)
 rotation = Vector3(0.00000, -0.02987, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_647" type="CollisionShape3D" parent="Metal"]
+[node name="Box_648" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-22.41179, 1.30000, 110.66180)
 rotation = Vector3(0.00000, 2.94193, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_648" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_649" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-15.76311, 0.70000, 111.29350)
 rotation = Vector3(0.00000, -0.07704, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_649" type="CollisionShape3D" parent="Wood"]
+[node name="Box_650" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-7.84361, 1.00000, 110.80659)
 rotation = Vector3(0.00000, 0.09380, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_650" type="CollisionShape3D" parent="Wood"]
+[node name="Box_651" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-6.82809, 0.42000, 110.71106)
 rotation = Vector3(0.00000, 0.09380, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_651" type="CollisionShape3D" parent="Collision"]
+[node name="Box_652" type="CollisionShape3D" parent="Collision"]
 position = Vector3(20.30068, 1.25000, 110.33244)
 rotation = Vector3(0.00000, 3.31366, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_652" type="CollisionShape3D" parent="Metal"]
+[node name="Box_653" type="CollisionShape3D" parent="Metal"]
 position = Vector3(28.10480, 1.40000, 111.46500)
 rotation = Vector3(0.00000, 2.98291, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_653" type="CollisionShape3D" parent="Wood"]
+[node name="Box_654" type="CollisionShape3D" parent="Wood"]
 position = Vector3(63.36234, 0.60000, 110.27905)
 rotation = Vector3(0.00000, -0.04677, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_654" type="CollisionShape3D" parent="Wood"]
+[node name="Box_655" type="CollisionShape3D" parent="Wood"]
 position = Vector3(70.25684, 0.82000, 111.70088)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_655" type="CollisionShape3D" parent="Wood"]
+[node name="Box_656" type="CollisionShape3D" parent="Wood"]
 position = Vector3(72.35684, 0.70000, 111.70088)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_656" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_657" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-32.51401, 0.80000, 117.89107)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_657" type="CollisionShape3D" parent="Wood"]
+[node name="Box_658" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-30.25988, 0.77500, 124.39207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_658" type="CollisionShape3D" parent="Wood"]
+[node name="Box_659" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-29.00988, 0.62500, 124.39207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_659" type="CollisionShape3D" parent="Wood"]
+[node name="Box_660" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-27.70988, 0.40000, 124.39207)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_660" type="CollisionShape3D" parent="Metal"]
+[node name="Box_661" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-22.42874, 1.15000, 124.82550)
 rotation = Vector3(0.00000, 3.08071, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_661" type="CollisionShape3D" parent="Wood"]
+[node name="Box_662" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-15.78483, 1.00000, 124.76408)
 rotation = Vector3(0.00000, 3.19809, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_662" type="CollisionShape3D" parent="Wood"]
+[node name="Box_663" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-16.80321, 0.42000, 124.82168)
 rotation = Vector3(0.00000, 3.19809, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_663" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_664" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-8.67705, 0.70000, 124.57233)
 rotation = Vector3(0.00000, -0.03944, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_664" type="CollisionShape3D" parent="Wood"]
+[node name="Box_665" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-1.07253, 0.60000, 124.29690)
 rotation = Vector3(0.00000, -0.03632, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_665" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_666" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(6.81369, 0.72000, 125.48828)
 rotation = Vector3(0.00000, -0.08083, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_666" type="CollisionShape3D" parent="Metal"]
+[node name="Box_667" type="CollisionShape3D" parent="Metal"]
 position = Vector3(20.72308, 1.30000, 124.99187)
 rotation = Vector3(0.00000, 3.26827, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_667" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_668" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(28.37640, 0.70000, 125.15156)
 rotation = Vector3(0.00000, 3.10143, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_668" type="CollisionShape3D" parent="Wood"]
+[node name="Box_669" type="CollisionShape3D" parent="Wood"]
 position = Vector3(35.38205, 1.00000, 125.30508)
 rotation = Vector3(0.00000, -0.11636, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_669" type="CollisionShape3D" parent="Wood"]
+[node name="Box_670" type="CollisionShape3D" parent="Wood"]
 position = Vector3(36.39515, 0.42000, 125.42350)
 rotation = Vector3(0.00000, -0.11636, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_670" type="CollisionShape3D" parent="Collision"]
+[node name="Box_671" type="CollisionShape3D" parent="Collision"]
 position = Vector3(41.58618, 1.25000, 124.68531)
 rotation = Vector3(0.00000, 0.19044, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_671" type="CollisionShape3D" parent="Metal"]
+[node name="Box_672" type="CollisionShape3D" parent="Metal"]
 position = Vector3(50.19456, 1.40000, 125.65637)
 rotation = Vector3(0.00000, -0.07071, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_672" type="CollisionShape3D" parent="Wood"]
+[node name="Box_673" type="CollisionShape3D" parent="Wood"]
 position = Vector3(56.59222, 0.60000, 125.21747)
 rotation = Vector3(0.00000, 3.00339, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_673" type="CollisionShape3D" parent="Wood"]
+[node name="Box_674" type="CollisionShape3D" parent="Wood"]
 position = Vector3(61.93449, 0.82000, 124.28880)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_674" type="CollisionShape3D" parent="Wood"]
+[node name="Box_675" type="CollisionShape3D" parent="Wood"]
 position = Vector3(64.03449, 0.70000, 124.28880)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_675" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_676" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(70.50384, 0.80000, 124.33405)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_676" type="CollisionShape3D" parent="Wood"]
+[node name="Box_677" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-33.92402, 0.77500, 132.20134)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_677" type="CollisionShape3D" parent="Wood"]
+[node name="Box_678" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-32.67402, 0.62500, 132.20134)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_678" type="CollisionShape3D" parent="Wood"]
+[node name="Box_679" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-31.37402, 0.40000, 132.20134)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_679" type="CollisionShape3D" parent="Metal"]
+[node name="Box_680" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-18.83292, 1.15000, 132.44574)
 rotation = Vector3(0.00000, -0.01459, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_680" type="CollisionShape3D" parent="Wood"]
+[node name="Box_681" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-10.66449, 1.00000, 131.78994)
 rotation = Vector3(0.00000, 3.16809, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_681" type="CollisionShape3D" parent="Wood"]
+[node name="Box_682" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-11.68413, 0.42000, 131.81696)
 rotation = Vector3(0.00000, 3.16809, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_682" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_683" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-4.00633, 0.70000, 132.13615)
 rotation = Vector3(0.00000, 0.02073, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_683" type="CollisionShape3D" parent="Wood"]
+[node name="Box_684" type="CollisionShape3D" parent="Wood"]
 position = Vector3(2.20525, 0.60000, 131.75605)
 rotation = Vector3(0.00000, 0.10367, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_684" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_685" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(17.16875, 0.72000, 132.30706)
 rotation = Vector3(0.00000, 3.18199, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_685" type="CollisionShape3D" parent="Metal"]
+[node name="Box_686" type="CollisionShape3D" parent="Metal"]
 position = Vector3(23.87398, 1.30000, 131.22585)
 rotation = Vector3(0.00000, 3.26489, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_686" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_687" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(31.80304, 0.70000, 132.16392)
 rotation = Vector3(0.00000, 0.18139, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_687" type="CollisionShape3D" parent="Wood"]
+[node name="Box_688" type="CollisionShape3D" parent="Wood"]
 position = Vector3(53.56976, 1.00000, 131.88591)
 rotation = Vector3(0.00000, 3.12903, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_688" type="CollisionShape3D" parent="Wood"]
+[node name="Box_689" type="CollisionShape3D" parent="Wood"]
 position = Vector3(52.54984, 0.42000, 131.87310)
 rotation = Vector3(0.00000, 3.12903, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_689" type="CollisionShape3D" parent="Collision"]
+[node name="Box_690" type="CollisionShape3D" parent="Collision"]
 position = Vector3(60.34311, 1.25000, 132.23702)
 rotation = Vector3(0.00000, -0.01598, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_690" type="CollisionShape3D" parent="Metal"]
+[node name="Box_691" type="CollisionShape3D" parent="Metal"]
 position = Vector3(68.02139, 1.40000, 132.26575)
 rotation = Vector3(0.00000, 3.00172, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_691" type="CollisionShape3D" parent="Wood"]
+[node name="Box_692" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-22.98399, 0.60000, 138.43082)
 rotation = Vector3(0.00000, 0.02286, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_692" type="CollisionShape3D" parent="Wood"]
+[node name="Box_693" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-16.21212, 0.82000, 138.77929)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_693" type="CollisionShape3D" parent="Wood"]
+[node name="Box_694" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-14.11212, 0.70000, 138.77929)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_694" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_695" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(20.45858, 0.80000, 139.39675)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_695" type="CollisionShape3D" parent="Wood"]
+[node name="Box_696" type="CollisionShape3D" parent="Wood"]
 position = Vector3(26.56019, 0.77500, 139.60254)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_696" type="CollisionShape3D" parent="Wood"]
+[node name="Box_697" type="CollisionShape3D" parent="Wood"]
 position = Vector3(27.81019, 0.62500, 139.60254)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_697" type="CollisionShape3D" parent="Wood"]
+[node name="Box_698" type="CollisionShape3D" parent="Wood"]
 position = Vector3(29.11019, 0.40000, 139.60254)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
 
-[node name="Box_698" type="CollisionShape3D" parent="Metal"]
+[node name="Box_699" type="CollisionShape3D" parent="Metal"]
 position = Vector3(34.70421, 1.15000, 139.75698)
 rotation = Vector3(0.00000, 3.15211, 0.00000)
 shape = SubResource("Shape_171")
 
-[node name="Box_699" type="CollisionShape3D" parent="Wood"]
+[node name="Box_700" type="CollisionShape3D" parent="Wood"]
 position = Vector3(41.78051, 1.00000, 139.43813)
 rotation = Vector3(0.00000, 0.14204, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_700" type="CollisionShape3D" parent="Wood"]
+[node name="Box_701" type="CollisionShape3D" parent="Wood"]
 position = Vector3(42.79024, 0.42000, 139.29374)
 rotation = Vector3(0.00000, 0.14204, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_701" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_702" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(56.21957, 0.70000, 139.69262)
 rotation = Vector3(0.00000, 0.11463, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_702" type="CollisionShape3D" parent="Wood"]
+[node name="Box_703" type="CollisionShape3D" parent="Wood"]
 position = Vector3(-26.32088, 0.60000, 146.76404)
 rotation = Vector3(0.00000, -0.12642, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_703" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_704" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(-18.24685, 0.72000, 146.28039)
 rotation = Vector3(0.00000, -0.03642, 0.00000)
 shape = SubResource("Shape_173")
 
-[node name="Box_704" type="CollisionShape3D" parent="Metal"]
+[node name="Box_705" type="CollisionShape3D" parent="Metal"]
 position = Vector3(-12.11172, 1.30000, 146.02789)
 rotation = Vector3(0.00000, -0.03075, 0.00000)
 shape = SubResource("Shape_174")
 
-[node name="Box_705" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_706" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(9.46669, 0.70000, 145.98632)
 rotation = Vector3(0.00000, -0.17448, 0.00000)
 shape = SubResource("Shape_170")
 
-[node name="Box_706" type="CollisionShape3D" parent="Wood"]
+[node name="Box_707" type="CollisionShape3D" parent="Wood"]
 position = Vector3(23.36908, 1.00000, 146.50079)
 rotation = Vector3(0.00000, -0.13627, 0.00000)
 shape = SubResource("Shape_168")
 
-[node name="Box_707" type="CollisionShape3D" parent="Wood"]
+[node name="Box_708" type="CollisionShape3D" parent="Wood"]
 position = Vector3(24.37962, 0.42000, 146.63935)
 rotation = Vector3(0.00000, -0.13627, 0.00000)
 shape = SubResource("Shape_169")
 
-[node name="Box_708" type="CollisionShape3D" parent="Collision"]
+[node name="Box_709" type="CollisionShape3D" parent="Collision"]
 position = Vector3(31.48361, 1.25000, 145.31932)
 rotation = Vector3(0.00000, 3.30034, 0.00000)
 shape = SubResource("Shape_175")
 
-[node name="Box_709" type="CollisionShape3D" parent="Metal"]
+[node name="Box_710" type="CollisionShape3D" parent="Metal"]
 position = Vector3(38.37733, 1.40000, 145.43802)
 rotation = Vector3(0.00000, 0.04039, 0.00000)
 shape = SubResource("Shape_176")
 
-[node name="Box_710" type="CollisionShape3D" parent="Wood"]
+[node name="Box_711" type="CollisionShape3D" parent="Wood"]
 position = Vector3(45.55859, 0.60000, 145.42755)
 rotation = Vector3(0.00000, 0.14943, 0.00000)
 shape = SubResource("Shape_172")
 
-[node name="Box_711" type="CollisionShape3D" parent="Wood"]
+[node name="Box_712" type="CollisionShape3D" parent="Wood"]
 position = Vector3(51.55772, 0.82000, 146.59035)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_151")
 
-[node name="Box_712" type="CollisionShape3D" parent="Wood"]
+[node name="Box_713" type="CollisionShape3D" parent="Wood"]
 position = Vector3(53.65772, 0.70000, 146.59035)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_152")
 
-[node name="Box_713" type="CollisionShape3D" parent="Cloth"]
+[node name="Box_714" type="CollisionShape3D" parent="Cloth"]
 position = Vector3(59.86389, 0.80000, 145.35992)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_156")
 
-[node name="Box_714" type="CollisionShape3D" parent="Wood"]
+[node name="Box_715" type="CollisionShape3D" parent="Wood"]
 position = Vector3(66.46094, 0.77500, 146.52224)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_153")
 
-[node name="Box_715" type="CollisionShape3D" parent="Wood"]
+[node name="Box_716" type="CollisionShape3D" parent="Wood"]
 position = Vector3(67.71094, 0.62500, 146.52224)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_154")
 
-[node name="Box_716" type="CollisionShape3D" parent="Wood"]
+[node name="Box_717" type="CollisionShape3D" parent="Wood"]
 position = Vector3(69.01094, 0.40000, 146.52224)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 shape = SubResource("Shape_155")
@@ -7910,6 +7915,16 @@ distance_fade_length = 30.0
 
 [node name="Lamp_50" type="OmniLight3D" parent="Near"]
 position = Vector3(48.50000, 3.30000, 20.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 2.4
+omni_range = 11
+omni_attenuation = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_51" type="OmniLight3D" parent="Near"]
+position = Vector3(-30.50000, 3.30000, 80.00000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 2.4
 omni_range = 11

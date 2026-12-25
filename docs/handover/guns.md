@@ -42,6 +42,6 @@
 - No friends have played it: recoil, balance and the bots' levels are judged by numbers.
 - First-person frames were looked at for the AKM, M24 and shotgun only.
 - The warehouse racks and the low side of the lorries are dark at night.
-- Draw calls: the port's own share is about 1000; with the island behind it a view westward at dusk reaches about
-  3000 (the island alone is about 1900 there), over the 1500 aimed at. Frame time stays inside the budget.
+- Draw calls in the running island at 1080p High, dusk, 13 views: 739 to 1714. Four views across the whole yard are
+  a little over the 1500 aimed at. Longest average frame 13.5 ms on a GTX 1660 Ti.
 - Bot grenades are frag only.
