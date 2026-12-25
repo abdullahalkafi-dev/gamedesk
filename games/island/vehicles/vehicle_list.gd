@@ -53,7 +53,7 @@ const ALL := {
 		"view": {"back": 10.5, "high": 4.2, "low_back": 8.6, "low_high": 1.8, "look": 2.0, "low_look": 1.8,
 			"hood": Vector3(0, 2.9, 1.9), "wheel": Vector3(3.0, 1.2, -3.8), "wheel_look": Vector3(1.0, 1.2, 2.4), "size": 7.4},
 		"dust": [Vector3(1.04, 0.15, -2.7), 1.8],
-		"driver": {"hips": Vector3(0.5, 1.64, 1.1), "scale": 1.0, "rim": 0.21, "upright": 14.0, "feet": []}},
+		"driver": {"hips": Vector3(0.5, 1.87, 1.1), "scale": 0.92, "rim": 0.21, "upright": 14.0, "feet": []}},
 	"rickshaw": {"title": "Cycle Rickshaw", "model": "res://vehicles/models/rickshaw.glb",
 		"mass": 280.0, "max_speed": 5.0},
 	"nouka": {"title": "Nouka", "model": "res://vehicles/models/nouka.glb",

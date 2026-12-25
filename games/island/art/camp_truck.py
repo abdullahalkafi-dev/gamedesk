@@ -21,7 +21,7 @@ import camp_vehicles                                                # noqa: E402
 ZONE = HERE.parent / "zones/camp"
 HUBS = {"FL": (1.04, 0.56, 2.35), "FR": (-1.04, 0.56, 2.35), "RL": (1.04, 0.56, -2.3), "RR": (-1.04, 0.56, -2.3)}
 HINGE = (1.17, 1.2, 1.9)                 # the left door's front edge
-STEERING = (0.5, 2.02, 1.66)
+STEERING = (0.5, 1.93, 1.66)
 ## name the model gives -> (name the game sees, colour, roughness, metal)
 MATERIALS = {
     "paint_olive": ("PAINT", (0.07, 0.09, 0.04), 0.65, 0.1), "canvas": ("CANVAS", (0.12, 0.12, 0.065), 1.0, 0.0),
@@ -40,6 +40,7 @@ def material(name):
     if game not in materials:
         made = materials[game] = bpy.data.materials.new(game)
         made.use_nodes = True
+        made.use_backface_culling = True             # the cab is a shell: from inside one looks out through it
         shader = made.node_tree.nodes["Principled BSDF"]
         shader.inputs["Base Color"].default_value = (*colour, 1.0)
         shader.inputs["Roughness"].default_value = rough
@@ -88,8 +89,8 @@ def body():
             m.cyl((0, 0.081, 0), 0.105, 0.012, "lamp_glow", 14)
     # seats in the cab and the dashboard
     for x in (-0.5, 0.5):
-        m.box((x, 1.5, 1.0), (0.55, 0.14, 0.5), "black", 0.04)
-        m.box((x, 1.9, 0.82), (0.55, 0.7, 0.12), "black", 0.04)
+        m.box((x, 1.72, 1.0), (0.55, 0.14, 0.5), "black", 0.04)
+        m.box((x, 2.1, 0.82), (0.55, 0.65, 0.12), "black", 0.04)
     m.box((0, 1.9, 1.9), (2.1, 0.2, 0.18), "black", 0.03)
     return m
 

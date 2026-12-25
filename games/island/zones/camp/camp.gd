@@ -148,8 +148,10 @@ func set_radar(on: bool) -> void:
 	if on == radar:
 		return
 	radar = on
-	var lie := Vector3(0, _dish.rotation.y, 0 if on else 1.15)
-	create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_dish, "rotation", lie, 0.1 if on else 1.1)
+	var seconds := 0.05 if on else 1.3
+	var fall := create_tween().set_parallel().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	fall.tween_property(_dish, "rotation", Vector3(0.0 if on else 1.2, _dish.rotation.y, 0.0 if on else 0.9), seconds)
+	fall.tween_property(_dish, "position", _vector(_data.dish) + Vector3(0, 0.0 if on else -0.7, 0), seconds)
 
 
 ## Off: every lamp, search light and camera dies and the red emergency lamps come on.
@@ -603,8 +605,23 @@ func _build_cameras() -> void:
 		camera.add_child(head)
 		_instance(_model("camera_head").body, head, Transform3D.IDENTITY, SMALL_RANGE)
 		camera.head = head
+		camera.lamp = _camera_lamp(head)
 		add_child(camera)
 		_cameras.append(camera)
+
+
+## The red light of a camera that is watching: it shows which way the head is turned.
+func _camera_lamp(head: Node3D) -> MeshInstance3D:
+	var dot := SphereMesh.new()
+	dot.radius = 0.022
+	dot.height = 0.044
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(2.5, 0.15, 0.1)
+	dot.material = glow
+	var view := _instance(dot, head, Transform3D(Basis.IDENTITY, Vector3(0.08, 0.06, 0.27)), INSIDE_RANGE)
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return view
 
 
 func _build_searchlights() -> void:
@@ -629,9 +646,30 @@ func _build_searchlights() -> void:
 		beam.distance_fade_begin = 160.0
 		beam.distance_fade_length = 40.0
 		beam.visible = false
+		beam.add_child(_shaft(beam.spot_angle))
 		head.add_child(beam)
 		add_child(head)
 		_search.append(head)
+
+
+## What one sees of a searchlight beam: a faint cone along the way it shines, wide at the far end.
+func _shaft(angle: float) -> MeshInstance3D:
+	var cone := CylinderMesh.new()
+	cone.height = 34.0
+	cone.bottom_radius = 0.2
+	cone.top_radius = tan(deg_to_rad(angle)) * cone.height * 0.8
+	cone.radial_segments = 24
+	cone.cap_top = false
+	cone.cap_bottom = false
+	var material := ShaderMaterial.new()
+	material.shader = load(FOLDER + "beam.gdshader")
+	cone.material = material
+	var view := MeshInstance3D.new()
+	view.mesh = cone
+	view.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0, -cone.height / 2.0))
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.visibility_range_end = 220.0
+	return view
 
 
 func _build_sirens() -> void:
@@ -655,6 +693,7 @@ func _build_sirens() -> void:
 			beam.distance_fade_begin = 80.0
 			beam.distance_fade_length = 30.0
 			turn.add_child(beam)
+		_beacon(turn)
 		if i % 2 == 0:
 			var voice := AudioStreamPlayer3D.new()
 			voice.name = "Voice"
@@ -677,6 +716,28 @@ func _build_dish() -> void:
 	_dish.position = _vector(_data.dish)
 	_instance(_model("radar_dish").body, _dish, Transform3D.IDENTITY)
 	add_child(_dish)
+
+
+## The lit red lens over a siren and its glow on the wall.
+func _beacon(parent: Node3D) -> void:
+	var dome := SphereMesh.new()
+	dome.radius = 0.13
+	dome.height = 0.24
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.05, 0.02)
+	glow.emission_enabled = true
+	glow.emission = glow.albedo_color
+	glow.emission_energy_multiplier = 6.0
+	dome.material = glow
+	_instance(dome, parent, Transform3D(Basis.IDENTITY, Vector3(0, 0.3, 0)), SMALL_RANGE)
+	var light := OmniLight3D.new()
+	light.position.y = 0.45
+	light.light_color = Color(1.0, 0.08, 0.04)
+	light.light_energy = 2.5
+	light.omni_range = 9.0
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 80.0
+	parent.add_child(light)
 
 
 # ---------------------------------------------------------------- places

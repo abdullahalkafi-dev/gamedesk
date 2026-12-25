@@ -15,7 +15,7 @@ const MEDKITS := [["Post_guardhouse", Vector3(0.7, 0, 0.3)], ["Post_hq_door", Ve
 	["Patrol_hangar_3", Vector3(0.6, 0, 0.6)], ["Patrol_radar_1", Vector3(-0.9, 0, 0.8)]]
 const UNIFORMS := [["Patrol_barracks_a_2", Vector3(-0.8, 0, 0)], ["Patrol_barracks_b_2", Vector3(-0.8, 0, 0)]]
 const COMPUTER := ["Patrol_comms_1", Vector3(1.1, 0, 0.4)]
-const RADAR_TOWER := Vector3(44, 7, -52)
+const RADAR_TOWER := Vector3(44, 8.2, -52)  # the deck under the dish
 const NOISE_TIME := 6.0
 const AUDIO := "res://audio/camp/"
 
@@ -58,7 +58,7 @@ func _ready() -> void:
 	_charge = Models.thing("charge")
 	add_child(_charge)
 	_charge.global_transform = desk.global_transform.translated_local(Vector3(0.6, -0.22, 0.1))
-	for spot: Array in [[radar_spot(), 1.6], [desk.global_position + Vector3.DOWN, 0.7]]:
+	for spot: Array in [[radar_spot(), 2.4], [desk.global_position + Vector3.DOWN, 0.7]]:
 		var fire := RadarFire.new()
 		fire.size = spot[1]
 		add_child(fire)
@@ -257,3 +257,6 @@ func _blow() -> void:
 	var effects := Effects.of(self)
 	effects.explosion(radar_spot())
 	effects.explosion((raid.camp.jobs()[1] as Node3D).global_position)
+	for i in 3:                                  # and the tower's own cables and fuel, one after another
+		await get_tree().create_timer(0.25).timeout
+		effects.explosion(radar_spot() + Vector3(1.4, 0.8, 0).rotated(Vector3.UP, i * TAU / 3.0))

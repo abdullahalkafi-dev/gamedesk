@@ -4,8 +4,13 @@ extends Node3D
 const SWEEP := 0.85     # radians to each side
 const PERIOD := 9.0
 
-var watching := true
+var watching := true:
+	set(value):
+		watching = value
+		if lamp:
+			lamp.visible = value
 var head: Node3D
+var lamp: MeshInstance3D
 
 var _time := 0.0
 

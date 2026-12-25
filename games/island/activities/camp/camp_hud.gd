@@ -2,7 +2,7 @@ extends CanvasLayer
 ## What a raider or a guard sees: the clock, the alarm, the goals, what is carried, jobs in progress,
 ## marks towards the goals, and rings that show which guard is growing suspicious.
 
-const RING := 150.0                  # pixels from the middle of the screen
+const RING := 92.0                   # pixels from the middle of the screen: small enough to stay clear of the "F" prompt
 const CRACKLE_TIME := 6.0
 const FADE_TIME := 1.8               # the last seconds of the way out go dark
 
@@ -139,7 +139,7 @@ func _process(delta: float) -> void:
 	_update_big()
 	_goal_box.visible = raid.phase != &"results"
 	_goals.text = _goal_text(side)
-	_carry.text = _carried()
+	_carry.text = _carried() if raid.running() else ""
 	var progress: float = raid.personal.progress
 	_job_box.visible = progress >= 0.0 and raid.running()
 	_job.text = raid.personal.job
@@ -288,7 +288,7 @@ func _ring(camera: Camera3D, view: Vector2, from: Vector3, sure: float) -> void:
 	_draw_layer.draw_arc(view / 2.0, RING, angle - 0.46, angle + 0.46, 24, Color(0, 0, 0, 0.35), 9.0, true)
 	_draw_layer.draw_arc(view / 2.0, RING, angle - half, angle + half, 24, color, 6.0 if sure < 1.0 else 11.0, true)
 	var font := _root.get_theme_default_font()
-	var at := view / 2.0 + Vector2.from_angle(angle) * (RING + 26.0)
+	var at := view / 2.0 + Vector2.from_angle(angle) * (RING + 20.0)
 	var text := "!" if sure >= 1.0 else "?" if sure >= 0.3 else ""
-	_draw_layer.draw_string_outline(font, at + Vector2(-20, 9), text, HORIZONTAL_ALIGNMENT_CENTER, 40, 30, 8, Color(0, 0, 0, 0.7))
-	_draw_layer.draw_string(font, at + Vector2(-20, 9), text, HORIZONTAL_ALIGNMENT_CENTER, 40, 30, color)
+	_draw_layer.draw_string_outline(font, at + Vector2(-20, 9), text, HORIZONTAL_ALIGNMENT_CENTER, 40, 26, 8, Color(0, 0, 0, 0.7))
+	_draw_layer.draw_string(font, at + Vector2(-20, 9), text, HORIZONTAL_ALIGNMENT_CENTER, 40, 26, color)
