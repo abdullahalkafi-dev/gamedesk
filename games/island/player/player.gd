@@ -10,6 +10,8 @@ signal stance_changed(stance: StringName)
 const SEND_RATE := 30.0
 const FULL_HEALTH := 100
 const REACH := 2.3
+const IN_VIEW := 0.35                  # how far from the middle of the view F still finds something
+const NEARER := 0.01                   # what one metre closer is worth against being in the middle
 const GHOST_LOOK := preload("res://player/ghost.tres")
 const STANCES: Array[StringName] = [&"ground", &"crouch", &"prone", &"air", &"swim", &"sit", &"drive", &"dead"]
 const PACKET := 31                     # bytes of one movement packet
@@ -179,12 +181,16 @@ func _look_around(delta: float) -> void:
 	ask.collide_with_areas = true
 	ask.collide_with_bodies = false
 	var forward := -view.camera.global_basis.z
-	var best := 0.35
-	for hit in get_world_3d().direct_space_state.intersect_shape(ask, 12):
+	var from := view.camera.global_position
+	var eye := global_position + Vector3.UP * eye_height()
+	var best := -INF
+	for hit in get_world_3d().direct_space_state.intersect_shape(ask, 16):
 		var thing := hit.collider as Interactable
 		if thing and thing.enabled and thing.offered:
-			var score := forward.dot((thing.global_position - view.camera.global_position).normalized())
-			if score > best:
+			var point := thing.aim_point(from, forward)
+			var middle := forward.dot(from.direction_to(point))
+			var score := middle - eye.distance_to(point) * NEARER       # middle of the view first, then the nearest
+			if middle > IN_VIEW and score > best and thing.in_sight(eye, point):
 				best = score
 				nearest = thing
 

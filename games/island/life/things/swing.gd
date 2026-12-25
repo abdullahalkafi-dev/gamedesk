@@ -36,4 +36,4 @@ func _process(delta: float) -> void:
 	_swing = move_toward(_swing, PUSHED if seat.state != 0 else 0.0, delta * (0.12 if seat.state != 0 else 0.18))
 	_time += delta
 	_pivot.rotation.x = sin(_time * PACE) * _swing
-	seat.prompt = "Sit on the swing"
+	seat.prompt = "Sit on the swing" if seat.state == 0 else "Swing taken"

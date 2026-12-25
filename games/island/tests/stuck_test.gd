@@ -2,10 +2,12 @@ extends SceneTree
 ## Looks for traps: from every spot a player can stand on in a place, the real body must be able to walk, jump,
 ## climb or swim away. It uses the player's own movement code, so a way it finds is a way a person can go.
 ##
+## "free" checks the Get free key and "flow" that control always comes back.
+##
 ## godot --headless --path games/island -s tests/stuck_test.gd -- part=bazaar,home   (no part= runs all)
 
 const PARTS := ["bazaar", "japan", "shrine", "bangla", "paddy", "port", "mansion", "school", "lighthouse", "onsen",
-	"pagoda", "camp", "home", "water", "rocks", "edges"]
+	"pagoda", "camp", "home", "water", "rocks", "edges", "free", "flow"]
 const CELL := 0.4             # two feet this close and level count as the same spot
 const AWAY := 22.0            # metres from the spot: free
 const BUDGET := 900           # spots one search may visit
@@ -46,6 +48,15 @@ func _run() -> void:
 	_me = _main.get_node("Players/1")
 	_motion = _me.get_node("Motion")
 	_ground = _main.get_node("Island/Terrain")
+	for part: String in parts:           # these two play the game as it is, before it is taken apart
+		if part == "free":
+			await _check_free()
+		elif part == "flow":
+			await _check_flow()
+	parts = Array(parts).filter(func(part: String) -> bool: return part not in ["free", "flow"])
+	if parts.is_empty():
+		_finish()
+		return
 	_prepare()
 	Engine.physics_ticks_per_second = 20
 	for i in 20:
@@ -54,6 +65,10 @@ func _run() -> void:
 	_since = Time.get_ticks_msec()
 	for part: String in parts:
 		await _check_part(part)
+	_finish()
+
+
+func _finish() -> void:
 	print("STUCK: ALL PASSED" if _failed == 0 else "STUCK: %d FAILED" % _failed)
 	quit(_failed)
 
@@ -62,12 +77,122 @@ func _run() -> void:
 func _prepare() -> void:
 	_me.set_process(false)
 	_motion.set_physics_process(false)
+	_me.collision_mask = 1          # cars and boats move away; getting out of them is checked with them
 	for place: Node in _main.get_node("Island/Places").get_children():
 		if "near_distance" in place:
 			place.near_distance = 1e9
 	for thing: Node in get_nodes_in_group("shared_state"):
 		if thing is Area3D and "states" in thing and str(thing.prompt).begins_with("Open"):
 			thing.set_shared_state(1, true)
+
+
+# ---------------------------------------------------------------- the way out and the way back
+## Four walls round a player on open ground: the offer comes, the key works, then it has to rest.
+func _check_free() -> void:
+	var help: Node = _me.get_node("Unstuck")
+	_me.teleport(Vector3(0, _ground.height_at(0, 160) + 0.05, 160), 0.0)
+	await _seconds(1.0)
+	Input.action_press("forward")                 # walks a way, so that a good place is remembered
+	await _seconds(1.5)
+	Input.action_release("forward")
+	await _seconds(1.0)
+	var trap := _me.global_position
+	var walls: Array[Node3D] = []
+	for i in 4:
+		var side := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 2)
+		walls.append(_wall(trap + side * 0.8 + Vector3.UP * 2.0, Vector3(2.0 if i % 2 == 0 else 0.2, 4.0, 0.2 if i % 2 == 0 else 2.0)))
+	await _seconds(0.3)
+	_check(not help.offered, "no offer while nothing is pushed")
+	Input.action_press("forward")
+	await _seconds(3.6)
+	_check(help.offered, "pushing against a wall for 3 s brings the offer")
+	Input.action_press("get_free")
+	await _seconds(1.3)
+	Input.action_release("get_free")
+	Input.action_release("forward")
+	await _seconds(0.3)
+	var gone := _me.global_position.distance_to(trap)
+	_check(gone > 1.5 and gone < 30.0 and _me.is_on_floor(), "holding the key puts the player %.1f m back" % gone)
+	_me.teleport(trap)
+	await _seconds(0.3)
+	help.ask()
+	await _seconds(0.3)
+	_check(_me.global_position.distance_to(trap) < 0.5, "a second jump has to wait")
+	_me.motion.pace = 0.0
+	Input.action_press("forward")
+	await _seconds(3.6)
+	_check(not help.offered, "no offer for somebody an activity holds still")
+	Input.action_release("forward")
+	_me.motion.pace = 1.0
+	for wall in walls:
+		wall.queue_free()
+
+
+## Every screen closes with Esc, death and leaving the game give control back.
+func _check_flow() -> void:
+	var net := root.get_node("Net")
+	var hud: GDScript = load("res://ui/hud.gd")
+	_me.teleport(Vector3(0, _ground.height_at(0, 160) + 0.05, 160), 0.0)
+	await _seconds(0.5)
+	for screen: String in ["pause", "map", "journal", "help", "settings", "character", "notices"]:
+		hud.open(screen)
+		await _seconds(0.2)
+		await _press("menu")
+		_check(not hud.covered(), "Esc closes the %s screen" % screen)
+	_me.set_health(0)
+	await _seconds(0.5)
+	_check(_me.stance == &"dead", "dies")
+	await _seconds(7.0)
+	var before := _me.global_position
+	Input.action_press("forward")
+	await _seconds(1.0)
+	Input.action_release("forward")
+	_check(_me.health > 0 and before.distance_to(_me.global_position) > 1.0, "outside an activity one gets up again and walks")
+	var seat: Area3D = _main.get_node("Island/Places").find_children("Sit0", "Area3D", true, false)[0]
+	_me.teleport(seat.global_position + seat.global_basis.z)
+	await _seconds(0.3)
+	seat.use()
+	await _seconds(0.3)
+	hud.open("pause")
+	net.leave()
+	await _seconds(0.5)
+	_check(not hud.covered() and seat.state == 0, "the game ends while sitting with a menu open: nothing stays behind")
+	net.play_alone()
+	await _seconds(0.5)
+	_me = _main.get_node("Players/1")
+	_motion = _me.get_node("Motion")
+	before = _me.global_position
+	Input.action_press("forward")
+	await _seconds(1.0)
+	Input.action_release("forward")
+	_check(not _me.seat and before.distance_to(_me.global_position) > 1.0, "and the next game starts on foot")
+
+
+func _wall(at: Vector3, size: Vector3) -> Node3D:
+	var body := StaticBody3D.new()
+	var holder := CollisionShape3D.new()
+	holder.shape = BoxShape3D.new()
+	holder.shape.size = size
+	body.add_child(holder)
+	_main.add_child(body)
+	body.global_position = at
+	return body
+
+
+func _press(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		Input.parse_input_event(event)
+		await process_frame
+	await _seconds(0.1)
+
+
+## Game time, not real time, so a busy PC does not change the result.
+func _seconds(time: float) -> void:
+	for i in ceili(time * Engine.physics_ticks_per_second):
+		await physics_frame
 
 
 # ---------------------------------------------------------------- parts
@@ -309,7 +434,7 @@ func _step(from: Vector3, way: Vector3, jump: bool) -> Vector3:
 		if _me.stance == &"swim":
 			return from
 		_me.velocity.y = JUMP
-	for i in (18 if jump else 3):
+	for i in (18 if jump else 10 if _me.stance == &"swim" else 3):     # about 0.6 m on land, 1 m in water
 		_motion._keep_on_island()
 		_me.stance = &"swim" if _motion._swims() else &"ground"
 		_body()

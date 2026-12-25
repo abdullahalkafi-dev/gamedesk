@@ -39,6 +39,7 @@ func _ready() -> void:
 	_leaf.add_child(view)
 	_leaf.add_child(solid)
 	add_child(_leaf)
+	keep_clear([solid])
 	state_changed.connect(_move)
 
 

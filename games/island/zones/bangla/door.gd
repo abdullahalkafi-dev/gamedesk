@@ -11,6 +11,7 @@ const SWING_TIME := 0.6
 
 func _ready() -> void:
 	_use.state_changed.connect(_on_state_changed)
+	_use.keep_clear(_hinge.find_children("*", "CollisionShape3D", true, false))
 
 
 func _on_state_changed(state: int, instant: bool) -> void:
