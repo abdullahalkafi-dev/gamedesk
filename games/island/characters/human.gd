@@ -137,6 +137,7 @@ func play_gesture(clip: StringName) -> void:
 	if _tree == null or not _player.has_animation(wanted):
 		return
 	if wanted in UPPER:
+		_tree["parameters/full/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
 		_gesture = wanted
 		(_tree.tree_root as AnimationNodeBlendTree).get_node("upper_clip").animation = wanted
 		_tree["parameters/upper/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE

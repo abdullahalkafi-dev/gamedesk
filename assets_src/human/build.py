@@ -378,7 +378,7 @@ def head_object(rig):
     geo = [Geo(mm, f, ["SKIN"])]
     blotch = 1 + B.noise(mm, 1 / 11.0, 7)[:, None] * A([.012, .040, .040])          # skin is never one flat color
     shade = occlusion(H.shape, mm, normals_of(mm, f), 7.0)
-    paint = [H.tint(mm) * HR.scalp_shade(mm) * blotch * (.35 + .65 * shade)]
+    paint = [H.tint(mm) * HR.scalp_shade(mm) * blotch * (.65 + .35 * shade)]
     uv = [np.stack([np.arctan2(mm[:, 0], mm[:, 1] + 10) * 90 / 60, mm[:, 2] / 60], 1)]
     weight = [R.head_weights(mm)]
     keys = {k: [fn(mm)] for k, fn in H.SHAPES.items()}
@@ -567,14 +567,14 @@ def garments(rig):
 
     def sleeves(a):
         p = B.from_arm(A([[a, 0, 0]]))[0]
-        near = lambda s: lambda c: (Vector((p[0] * s, -p[1], p[2])) - c).length < .14
+        near = lambda s: lambda c: (Vector((p[0] * s, -p[1], p[2])) - c).length < .17
         return [(p, B.ARM, near(1)), (p * A([-1, 1, 1]), B.ARM * A([-1, 1, 1]), near(-1))]
 
     def bottom(z, depth=.03):
         return (A([0, 0, z]), A([0, 0, -1]), lambda c: abs(c.x) < .30 and c.z < z + .12, {"depth": depth})
     loose = lambda v: R.body_weights(v, True)
     arms = (.66, -.21, .21)
-    cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 5200, "TOP", rig, [neck, bottom(.885)] + sleeves(188), keep=by_neck, weights=loose)
+    cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 5200, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose)
     cloth_object("TOP_rashguard", C.rashguard, (*arms, .82, 1.70), 6000, "TOP", rig, [neck, bottom(.915)] + sleeves(492), keep=by_neck)
     if SEX == "m":
         cloth_object("TOP_panjabi", C.panjabi, (*arms, .42, 1.70), 7800, "TOP", rig, [neck, bottom(.505)] + sleeves(500), keep=by_neck, weights=long_weights)

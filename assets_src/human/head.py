@@ -72,7 +72,10 @@ def shape(p):
     d = smin(d, chain(q, [(54 * jx, 6, -44), (50 * jx, 14, -70 + cz), (29 * jx, 54, -96 + cz), (9.5 * jx, 71, -101 + cz)], [15 * jr, 13.6 * jr, 12.8 * jr, 13.4 * jr]), 26)   # jaw line
     d = smin(d, ellipsoid(q, (35, 39, -55), (19.5 * V["cheek"], 29, 25 * V["cheek"])), 26)                            # soft cheek
     d = smin(d, ellipsoid(q, (0, 73.2, -100.5 + cz), (20 * ch, 13 * ch, 13 * ch)), 15)                        # chin
-    d = smin(d, ellipsoid(q, (43, 52.5, -24), (18.5, 21.5, 14), rot(0, 0, 25)), 22)          # cheekbone
+    d = smin(d, ellipsoid(q, (43, 52.5, -24), (18.5, 21.5, 14), rot(0, 0, 25)), 30 if V["female"] else 22)          # cheekbone
+    if V["female"]:
+        d = smin(d, ellipsoid(q, (31, 49, -52), (21, 25, 25)), 30)                        # softer cheek
+        d = smin(d, ellipsoid(q, (20, 56, -78), (13, 16, 13)), 26)
     b = V["brow"]
     d = smin(d, chain(q, [(7, 82.5 + b, 15), (24, 79.5 + 1.6 * b, 19), (43, 66 + 1.5 * b, 16)], [6.0, 6.2, 6.0]), 22)  # brow ridge
     # eye sockets, then the lids as a thin shell around the eyeball
@@ -97,7 +100,7 @@ def shape(p):
     ends = (x - MOUTH + .5)
     d = smin(d, smax(np.minimum(up, lo), ends, 3), 5.5)
     d = cut(d, ellipsoid(q, (0, 90, -86), (17, 6, 4.0)), 7)                                # below the lower lip
-    d = cut(d, sphere(q, (29.5, 81, -69.5), 3.2), 7)                                       # mouth corner
+    d = cut(d, sphere(q, (29.5, 81 + (1.6 if V["female"] else 0), -69.5), 3.2), 7)                # mouth corner
     # ear
     e = q - A([72.5, -13, -8])
     e = e @ rot(0, 0, -13) @ rot(-12, 0, 0)

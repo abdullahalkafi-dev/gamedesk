@@ -15,8 +15,8 @@ const FACES := {
 	],
 	"f": [
 		{},
-		{"jaw": -0.7, "chin": 0.6, "cheekbone": 0.8, "nose_bridge": 0.6, "nose_width": -0.5, "lips": 0.7, "eye_tilt": 1.0, "cheek": -0.4},
-		{"jaw": 0.5, "cheek": 1.0, "chin": -0.8, "nose_length": -0.7, "nose_width": 0.4, "lips": 0.3, "mouth": 0.5, "eye_tilt": -0.3},
+		{"jaw": -0.5, "chin": 0.4, "cheekbone": 0.4, "nose_bridge": 0.5, "nose_width": -0.4, "lips": 0.7, "eye_tilt": 1.0},
+		{"jaw": 0.3, "cheek": 0.2, "chin": -0.6, "nose_length": -0.7, "nose_width": 0.4, "lips": 0.3, "mouth": 0.5, "eye_tilt": -0.3},
 	],
 }
 const SKINS := [Color(0.93, 0.74, 0.62), Color(0.86, 0.64, 0.50), Color(0.74, 0.52, 0.37), Color(0.58, 0.38, 0.26), Color(0.42, 0.27, 0.19)]

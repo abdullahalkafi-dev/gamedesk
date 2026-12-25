@@ -219,11 +219,24 @@ def tail_roots(tie, count, radius, seed):
     return tie + rng.normal(0, radius * .5, (count, 3))
 
 
+def wisps(style, seed):
+    """Two loose locks that fall from the temples and soften the face."""
+    rng = np.random.default_rng(seed)
+    side_ = np.repeat(A([1.0, -1.0]), 9)
+    roots = np.stack([side_ * rng.uniform(40, 62, 18), rng.uniform(48, 66, 18), rng.uniform(62, 74, 18)], 1)
+
+    def flow(p, u):
+        g = np.stack([np.sign(p[:, 0]) * (.55 - .7 * u), np.full(len(p), -.12), np.full(len(p), -.5 - u)], 1)
+        return g + wavy(p, .10)
+    style.strands(roots, flow, rng.uniform(95, 165, 18), 9, 2.6, 2.0, free=True, seed=seed, ends=.3)
+
+
 def pony():
     s = Style((2.6, 3.0, 1.0))
     tie = A([0, -112.0, 52])
     r = s.roots(420, 9)
     s.strands(r, pulled(tie), np.minimum(length(tie - r) * 1.15, 220), 8, 6.0, 1.0, seed=9)
+    wisps(s, 13)
     r = tail_roots(tie + A([0, -4, 0]), 110, 14, 10)
     s.knot = (tie + A([0, -3, 0]), A([19, 16, 19]))
 
@@ -240,6 +253,7 @@ def bun():
     tie = A([0, -106.0, 4])
     r = s.roots(440, 11)
     s.strands(r, pulled(tie), np.minimum(length(tie - r) * 1.15, 230), 8, 6.0, .8, seed=11)
+    wisps(s, 14)
     rng = np.random.default_rng(12)
     centre, radius = tie + A([0, -16, -2]), A([37, 25, 33])
     n, steps = 90, 7

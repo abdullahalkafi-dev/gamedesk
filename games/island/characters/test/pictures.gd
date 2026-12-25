@@ -2,7 +2,8 @@ extends SceneTree
 ## Takes the review pictures of the people.
 ##
 ## godot --path games/island --windowed --resolution 900x900 -s characters/test/pictures.gd -- mode=faces out=C:/folder
-## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated.
+## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated,
+## weapons (held guns, aiming up and down), play (every movement state through Human's own blending).
 ## clips=walk,run limits mode=clips; body=m or f limits faces, clips and outfits.
 
 var _args := {"mode": "line", "clips": "", "body": "m,f", "hour": "15.0"}
@@ -86,11 +87,7 @@ func _faces() -> void:
 
 
 func _line() -> void:
-	var looks := [_look("m", 0, 0, 1, "casual", 0, 0, 0), _look("f", 0, 0, 1, "bangla", 1, 4, 0), _look("m", 1, 1, 3, "bangla", 2, 0, 0),
-			_look("f", 1, 2, 0, "japan", 7, 0, 1), _look("m", 2, 2, 0, "japan", 6, 1, 2), _look("f", 2, 1, 4, "casual", 4, 3, 0),
-			_look("m", 0, 1, 4, "port", 0, 0, 0), _look("f", 0, 1, 2, "swim", 2, 2, 1)]
-	for i in looks.size():
-		_person(looks[i], Vector3((i - 3.5) * 0.78, 0, 0))
+	root.add_child((load("res://characters/test/lineup.tscn") as PackedScene).instantiate())
 	await _shot("lineup", Vector3(0, 1.45, 5.6), Vector3(0, 0.92, 0), 36.0, 60)
 	await _shot("lineup_side", Vector3(4.4, 1.6, 3.4), Vector3(0, 0.9, 0), 40.0)
 	await _shot("lineup_far", Vector3(0, 4.0, 22.0), Vector3(0, 0.9, 0), 20.0)
@@ -144,3 +141,55 @@ func _seated() -> void:
 	for person in _people:
 		person.set_motion("drive", Vector2.ZERO)
 	await _shot("driving", Vector3(1.8, 1.4, 2.4), Vector3(0, 0.75, 0), 40.0, 60)
+
+
+## A stand-in gun: its own origin in the middle, its barrel along -Z.
+func _gun(length: float) -> Node3D:
+	var gun := Node3D.new()
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.06, 0.06, 0.07)
+	for piece: Array in [[Vector3(0.045, 0.07, length), Vector3.ZERO], [Vector3(0.035, 0.11, 0.05), Vector3(0, -0.08, length * 0.16)]]:
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = BoxMesh.new()
+		mesh.mesh.size = piece[0]
+		mesh.position = piece[1]
+		mesh.material_override = material
+		gun.add_child(mesh)
+	return gun
+
+
+func _weapons() -> void:
+	for body: String in _args.body.split(","):
+		for kind: String in ["rifle", "pistol"]:
+			var person := _person(_look(body, 0, 0, 1, "port"), Vector3.ZERO)
+			person.set_weapon(kind)
+			person.hand_socket().add_child(_gun(0.8 if kind == "rifle" else 0.2))
+			await _shot("gun_%s_%s_front" % [body, kind], Vector3(0.7, 1.55, 2.2), Vector3(0, 1.2, 0), 36.0, 60)
+			await _shot("gun_%s_%s_side" % [body, kind], Vector3(-2.3, 1.45, 0.25), Vector3(0, 1.2, 0.25), 36.0)
+			person.set_aim(0.7)
+			await _shot("gun_%s_%s_up" % [body, kind], Vector3(-2.3, 1.45, 0.25), Vector3(0, 1.3, 0.25), 36.0)
+			person.set_aim(-0.7)
+			await _shot("gun_%s_%s_down" % [body, kind], Vector3(-2.3, 1.45, 0.25), Vector3(0, 1.1, 0.25), 36.0)
+			_clear()
+
+
+func _play() -> void:
+	var steps := [["ground", Vector2.ZERO], ["ground", Vector2(0, 1.0)], ["ground", Vector2(0, 3.0)], ["ground", Vector2(2.0, 2.0)],
+			["ground", Vector2(-3.2, 0)], ["crouch", Vector2(0, 1.8)], ["prone", Vector2(0, 0.8)], ["air", Vector2.ZERO], ["ground", Vector2.ZERO],
+			["swim", Vector2(0, 1.8)], ["swim", Vector2.ZERO], ["sit_ground", Vector2.ZERO], ["slide", Vector2(0, 5)], ["drive", Vector2.ZERO],
+			["dead", Vector2(0, -1)]]
+	var person := _person(_look("f", 1, 1, 2, "casual", 1), Vector3.ZERO, 1.0)
+	var friend := _person(_look("m", 0, 0, 1, "japan", 6), Vector3(1.2, 0, 0.3), -0.6)
+	friend.set_talking(1.0)
+	for i in steps.size():
+		person.set_motion(steps[i][0], steps[i][1])
+		friend.look_at_point(person.eye_position())
+		await _shot("play_%02d_%s" % [i, steps[i][0]], Vector3(0.6, 1.5, 3.4), Vector3(0.4, 0.8, 0), 40.0, 70)
+	person.set_motion("ground", Vector2.ZERO)
+	for gesture: String in ["wave", "dance_2", "reload", "bow"]:
+		person.play_gesture(gesture)
+		friend.look_at_point(person.eye_position())
+		await _shot("play_g_%s" % gesture, Vector3(0.6, 1.5, 3.4), Vector3(0.4, 0.8, 0), 40.0, 50)
+	person.set_first_person(true)
+	friend.set_look({"outfit": "swim", "face": 2, "body": "f"})
+	await _shot("play_z_first_person", Vector3(0.6, 1.5, 3.4), Vector3(0.4, 0.8, 0), 40.0, 90)
