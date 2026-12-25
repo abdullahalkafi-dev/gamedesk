@@ -161,7 +161,7 @@ func _move(delta: float) -> void:
 	player.move_and_slide()
 	var moved := player.global_position - before
 	moved.y = 0.0
-	if wanted.length() > 0.5 and moved.length() < wanted.length() * delta * 0.7 and player.stance != &"prone":
+	if wanted.length() > 0.1 and moved.length() < wanted.length() * delta * 0.7 and player.stance != &"prone":
 		_step_up(wanted * delta - moved, speed)
 
 
