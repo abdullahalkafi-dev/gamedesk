@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/building.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/worn_plaster_wall_diffuse.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://textures/worn_plaster_wall_arm.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://textures/fx/noise.png" id="4"]
+[ext_resource type="Texture2D" path="res://textures/worn_plaster_wall_nor_gl.jpg" id="5"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/orm_tex = ExtResource("3")
+shader_parameter/noise_tex = ExtResource("4")
+shader_parameter/tint = Color(0.72, 1.05, 0.9, 1)
+shader_parameter/variation = 0.14
+shader_parameter/roughness_scale = 1.0
+shader_parameter/metallic_scale = 0
+shader_parameter/normal_tex = ExtResource("5")
+shader_parameter/normal_strength = 1.0

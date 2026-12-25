@@ -1,0 +1,14 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://textures/bd_earth_nor_gl.jpg"
+
+[params]
+
+compress/mode=2
+compress/normal_map=1
+mipmaps/generate=true
