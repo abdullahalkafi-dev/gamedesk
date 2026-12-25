@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const RING := 150.0                  # pixels from the middle of the screen
 const CRACKLE_TIME := 6.0
+const FADE_TIME := 1.8               # the last seconds of the way out go dark
 
 var raid: CampRaid
 
@@ -23,6 +24,11 @@ var _crackle_left := 0.0
 var _clock := 0.0
 var _count := 0
 var _mood := &""
+var _dark: ColorRect
+var _sheet: VBoxContainer           # the result of the round
+var _outcome: Label
+var _reason: Label
+var _numbers: Label
 
 
 func _ready() -> void:
@@ -64,6 +70,47 @@ func _ready() -> void:
 	_bar.show_percentage = false
 	_bar.custom_minimum_size = Vector2(340, 14)
 	_job_box.add_child(_bar)
+	_dark = ColorRect.new()
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_dark)
+	IslandUI.fill(_dark)
+	_sheet = VBoxContainer.new()
+	_sheet.add_theme_constant_override("separation", 18)
+	_sheet.alignment = BoxContainer.ALIGNMENT_CENTER
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_sheet)
+	IslandUI.fill(_sheet)
+	_outcome = IslandUI.label(_sheet, "", 62)
+	_reason = IslandUI.label(_sheet, "", 30)
+	_numbers = IslandUI.label(_sheet, "", 22, IslandUI.MUTED)
+	for line: Label in [_outcome, _reason, _numbers]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_constant_override("outline_size", 10)
+		line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+
+
+## Dark while driving out, and the result of the round on top of it.
+func _update_result(side: int) -> void:
+	var state := raid.state
+	var over := raid.phase == &"results"
+	var leaving: float = state.leaving
+	_dark.color = Color(0, 0, 0, 0.62 if over else clampf(1.0 - leaving / FADE_TIME, 0.0, 1.0) if raid.running() and leaving >= 0.0 else 0.0)
+	_sheet.visible = over
+	if not over:
+		return
+	var won: bool = state.winner == side
+	if state.mode == &"mission":
+		_outcome.text = "MISSION COMPLETE" if won else "MISSION FAILED"
+	else:
+		_outcome.text = "ROUND WON" if won else "ROUND LOST"
+	_outcome.modulate = Color(0.55, 1.0, 0.6) if won else Color(1.0, 0.45, 0.35)
+	_reason.text = state.result
+	var seconds := int(state.time)
+	var lines := PackedStringArray(["Time %d:%02d      Alarms %d" % [seconds / 60, seconds % 60, state.alarms], ""])
+	for id: int in raid.members:
+		if id > 0:
+			lines.append("%s      %d taken out      %d times down" % [raid.name_of(id), raid.members[id].kills, raid.members[id].deaths])
+	_numbers.text = "\n".join(lines)
 
 
 func crackle(at: Vector3) -> void:
@@ -81,10 +128,13 @@ func _process(delta: float) -> void:
 		return
 	var state := raid.state
 	var seconds := int(ceilf(state.left))
+	_update_result(side)
+	_top.visible = raid.phase != &"results"
+	_banner.visible = _top.visible
 	_top.text = "%s   %d:%02d" % [CampRaid.SIDES[side], seconds / 60, seconds % 60]
 	if state.mode == &"secrets":
 		_top.text += "   Round %d of 2   Team A %d : %d Team B" % [state.round, state.totals[0], state.totals[1]]
-	_banner.text = "ALARM" if state.alarm else "Charge: %d s" % ceili(state.charge) if state.charge > 0.0 else ""
+	_banner.text = "Leaving in %d" % ceili(state.leaving) if state.leaving >= 0.0 else "ALARM" if state.alarm else "Charge: %d s" % ceili(state.charge) if state.charge > 0.0 else ""
 	_banner.modulate = Color(1.0, 0.3, 0.22).lerp(Color(1.0, 0.75, 0.4), 0.5 + 0.5 * sin(_clock * 6.0)) if state.alarm else Color(1.0, 0.8, 0.3)
 	_update_big()
 	_goal_box.visible = raid.phase != &"results"
@@ -118,7 +168,7 @@ func _update_big() -> void:
 		&"countdown":
 			_big.text = "%s in %d" % ["Round 2, sides changed," if state.round == 2 else "The raid starts", ceili(state.left)]
 		&"results":
-			_big.text = state.result
+			_big.text = ""
 		_:
 			_big.text = ""
 			if Player.mine.health <= 0:
@@ -132,6 +182,10 @@ func _goal_text(side: int) -> String:
 		var goals := CampRaid.Mission.GOALS
 		for i in goals.size():
 			lines.append("%s  %s" % ["✔" if i < state.step else "▶" if i == state.step else "•", goals[i]])
+		if state.waiting:
+			lines.append("Wait until your friends are aboard")
+		elif state.step >= 2 and not state.items.is_empty() and state.items[0].carrier == 0:
+			lines.append("The files lie on the ground: pick them up")
 		lines.append("")
 		lines.append("Guards: %d" % raid.bots().filter(func(b: Bot) -> bool: return b.health > 0).size())
 	elif side == CampRaid.RAIDERS:
@@ -168,6 +222,8 @@ func _targets() -> Array:
 	var carrying := _carried() != ""
 	var exits := raid.camp.exits()
 	var way_out := [[exits[0].global_position, "Boat"], [exits[1].global_position, "Truck"]]
+	if state.mode == &"mission":
+		way_out = raid.ways_out().map(func(v: Node3D) -> Array: return [v.global_position + Vector3.UP * 2.5, "Truck" if v.name == &"CampTruck" else "Boat"])
 	var jobs := raid.camp.jobs()
 	if state.mode == &"mission":
 		match state.step:

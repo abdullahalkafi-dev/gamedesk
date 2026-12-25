@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_to_group("shared_state")
 	add_to_group("vehicles")
 	parking_place = global_transform
-	multiplayer.peer_disconnected.connect(_peer_left)
+	multiplayer.peer_disconnected.connect(eject)
 	Net.people_changed.connect(_people_changed)
 	_build()
 	_limit_parts()
@@ -251,10 +251,11 @@ func _people_changed() -> void:
 	if multiplayer.is_server():
 		for id in _owners.duplicate():
 			if id != 0 and not Net.people.has(id):
-				_peer_left(id)
+				eject(id)
 
 
-func _peer_left(id: int) -> void:
+## Host only: empties the seat of `id`, if it sits here.
+func eject(id: int) -> void:
 	if multiplayer.is_server() and id in _owners:
 		_owners[_owners.find(id)] = 0
 		_share_seats()
@@ -346,6 +347,13 @@ func current_velocity() -> Vector3:
 
 func _current_spin() -> Vector3:
 	return angular_velocity if is_multiplayer_authority() else _observed_spin
+
+
+## Host only: everybody out and back to where it was parked.
+func send_home() -> void:
+	_owners.fill(0)
+	_share_seats()
+	_reset.rpc_id(1, parking_place)
 
 
 func _right_vehicle() -> void:

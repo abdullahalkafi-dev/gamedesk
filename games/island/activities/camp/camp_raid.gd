@@ -26,10 +26,11 @@ const NOISE_MAKERS := 3
 const NOISE_REACH := 30.0
 const WORK_REACH := 2.8              # walking away farther than this stops a job
 const OPEN_REACH := 1.8              # bots open doors and gates this near
+const WAYS_OUT := ["CampTruck", "CampMotor"]     # the truck at the gate and the boat in the cove
 
 ## What every PC knows about the raid. The host changes it and calls `share_state`.
 var state := {"mode": &"mission", "level": "Normal", "left": 0.0, "round": 1, "totals": [0, 0], "power": true, "radar": true,
-	"cameras": true, "alarm": false, "armed": true, "items": [], "out": 0, "charge": 0.0, "step": 0, "disguised": [], "result": "", "winner": -1, "moods": {}}
+	"cameras": true, "alarm": false, "armed": true, "items": [], "out": 0, "charge": 0.0, "step": 0, "disguised": [], "result": "", "winner": -1, "moods": {}, "leaving": -1.0, "waiting": false, "time": 0.0, "alarms": 0}
 var personal := {"sense": [], "progress": -1.0, "job": "", "noise": NOISE_MAKERS, "marked": []}     # own screen only
 var camp: Camp
 var props: Props
@@ -95,6 +96,11 @@ func stands(id: int) -> bool:
 	return person != null and person.health > 0
 
 
+## The vehicles the mission can leave in.
+func ways_out() -> Array:
+	return get_tree().get_nodes_in_group("vehicles").filter(func(v: Node) -> bool: return String(v.name) in WAYS_OUT)
+
+
 func name_of(id: int) -> String:
 	return members.get(id, {}).get("name", "")
 
@@ -158,6 +164,7 @@ func remove_player(peer: int) -> void:
 		rules.drop(peer)
 	_stop_job(peer)
 	_back.erase(peer)
+	_unseat(peer)
 	_put_back(peer)
 	members.erase(peer)
 	state.disguised.erase(peer)
@@ -186,6 +193,8 @@ func _on_left(peer: int) -> void:
 
 ## Puts in or takes out bots: the guards of the mission, or the empty places of the secrets game.
 func _fill() -> void:
+	if state.mode == &"mission" and running():
+		return                       # guards neither appear nor vanish in the middle of a mission
 	var wanted: Array[int] = [0, 0]
 	if state.mode == &"mission":
 		wanted[GUARDS] = Garrison.guard_count(state.level, people().size())
@@ -345,7 +354,7 @@ func _start_round() -> void:
 	_jobs.clear()
 	_start_group = randi() % 2
 	state.merge({"power": true, "radar": true, "cameras": true, "alarm": false, "armed": true, "items": [], "out": 0,
-		"charge": 0.0, "step": 0, "disguised": [], "result": "", "moods": {}}, true)
+		"charge": 0.0, "step": 0, "disguised": [], "result": "", "moods": {}, "leaving": -1.0, "waiting": false, "alarms": 0}, true)
 	_reset_camp(true)
 	state.erase("fused")
 	rules = Mission.new(self) if state.mode == &"mission" else Secrets.new(self)
@@ -368,6 +377,26 @@ func _reset_camp(playing: bool) -> void:
 	for cut: Node in get_tree().get_nodes_in_group("fence_cut"):
 		(cut.get_node("Use") as Interactable).set_shared_state(0)
 	props.reset()
+	for vehicle: Vehicle in ways_out():
+		vehicle.send_home()
+
+
+## Host only: what is carried goes where its carrier goes, so it can drop even when that player has left.
+func keep_carried() -> void:
+	for item: Dictionary in state.items:
+		if item.carrier != 0 and Activity.person_of(item.carrier):
+			item.at = Activity.position_of(item.carrier) + Vector3.UP * 0.25
+
+
+## Host only: true when `id` carried something, which now lies where they were.
+func drop_carried(id: int) -> bool:
+	keep_carried()
+	var dropped := false
+	for item: Dictionary in state.items:
+		if item.carrier == id:
+			item.carrier = 0
+			dropped = true
+	return dropped
 
 
 ## Host only: the round is over. `text` says who did it.
@@ -376,6 +405,7 @@ func end_round(text: String, winner: int) -> void:
 		return
 	state.result = text
 	state.winner = winner
+	state.time = rules_length() - state.left
 	for id: int in _jobs.keys():
 		_stop_job(id)
 	state.charge = 0.0
@@ -386,6 +416,7 @@ func _after_results() -> void:
 	if state.mode == &"secrets" and state.round == 1:
 		state.round = 2
 		state.items = []
+		state.disguised = []
 		for id: int in members:
 			members[id].team = 1 - members[id].team
 		for id: int in members.keys():
@@ -401,6 +432,7 @@ func _after_results() -> void:
 
 ## Everybody back to the gate, the camp as it was.
 func _close() -> void:
+	_reset_camp(false)                  # first: nobody stays in a seat
 	var i := 0
 	for peer: int in people():
 		Player.all[peer].set_health(Player.FULL_HEALTH)
@@ -410,8 +442,7 @@ func _close() -> void:
 	rules = null
 	_noise_left.clear()
 	state.merge({"round": 1, "totals": [0, 0], "power": true, "radar": true, "cameras": true, "alarm": false, "items": [],
-		"charge": 0.0, "disguised": [], "moods": {}}, true)
-	_reset_camp(false)
+		"charge": 0.0, "disguised": [], "moods": {}, "leaving": -1.0, "waiting": false}, true)
 	share()
 	if phase != &"open":
 		_phase.rpc(&"open")
@@ -432,6 +463,8 @@ func _process(delta: float) -> void:
 	if phase != &"open":
 		state.left = maxf(state.left - delta, 0.0)
 		state.charge = maxf(state.charge - delta, 0.0)
+		if not multiplayer.is_server() and state.leaving > 0.0:
+			state.leaving = maxf(state.leaving - delta, 0.0)
 	if not multiplayer.is_server() or phase == &"open":
 		return
 	if people().is_empty():
@@ -468,7 +501,8 @@ func _run(delta: float) -> void:
 		_slow = 0.25
 		garrison.think(0.25)
 		rules.think(0.25)
-		_open_for_bots()
+		if running():
+			_open_for_bots()
 	_fast -= delta
 	if _fast <= 0.0:
 		_fast = 0.1
@@ -478,8 +512,10 @@ func _run(delta: float) -> void:
 
 
 func _open_for_bots() -> void:
-	for door: Node3D in get_tree().get_nodes_in_group("camp_door"):
-		var use := door.get_node("Use") as Interactable
+	var ways: Array = get_tree().get_nodes_in_group("camp_door")
+	ways.append(camp.get_node("Boom"))
+	for way: Node3D in ways:
+		var use := way.get_node("Use") as Interactable
 		if use.state == 0 and bots().any(func(b: Bot) -> bool: return b.health > 0 and b.global_position.distance_to(use.global_position) < OPEN_REACH + 1.0):
 			use.set_shared_state(1)
 
@@ -780,6 +816,11 @@ func _crackle(at: Vector3) -> void:
 	hud.crackle(at)
 	props.sound_here("radio_crackle")
 	Hud.say("Radio crackle: a guard is waiting near a secret")
+
+
+func _unseat(peer: int) -> void:
+	for vehicle: Vehicle in ways_out():
+		vehicle.eject(peer)
 
 
 func _put_back(peer: int) -> void:

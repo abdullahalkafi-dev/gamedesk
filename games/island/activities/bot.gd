@@ -117,6 +117,7 @@ func place(at: Transform3D) -> void:
 	_ammo = gun.magazine
 	_target = null
 	_last_seen = Vector3.INF
+	collision_layer = Layers.PLAYER
 	_boxes.set_active(true)
 	_track = RemoteTrack.new()
 	reset_physics_interpolation()
@@ -177,6 +178,7 @@ func show_health(value: int, by: int, part: StringName) -> void:
 	if value <= 0 and was > 0:
 		stance = &"dead"
 		velocity = Vector3.ZERO
+		collision_layer = 0          # nobody bumps into the fallen
 		_boxes.set_active(false)
 		match_.on_death(peer, by, part)
 

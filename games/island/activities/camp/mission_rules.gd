@@ -8,11 +8,11 @@ const ALARM_TIME := 5.0
 const SET_TIME := 5.0
 const FUSE := 20.0
 const CUT_TIME := 3.0
-const EXIT_REACH := 8.0
-const TOGETHER := 15.0
+const LEAVE_TIME := 6.0              # the drive or the ride out, before the raid is won
+const BESIDE := 8.0                  # with every seat taken, a friend this near counts as aboard
 const REPAIR := {"Job_generator": 7.0, "Job_radar": 8.0, "Job_cameras": 5.0}
 const GOALS: Array[String] = ["Switch off the alarm in the headquarters", "Take the files from the bunker",
-	"Blow up the radar", "Get away by boat or truck, together"]
+	"Blow up the radar", "Get into the truck or the boat, all of you"]
 
 var raid: CampRaid
 
@@ -26,11 +26,15 @@ func setup() -> void:
 	raid.say(GOALS[0], CampRaid.RAIDERS)
 
 
-func think(_delta: float) -> void:
+func think(delta: float) -> void:
+	raid.keep_carried()
+	_check_all_down()
+	if not raid.running():
+		return
 	if raid.state.step == 2 and raid.state.charge <= 0.0 and raid.state.has("fused"):
 		_blow()
 	if raid.state.step == 3:
-		_check_escape()
+		_check_escape(delta)
 
 
 func use_job(job: String, peer: int) -> void:
@@ -67,6 +71,7 @@ func job_done(kind: String, peer: int) -> void:
 				state.step = 1
 				state.armed = false
 				state.alarm = false
+				raid.garrison.stand_down()
 				raid.say("The alarm is off. " + GOALS[1], CampRaid.RAIDERS)
 			else:
 				state.cameras = false
@@ -98,40 +103,63 @@ func take_item(number: int, peer: int) -> void:
 
 
 func drop(id: int) -> void:
-	for item: Dictionary in raid.state.items:
-		if item.carrier == id:
-			item.carrier = 0
-			item.at = Activity.position_of(id) + Vector3.UP * 0.25
-			raid.say("The files were dropped", CampRaid.RAIDERS)
+	if raid.drop_carried(id):
+		raid.say("The files were dropped", CampRaid.RAIDERS)
 
 
 func fell(victim: int) -> void:
 	if raid.team_of(victim) != CampRaid.RAIDERS:
 		return
-	if raid.side_members(CampRaid.RAIDERS).all(func(id: int) -> bool: return not raid.stands(id)):
-		raid.end_round("Mission lost: all raiders are down", CampRaid.GUARDS)
-	else:
+	_check_all_down()
+	if raid.running():
 		raid.say("%s is down. Help your friend up!" % raid.name_of(victim), CampRaid.RAIDERS)
 
 
-## The carrier at the boat or the truck, and everybody who still stands near.
-func _check_escape() -> void:
-	var item: Dictionary = raid.state.items[0]
-	if item.carrier == 0:
-		return
-	var carrier := Activity.position_of(item.carrier)
-	for way_out: Marker3D in raid.camp.exits():
-		if carrier.distance_to(way_out.global_position) > EXIT_REACH:
-			continue
-		var together := raid.side_members(CampRaid.RAIDERS).all(func(id: int) -> bool:
-			return not raid.stands(id) or Activity.position_of(id).distance_to(way_out.global_position) < TOGETHER)
-		if together:
-			item.out = true
-			raid.end_round("Mission complete: the files are out", CampRaid.RAIDERS)
+## Also when the last one standing leaves the game.
+func _check_all_down() -> void:
+	if raid.side_members(CampRaid.RAIDERS).all(func(id: int) -> bool: return not raid.stands(id)):
+		raid.end_round("All raiders are down", CampRaid.GUARDS)
+
+
+## The files and every raider who still stands are aboard one of the two vehicles: it can leave. The driver
+## may set off at once; getting out again stops the count.
+func _check_escape(delta: float) -> void:
+	var state := raid.state
+	var ride := _vehicle_of(state.items[0].carrier)
+	var aboard := ride != null and ride in raid.ways_out()
+	var missing := aboard and not raid.side_members(CampRaid.RAIDERS).all(_is_aboard.bind(ride))
+	if missing != state.waiting:
+		state.waiting = missing
+		raid.share_state()
+	if not aboard or missing:
+		if state.leaving >= 0.0:
+			state.leaving = -1.0
+			raid.share_state()
+	elif state.leaving < 0.0:
+		state.leaving = LEAVE_TIME
+		raid.share_state()
+	else:
+		state.leaving = maxf(state.leaving - delta, 0.0)
+		if state.leaving == 0.0:
+			state.items[0].out = true
+			raid.end_round("The files are out", CampRaid.RAIDERS)
+
+
+## Fallen friends are left behind. With every seat taken, standing right beside it is enough.
+func _is_aboard(id: int, ride: Vehicle) -> bool:
+	if not raid.stands(id) or _vehicle_of(id) == ride:
+		return true
+	var full := ride.seats.all(func(place: VehicleSeat) -> bool: return place.occupant != 0)
+	return full and Activity.position_of(id).distance_to(ride.global_position) < BESIDE
+
+
+func _vehicle_of(id: int) -> Vehicle:
+	var player: Player = Player.all.get(id)
+	return (player.seat as VehicleSeat).vehicle if player and player.seat is VehicleSeat else null
 
 
 func out_of_time() -> void:
-	raid.end_round("Mission lost: out of time", CampRaid.GUARDS)
+	raid.end_round("Out of time", CampRaid.GUARDS)
 
 
 func goal_of(bot: Bot) -> Vector3:

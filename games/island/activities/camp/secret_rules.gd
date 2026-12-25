@@ -35,6 +35,7 @@ func setup() -> void:
 
 
 func think(delta: float) -> void:
+	raid.keep_carried()
 	var items: Array = raid.state.items
 	for i in items.size():
 		var item: Dictionary = items[i]
@@ -90,11 +91,8 @@ func take_item(number: int, peer: int) -> void:
 
 
 func drop(id: int) -> void:
-	for item: Dictionary in raid.state.items:
-		if item.carrier == id:
-			item.carrier = 0
-			item.at = Activity.position_of(id) + Vector3.UP * 0.25
-			raid.say("A secret was dropped", CampRaid.RAIDERS)
+	if raid.drop_carried(id):
+		raid.say("A secret was dropped", CampRaid.RAIDERS)
 
 
 func fell(victim: int) -> void:
