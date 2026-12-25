@@ -75,7 +75,7 @@ const PUZZLES: Dictionary = {
 
 ## Where one can wait for the night or the morning.
 const NIGHT_STONES: Array[Vector3] = [
-	Vector3(-44, 5.0, 8), Vector3(-270, 34.0, -329), Vector3(-409, 78.76, -565), Vector3(-668, 16.0, 54), Vector3(-736, 16.0, 101),
+	Vector3(-44, 5.0, 8), Vector3(-270, 34.0, -329), Vector3(-409, 78.76, -565), Vector3(-668, 16.0, 54), Vector3(-752, 16.0, 103),
 ]
 
 ## Standing at `at` (not below it) uncovers the map within `reveal` metres. A `tower` gets a wooden platform of that height.

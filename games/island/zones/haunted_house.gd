@@ -11,6 +11,7 @@ const FLAME_LIGHT := Color(1.0, 0.62, 0.28)
 const TICK := 1.0                    # seconds between two strokes of the clock
 const DRIP := 2.3
 const CAW := Vector2(9.0, 26.0)      # seconds between two calls of a crow
+const CREAK := Vector2(25.0, 60.0)   # seconds between two creaks of a door nobody touches
 const ROCK := 0.11                   # how far the chair rocks, radians
 
 ## Which ghost lives here: "onryo" or "nishi".
@@ -57,7 +58,7 @@ func _bring_to_life() -> void:
 		chair.rotation = marker.rotation
 		_add_near(chair, marker.position)
 		_rockers.append(chair)
-	for marker in _poses("Clock_") + _poses("Drip_") + _poses("Crow_"):
+	for marker in _poses("Clock_") + _poses("Drip_") + _poses("Crow_") + _poses("Creak_"):
 		_clocked[marker] = randf() * DRIP
 
 
@@ -136,6 +137,9 @@ func _process(delta: float) -> void:
 		elif marker.name.begins_with("Drip_"):
 			_clocked[marker] = DRIP
 			play_stream(_blip(950.0, 0.09), marker.global_position, -12.0, 11.0)
+		elif marker.name.begins_with("Creak_"):
+			_clocked[marker] = randf_range(CREAK.x, CREAK.y)
+			play_at(&"door_creak", marker.global_position, -8.0, 18.0)
 		else:
 			_clocked[marker] = randf_range(CAW.x, CAW.y)
 			play_stream(sound("ambience/crow"), marker.global_position, -6.0, 45.0)
