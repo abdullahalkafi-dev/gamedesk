@@ -16,7 +16,7 @@ const Thing := preload("res://life/thing.gd")
 const DRUMS := [["DrumBazaar", "bazaar", 6.5, -18.6, 0], ["DrumJapan", "japan", 8.0, 12.0, 45]]
 const SWINGS := [["SwingVillage", "bangla", -14.0, -22.0, 90], ["SwingBazaar", "bazaar", 24.0, -20.0, 0]]
 const LAMPS := [["LampTea", "bazaar", -55.5, 4.6], ["LampRamen", "bazaar", -55.0, -4.6], ["LampStage", "bazaar", -6.5, -18.8],
-	["LampStall", "bangla", 12.2, 8.0], ["LampTeahouse", "japan", 17.0, 34.0]]
+	["LampStall", "bangla", 6.6, 11.2], ["LampTeahouse", "japan", 17.0, 34.0]]
 ## [dish, place, x, z, colour]
 const FOOD := [["fuchka", "bazaar", 3.4, 19.6, Color(0.75, 0.55, 0.22)], ["jilapi", "bazaar", 9.4, 19.0, Color(0.95, 0.5, 0.05)],
 	["sweets", "bazaar", -26.0, 4.7, Color(0.9, 0.85, 0.7)], ["dango", "bazaar", -39.0, -4.7, Color(0.85, 0.6, 0.55)],
