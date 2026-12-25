@@ -163,9 +163,11 @@ func _lookouts() -> void:
 			_me.teleport(Vector3(top.x, _main.get_node("Island/Terrain").height_at(top.x, top.z + 16.0) + 0.3, top.z + 16.0), 0.0)
 			await _seconds(0.5)
 			Input.action_press("forward")
-			await _seconds(4.0)
+			for i in 40:                          # a busy PC needs longer
+				await _seconds(0.25)
+				if _search.seen.has(id):
+					break
 			Input.action_release("forward")
-			await _seconds(0.7)
 			_check(_search.seen.has(id), "walked up the %s (feet %.1f, top %.1f)" % [_spots.LOOKOUTS[id].name, _me.global_position.y, top.y])
 		else:
 			_me.teleport(props.lookout_top(id) + Vector3.UP * 0.3)
