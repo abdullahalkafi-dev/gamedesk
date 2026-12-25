@@ -9,6 +9,8 @@ const ELBOWS: Array[Vector3] = [Vector3(0.42, -0.62, -0.02), Vector3(-0.40, -0.6
 const SHOULDERS: Array[Vector3] = [Vector3(0.24, -0.34, 0.16), Vector3(-0.26, -0.34, 0.08)]
 const SIDES := ["Right", "Left"]
 const THROW_TIME := 0.6
+## Where the left elbow goes while it changes a magazine on top of the gun, so the arm passes over it.
+const OVER_ELBOW := Vector3(-0.5, -0.3, -0.4)
 
 var thrower: GrenadeThrower:
 	set(value):
@@ -28,6 +30,7 @@ var _rig: GunRig
 var _poses := {}                      # name: HandPose in gun space
 var _held := 0.0                      # how far the left hand is at the grenade
 var _thrown := THROW_TIME
+var _over := 0.0                      # how far the left arm reaches over the gun
 var _loading := 0.0                   # how far the left hand is at the shotgun's shells
 var _shell: Node3D
 var _grenade: Node3D
@@ -115,6 +118,8 @@ func pose(delta: float, gun: Gun) -> void:
 			shell_hand = 1 if gun.reloading and p < 0.72 else -1
 	elif gun.reloading:
 		left = _swap_magazine(reload, gun.reload_empty)
+	var over := gun.reloading and gun.data.magazine_exit.y > 0.0
+	_over = smoothstep(0.02, 0.17, reload) * (1.0 - smoothstep(0.82, 0.98, reload)) if over else 0.0
 	var right_now := right.placed(space)
 	var left_now := _throwing(delta, left.placed(space))
 	_solve(0, right_now)
@@ -365,7 +370,8 @@ func _solve(which: int, pose: HandPose) -> void:
 	var shoulder_rest: Vector3 = _rest[side + "UpperArm"].origin
 	var elbow_rest: Vector3 = _rest[side + "LowerArm"].origin
 	var wrist := pose.wrist
-	var elbow := wrist + (ELBOWS[which] - wrist).normalized() * elbow_rest.distance_to(hand.wrist)
+	var hint := ELBOWS[which].lerp(OVER_ELBOW, _over) if which == 1 else ELBOWS[which]
+	var elbow := wrist + (hint - wrist).normalized() * elbow_rest.distance_to(hand.wrist)
 	var shoulder := elbow + (SHOULDERS[which] - elbow).normalized() * shoulder_rest.distance_to(elbow_rest)
 	var lower_from := (hand.wrist - elbow_rest).normalized()
 	var lower_to := (wrist - elbow).normalized()

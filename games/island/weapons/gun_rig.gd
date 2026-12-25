@@ -30,6 +30,8 @@ static func build(gun: GunData, skin: int, sight_name: StringName, is_first_pers
 		rig._meshes.append(mesh)
 		rig.parts[StringName(mesh.name)] = mesh
 		rig._prepare(mesh)
+	if is_first_person and gun.kind == &"pistol" and not rig.parts.has(&"mag"):
+		rig._add_magazine()
 	rig.set_skin(skin)
 	rig.set_sight(sight_name)
 	rig.flash = rig._make_flash()
@@ -93,6 +95,24 @@ func _process(delta: float) -> void:
 	if flash.visible:
 		_flash_time -= delta
 		flash.visible = _flash_time > 0.0
+
+
+## A plain magazine inside the grip of a pistol whose model has none, so the hand has one to change.
+func _add_magazine() -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3(0.018, 0.105, 0.032)
+	var shape := SurfaceTool.new()
+	shape.append_from(box, 0, Transform3D(Basis(Vector3.RIGHT, -0.18), data.right_hand + Vector3(0, -0.012, 0.002)))
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.09, 0.095, 0.1)
+	steel.metallic = 0.8
+	steel.roughness = 0.4
+	shape.set_material(_view_model(steel))
+	var magazine := MeshInstance3D.new()
+	magazine.mesh = shape.commit()
+	_prepare(magazine)
+	add_child(magazine)
+	parts[&"mag"] = magazine
 
 
 func _prepare(mesh: MeshInstance3D) -> void:
