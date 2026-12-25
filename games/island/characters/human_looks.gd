@@ -82,11 +82,14 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 					"SHOES_boot": [], "CAP": [look.team_color, bottom]})
 		"swim":
 			parts.merge({"BODY_hands": [], "TOP_rashguard": [top, top.lightened(0.55)], "BOTTOM_swim": [bottom, top], "BODY_legs": []})
+		"tactical" when not female:     # the halter and shorts are the woman's; the man gets the same colours
+			var dark := Color(0.03, 0.03, 0.035)
+			parts.merge({"BODY_arms": [], "TOP_tshirt": [dark, Color(0.45, 0.02, 0.03)], "BOTTOM_cargo": [dark, dark], "BELT": [], "SHOES_boot": []})
 		"tactical":
 			var black := Color(0.022, 0.022, 0.026)
 			var red := Color(0.55, 0.015, 0.03)
 			parts.merge({"BODY_bare_arms": [], "BODY_torso": [], "TOP_tactical": [black, red], "TOP_jacket": [black.lightened(0.012), red],
-					"BOTTOM_shorts": [black, red], "BOTTOM_socks": [black, red], "BELT_tactical": [], "GEAR": [], "GLOVES": [], "SHOES_combat": []})
+					"BOTTOM_shorts": [black, red], "BOTTOM_socks": [black, red], "BELT_tactical": [], "BUCKLE": [], "GEAR": [], "GLOVES": [], "SHOES_combat": []})
 		_:
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, cream], "BOTTOM_trousers": [bottom, cream], "SHOES_sneaker": []})
 	var style: String = HAIR[look.body][int(look.hair) % HAIR[look.body].size()]
@@ -178,6 +181,10 @@ static func _make(name: String) -> Material:
 		"GLOVE":
 			_surface(m, Color(0.016, 0.016, 0.018), 0.75, "skin_normal", 5.0)
 			m.metallic_specular = 0.25
+		"METAL":
+			m.albedo_color = Color(0.45, 0.46, 0.48)
+			m.metallic = 0.9
+			m.roughness = 0.35
 		"TIE":
 			m.albedo_color = Color(0.60, 0.015, 0.03)
 			m.roughness = 0.5

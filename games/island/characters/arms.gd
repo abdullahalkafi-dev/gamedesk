@@ -391,9 +391,16 @@ func _build(body: String) -> void:
 func _material(name: String, part: String) -> Material:
 	var key := name + part + _body
 	if not _materials.has(key):
-		var material: ShaderMaterial = HumanLooks.material(name, part, _body).duplicate()
-		material.set_shader_parameter("view_fov", GunRig.VIEW_FOV)
-		material.set_shader_parameter("clip_scale", GunRig.CLIP_SCALE)
+		var material: Material = HumanLooks.material(name, part, _body).duplicate()
+		if material is ShaderMaterial:
+			material.set_shader_parameter("view_fov", GunRig.VIEW_FOV)
+			material.set_shader_parameter("clip_scale", GunRig.CLIP_SCALE)
+		else:    # the gloves are plain materials, which have the same two settings built in
+			var plain := material as BaseMaterial3D
+			plain.use_fov_override = true
+			plain.fov_override = GunRig.VIEW_FOV
+			plain.use_z_clip_scale = true
+			plain.z_clip_scale = GunRig.CLIP_SCALE
 		_materials[key] = material
 	return _materials[key]
 

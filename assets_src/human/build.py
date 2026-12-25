@@ -780,6 +780,22 @@ def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, w
     return Surface(v, f)
 
 
+def tactical(rig, legs, near_neck):
+    """The woman's tactical outfit."""
+    def ankle(z):
+        return [(A([0, 0, z]), A([0, 0, -1]), lambda c: c.z < z + .12)]
+    shorts = cloth_object("BOTTOM_shorts", T.shorts, (*legs, .66, 1.07), 2200, "BOTTOM", rig, ankle(.745), smooth=False, ease=.009)
+    cloth_object("BOTTOM_socks", T.socks, (*legs, .10, .52), 1100, "BOTTOM", rig,
+                 ankle(.135) + [(A([0, 0, .465]), A([0, 0, 1]), lambda c: c.z > .36, {"depth": .012})], smooth=False, ease=.003)
+    halter = halter_object("TOP_tactical", rig)
+    cloth_object("TOP_jacket", T.jacket, (.52, -.24, .12, .85, 1.42), 3000, "TOP", rig, smooth=False, ease=.012, over=halter, h=.0085)
+    cloth_object("BELT_tactical", T.belt, (.25, -.20, .20, .93, 1.04), 900, "GEAR", rig, h=.0065, smooth=False, ease=.012, over=shorts)
+    cloth_object("GEAR", T.gear, (.28, -.20, .20, .60, 1.02), 1200, "GEAR", rig, h=.006, smooth=False, ease=.005)
+    buckle = A([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * A([.028, .006, .019]) + A([0, .118, .985])
+    sides = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    make("BUCKLE", Geo(buckle, outward(buckle, sides), ["METAL"]), R.body_weights(buckle), rig)
+
+
 def garments(rig):
     near_neck = lambda c: abs(c.x) < .115 and c.z > 1.45
     neck = (*C.NECK_CUT, near_neck, {"inset": .0035, "depth": .020, "inward": (0, -.12, -1)})
@@ -810,13 +826,8 @@ def garments(rig):
         kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
     cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
     cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1100, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
-    shorts = cloth_object("BOTTOM_shorts", T.shorts, (*legs, .66, 1.07), 2200, "BOTTOM", rig, ankle(.745), smooth=False, ease=.009)
-    cloth_object("BOTTOM_socks", T.socks, (*legs, .10, .52), 1100, "BOTTOM", rig,
-                 ankle(.135) + [(A([0, 0, .465]), A([0, 0, 1]), lambda c: c.z > .36, {"depth": .012})], smooth=False, ease=.003)
-    halter = halter_object("TOP_tactical", rig)
-    cloth_object("TOP_jacket", T.jacket, (.52, -.24, .12, .85, 1.42), 3000, "TOP", rig, smooth=False, ease=.012, over=halter, h=.0085)
-    cloth_object("BELT_tactical", T.belt, (.25, -.20, .20, .93, 1.04), 900, "GEAR", rig, h=.0065, smooth=False, ease=.012, over=shorts)
-    cloth_object("GEAR", T.gear, (.28, -.20, .20, .60, 1.02), 1200, "GEAR", rig, h=.006, smooth=False, ease=.005)
+    if FEMALE:
+        tactical(rig, legs, near_neck)
     cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
     return kameez
 
@@ -931,19 +942,19 @@ def main():
         hair_object(rig, style, name)
     arm_object("BODY_arms", rig, 118)
     arm_object("BODY_hands", rig, 400)
-    arm_object("BODY_bare_arms", rig, 119)
-    torso_object("BODY_torso", rig)
     leg_object("BODY_legs", .57, rig)
     leg_object("BODY_feet", .13, rig)
     under = garments(rig)
     footwear(rig, "SHOES_sneaker", [(C.shoe_sole, -.012, .055, "SOLE", 450, None), (C.shoe_upper, -.012, .140, "SHOE", 800, .098)], C.shoe_laces())
     footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 500, None), (C.boot, .0, .215, "BOOT", 1100, .172)], C.shoe_laces(C.boot, .040, .105))
     footwear(rig, "SHOES_sandal", [(C.sandal_sole, -.016, .032, "SOLE", 400, None), (C.sandal_straps, -.005, .11, "STRAP", 800, None)])
-    footwear(rig, "SHOES_combat", [(C.boot_sole, -.012, .048, "SOLE_RED", 350, None), (C.boot, .0, .215, "BOOT_BLACK", 800, .172),
-                                  ], C.shoe_laces(C.boot, .040, .105), T.BOOT_TABS)
-    gloves_object(rig)
     if FEMALE:
+        footwear(rig, "SHOES_combat", [(C.boot_sole, -.012, .048, "SOLE_RED", 350, None), (C.boot, .0, .215, "BOOT_BLACK", 800, .172)],
+                 C.shoe_laces(C.boot, .040, .105), T.BOOT_TABS)
+        gloves_object(rig)
         high_pony_object(rig)
+        arm_object("BODY_bare_arms", rig, 119)
+        torso_object("BODY_torso", rig)
     cap(rig)
     if FEMALE:
         orna(rig, under)
