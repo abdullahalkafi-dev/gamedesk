@@ -15,6 +15,8 @@ The rules and the ghost. The two houses are described in [horror-houses.md](horr
   somebody go into a cupboard only if she is hunting them and can see them. Onryo: sight and torch light, rough hearing,
   crawls on ceilings. Nishi: sharp ears, poor sight, searches three places, calls names. Floors muffle sound. She opens
   shut doors (heard), never locked ones, and never waits in a doorway. After a catch she is far from the start.
+  A way that goes to and fro on a stair is given up. With nobody near for a minute she walks to that part of the house
+  (not to the exact place, and she still has to see or hear).
 - Two frights a night out of six (`horror_moments.gd`): lamps out, knocking, steps above, a figure far ahead, a door
   falling shut, the music box. None hurts or blocks.
 - Look: each ghost has her own body on the player skeleton (`art/ghost.py` to `activities/horror_models/`): sunken
@@ -24,11 +26,18 @@ The rules and the ghost. The two houses are described in [horror-houses.md](horr
 - Chests, cabinets, crowbar, bolt cutter, ring of keys, fuse, planks, chains, padlock and fuse box are models
   (`art/horror_things.py`).
 - Capture: her face for a moment, black, waking by the gate facing the house. No blood.
-- HUD: what to do next, things home, time, battery, back gate, hands, salt, chances; a red edge that beats when she is near.
+- HUD: a small calm panel (things home, time, what to do, battery, tool, salt, lives; the back gate once a tool is
+  found), one hint at the foot of the screen (torch, salt, "she is hunting"), a red edge that beats when she is near.
   Messages stand low and go after 7 s at most; no compass, key bar or health bar in a night (`Hud.bare`).
+- A catch shows a card: why (heard, seen, torch, gasp, found, the calling voice, a friend's hand) and what now. The
+  results say why the night ended. F prompts say what a thing does. Spirits and results offer nothing to use.
 - Things hidden from a ghost's own screen (`Interactable.offered`) stay usable for the friends, whoever hosts.
 - Difficulty (`HorrorRules.LEVELS`): her pace, hearing, quiet start, how long she hunts, extra chances, breath, battery.
-- Own view: the arm with the torch (`GunArms.hold_thing`), own body as shadow only. Others hold the torch in their hand.
+- Own view: the arm with the torch (`GunArms.hold_thing`) with a faint glow so that it is seen, own body as shadow
+  only. Others hold the torch in their hand.
+- Ghosts have three levels: near about 110 000 triangles, from 7 m about 23 000, from 17 m about 6 000 with a few
+  broad strands of hair, so that it does not shimmer.
+- The mansion has a dim pool of moonlight at each `Lamp_` marker (ember in the cellar) and 23 hiding places.
 
 ## Files
 `activities/horror_night.gd` (host rules), `horror_rules.gd` (all numbers and the layout of a night), `horror_things.gd`,
@@ -54,9 +63,7 @@ The model covers a friend as the ghost only. The computer ghost's numbers were n
 
 ## Weak or open
 - No real friends have played it; the sounds have not been judged by ear.
-- The mansion has few hiding places, far apart, so she seldom has one to search there.
-- The torch in the own hand is dark and easy to miss.
-- Each ghost is about 110 000 triangles with no lighter level for far away; the hair is solid thin strips, so it
-  shimmers a little at a distance. Cloth and hair only sway, they are not simulated, and robe and sari pass through the
-  legs in a wide stride. The Nishi's veil is smooth from behind.
-- Not measured: GPU time in the house during a night.
+- Cloth and hair only sway, they are not simulated, and robe and sari pass through the legs in a wide stride.
+- The hand with the torch is lit strongly by the beam that starts beside it.
+- Frame time in a night with her and four torches, 1080p High, GTX 1660 Ti, at every patrol point: school mean 9 ms
+  (worst 12), mansion 10 ms (worst 13).

@@ -47,8 +47,6 @@ The job: check for each finding of [logic-review.md](logic-review.md) whether it
 
 ## 5. Smaller things seen, not begun
 
-- Horror: wood grain of chests and planks runs across, and they are very dark; the information box on the left is large for a horror night; the Nishi's veil looks like a bonnet; each ghost has about 110,000 triangles and no lighter level for the distance.
-- Mansion: the upper front hall has no hiding place close by.
 - Bazaar needs about 3,080 draw calls (1,323 before the villagers and new things), the Bangladeshi street 3,500. Time is still fine, see [12-speed.md](../12-speed.md).
 - `games_test -- lapcar`: computer racers sometimes get stuck three times near (465, 101); the check allows two. It failed once and passed once.
 - `net_test -- part=match` and `part=hunt` failed once on a crowded PC and passed in later runs. Run nothing else beside them.

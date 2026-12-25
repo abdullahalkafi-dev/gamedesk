@@ -1723,7 +1723,9 @@ add('black',patch_points,[tuple(range(15,-1,-1))])
 cabinet(6.8,B,4.6,1.6,PI)
 # More old almirahs with a leaf left open, so that a place to hide is never far.
 for i,(x,y,z,a) in enumerate([(-7.31,B,3.6,PI/2),(3.0,B,-8.33,0),(6.0,U0,-11.33,0),(-6.0,U0,-11.33,0),(13.5,U0,5.83,PI),
- (-12.0,U0,5.83,PI),(-16.33,U0,-8.5,PI/2),(-1.5,U1,-11.33,0),(-12.0,U1,5.83,PI)],11):
+ (-12.0,U0,5.83,PI),(-16.33,U0,-8.5,PI/2),(-1.5,U1,-11.33,0),(-12.0,U1,5.83,PI),
+ # One on each side of the galleries by the stairs, where the front hall had none close by.
+ (-7.96,U1,1.6,PI/2),(7.96,U1,1.6,-PI/2),(-7.96,U0,1.6,PI/2),(7.96,U0,1.6,-PI/2)],11):
     cabinet(x,y,z,1.3,a)
     mark('Hide_'+str(i),*rotated((.3,0,.25),(x,y,z),a),a)
 rod((27.9,2.5,-20.4),(30.6,2.5,-20.4),.02,'iron',6)

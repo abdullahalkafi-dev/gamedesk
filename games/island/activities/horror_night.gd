@@ -5,6 +5,7 @@ extends Activity
 
 signal told(text: String, seconds: float)        # a short line on the own screen
 signal ring_heard(at: Vector3, strength: float)  # for the friend who plays the ghost
+signal died(title: String, why: String, then: String)   # the own player was caught
 
 const LOST: Array[String] = ["music_box", "doll", "ghungroo", "photo", "diary", "key", "beads", "letter", "oil_lamp"]
 const REACH := 3.4                   # host check: how near somebody must be to use something
@@ -12,7 +13,7 @@ const EXIT_REACH := 2.6
 const CATCH_REACH := 1.15
 const SEND_GHOST := 1.0 / 15.0
 const STEP_EVERY := 0.45
-const HINT := "Get out before dawn, in %d minutes: 5 lost things to the altar, or the back gate with tools.\nTorch, %s and the prayer bell hold her back."
+const HINT := "Get out before dawn (%d minutes): bring 5 lost things to the altar, or open the back gate with tools.\nTorch: %s. Your torch, %s and the prayer bell hold her back."
 
 static var _hinted := false
 
@@ -88,7 +89,7 @@ func _ready() -> void:
 
 
 static func _empty_board() -> Dictionary:
-	return {"mode": "house", "volunteer": 0, "winner": "", "seekers": 1, "items": [], "batteries": [], "salt": [], "tools": {},
+	return {"mode": "house", "volunteer": 0, "winner": "", "reason": "", "seekers": 1, "items": [], "batteries": [], "salt": [], "tools": {},
 			"boxes": [], "doors": [], "back": {}, "wards": [], "exit_open": false, "back_open": false, "score": {},
 			"length": HorrorRules.LENGTH, "level": "normal"}
 
@@ -272,7 +273,7 @@ func quit_member(peer: int) -> void:
 		Player.all[peer].set_health(Player.FULL_HEALTH)
 		_move(peer, _gate_place(at_gate))
 	if phase == &"running" and was_ghost:
-		_finish("seekers")
+		_finish("seekers", "The ghost left the game.")
 	elif phase == &"running":
 		_check_end()
 	share()
@@ -446,8 +447,9 @@ func _lift(box: int) -> float:
 	return 0.56 if board.boxes[box].drawer else 0.09
 
 
-func _finish(winner: String) -> void:
+func _finish(winner: String, reason := "") -> void:
 	board.winner = winner
+	board.reason = reason
 	_mind = null
 	_unlock_all()
 	_go(&"results", HorrorRules.RESULTS)
@@ -474,7 +476,7 @@ func _on_phase(to: StringName) -> void:
 		pauses = {"unseen": 0.0, "door": 0.0, "call": 0.0}
 		if not _hinted and members.has(own_peer()):
 			_hinted = true
-			told.emit(HINT % [roundi(board.length / 60.0), house.ward_name()], 8.0)
+			told.emit(HINT % [roundi(board.length / 60.0), Controls.key_name("torch"), house.ward_name()], 9.0)
 	if to != &"running" and members.has(own_peer()):
 		_leave_hiding()
 	_refresh()
@@ -587,7 +589,7 @@ func _process(delta: float) -> void:
 		&"countdown":
 			_start()
 		&"running":
-			_finish("ghost")
+			_finish("ghost", "Dawn came and you were still inside.")
 		&"results":
 			_go(&"open", 0.0)
 
@@ -1093,9 +1095,11 @@ func _friend_rules() -> Array:
 
 
 ## Host only.
-func catch(peer: int) -> void:
+func catch(peer: int, why := "") -> void:
 	if phase != &"running" or state_of(peer) not in ["free", "hidden"]:
 		return
+	if why == "":
+		why = _why_caught(peer)
 	var at: Vector3 = Player.all[peer].global_position
 	if state_of(peer) == "hidden":
 		come_out(peer)
@@ -1111,17 +1115,28 @@ func catch(peer: int) -> void:
 		if _mind and _seeker_count == 1:
 			_mind.faster += HorrorRules.FASTER_EACH_LIFE
 		members[peer].day += 1
-		_caught.rpc_id(peer, members[peer].lives, members[peer].day)
+		_caught.rpc_id(peer, members[peer].lives, why)
 		_move(peer, _facing_house(house.starts().pick_random()))
 		_withdraw()
 		share()
 		return
 	members[peer].state = "spirit"
-	_caught.rpc_id(peer, -1, members[peer].day)
+	_caught.rpc_id(peer, -1, why)
 	_withdraw()
 	say_all("%s was caught" % members[peer].name)
 	_check_end()
 	share()
+
+
+## Host only: the words that tell the caught one what gave them away.
+func _why_caught(peer: int) -> String:
+	if ghost_player() > 0:
+		return "%s reached out and took you." % members[ghost_player()].name
+	if state_of(peer) == "hidden":
+		return "She heard you gasp in your hiding place." if gave_away(peer) else "She found you in your hiding place."
+	if _mind and _mind.target == peer and _mind.why != "":
+		return _mind.why
+	return "You walked right into her."
 
 
 ## The computer ghost goes far from the start after a catch: the caught one is not waited for.
@@ -1153,21 +1168,25 @@ func _drop(peer: int, at: Vector3) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _caught(spare: int, day: int) -> void:     # spare: catches still survived after this one, -1 for none
+func _caught(spare: int, why: String) -> void:  # spare: catches still survived after this one, -1 for none
 	torch_on = false
 	_mood.capture()
 	_hud.capture()
+	told.emit("", 0.0)
 	if spare >= 0:
 		var rest: String = "This is your last life." if spare == 0 else "%d lives left." % (spare + 1)
-		told.emit("Day %d. You wake by the gate. %s" % [day, rest], 8.0)
+		died.emit("SHE CAUGHT YOU", why, "You wake by the gate. %s\nWhat you carried lies where she took you." % rest)
 	else:
-		told.emit("You are a spirit now. You can whisper, and flicker lamps with %s.\nA friend can call you back with incense at the altar." % Controls.key_name("torch"), 7.0)
+		died.emit("SHE CAUGHT YOU", why, "You are a spirit now. %s flickers the lamps to warn your friends.\nA friend can call you back with incense at the altar." % Controls.key_name("torch"))
 
 
 func _check_end() -> void:
 	if phase != &"running" or not seekers(["free", "hidden"]).is_empty():
 		return
-	_finish("seekers" if not seekers(["out"]).is_empty() else "ghost")
+	if seekers(["out"]).is_empty():
+		_finish("ghost", "Everybody was caught.")
+	else:
+		_finish("seekers", "")
 
 
 # ---------------------------------------------------------------- hiding and breath
@@ -1503,7 +1522,8 @@ func shows_place(peer: int, to: int) -> bool:
 func _refresh() -> void:
 	var running := phase in [&"running", &"results"]
 	var own: Dictionary = members.get(own_peer(), {})
-	_things.show(board, running, is_seeking(), own)
+	# Spirits, those who got out and everybody at the results have nothing to use.
+	_things.show(board, running, is_seeking() and phase == &"running" and own.state in ["free", "hidden"], own)
 	_make_reachable()
 	_apply_own_state()
 

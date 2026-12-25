@@ -168,7 +168,7 @@ func _make_night() -> void:
 	e.background_color = Color(0.008, 0.012, 0.022)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.20, 0.29, 0.46)
-	e.ambient_light_energy = 0.9 if seeing else 0.30
+	e.ambient_light_energy = 0.9 if seeing else 0.45
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.fog_enabled = true
@@ -259,6 +259,13 @@ func _hold_torch(peer: int, player: Player, lit: bool) -> void:
 			_arms = GunArms.new()
 			player.view.camera.add_child(_arms)
 			_arms.setup(Net.people[peer].look)
+			# The beam leaves the torch forwards: without this its black body and the hand are lost in the dark.
+			var glow := OmniLight3D.new()
+			glow.position = Vector3(0.02, 0.06, -0.3)
+			glow.light_color = Color(1.0, 0.86, 0.66)
+			glow.light_energy = 0.1
+			glow.omni_range = 0.55
+			_arms.add_child(glow)
 		if is_instance_valid(_arms) and shown != _holding.get(peer, false):
 			_arms.hold_thing(&"torch" if shown else &"")
 			_holding[peer] = shown
