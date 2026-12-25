@@ -228,8 +228,9 @@ func set_first_person(on: bool) -> void:
 	_first_person = on
 	for part: String in _parts:
 		if part == "BODY_head" or part == "CAP" or part.begins_with("HAIR"):
-			(_parts[part] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on \
-					else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			# the thin fringe of the high tail would draw hard bars of shade across the face
+			var lit := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if part == "HAIR_high_pony" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			(_parts[part] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on else lit
 	if _hat:
 		for mesh: MeshInstance3D in _hat.find_children("*", "MeshInstance3D", true, false):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on \
@@ -520,6 +521,7 @@ func _apply_face_identity() -> void:
 	var chosen := "id_%d" % (int(_look.face) % HumanLooks.FACES[_body].size())
 	for part: String in _parts:
 		var mesh: MeshInstance3D = _parts[part]
+		mesh.set_instance_shader_parameter("makeup", 1.0 if _body == "f" and chosen == "id_%d" % HumanLooks.MADE_UP_FACE else 0.0)
 		for i in mesh.mesh.get_blend_shape_count():
 			var shape := String((mesh.mesh as ArrayMesh).get_blend_shape_name(i))
 			if shape.begins_with("id_"):

@@ -160,8 +160,8 @@ def spline(pts, t):
     return .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
 
 
-def high_pony(skin_v, skin_faces, skin_n, centre, top):
-    """skin_*: the head's skin with outward normals; centre: middle of the skull; top: its highest point.
+def high_pony(skin_v, skin_faces, skin_n, centre, top, eye):
+    """skin_*: the head's skin with outward normals; centre: middle of the skull; top: its highest point; eye: the height of the eyes.
     Returns (points, faces, corner map places) of the hair and of the red tie."""
     rng = np.random.default_rng(3)
     cf, cz = centre[1], centre[2]
@@ -173,11 +173,11 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
     def line(p):
         """Lowest height hair grows at."""
         base = np.interp(p[:, 1] - cf, [-.10, -.06, -.025, -.004, .030, .055, .072, .10],
-                         [top - .195, top - .180, top - .140, top - .098, top - .100, top - .062, top - .046, top - .036])
+                         [top - .195, top - .180, top - .140, top - .104, eye - .012, eye + .048, eye + .059, eye + .061])
         return base
 
     low = line(skin_v)
-    picked = [f for f in skin_faces if max(skin_v[i, 2] - low[i] for i in f) > -.012]
+    picked = [f for f in skin_faces if max(skin_v[i, 2] - low[i] for i in f) > -.004]
     ids = np.unique([i for f in picked for i in f])
     at = {int(i): n for n, i in enumerate(ids)}
     faces = [tuple(at[i] for i in f) for f in picked]
@@ -189,7 +189,7 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
     d /= np.linalg.norm(d, axis=1)[:, None]
     ang = np.arccos(np.clip(d @ axis_, -1, 1))
     u = np.arctan2(d @ side, d @ third) / (2 * np.pi)
-    vv = np.clip(.04 + .30 * ang / np.pi + .62 * step(.030, -.008, above), 0, .97)
+    vv = np.clip(.04 + .30 * ang / np.pi + .62 * step(.022, -.006, above), 0, .97)
     cap_uv = []
     for f in faces:
         us = u[list(f)]
@@ -229,25 +229,47 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
         end = tie + A([x * .008, .004, rng.uniform(-.006, .006)])
         path = [start, (start + mid) / 2 + A([0, .006, .012]), mid + A([0, 0, .007]), (mid + end) / 2 + A([0, 0, .012]), end]
         cards.ribbon(path, [.012, .022, .012], round_head, rng.random(), .07, .30, .02, 9)
-    front = top - .040
-    # soft fringe, parted a little off the middle, swept to both sides above the eyes
-    for k in range(30):
-        x = rng.uniform(-.050, .058)
-        sweep = .026 if x > .006 else -.026
-        length = .054 + .5 * abs(x) * rng.uniform(.6, 1.3)
-        root = A([x * .55 + .005, cf + .076, front + rng.uniform(-.004, .006)])
-        mid = A([x + sweep * .3, cf + .104, front - length * .35])
-        end = A([x + sweep, cf + .096 - .5 * abs(x), front - length])
-        cards.ribbon([root, A([(root[0] + mid[0]) / 2, cf + .099, front - .004]), mid, end], [.011, .017, .003], round_head,
-                     rng.random(), .05, .22, 1.0, 10)
-    # two loose locks before the ears
+
+    def ahead(x, z, lift):
+        """A point lying lift in front of the face or forehead."""
+        near = skin_v[(np.abs(skin_v[:, 0] - x) < .013) & (np.abs(skin_v[:, 2] - min(z, top - .012)) < .013)]
+        f = near[:, 1].max() if len(near) else cf + .045
+        return A([x, max(f, cf) + lift, z])
+
+    # a curtain fringe: from the top of the head, parted a little off the middle, past the brows to the cheeks
+    part_x = .009
     for s in (-1, 1):
-        for k in range(7):
-            j = rng.normal(0, .0045, 3)
-            low_ = top - .205 - rng.random() * .045
-            path = [A([s * .045, cf + .066, top - .040]), A([s * .072, cf + .060, top - .085]) + j,
-                    A([s * .079, cf + .050, top - .150]) + j, A([s * .070, cf + .056, low_]) + j]
-            cards.ribbon(path, [.007, .013, .003], round_head, rng.random(), .05, .15, 1.0, 11)
+        for k in range(64):
+            out_ = (k + rng.random()) / 64
+            lift = .008 + .010 * rng.random()
+            root = A([part_x + s * .006 * out_, cf + .028 + .022 * rng.random(), top + .006])
+            path = [root, ahead(part_x + s * (.008 + .018 * out_), top - .024, lift),
+                    ahead(part_x + s * (.024 + .026 * out_), eye + .056 - .012 * out_, lift),
+                    ahead(s * (.046 + .022 * out_), eye + .030 - .040 * out_, lift),
+                    ahead(s * (.050 + .026 * out_ + .006 * rng.random()), eye + .020 - .095 * out_ ** 1.4 - .012 * rng.random(), lift * .8)]
+            cards.ribbon(path, [.005, .010, .008, .0012], round_head, rng.random() * .95, .028, .40, .99, 14)
+        # finer, shorter strands over the sides of the forehead, ending about the brows
+        for k in range(22):
+            out_ = rng.random()
+            lift = .006 + .008 * rng.random()
+            path = [A([part_x + s * .004, cf + .040 + .012 * out_, top + .004]), ahead(part_x + s * (.012 + .016 * out_), top - .030, lift),
+                    ahead(part_x + s * (.028 + .022 * out_), eye + .040, lift), ahead(s * (.040 + .026 * out_), eye + .018 - .012 * rng.random(), lift)]
+            cards.ribbon(path, [.004, .007, .001], round_head, rng.random() * .95, .022, .45, .99, 12)
+    # loose strands across the forehead, off the parting down to the brows
+    for k in range(26):
+        s = -1 if k % 2 else 1
+        out_ = rng.random()
+        path = [A([part_x, cf + .046, top + .002]), ahead(part_x + s * .006 * (1 + out_), top - .030, .010),
+                ahead(part_x + s * (.013 + .016 * out_), eye + .048, .010), ahead(part_x + s * (.022 + .030 * out_), eye + .022 - .010 * rng.random(), .009)]
+        cards.ribbon(path, [.003, .005, .0008], round_head, rng.random() * .95, .016, .50, .99, 12)
+    # long locks before the ears, turning in towards the jaw
+    for s in (-1, 1):
+        for k in range(14):
+            j = rng.normal(0, .004, 3)
+            path = [A([s * .040, cf + .040, top - .006]), A([s * .072, cf + .050, eye + .045]) + j,
+                    A([s * .079, cf + .046, eye - .020]) + j, A([s * .072, cf + .052, eye - .070]) + j,
+                    A([s * .062, cf + .058, eye - .105 - .045 * rng.random()]) + j]
+            cards.ribbon(path, [.006, .010, .002], round_head, rng.random() * .95, .035, .32, .99, 14)
 
     cards_v = np.concatenate(cards.v)
     v = np.concatenate([cap_v, cards_v])

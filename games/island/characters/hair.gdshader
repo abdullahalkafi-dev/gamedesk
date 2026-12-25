@@ -8,6 +8,7 @@ instance uniform vec3 hair : source_color, instance_index(1) = vec3(0.10, 0.07, 
 // z: the height above which the fringe in front of the forehead goes too.
 instance uniform vec3 cover : instance_index(4) = vec3(10.0, 0.0, 10.0);
 uniform float tip = -9.0; // height of the lowest ends at rest, which are cut unevenly
+uniform float warm = 0.0; // 1 for hair that shall not turn blue under an open sky
 
 // one even value for every narrow lock across the picture
 float lock(float x) {
@@ -41,5 +42,9 @@ void fragment() {
 	ROUGHNESS = 0.4 + 0.2 * fine;
 	SPECULAR = 0.3;
 	ANISOTROPY = 0.6;
+	ALBEDO *= mix(vec3(1.0), vec3(1.07, 0.97, 0.90), warm);
+	SPECULAR = mix(SPECULAR, 0.08, warm);
+	ROUGHNESS += 0.12 * warm;
+	AO = 1.0 - 0.35 * warm;
 	BACKLIGHT = hair * 0.3;
 }

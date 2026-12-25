@@ -84,7 +84,9 @@ func voice_of(what: StringName) -> String:
 	if String(what).begins_with("guard_"):
 		return "guard_%d" % (absi(person.peer) % 3)
 	var look: Dictionary = person.human.look
-	return "%s%d" % [look.body, int(look.face) % HumanLooks.FACES[look.body].size()]
+	var face: int = int(look.face) % HumanLooks.FACES[look.body].size()
+	# the made-up face has no voice of its own
+	return "%s%d" % [look.body, 3 if face == HumanLooks.MADE_UP_FACE and look.body == "f" else face]
 
 
 ## The sounds there are for a line; one of them is played.

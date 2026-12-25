@@ -149,7 +149,7 @@ func _faces() -> void:
 	var views := {"front": 0.0, "quarter": -0.7, "side": -PI / 2}
 	for body: String in _args.body.split(","):
 		for face: int in HumanLooks.FACES[body]:
-			var person := _person(_look(body, face, face % 4, [1, 2, 2, 0, 3, 1][face], "casual", face, face % 3, face % 2), Vector3.ZERO)
+			var person := _person(_look(body, face, face % 4, [1, 2, 2, 0, 3, 1][face % 6], "casual", face, face % 3, face % 2), Vector3.ZERO)
 			await process_frame
 			await process_frame
 			var eyes := person.eye_position()
