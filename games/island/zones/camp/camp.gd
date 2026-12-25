@@ -230,6 +230,7 @@ func _place(model: Dictionary, id: String, list: Array, reach: float) -> void:
 			nodes[i].name = "%s_%d" % [id, i + 1]
 			if mesh == model.shadow:
 				nodes[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				nodes[i].lod_bias = 0.2      # a shadow shows no fine detail
 			elif model.shadow:
 				nodes[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
