@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zones/mansion/door.gd" id="1"]
+[ext_resource type="PackedScene" path="res://zones/mansion/models/door.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="Use"]
+size = Vector3(1.65, 2.35, 1.65)
+
+[sub_resource type="BoxShape3D" id="Leaf"]
+size = Vector3(1.12, 2.24, 0.12)
+
+[node name="Door" type="Area3D"]
+script = ExtResource("1")
+prompt = "Open door"
+states = 2
+
+[node name="Use" type="CollisionShape3D" parent="."]
+position = Vector3(0.56, 1.12, 0)
+shape = SubResource("Use")
+
+[node name="Leaf" type="AnimatableBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Leaf" instance=ExtResource("2")]
+
+[node name="Shape" type="CollisionShape3D" parent="Leaf"]
+position = Vector3(0.56, 1.12, 0)
+shape = SubResource("Leaf")
