@@ -25,6 +25,8 @@ func _run() -> void:
 	_net = root.get_node("Net")
 	_net.me = {"name": "Tester %d" % number, "look": {}}
 	var started := Time.get_ticks_msec()
+	if "tcp" in args:
+		_net.direct_for = 0.0                  # straight to the way for homes without UDP
 	_net.join(args[0])
 	await _until(func() -> bool: return _net.online(), 20.0)
 	_notes.checks["joined"] = _net.online()

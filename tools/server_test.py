@@ -1,6 +1,6 @@
 """Plays on a running server with several copies of the game and measures delay, loss and smoothness.
 
-.venv/Scripts/python tools/server_test.py <godot> <address:port> [players]
+.venv/Scripts/python tools/server_test.py <godot> <address:port> [players] [tcp]
 """
 import json, pathlib, statistics, subprocess, sys, tempfile
 
@@ -10,7 +10,7 @@ count = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 
 folder = pathlib.Path(tempfile.mkdtemp(prefix="gamedesk_server_"))
 games = [subprocess.Popen([godot, "--headless", "--path", ROOT / "games/island", "-s", "tests/server_test.gd", "--",
-                           address, str(count), str(i), folder / f"{i}.json"], stdout=(folder / f"{i}.log").open("w"), stderr=subprocess.STDOUT)
+                           address, str(count), str(i), folder / f"{i}.json", *sys.argv[4:]], stdout=(folder / f"{i}.log").open("w"), stderr=subprocess.STDOUT)
          for i in range(count)]
 for game in games:
     try:

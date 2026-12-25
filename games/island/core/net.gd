@@ -8,8 +8,8 @@ signal closed(reason: String)
 
 const PORT := 24545
 const MOST_PEOPLE := 8
-const DIRECT_FOR := 4.0                # seconds for the fast way, then the same address is tried over TCP
-const LOST_AFTER := Vector2i(4000, 10000)  # milliseconds without an answer, at the least and at the most
+var direct_for := 4.0                  # seconds for the fast way, then the same address is tried over TCP
+const LOST_AFTER := Vector2i(10000, 20000)  # milliseconds without an answer, at the least and at the most; a slow PC may stop for some seconds
 const NO_ANSWER := "No answer. Check the address, that your friend is hosting with the same version of the game, and that there is a free place (8 at most). Over the internet your friend's router must let the game in."
 
 var people := {}
@@ -89,7 +89,7 @@ func _try_tcp(address: String, there: int) -> void:
 	_tries += 1
 	var this := _tries
 	var direct := multiplayer.multiplayer_peer
-	await get_tree().create_timer(DIRECT_FOR, true, false, true).timeout
+	await get_tree().create_timer(direct_for, true, false, true).timeout
 	if this != _tries or multiplayer.multiplayer_peer != direct or direct.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTING:
 		return
 	if _open_tunnel().connect_to(address, there) == OK:
