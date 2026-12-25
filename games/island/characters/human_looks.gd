@@ -4,10 +4,10 @@ extends RefCounted
 
 const BODIES := ["m", "f"]
 const HEIGHT := {"m": 1.0, "f": 0.935}
-const HAIR := {"m": ["short", "side", "messy", "under"], "f": ["long", "pony", "bun", "bob"]}
+const HAIR := {"m": ["short", "side", "messy", "undercut"], "f": ["long", "pony", "bun", "bob"]}
 const OUTFITS := ["casual", "bangla", "japan", "port", "swim"]
 ## Six faces a body: 0 is the mesh as built, the others are its id_* shapes.
-const FACES := 6
+const FACES := {"m": [0, 1, 2, 3, 4, 5], "f": [0, 1, 2, 3, 4, 5]}
 const FACE_HAIR := {"BROW_m": "eyebrow012", "BROW_f": "eyebrow001", "LASH_m": "eyelashes01", "LASH_f": "eyelashes02"}
 const SKINS := [Color(0.89, 0.69, 0.56), Color(0.82, 0.60, 0.46), Color(0.74, 0.52, 0.37), Color(0.58, 0.38, 0.26), Color(0.42, 0.27, 0.19)]
 const HAIR_COLORS := [Color(0.07, 0.055, 0.05), Color(0.16, 0.09, 0.05), Color(0.30, 0.17, 0.08), Color(0.42, 0.14, 0.08), Color(0.55, 0.40, 0.20)]
@@ -23,7 +23,7 @@ static func random_look(seed_value: int) -> Dictionary:
 	var body: String = BODIES[rng.randi() % 2]
 	return {
 		"body": body,
-		"face": rng.randi() % FACES,
+		"face": rng.randi() % FACES[body].size(),
 		"hair": rng.randi() % 4,
 		"skin": rng.randi() % SKINS.size(),
 		"hair_color": HAIR_COLORS[rng.randi() % 3],
@@ -60,7 +60,7 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, cream], "BOTTOM_trousers": [bottom, cream], "SHOES_sneaker": []})
 	var style: String = HAIR[look.body][int(look.hair) % 4]
 	if parts.has("CAP"):
-		style = "pony" if female else "under"
+		style = "pony" if female else "undercut"
 	parts["HAIR_" + style] = []
 	return parts
 

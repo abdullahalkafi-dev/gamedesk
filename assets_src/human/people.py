@@ -58,7 +58,7 @@ EXPRESSIONS = {
 }
 
 # hair name the game uses: MakeHuman mesh
-HAIR = {"m": {"short": "short01", "side": "short04", "messy": "short02", "under": "short03"},
+HAIR = {"m": {"short": "short01", "side": "short04", "messy": "short02", "undercut": "short03"},
         "f": {"long": "long01", "pony": "ponytail01", "bun": "braid01", "bob": "bob02"}}
 BROWS = {"m": "eyebrow012", "f": "eyebrow001"}
 LASHES = {"m": "eyelashes01", "f": "eyelashes02"}

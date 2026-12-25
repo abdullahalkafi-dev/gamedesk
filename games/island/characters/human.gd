@@ -375,7 +375,7 @@ func _animate_body(delta: float) -> void:
 
 
 func _apply_face_identity() -> void:
-	var chosen := "id_%d" % (int(_look.face) % HumanLooks.FACES)
+	var chosen := "id_%d" % (int(_look.face) % HumanLooks.FACES[_body].size())
 	for part: String in _parts:
 		var mesh: MeshInstance3D = _parts[part]
 		for i in mesh.mesh.get_blend_shape_count():
