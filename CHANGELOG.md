@@ -4,6 +4,7 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: A new player finds the way: short tips, a key page (F1), activities on the map and the notice board. Island Hunt with guns to find and a fairer circle; port bots take cover and throw grenades. The menu test passes. [Notes](docs/handover/flow.md)
 - 2026-12-25: Clothes of real cloth with seams, folds and wear; livelier faces; better side steps, sitting and reloading; hands fit all ten guns, wheel and oar.
 - 2026-12-25: Horror houses furnished room by room, moonlight, candles, name plates and creaks; the mansion stands in an overgrown garden behind an old wall. [Notes](docs/handover/horror-houses.md)
 - 2026-12-25: Fishing with 12 kinds of fish, a car race, a boat race, football and ludo, with records on the notice board. [Notes](docs/handover/games.md)

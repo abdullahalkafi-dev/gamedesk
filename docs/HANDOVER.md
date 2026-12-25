@@ -48,8 +48,6 @@ Third round, started on 25 December at 11:45. Everything from the rounds before 
 | Horror night: rules, ghost, whole nights played by test | `agent-a54907db74c22c97d` |
 | Horror houses: rooms, light, hiding places, navigation | `agent-afc385d2825052c5b` |
 | Small games: fishing, race, football, board game | `agent-a7e0633d17fddcb6b` |
-| People: hats, faces, falls, clothes, hands | `agent-a35714b433072b46f` |
-| Menus, first evening, Island Hunt and port over the network | `agent-aa8b8a20dc930bef8` |
 | Living island: vehicles, villagers, things that react, detail pass | `agent-aa4aaf30064c7b871` |
 
 Not started: speed, second round (camp views, Low memory), see [12-speed.md](12-speed.md).
@@ -66,8 +64,7 @@ After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.p
 
 ## Known faults
 
-- `tests/ui_test.gd` does not pass reliably in a window. Last run: 4 failures at two of three window sizes, after "Character" is opened from the pause menu ("Esc returned to pause", "button missing: Resume"). The cause is not found; it may only be timing on a busy PC.
-- The hunt was tested with one PC only, not with several copies. Doors between two PCs are untested.
+- The hunt was tested with four copies on one PC, never with real people. No test with two PCs, a real router or microphones yet.
 - `nature/plant_field.gd` gives an engine warning in `_sort`. Looking west over the camp needs about 4,900 draw calls; the target is under 2,500.
 - A relic found on a server without a screen is lost when that server stops.
 - The old build scripts write one harmless message about resources "still in use at exit".
