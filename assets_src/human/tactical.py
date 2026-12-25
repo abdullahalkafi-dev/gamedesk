@@ -10,30 +10,29 @@ THIGH = .205          # how far out the outer side of a thigh is, under the shor
 
 
 # ------------------------------------------------------------------ clothes
-def base_top(p):
-    """Black layer from a high collar to below the belt, with sleeves to the elbow."""
-    q = sided(p)
-    z = q[..., 2]
-    a = to_arm(q)
-    d = C.upper(q, p, .006, False, .031)
-    d = smin(d, smax(C.trousers(p, False) - .007, .89 - z, .02), .035)
-    d = C.with_sleeve(q, d, C.sleeve(a, [36, 47, 44, 38, 35], (-40, 40, 120, 230, 320)), 315)
-    d = C.creases(q, p, a, d, .35)
-    return smin(d, C.collar(q) - .0035, .010)
+def socks(p):
+    return smax(C.trousers(p, False, (.074, .065, .056, .047, .046), .0025), np.maximum(p[..., 2] - .50, .11 - p[..., 2]), .004)
 
 
-def leggings(p):
-    return C.trousers(p, True, (.074, .065, .056, .047, .046), .0035)
+def leg_line(p):
+    """The bare leg, for what is strapped round it."""
+    return C.trousers(p, False, (.074, .065, .056, .047, .046), .002)
 
 
 def shorts(p):
     q = sided(p)
     z = q[..., 2]
-    d = C.trousers(p, True, (.087, .082, .078, .070, .066), .011)
-    pocket = box(q, (THIGH - .012, .008, .83), (.014, .045, .052), .012)
-    flap = box(q, (THIGH - .010, .008, .878), (.016, .049, .014), .006)
+    d = C.trousers(p, True, (.083, .078, .072, .064, .060), .009)
+    pocket = box(q, (THIGH - .016, .008, .825), (.012, .042, .046), .010)
+    flap = box(q, (THIGH - .014, .008, .868), (.014, .046, .013), .006)
     d = smin(d, np.minimum(pocket, flap), .010)
-    return smax(d, .72 - z, .006)
+    return smax(d, .735 - z, .006)
+
+
+def belt(p):
+    d = smax(np.abs(shorts(p) - .005) - .0055, np.abs(p[..., 2] - .985) - .024, .003)
+    buckle = box(p, (0, .118 * V["depth"], .985), (.030, .020, .022), .004)
+    return np.minimum(d, buckle)
 
 
 def _behind(x, z, off):
@@ -50,27 +49,27 @@ def jacket(p):
     a = to_arm(q)
     s, up = a[..., 0], a[..., 2]
     n = noise(p, 14, 21)
-    r = np.interp(s, [90, 125, 190, 255, 290, 325], [53, 63, 57, 58, 64, 51]) * V["arm"]
-    r = r + 4.5 * C.fold(s * .12 + 4 * n + up * .03) * step(130, 200, s) + 5 * np.exp(-((s - 300) / 17) ** 2)
+    r = np.interp(s, [150, 190, 250, 300, 355, 395], [55, 74, 70, 74, 76, 52]) * V["arm"]
+    r = r + 7 * C.fold(s * .12 + 4 * n + up * .03) * step(180, 240, s) + 5 * np.exp(-((s - 372) / 17) ** 2)
     tube = (np.sqrt(a[..., 1] ** 2 + (up + 3) ** 2) - r) / 1000
-    start = 92 + 34 * step(-20, 40, up)                       # lower on top of the arm than in the armpit
-    sl = smax(tube, np.maximum(start - s, s - 325) / 1000, .010)
+    start = 155 + 40 * step(-20, 40, up)                       # lower on top of the arm than in the armpit
+    sl = smax(tube, np.maximum(start - s, s - 395) / 1000, .010)
 
     shell = np.abs(torso(q) - .024) - .0085
-    top = 1.205 + 5.0 * np.maximum(x - .04, 0) ** 2 + .020 * np.minimum(x / .15, 1)
-    panel = smax(shell, np.maximum(np.maximum(1.075 - z, z - top), np.maximum(f + .012, x - .185)), .012)
+    top = 1.195 + 3.0 * np.maximum(x - .04, 0) ** 2 + .020 * np.minimum(x / .15, 1)
+    panel = smax(shell, np.maximum(np.maximum(1.055 - z, z - top), np.maximum(f + .012, x - .185)), .012)
     panel = panel - .004 * C.fold(z * 150 + x * 60 + 4 * n)
 
-    pts = [(0, _behind(0, 1.20, .034), 1.200), (.075, _behind(.075, 1.232, .034), 1.232), (.135, _behind(.11, 1.29, .030), 1.292)]
-    pts.append(tuple(from_arm(A([125.0, -22.0, 34.0]))))
-    roll = chain(q, pts, [.026, .025, .022, .019], .012) - .003 * C.fold(x * 260 + 5 * n)
+    pts = [(0, _behind(0, 1.19, .034), 1.190), (.075, _behind(.075, 1.215, .034), 1.215), (.135, _behind(.11, 1.25, .032), 1.252)]
+    pts.append(tuple(from_arm(A([200.0, -24.0, 28.0]))))
+    roll = chain(q, pts, [.034, .033, .030, .026], .012) - .003 * C.fold(x * 260 + 5 * n)
     return smin(smin(sl, panel, .022), roll, .020)
 
 
 def gear(p):
     """Holster on the right thigh, a pouch at each hip and the thigh straps. Right is -x."""
     x, z = p[..., 0], p[..., 2]
-    body = smin(leggings(p), shorts(p), .004)
+    body = smin(leg_line(p), shorts(p), .004)
     d = smax(np.abs(body - .006) - .0055, np.abs(z - .690) - .015, .003)
     d = np.minimum(d, smax(smax(np.abs(body - .006) - .0055, np.abs(z - .645) - .012, .003), x, .003))
     d = np.minimum(d, box(p, (-THIGH - .008, .006, .710), (.020, .037, .078), .014))        # holster
@@ -109,10 +108,10 @@ def hair_picture(w=1024, h=512):
     light = np.zeros((h, w))
     alpha = np.zeros((h, w))
     v = np.linspace(0, 1, h)[:, None]
-    for k in range(900):
+    for k in range(620):
         x0 = rng.random() * w
         wide = rng.uniform(1.0, 2.6)
-        end = rng.uniform(.62, 1.0)
+        end = rng.uniform(.55, 1.0)
         shade = rng.uniform(.25, .75)
         xs = (x0 + 5 * np.sin(v * rng.uniform(2, 7) + rng.random() * 6.3)) % w
         for o in range(-3, 4):
@@ -123,7 +122,7 @@ def hair_picture(w=1024, h=512):
             better = cover > alpha[rows, col] - .05
             light[rows, col] = np.where(better & (cover > 0), shade, light[rows, col])
             alpha[rows, col] = np.maximum(alpha[rows, col], cover)
-    body = np.clip((.55 - v) * 5, 0, 1)                      # the upper half is closed
+    body = np.clip((.40 - v) * 5, 0, 1)                      # the upper half is closed
     light = np.where(alpha > .05, light, .35)
     return np.dstack([light] * 3), np.clip(np.maximum(alpha, body), 0, 1)
 
@@ -210,10 +209,10 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
         return o / np.maximum(np.linalg.norm(o, axis=1), 1e-9)[:, None]
 
     # the tail: up out of the tie, over, and down the back in loose layers
-    spine = [tie, tie + A([0, -.036, .042]), tie + A([0, -.088, .014]), A([0, cf - .165, top - .17]),
-             A([0, cf - .162, top - .29]), A([0, cf - .150, top - .41]), A([0, cf - .158, top - .50])]
-    spread = [.006, .016, .034, .048, .050, .040, .022]
-    for k in range(84):
+    spine = [tie, tie + A([-.010, -.042, .030]), tie + A([-.040, -.095, .004]), A([-.070, cf - .150, top - .17]),
+             A([-.098, cf - .130, top - .29]), A([-.105, cf - .128, top - .41]), A([-.090, cf - .150, top - .50])]
+    spread = [.008, .026, .055, .072, .075, .060, .030]
+    for k in range(100):
         a, r = rng.random() * 2 * np.pi, np.sqrt(rng.random())
         length = rng.uniform(.70, 1.0)
         t = np.linspace(0, length, 7)
@@ -221,7 +220,7 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
         wide = np.interp(t, np.linspace(0, 1, 7), spread) * r
         path = path + np.stack([np.cos(a) * wide * 1.15, np.sin(a) * wide * .55, np.sin(a) * wide * .6], 1)
         path[2:] += rng.normal(0, .007, (5, 3))
-        cards.ribbon(path, [.010, .026, .032, .024, .006], away, rng.random(), .085, .02, 1.0, 13)
+        cards.ribbon(path, [.010, .030, .038, .028, .004], away, rng.random(), .085, .02, 1.0, 13)
     # hair drawn back over the crown towards the tie
     for k in range(34):
         x = rng.uniform(-1, 1)
@@ -232,14 +231,14 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
         cards.ribbon(path, [.012, .022, .012], round_head, rng.random(), .07, .30, .02, 9)
     front = top - .040
     # soft fringe, parted a little off the middle, swept to both sides above the eyes
-    for k in range(20):
+    for k in range(30):
         x = rng.uniform(-.050, .058)
         sweep = .026 if x > .006 else -.026
-        length = .048 + .5 * abs(x) * rng.uniform(.6, 1.3)
+        length = .054 + .5 * abs(x) * rng.uniform(.6, 1.3)
         root = A([x * .55 + .005, cf + .076, front + rng.uniform(-.004, .006)])
         mid = A([x + sweep * .3, cf + .104, front - length * .35])
         end = A([x + sweep, cf + .096 - .5 * abs(x), front - length])
-        cards.ribbon([root, A([(root[0] + mid[0]) / 2, cf + .099, front - .004]), mid, end], [.009, .013, .003], round_head,
+        cards.ribbon([root, A([(root[0] + mid[0]) / 2, cf + .099, front - .004]), mid, end], [.011, .017, .003], round_head,
                      rng.random(), .05, .22, 1.0, 10)
     # two loose locks before the ears
     for s in (-1, 1):
@@ -256,7 +255,7 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
     uv = np.array(cap_uv + cards.uv)
 
     # the tie: a ring round the root of the tail
-    way = spline(spine, A([0, .14]))
+    way = spline(spine, A([0, .09]))
     way = (way[1] - way[0]) / np.linalg.norm(way[1] - way[0])
     other = np.cross(way, side)
     ring = []
@@ -265,6 +264,6 @@ def high_pony(skin_v, skin_faces, skin_n, centre, top):
         out = side * np.cos(a) + other * np.sin(a)
         for j in range(8):
             b = j * 2 * np.pi / 8
-            ring.append(tie + way * .012 + out * (.020 + .0065 * np.cos(b)) + way * .0105 * np.sin(b))
+            ring.append(tie + way * .006 + out * (.019 + .0055 * np.cos(b)) + way * .009 * np.sin(b))
     tie_f = [(i * 8 + j, ((i + 1) % 20) * 8 + j, ((i + 1) % 20) * 8 + (j + 1) % 8, i * 8 + (j + 1) % 8) for i in range(20) for j in range(8)]
     return (v, faces, uv), (np.array(ring), tie_f)

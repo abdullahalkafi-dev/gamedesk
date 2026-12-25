@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 900x900 -s characters/test/pictures.gd -- mode=faces out=C:/folder
 ## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated,
 ## weapons (held guns, aiming up and down), play (every movement state through Human's own blending),
-## hats (the unlocked hats and clothes colours), covered (hair under them), uniforms, falls, feet, held, talk, poses, cloth, caps, motion, lods, fingers, cost, light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
+## hats (the unlocked hats and clothes colours), covered (hair under them), uniforms, falls, feet, held, talk, poses, cloth, caps, motion, lods, fingers, cost, tactical (the ready-made tactical woman from all sides and in play poses), light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
 ## clips=walk,run limits mode=clips; body=m or f limits faces, clips and outfits.
 
 var _args := {"mode": "line", "clips": "", "body": "m,f", "hour": "15.0"}
@@ -70,6 +70,35 @@ func _shot(name: String, from: Vector3, to: Vector3, fov: float, frames := 30) -
 	root.get_texture().get_image().save_png("%s/%s.png" % [_args.out, name])
 	print("%s  draw calls %d  triangles %d" % [name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+
+
+func _tactical() -> void:
+	var person := _person(_look("f", 0, 0, 0, "tactical"), Vector3.ZERO)
+	person.set_look(HumanLooks.TACTICAL_WOMAN)
+	person.look_ahead()
+	for view: Array in [["front", 0.0], ["side", -PI / 2.0], ["back", PI], ["quarter", -0.6]]:
+		person.rotation.y = view[1]
+		await _shot("tac_%s" % view[0], Vector3(0, 1.0, 2.8), Vector3(0, 0.85, 0), 37.0)
+	person.rotation.y = 0.0
+	await _shot("tac_face", Vector3(0.12, 1.57, 0.85), Vector3(0, 1.55, 0), 30.0)
+	person.rotation.y = -PI / 2.0
+	await _shot("tac_face_side", Vector3(0, 1.57, 0.95), Vector3(0, 1.53, 0), 34.0)
+	person.rotation.y = PI
+	await _shot("tac_play", Vector3(0.3, 1.9, 4.0), Vector3(0, 1.0, 0), 40.0)
+	for pose: Array in [["run", "ground", Vector2(0, 4.2), &"none"], ["crouch", "crouch", Vector2.ZERO, &"none"],
+			["aim", "ground", Vector2.ZERO, &"rifle"], ["sit", "sit", Vector2.ZERO, &"none"], ["drive", "drive", Vector2.ZERO, &"none"]]:
+		person.rotation.y = -1.0
+		person.set_motion(pose[1], pose[2])
+		var data: GunData = load("res://weapons/m416.tres") if pose[3] == &"rifle" else null
+		person.set_weapon(pose[3], data)
+		var gun: Node3D = null
+		if data:
+			gun = load("res://weapons/gun_view.gd").new()
+			person.hand_socket().add_child(gun)
+			gun.show_gun(&"m416", 0, &"iron")
+		await _shot("tac_%s" % pose[0], Vector3(0, 1.15, 2.6), Vector3(0, 0.8, 0), 40.0, 70)
+		if gun:
+			gun.queue_free()
 
 
 ## Every hair style of both bodies under the cap and under the straw hat.

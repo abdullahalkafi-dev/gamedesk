@@ -635,8 +635,8 @@ def high_pony_object(rig):
     centre = A([0, (crown[:, 1].max() + crown[:, 1].min()) / 2, top - .095])
     (v, f, uv), (ring, ring_f) = T.high_pony(skin_v, faces, n, centre, top)
     # where the hair hangs behind, it stays outside the back of the clothes
-    hang = (v[:, 2] < 1.52) & (v[:, 1] < -.04)
-    v[hang, 1] = np.minimum(v[hang, 1], -.150 - .02 * step(1.30, 1.45, v[hang, 2]))
+    hang = (v[:, 2] < 1.50) & (v[:, 1] < -.04)
+    v[hang, 1] = np.minimum(v[hang, 1], -.120 - .02 * step(1.30, 1.45, v[hang, 2]))
     tree = KDTree(len(skin_v))
     for i, p in enumerate(skin_v):
         tree.insert(p, i)
@@ -680,12 +680,51 @@ def arm_object(name, rig, start):
     ids, faces, uv = part(lambda f: has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= start)
     old = v0[ids]
     weights = blend(R.body_weights(old), W[ids], step(170, 270, along(old)))      # under the sleeve it bends like the sleeve
-    v, faces, uv = thin(old, faces, uv, 5200 if start < 200 else (3900 if start < 300 else 4200))
+    v, faces, uv = thin(old, faces, uv, {118: 5200, 119: 3900}.get(start, 4200))
     tree = KDTree(len(old))
     for i, p in enumerate(old):
         tree.insert(p, i)
     tree.balance()
     make(name, Geo(v, faces, ["SKIN"]), weights[[tree.find(p)[1] for p in v]], rig, uv)
+
+
+def torso_object(name, rig):
+    """The skin a short top and shorts leave bare: shoulders, back, belly and thighs down into the socks."""
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+
+    def wanted(f):
+        x, _, z = v0[f].mean(0)
+        head = not has_bone(f, ARM_BONES + LEG_BONES) and (z > 1.50 or (z > 1.33 and abs(x) < .125))
+        arm = has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= 135
+        return not (head or arm or z < .43)
+    ids, faces, uv = part(wanted)
+    old = v0[ids]
+    weights = R.body_weights(old)                                     # it bends exactly like the clothes over it
+    v, faces, uv = thin(old, faces, uv, 4400)
+    tree = KDTree(len(old))
+    for i, p in enumerate(old):
+        tree.insert(p, i)
+    tree.balance()
+    make(name, Geo(v, faces, ["SKIN"]), weights[[tree.find(p)[1] for p in v]], rig, uv)
+
+
+def halter_object(name, rig):
+    """The halter top is the skin itself, lifted a few millimetres; cloth.gdshader cuts its outline out of it.
+    UV2: across and height. Paint green: how far forwards."""
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+    ids, faces, _ = part(lambda f: not has_bone(f, LEG_BONES) and 1.13 < v0[f].mean(0)[2] < 1.56
+                         and not (has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= 90))
+    old = v0[ids]
+    v = old + normals_of(old, faces) * .0055
+    paint = np.stack([np.ones(len(v)), np.clip(.5 + v[:, 1] * 2, 0, 1), np.ones(len(v))], 1)
+    make(name, Geo(v, faces, ["TOP"]), R.body_weights(old), rig, paint=paint, uv2=v[:, [0, 2]])
+    return Surface(v, faces)
 
 
 def leg_object(name, top, rig):
@@ -771,13 +810,13 @@ def garments(rig):
         kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
     cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
     cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1100, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
-    tights = cloth_object("BOTTOM_tights", T.leggings, (*legs, .0, 1.07), 2400, "BOTTOM", rig, ankle(.135), smooth=False, ease=.003)
-    cloth_object("BOTTOM_shorts", T.shorts, (*legs, .66, 1.07), 2200, "BOTTOM", rig, ankle(.745), smooth=False, ease=.009, over=tights)
-    layer = cloth_object("TOP_tactical", T.base_top, (.52, -.21, .21, .80, 1.70), 3000, "TOP", rig,
-                         [(*C.NECK_CUT[:1] + (C.NECK_CUT[1],), near_neck, {"inset": .003, "depth": .016, "inward": (0, -.12, -1)}), bottom(.925)] + sleeves(300),
-                         keep=by_neck, ease=.005)
-    cloth_object("TOP_jacket", T.jacket, (.52, -.24, .12, .92, 1.52), 3800, "TOP", rig, smooth=False, ease=.012, over=layer, h=.0085)
-    cloth_object("GEAR", T.gear, (.28, -.20, .20, .60, 1.02), 1500, "GEAR", rig, h=.006, smooth=False, ease=.006, over=tights)
+    shorts = cloth_object("BOTTOM_shorts", T.shorts, (*legs, .66, 1.07), 2200, "BOTTOM", rig, ankle(.745), smooth=False, ease=.009)
+    cloth_object("BOTTOM_socks", T.socks, (*legs, .10, .52), 1100, "BOTTOM", rig,
+                 ankle(.135) + [(A([0, 0, .465]), A([0, 0, 1]), lambda c: c.z > .36, {"depth": .012})], smooth=False, ease=.003)
+    halter = halter_object("TOP_tactical", rig)
+    cloth_object("TOP_jacket", T.jacket, (.52, -.24, .12, .85, 1.42), 3000, "TOP", rig, smooth=False, ease=.012, over=halter, h=.0085)
+    cloth_object("BELT_tactical", T.belt, (.25, -.20, .20, .93, 1.04), 900, "GEAR", rig, h=.0065, smooth=False, ease=.012, over=shorts)
+    cloth_object("GEAR", T.gear, (.28, -.20, .20, .60, 1.02), 1200, "GEAR", rig, h=.006, smooth=False, ease=.005)
     cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
     return kameez
 
@@ -892,7 +931,8 @@ def main():
         hair_object(rig, style, name)
     arm_object("BODY_arms", rig, 118)
     arm_object("BODY_hands", rig, 400)
-    arm_object("BODY_forearms", rig, 265)
+    arm_object("BODY_bare_arms", rig, 119)
+    torso_object("BODY_torso", rig)
     leg_object("BODY_legs", .57, rig)
     leg_object("BODY_feet", .13, rig)
     under = garments(rig)
