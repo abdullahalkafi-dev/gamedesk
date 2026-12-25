@@ -1,0 +1,78 @@
+[
+	{
+		"behind": [
+			"Item_1",
+			"Item_2",
+			"Hide_1",
+			"Hide_14"
+		],
+		"door": "House/Door0"
+	},
+	{
+		"behind": [
+			"Item_3",
+			"Item_4",
+			"Hide_2"
+		],
+		"door": "House/Door1"
+	},
+	{
+		"behind": [
+			"Item_5",
+			"Item_6",
+			"Hide_9"
+		],
+		"door": "House/Door2"
+	},
+	{
+		"behind": [
+			"Item_7",
+			"Item_8",
+			"Hide_13"
+		],
+		"door": "House/Door3"
+	},
+	{
+		"behind": [
+			"Item_10",
+			"Hide_10"
+		],
+		"door": "House/Door4"
+	},
+	{
+		"behind": [
+			"Item_11"
+		],
+		"door": "House/Door5"
+	},
+	{
+		"behind": [
+			"Item_12",
+			"Item_13",
+			"Hide_3"
+		],
+		"door": "House/Door6"
+	},
+	{
+		"behind": [
+			"Item_14",
+			"Item_15",
+			"Hide_4"
+		],
+		"door": "House/Door7"
+	},
+	{
+		"behind": [
+			"Item_16",
+			"Hide_11"
+		],
+		"door": "House/Door8"
+	},
+	{
+		"behind": [
+			"Item_17",
+			"Hide_12"
+		],
+		"door": "House/Door9"
+	}
+]

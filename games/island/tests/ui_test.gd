@@ -1,5 +1,5 @@
 extends SceneTree
-## Opens every screen with input events, checks layout and saves windowed views.
+## Opens every screen with input events, checks layout and saves windowed views (-- out=<folder>).
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 
@@ -23,6 +23,9 @@ func _run() -> void:
 	_hud = main.get_node("Hud")
 	_windowed = DisplayServer.get_name() != "headless"
 	_output = ProjectSettings.globalize_path("res://../../.work")
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("out="):
+			_output = argument.trim_prefix("out=")
 	DirAccess.make_dir_recursive_absolute(_output)
 	if _windowed:
 		root.mode = Window.MODE_WINDOWED
@@ -47,6 +50,9 @@ func _exercise() -> void:
 	await _click_text(start, "Host for friends")
 	await _click_text(start, "Character")
 	await _screen(_top(), "character")
+	await _click_text(_top(), "Face")
+	await create_timer(1.0).timeout
+	await _screen(_top(), "character_face")
 	await _click_text(_top(), "Save & close")
 	await _click_text(start, "Settings")
 	await _screen(_top(), "settings_display")
@@ -202,7 +208,8 @@ func _click(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	event.button_index = button
 	event.pressed = true
 	root.push_input(event, true)
-	await process_frame
+	# Released in the same frame: the real cursor sends its own motion between two frames
+	# (after the game frees the captured mouse, or a resize), which would cancel the press.
 	event = event.duplicate() as InputEventMouseButton
 	event.pressed = false
 	root.push_input(event, true)

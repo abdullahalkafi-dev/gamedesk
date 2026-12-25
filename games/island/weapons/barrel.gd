@@ -23,6 +23,8 @@ var _light: OmniLight3D
 func _ready() -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = load("res://weapons/explosive_barrel.tres")
+	add_to_group("shared_state")
+	Net.closed.connect(func(_reason: String) -> void: restore())
 
 
 func take_hit(damage: int, _part: StringName, _direction: Vector3) -> bool:
@@ -56,20 +58,35 @@ func _burn() -> void:
 	_set_burning(true)
 
 
-@rpc("authority", "call_local", "reliable")
-func explode(by: int) -> void:
+## Host only: tells a player who just joined.
+func send_state_to(peer: int) -> void:
+	if gone:
+		_vanish.rpc_id(peer)
+	elif burning:
+		_burn.rpc_id(peer)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _vanish() -> void:
 	gone = true
 	_set_burning(false)
 	visible = false
 	collision_layer = 0
+
+
+@rpc("authority", "call_local", "reliable")
+func explode(by: int) -> void:
+	_vanish()
 	var at := global_position + Vector3.UP * 0.45
 	Effects.of(self).explosion(at)
 	if by == multiplayer.get_unique_id():
 		Grenade.blast(get_world_3d(), at, BLAST_RADIUS, BLAST_DAMAGE, [get_rid()], func(_t: Object, _k: bool) -> void: pass)
 	exploded.emit()
-	_after(RETURN_TIME, restore)
+	if multiplayer.is_server():
+		_after(RETURN_TIME, restore.rpc)
 
 
+@rpc("authority", "call_local", "reliable")
 func restore() -> void:
 	gone = false
 	health = HEALTH

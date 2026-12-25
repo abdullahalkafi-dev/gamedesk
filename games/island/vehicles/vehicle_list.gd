@@ -41,6 +41,7 @@ const ALL := {
 		"mass": 280.0, "max_speed": 5.0},
 	"nouka": {"title": "Nouka", "model": "res://vehicles/models/nouka.glb",
 		"mass": 520.0, "force": 600.0, "drag": 85.0, "motor": false},
+	"heli": {"title": "Light Helicopter", "mass": 1900.0},
 	"motor_boat": {"title": "Motor Boat", "model": "res://vehicles/models/motor_boat.glb",
 		"mass": 650.0, "force": 3000.0, "drag": 38.0, "motor": true},
 }

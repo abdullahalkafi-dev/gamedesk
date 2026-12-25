@@ -4,19 +4,18 @@ extends Control
 signal close_panel
 signal open_panel(panel: String)
 
-const SHEET := Vector2(520, 670)
+const WIDTH := 520.0
 
 
 func _ready() -> void:
-	var box := IslandUI.sheet(self, SHEET.x, SHEET.y)
-	IslandUI.title(box, "Take a moment", "Island menu")
-	IslandUI.button(box, "Resume", func() -> void: close_panel.emit(), true)
-	var alone := multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+	var box := IslandUI.sheet(self, WIDTH, 0.0)
+	IslandUI.title(box, "Take a moment", "The island waits for you")
+	var resume := IslandUI.button(box, "Resume", func() -> void: close_panel.emit(), true)
 	var invite := VBoxContainer.new()
-	IslandUI.button(box, "Invite", func() -> void: invite.visible = not invite.visible)
+	IslandUI.button(box, "Invite friends", func() -> void: invite.visible = not invite.visible)
 	box.add_child(invite)
-	if alone:
-		IslandUI.label(invite, "Host a game to invite friends.", 20, IslandUI.TEAL)
+	if multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		IslandUI.note(invite, "You are playing alone. To invite friends, leave the island and choose \"Host for friends\".", IslandUI.TEAL)
 	else:
 		_invite_address(invite)
 	invite.hide()
@@ -25,8 +24,9 @@ func _ready() -> void:
 		close_panel.emit())
 	IslandUI.button(box, "Character", func() -> void: open_panel.emit("character"))
 	IslandUI.button(box, "Settings", func() -> void: open_panel.emit("settings"))
-	IslandUI.spacer(box)
+	box.add_child(IslandMotif.new(IslandMotif.Kind.DIVIDER))
 	IslandUI.button(box, "Leave island", func() -> void: Net.leave())
+	IslandUI.focus_on(self, resume)
 	IslandUI.appear(self)
 
 
@@ -35,6 +35,7 @@ func _invite_address(parent: Control) -> void:
 	var item := OptionButton.new()
 	item.custom_minimum_size.y = IslandUI.ROW
 	item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	IslandUI.clicks(item)
 	if Net.is_host():
 		for address: String in IslandUI.addresses().split("\n"):
 			item.add_item(address)
@@ -50,3 +51,20 @@ func _invite_address(parent: Control) -> void:
 			DisplayServer.clipboard_set(item.get_item_text(item.selected)))
 	copy.icon = load("res://ui/icons/copy.svg")
 	copy.size_flags_horizontal = Control.SIZE_SHRINK_END
+	if Net.is_host():
+		_router_news(parent, item)
+
+
+## What the router said, and the address for friends over the internet once it has agreed.
+func _router_news(parent: Control, list: OptionButton) -> void:
+	var news := IslandUI.note(parent, "", IslandUI.TEAL)
+	var show_news := func() -> void:
+		news.text = Net.router.message
+		news.visible = not news.text.is_empty()
+		var address: String = Net.router.public_address
+		if not address.is_empty() and list.get_item_text(list.item_count - 1) != address:
+			list.add_item(address)
+			list.select(list.item_count - 1)
+	Net.router.changed.connect(show_news)
+	tree_exited.connect(func() -> void: Net.router.changed.disconnect(show_news))
+	show_news.call()

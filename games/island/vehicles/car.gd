@@ -334,9 +334,20 @@ func _seat_changed(index: int) -> void:
 	if index < 2:
 		var which := "L" if index == 0 else "R"
 		set_door(1.0, which)
-		var tween := create_tween()
-		tween.tween_interval(0.25)
-		tween.tween_method(set_door.bind(which), 1.0, 0.0, 0.55)
+		_close_door(which, 0.25)
+
+
+## A door that was swinging on the last driver's PC would else stay open, and the car would not drive.
+func _took_over() -> void:
+	for which: String in doors:
+		if doors[which] > 0.0:
+			_close_door(which, 0.05)
+
+
+func _close_door(which: String, after: float) -> void:
+	var tween := create_tween()
+	tween.tween_interval(after)
+	tween.tween_method(set_door.bind(which), doors[which], 0.0, 0.55)
 
 
 func _moving_parts() -> Dictionary:

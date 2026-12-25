@@ -56,7 +56,11 @@ static func of(node: Node) -> Effects:
 		var tree := node.get_tree()
 		_current = Effects.new()
 		var home: Node = tree.current_scene if tree.current_scene else tree.root
-		home.add_child.call_deferred(_current)
+		# At once if it can: the caller uses it straight away.
+		if home.is_node_ready():
+			home.add_child(_current)
+		else:
+			home.add_child.call_deferred(_current)
 	return _current
 
 

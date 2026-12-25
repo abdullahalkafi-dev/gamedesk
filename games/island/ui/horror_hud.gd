@@ -1,0 +1,325 @@
+class_name HorrorHud
+extends CanvasLayer
+## The screen of the horror night: what is in the hands and still needed, how the ghost is held back, breath, short
+## messages, results, how to play, and what a friend who is the ghost sees and can do.
+
+const BREATH_REACH := 7.0
+const PULSE := 1.5                   # seconds of one breath
+const ZONE := 0.7                    # the calm part of the breath meter starts here
+const RING_LIFE := 1.8
+const HELP_REACH := 5.0              # walking off the board closes the page
+const HELP := ["""HOW TO PLAY: THE FRIENDS
+
+Get out before 15 minutes are over. There are two ways.
+  Front gate: bring 5 lost things to the altar.
+  Back gate: put in the fuse, cut the chain, open the lock.
+
+Things lie in chests and drawers. Some rooms and chests are shut:
+planks need the crowbar, chains the pliers, locks the old key.
+You hold one tool. R drops it. Noise brings her.
+
+She can be held back:
+  Torch in her face: slower. Two torches: she stands for 3 s. The battery drains fast.
+  Salt or iron nails: click to throw. At her: stunned. At a doorway: she cannot pass.
+  Prayer bell at the altar: throws her back. She knows who rang.
+  She rests after a catch, and grows weak near the altar and the gates.
+
+Hide in cupboards: press Space when the mark is in the green.
+F: turn the page""", """HOW TO PLAY: THE GHOST
+
+Stop the friends until the time is over.
+You are blind for the first 25 s.
+
+Hold the left mouse button for a moment with somebody near and in front of you.
+A grab at nothing costs you 2 s.
+G: unseen for a while. 1: slam a door. 2: call somebody's name.
+Sounds show as rings. Somebody who walks crouched makes none.
+
+What holds you back:
+  A torch in your face slows you, two stop you.
+  Salt or iron nails stun you, or shut a doorway.
+  The prayer bell throws you back to your start.
+  After a catch you must rest.
+  Stay away from the altar and the gates: there you grow weak.
+
+F: close"""]
+
+var night: HorrorNight
+var breath := 1.0
+
+var _root: Control
+var _grain: ColorRect
+var _panel: PanelContainer
+var _found: Label
+var _battery: ProgressBar
+var _battery_name: Label
+var _help: Label
+var _big: Label
+var _message: Label
+var _meter: Control
+var _rings_view: Control
+var _rings: Array[Array] = []        # [place, strength, age]
+var _state: Label
+var _help_page: PanelContainer
+var _help_text: Label
+var _page := -1
+var _blind: ColorRect
+var _message_left := 0.0
+var _pulse := 0.0
+
+
+func _ready() -> void:
+	layer = 9                        # under the island's own screen, so prompts and menus stay clear
+	_grain = ColorRect.new()
+	_grain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := ShaderMaterial.new()
+	material.shader = load("res://ui/horror_grain.gdshader")
+	_grain.material = material
+	add_child(_grain)
+	IslandUI.fill(_grain)
+	_blind = ColorRect.new()
+	_blind.color = Color(0.0, 0.0, 0.0, 0.98)
+	_blind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blind.hide()
+	add_child(_blind)
+	IslandUI.fill(_blind)
+	var top := CanvasLayer.new()
+	top.layer = 11
+	add_child(top)
+	_root = Control.new()
+	_root.theme = IslandUI.THEME
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_root)
+	IslandUI.fill(_root)
+	_panel = PanelContainer.new()
+	_panel.position = Vector2(32, 150)
+	_panel.custom_minimum_size = Vector2(330, 0)
+	_root.add_child(_panel)
+	var box := IslandUI.padded(_panel, 16)
+	_found = IslandUI.label(box, "", 24)
+	_battery_name = IslandUI.label(box, "Torch battery", 18, IslandUI.MUTED)
+	_battery = ProgressBar.new()
+	_battery.max_value = 1.0
+	_battery.show_percentage = false
+	_battery.custom_minimum_size = Vector2(290, 14)
+	box.add_child(_battery)
+	_help = IslandUI.label(box, "", 18, IslandUI.MUTED)
+	_help_page = PanelContainer.new()
+	_help_page.set_anchors_preset(Control.PRESET_CENTER)
+	_help_page.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_help_page.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_help_page.hide()
+	var page_holder := CanvasLayer.new()
+	page_holder.layer = 12
+	add_child(page_holder)
+	var page_root := Control.new()
+	page_root.theme = IslandUI.THEME
+	page_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page_holder.add_child(page_root)
+	IslandUI.fill(page_root)
+	page_root.add_child(_help_page)
+	_help_text = IslandUI.label(IslandUI.padded(_help_page, 26), "", 20)
+	_state = _centred(24, 90)
+	_big = _centred(40, 250)
+	_message = _centred(30, 620)
+	_meter = Control.new()
+	_meter.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_meter.position = Vector2(-220, -230)
+	_meter.custom_minimum_size = Vector2(440, 70)
+	_meter.draw.connect(_draw_meter)
+	_root.add_child(_meter)
+	_rings_view = Control.new()
+	_rings_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rings_view.draw.connect(_draw_rings)
+	_root.add_child(_rings_view)
+	IslandUI.fill(_rings_view)
+	night.told.connect(func(text: String, seconds: float) -> void:
+		_message.text = text
+		_message_left = seconds)
+	night.ring_heard.connect(func(at: Vector3, strength: float) -> void: _rings.append([at, strength, 0.0]))
+
+
+func _centred(font_size: int, top: float) -> Label:
+	var label := IslandUI.label(_root, "", font_size)
+	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	label.offset_left = 0.0
+	label.offset_right = 0.0
+	label.offset_top = top
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	return label
+
+
+## The board's page on how to play: the friends, the ghost, closed.
+func help_pressed() -> void:
+	_page = _page + 1 if _page < HELP.size() - 1 else -1
+	_help_page.visible = _page >= 0
+	if _page >= 0:
+		_help_text.text = HELP[_page]
+
+
+func _process(delta: float) -> void:
+	var mine := Player.mine
+	if _page >= 0 and (mine == null or mine.global_position.distance_to(night.global_position) > HELP_REACH or night.phase == &"running"):
+		_page = -1
+		_help_page.hide()
+	var inside := mine != null and night.members.has(mine.peer) and night.phase != &"open"
+	_root.visible = inside
+	var playing := inside and night.phase == &"running"
+	_grain.visible = playing and night.house.holds(mine.global_position)
+	_blind.visible = playing and night.is_ghost(mine.peer) and night.blind_left() > 0.0
+	_state.text = _ghost_state(mine.peer) if playing else ""
+	_message_left -= delta
+	if _message_left <= 0.0:
+		_message.text = ""
+	if not inside:
+		_rings.clear()
+		return
+	var hidden := playing and night.state_of(mine.peer) == "hidden"
+	(_grain.material as ShaderMaterial).set_shader_parameter("hidden", 1.0 if hidden else 0.0)
+	_panel.visible = playing
+	if playing:
+		_fill_panel(mine.peer)
+	_breathe(delta, hidden)
+	for ring: Array in _rings:
+		ring[2] += delta
+	_rings = _rings.filter(func(r: Array) -> bool: return r[2] < RING_LIFE)
+	_rings_view.queue_redraw()
+	_big.text = _headline(mine.peer)
+
+
+func _fill_panel(peer: int) -> void:
+	var time := "%d:%02d" % [int(night.left) / 60, int(night.left) % 60]
+	var ghost := night.is_ghost(peer)
+	_battery.visible = not ghost
+	_battery_name.visible = not ghost
+	_battery.value = night.battery
+	_battery_name.text = "Torch battery, draining fast" if night.focusing else "Torch battery"
+	if ghost:
+		_found.text = "You are the ghost    %s" % time
+		var lines := PackedStringArray()
+		if night.blind_left() > 0.0:
+			lines.append("Blind for %d s more" % ceili(night.blind_left()))
+		lines.append("Hold the left button: catch" if night.grab_wait <= 0.0 else "Your hand is empty (%d s)" % ceili(night.grab_wait))
+		for pair: Array in [["grenade", "unseen", "Unseen"], ["slot_1", "door", "Slam a door"], ["slot_2", "call", "Call a name"]]:
+			var wait: float = night.pauses[pair[1]]
+			lines.append("%s: %s%s" % [Controls.key_name(pair[0]), pair[2], "  ready" if wait <= 0.0 else "  (%d s)" % ceili(wait)])
+		_help.text = "\n".join(lines)
+		return
+	_found.text = "Lost things home  %d / %d    %s" % [night.on_altar(), HorrorRules.WANTED, time]
+	var mine: Dictionary = night.members[peer]
+	var lines := PackedStringArray()
+	if not night.board.back.is_empty():
+		var done: Dictionary = night.board.back.done
+		lines.append("Back gate:  fuse %s   chain %s   lock %s" % ["in" if done.fuse else "-", "cut" if done.pliers else "-", "open" if done.key else "-"])
+	var hand: String = "empty" if mine.tool == "" else "%s (%s drops)" % [HorrorRules.TOOL_NAMES[mine.tool], Controls.key_name("reload")]
+	lines.append("Hands: %s" % hand)
+	lines.append("%s: %d%s" % [night.house.ward_name().capitalize(), mine.salt, "  (click throws)" if mine.salt > 0 else ""])
+	if mine.lives > 0:
+		lines.append("Chances left: %d" % (mine.lives + 1))
+	var carried := night.carried_by(peer)
+	if night.state_of(peer) == "spirit":
+		lines.append("You are a spirit. %s: flicker lamps" % Controls.key_name("torch"))
+	elif night.board.exit_open or night.board.back_open:
+		lines.append("A way out is open!")
+	elif carried > 0:
+		lines.append("You carry %d. Bring %s to the altar." % [carried, "it" if carried == 1 else "them"])
+	else:
+		lines.append("%s: torch   %s: walk quietly" % [Controls.key_name("torch"), Controls.key_name("crouch")])
+	_help.text = "\n".join(lines)
+
+
+## What holds the ghost back right now, for those near enough to use it, and for herself.
+func _ghost_state(peer: int) -> String:
+	var ghost := night.is_ghost(peer)
+	var flags := night.ghost_flags
+	if not ghost and (not flags & GhostMind.SEEN or Player.mine.global_position.distance_to(night.ghost_at) > 20.0):
+		return ""
+	for pair: Array in [[GhostWeakness.STUNNED, "stunned"], [GhostWeakness.STILL, "held by the light"], [GhostWeakness.RESTING, "resting"],
+			[GhostWeakness.WEAK, "weak on holy ground"], [GhostWeakness.SLOWED, "slowed by the light"]]:
+		if flags & pair[0]:
+			return "You are %s" % pair[1] if ghost else "She is %s" % pair[1]
+	return ""
+
+
+func _headline(peer: int) -> String:
+	match night.phase:
+		&"countdown":
+			return "%s\nstarts in %d    (%d joined)" % ["The house hunts you" if night.board.mode == "house" else "One of you is the ghost", ceili(night.left), night.members.size()]
+		&"results":
+			var lines := PackedStringArray(["The friends got away" if night.board.winner == "seekers" else "The ghost wins", ""])
+			for id: int in night.members:
+				var m: Dictionary = night.members[id]
+				var end: String = "the ghost" if m.role == "ghost" else {"out": "got out", "spirit": "caught", "free": "still inside", "hidden": "still hiding"}[m.state]
+				lines.append("%s    %s    %d brought home%s" % [m.name, end, m.found, "  (you)" if id == peer else ""])
+			lines.append("")
+			lines.append("This evening")
+			for who: String in night.board.score:
+				var score: Dictionary = night.board.score[who]
+				lines.append("%s:  caught %d   freed %d   escaped %d" % [who, score.caught, score.freed, score.escaped])
+			return "\n".join(lines)
+	return ""
+
+
+# ---------------------------------------------------------------- breath
+func _breathe(delta: float, hidden: bool) -> void:
+	var near := hidden and night.ghost_flags & GhostMind.SEEN and Player.mine.global_position.distance_to(night.ghost_at) < BREATH_REACH
+	_meter.visible = near
+	if not near:
+		breath = minf(breath + delta * 0.3, 1.0)
+		_pulse = 0.0
+		return
+	_pulse += delta
+	breath -= delta * 0.09
+	if Controls.active():
+		if Input.is_action_just_pressed("jump"):
+			breath = minf(breath + 0.22, 1.0) if _swell() >= ZONE else breath - 0.2
+		for action: String in ["forward", "back", "left", "right"]:
+			if Input.is_action_just_pressed(action):
+				breath -= 0.25
+	if breath <= 0.0:
+		breath = 0.6
+		night.gasp()
+	_meter.queue_redraw()
+
+
+## 0 to 1 and back, once for every breath.
+func _swell() -> float:
+	return 0.5 - 0.5 * cos(TAU * _pulse / PULSE)
+
+
+func _draw_meter() -> void:
+	_meter.draw_rect(Rect2(0, 0, 440, 16), Color(0, 0, 0, 0.7))
+	_meter.draw_rect(Rect2(440 * ZONE, 0, 440 * (1.0 - ZONE), 16), Color(0.24, 0.55, 0.45, 0.85))
+	_meter.draw_rect(Rect2(440 * _swell() - 4, -5, 8, 26), Color.WHITE)
+	_meter.draw_rect(Rect2(0, 28, 440 * clampf(breath, 0.0, 1.0), 8), Color(0.75, 0.85, 1.0, 0.9))
+	_meter.draw_string(_meter.get_theme_default_font(), Vector2(0, 62), "Hold still. Press %s when the mark is in the green." % Controls.key_name("jump"),
+			HORIZONTAL_ALIGNMENT_CENTER, 440, 18, Color(0.9, 0.9, 0.9))
+
+
+## The ghost sees sounds as rings where they were made.
+func _draw_rings() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or Player.mine == null:
+		return
+	var size := _rings_view.size
+	if night.phase == &"running" and night.is_ghost(Player.mine.peer):
+		if night.grab > 0.0:           # the hand closing
+			_rings_view.draw_arc(size / 2, 34.0, -PI / 2, -PI / 2 + TAU * night.grab / HorrorRules.GRAB_HOLD, 48, Color(1, 0.3, 0.25), 6.0, true)
+		if night.ringer_left > 0.0 and Player.all.has(night.ringer):
+			var spot: Vector3 = Player.all[night.ringer].global_position + Vector3.UP
+			if not camera.is_position_behind(spot):
+				var on := camera.unproject_position(spot) * size / get_viewport().get_visible_rect().size
+				_rings_view.draw_circle(on.clamp(Vector2(40, 40), size - Vector2(40, 40)), 12.0, Color(1.0, 0.75, 0.3, 0.9))
+	for ring: Array in _rings:
+		var age: float = ring[2] / RING_LIFE
+		var colour := Color(0.65, 0.85, 1.0, (1.0 - age) * 0.8)
+		var at := Vector2(size.x / 2, size.y - 60)
+		if not camera.is_position_behind(ring[0]):
+			at = camera.unproject_position(ring[0]) * size / get_viewport().get_visible_rect().size
+		at = at.clamp(Vector2(60, 60), size - Vector2(60, 60))
+		var radius: float = 14.0 + age * ring[1] * 5.0
+		_rings_view.draw_arc(at, radius, 0, TAU, 48, colour, 3.0, true)
+		_rings_view.draw_arc(at, radius * 0.55, 0, TAU, 32, colour, 2.0, true)

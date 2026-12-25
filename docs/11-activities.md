@@ -6,9 +6,9 @@ The host runs the rules. All activities build on `activities/activity.gd`.
 |---|---|---|
 | Port arena | 1 to 8, bots fill up to 4 against 4 | playable |
 | Island Hunt | 2 to 8 | playable |
-| Camp raid | 1 to 8, two modes | rules only |
-| Horror night | 2 to 6 | half built, see [handover/horror.md](handover/horror.md) |
-| Exploration | any time | half built, see [handover/exploration.md](handover/exploration.md) |
+| Camp raid | 1 to 8, two modes | playable, being polished |
+| Horror night | 1 to 6 | playable, being polished, see [handover/horror.md](handover/horror.md) |
+| Exploration | any time | done, see [handover/exploration.md](handover/exploration.md) |
 
 ## Port arena
 
@@ -20,7 +20,7 @@ Choose a team at the port gate. First to 40 kills, or most kills after 8 minutes
 - Everybody against everybody, on the whole island, inside a circle that gets smaller.
 - The dead become ghosts: faster, they can find people who hide, they talk with each other, and they can come back to life.
 
-## Camp raid (to build)
+## Camp raid
 
 A hidden army camp in the eastern mountains with a cove for boats. Zone `camp` in `world/layout.json`; roads `camp` and `cove`. Own design, own names.
 

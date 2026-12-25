@@ -14,6 +14,7 @@ static var all: Array[Activity] = []
 
 @export var title := ""
 @export var most_members := 8
+@export var allows_flying := false      # whether members may use a helicopter while it runs
 
 var members := {}                      # peer id -> shared details, such as {"team": 0, "score": 0}
 var phase := &"open"                   # open, countdown, running, results

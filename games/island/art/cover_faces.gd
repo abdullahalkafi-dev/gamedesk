@@ -13,7 +13,8 @@ func _run() -> void:
 	await process_frame
 	var file := FileAccess.open(OS.get_cmdline_user_args()[0], FileAccess.WRITE)
 	var count := 0
-	for node: Node in island.get_node("Places").find_children("*", "GeometryInstance3D", true, false):
+	var holders: Array = [island.get_node("Places")] + get_nodes_in_group("helipads")
+	for node: Node in holders.reduce(func(all: Array, holder: Node) -> Array: return all + holder.find_children("*", "GeometryInstance3D", true, false), []):
 		var mesh: Mesh = null
 		var places: Array[Transform3D] = []
 		if node is MeshInstance3D:

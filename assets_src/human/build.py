@@ -602,7 +602,9 @@ def hair_object(rig, style, name):
     head = step(1.46, 1.57, rest[:, 2])
     W_.add("Head", head)
     W_.add("UpperChest", 1 - head)
-    make("HAIR_" + style, Geo(rest, faces, ["HAIR_" + style]), W_.done(), rig, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), keys=keys)
+    # uv2 carries the rest place (forward, height), so the game can hide what a cap or hat covers
+    make("HAIR_" + style, Geo(rest, faces, ["HAIR_" + style]), W_.done(), rig, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), keys=keys,
+         uv2=rest[:, 1:3])
 
 
 # ------------------------------------------------------------------ skin below the head
@@ -705,6 +707,7 @@ def garments(rig):
     else:
         kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
     cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
+    cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1600, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
     cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
     return kameez
 

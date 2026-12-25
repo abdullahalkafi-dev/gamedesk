@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 		feet = player.seat.global_transform.origin
 	if player.seat and player.seat.has_method("camera_view"):
 		var place: Dictionary = player.seat.camera_view()
-		turn = Basis(Vector3.UP, place.get("yaw", 0.0)) * turn
+		turn = place.get("frame", Basis(Vector3.UP, place.get("yaw", 0.0))) * turn
 		if first_person and place.has("eye"):
 			camera.global_transform = Transform3D(turn, place.eye)
 			camera.fov = Settings.values.fov

@@ -2,12 +2,15 @@ class_name Vehicle
 extends VehicleBody3D
 ## Shared seats, driver authority, controls and network motion for island vehicles.
 
-const SEND_INTERVAL := 1.0 / 30.0
-const PLAYBACK_DELAY := 0.1
+const SEND_INTERVAL := 1.0 / 20.0
+const PLAYBACK_DELAY := 0.12
 const EXIT_SPEED := 15.0 / 3.6
 const BOARD_REACH := 3.4
 const RESET_TIME := 20.0
 const RIGHT_TIME := 3.0
+const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
+const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
+const STILL_TURN := 0.02
 const ENGINES := {"coupe": "engine", "truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
 const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
 const CRASH_WITHIN := 0.1
@@ -40,6 +43,7 @@ var _horn_down := false
 var _observed_velocity := Vector3.ZERO
 var _observed_spin := Vector3.ZERO
 var _idle_send := 0.0
+var _sent := Transform3D.IDENTITY
 
 
 func _ready() -> void:
@@ -50,6 +54,7 @@ func _ready() -> void:
 	parking_place = global_transform
 	multiplayer.peer_disconnected.connect(eject)
 	Net.people_changed.connect(_people_changed)
+	Net.closed.connect(_forget)
 	_build()
 	_limit_parts()
 	_add_audio()
@@ -187,6 +192,11 @@ func _seat_changed(_index: int) -> void:
 	pass
 
 
+## This PC moves the vehicle from now on: whatever the last one was in the middle of is finished here.
+func _took_over() -> void:
+	pass
+
+
 func _share_seats() -> void:
 	_revision += 1
 	_set_seats.rpc(_owners, _revision, global_transform, current_velocity(), _current_spin(), _exit_points, _moving_parts())
@@ -219,6 +229,8 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 	sleeping = false
 	if previous != driver_id() or not is_multiplayer_authority():
 		_apply_parts(parts)
+	if previous != driver_id() and is_multiplayer_authority():
+		_took_over()
 	for place in seats:
 		if place.occupant != _owners[place.index] and is_multiplayer_authority():
 			_seat_changed(place.index)
@@ -252,6 +264,24 @@ func _people_changed() -> void:
 		for id in _owners.duplicate():
 			if id != 0 and not Net.people.has(id):
 				eject(id)
+
+
+## After leaving a game the vehicle is parked and empty again, ready for the next one.
+func _forget(_reason: String) -> void:
+	_owners.fill(0)
+	_revision = 0
+	_samples.clear()
+	_observed_velocity = Vector3.ZERO
+	_observed_spin = Vector3.ZERO
+	set_multiplayer_authority(1, false)
+	freeze = false
+	for seated in seats:
+		seated.occupant = 0
+		seated.enabled = true
+	set_lights(false)
+	throttle = 0.0
+	_horn_down = false
+	place(parking_place)
 
 
 ## Host only: empties the seat of `id`, if it sits here.
@@ -289,9 +319,20 @@ func _physics_process(delta: float) -> void:
 	_send_wait -= delta
 	if _send_wait <= 0.0:
 		_send_wait += SEND_INTERVAL
-		if not multiplayer.get_peers().is_empty() and (not sleeping or _idle_send == 0.0):
-			_idle_send = 1.0
+		if not multiplayer.get_peers().is_empty() and (_has_moved() or _idle_send == 0.0):
+			_idle_send = REST_INTERVAL
+			_sent = global_transform
 			_motion.rpc(_revision, global_transform, linear_velocity, angular_velocity, _moving_parts())
+
+
+## Parked cars and boats on calm water would else fill the friends' connections.
+func _has_moved() -> bool:
+	return driver_taken() or global_position.distance_to(_sent.origin) > STILL_MOVE \
+			or global_basis.get_rotation_quaternion().angle_to(_sent.basis.get_rotation_quaternion()) > STILL_TURN
+
+
+func driver_taken() -> bool:
+	return not _owners.is_empty() and _owners[0] != 0
 
 
 func _simulate(_delta: float) -> void:
