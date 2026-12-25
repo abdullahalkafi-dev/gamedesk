@@ -26,6 +26,7 @@ markers = []
 labels = []
 lights = []
 interactions = []
+props = []
 
 PALETTE = {
     "concrete": (.68, .66, .60), "apron": (.68, .67, .61),
@@ -38,6 +39,8 @@ PALETTE = {
     "rubber": (.055, .052, .046), "glass": (.11, .23, .29),
     "glow": (.99, .88, .66), "wood": (.59, .43, .26),
     "black": (.10, .12, .12), "orange": (.90, .39, .11),
+    "tarp_blue": (.08, .2, .4), "tarp_green": (.12, .26, .18), "tarp_orange": (.6, .25, .08), "cement": (.5, .5, .47), "weed": (.2, .3, .08),
+    "patch": (.55, .55, .52), "plaster": (.72, .68, .55), "dado": (.2, .32, .26), "signs": (.8, .8, .8), "window": (.9, .75, .5),
     "mesh": (.45, .49, .46), "sack": (.6, .52, .38), "rope": (.5, .41, .27), "puddle": (.05, .06, .06), "stain": (.08, .07, .06), "deck": (.45,.48,.47), "poster": (.8,.8,.8),
 }
 
@@ -153,6 +156,9 @@ def ramp(mat,start,end,width,steps=False,rails=True):
             p=a+d*t
             p[1]=a[1]+d[1]*(i+1)/n-.10
             box(mat,p,(width,.20,run/n+.025),angle)
+            # a painted edge, so the steps read at dusk
+            edge=p-vec((math.sin(angle),0,math.cos(angle)))*(run/n/2-.04)*(1 if d[1]>0 else -1)
+            box("yellow",edge+vec((0,.105,0)),(width,.012,.07),angle)
     else:
         quad(mat,(a-half,b-half,b+half,a+half))
         for sign in (-1,1):
@@ -176,6 +182,26 @@ def lamp(pos,energy=3,radius=18,interior=False):
 
 def use(name,prompt,pos,size):
     interactions.append((name,prompt,pos,size))
+
+def prop(model,position,rotation=0):
+    props.append((model,position,rotation))
+
+def occlude(center,size,rotation=0):
+    occluders.append((center,size,(0,rotation,0)))
+
+def clear_ground(x,z,half_x,half_z,margin):
+    """Whether nothing solid stands in this rectangle, and no spawn or standing place is near."""
+    for (cx,cy,cz),(sx,sy,sz),(_,turn,_) in colliders:
+        if cy+sy/2<.4 or cy-sy/2>2.4:
+            continue
+        c,s=abs(math.cos(turn)),abs(math.sin(turn))
+        if abs(x-cx)<half_x+margin+(c*sx+s*sz)/2 and abs(z-cz)<half_z+margin+(s*sx+c*sz)/2:
+            return False
+    for name,p,_ in markers:
+        near=4.0 if name.startswith("Spawn") else 2.6
+        if abs(x-p[0])<near+half_x*.5 and abs(z-p[2])<near+half_z*.5:
+            return False
+    return True
 
 def repeat(name,position,rotation=0):
     instances.append((name,position,rotation))
@@ -235,7 +261,7 @@ for i,x in enumerate((-35,-29,62,74),1):
         marker(f"Boat_{i}",(x,-3,156),math.pi)
 
 # Reusable containers: corrugation, corner posts, door locking bars and raised frame.
-for color in ("red","blue","green","cream","teal"):
+for color in ("red","blue","green","cream","teal","orange","rust"):
     GROUP="Repeat_container_"+color
     box(color,(0,1.30,0),(11.95,2.45,2.32))
     for s in (-1,1):
@@ -272,10 +298,17 @@ for i,(x,z,r) in enumerate([(-65,20,math.pi/2),(-65,34,math.pi/2),(-65,8,math.pi
                            (-32,48,0),(-13,49,0),(5,41,math.pi/2),
                            (39,12,math.pi/2),(-35,-15,math.pi/2),
                            (46,35,0),(66,34,0),(-26,83,0),(7,91,0)]):
-    color=("red","blue","green","cream","teal")[i%5]
+    color=("red","blue","green","rust","teal","orange","cream")[i%7]
     container(x,z,color,0,r)
     if i%3!=1:
-        container(x+.04,z-.03,("green","cream","red","teal","blue")[i%5],1,r)
+        container(x+.04,z-.03,("green","cream","red","teal","rust","blue","orange")[i%7],1,r)
+    if i%4==0:
+        container(x-.05,z+.02,("blue","rust","orange","red")[i//4%4],2,r)
+# Stacks behind the fences, so no view ends on bare ground.
+for i,(x,z,r) in enumerate([(-73,42,math.pi/2),(-73,56,math.pi/2),(-73,69,math.pi/2),(-73,82,math.pi/2),(-73,94,math.pi/2),
+                           (-62,95,0),(-30,-55,0),(-16,-55,0),(-2,-54,0),(12,-55,0),(30,-55,0),(44,-55,0),(-64,-28,0),(-64,-44,math.pi/2)]):
+    for level in range(1+(i*7)%3+(i%5==0)):
+        container(x,z,("rust","blue","red","green","orange","teal","cream")[(i*3+level)%7],min(level,2),r) if level<3 else None
 
 # Walkways over the yard's existing solid perimeter. Wide stairs also make three paths.
 GROUP="YardAccess"
@@ -342,11 +375,11 @@ for z in (wz0,wz1):
         for s in (-1,1):
             box("yellow",(x+s*3.48,2.2,z),(.18,4.2,.37))
     for x in range(32,71,3):
-        box("glass",(x,6.7,z), (2.45,1.18,.28))
+        box("window" if (x+int(z))%4 else "glass",(x,6.7,z), (2.45,1.18,.28))
         box("steel",(x,6.7,z),(.08,1.22,.30))
 for x in (29,72):
     for z in range(59,94,3):
-        box("glass",(x,6.7,z),(.28,1.18,2.45))
+        box("window" if (z+x)%4 else "glass",(x,6.7,z),(.28,1.18,2.45))
 for z in range(57,95,6):
     for x in (29.4,71.6):
         box("steel",(x,4.25,z),(.33,8.3,.40))
@@ -419,22 +452,36 @@ box("steel",(fx,.67,fz-1.45),(1.16,.15,.22))
 
 # Upstairs office has a broad stair, floor, windows and open doorway.
 GROUP="Warehouse"
-floor("steel",56,71.6,86,93.7,3.05,.24)
-wall("cream",56,86,62,86,2.7,3.05,.18)
-wall("cream",63.7,86,71.6,86,2.7,3.05,.18)
-wall("cream",56,86,56,93.7,2.7,3.05,.18)
-wall("cream",56,93.7,71.6,93.7,2.7,3.05,.18)
+floor("concrete",56,71.6,86,93.7,3.05,.24)
+def windowed(x0,z0,x1,z1,openings):
+    """An office wall from the floor at 3.05 up, with openings (from, to, sill) measured along it."""
+    length=math.hypot(x1-x0,z1-z0)
+    at=lambda d:(x0+(x1-x0)*d/length,z0+(z1-z0)*d/length)
+    done=0
+    # the darker painted lower wall that hands and chairs rub against
+    band=lambda lo,hi:wall("dado",*at(lo),*at(hi),.9,3.05,.2,False)
+    for lo,hi,sill in openings:
+        wall("plaster",*at(done),*at(lo),2.7,3.05,.18)
+        band(done,lo)
+        if sill:
+            band(lo,hi)
+            wall("plaster",*at(lo),*at(hi),sill,3.05,.18)
+            wall("steel",*at(lo),*at(hi),.07,3.05+sill,.30,solid=False)
+        wall("plaster",*at(lo),*at(hi),.5,5.25,.18)
+        done=hi
+    wall("plaster",*at(done),*at(length),2.7,3.05,.18)
+    band(done,length)
+windowed(56,86,71.6,86,[(1.3,3.9,1.0),(6.0,7.7,0),(9.2,11.6,1.0),(12.6,14.9,1.0)])
+windowed(56,86,56,93.7,[(1.2,3.0,1.0)])
+windowed(71.6,86,71.6,93.7,[(1.2,3.6,1.0),(4.6,6.6,1.0)])
+wall("plaster",56,93.7,71.6,93.7,2.7,3.05,.18)
+wall("dado",56,93.7,71.6,93.7,.9,3.05,.2,False)
+for x in (60.8,66.6):
+    windowed(x,86,x,93.7,[(2.0,3.5,0)])
 box("roof",(63.8,5.85,89.85),(16,.24,8.0))
-box("glass",(59,4.5,85.89),(4.6,1.12,.06),solid=True)
-box("glass",(67.7,4.5,85.89),(5.4,1.12,.06),solid=True)
 ramp("steel",(62.85,.1,79),(62.85,3.05,86),1.8,True)
 label("Office","DISPATCH",(67.8,5.34,85.79),.009,math.pi)
 GROUP="Near_Warehouse"
-box("wood",(67.5,3.46,90),(2.5,.8,.9),solid=True)
-box("steel",(67.5,4.04,90),(.55,.38,.12))
-box("glass",(67.5,4.09,89.92),(.45,.26,.025))
-box("steel",(67.5,3.55,91.1),(.6,.9,.6))
-lamp((64,5.4,90),2.4,6,True)
 # The spectator entrance, with team selection, equipment desks and locker room.
 GROUP="Gate"
 floor("concrete",-61,-44,-22,1,.15,.3)
@@ -534,7 +581,7 @@ for z in (-51.5,-33.5):
     for x in (-70.5,-60.2,-54.1):
         for y in (1.85,4.35):
             box("cream",(x,y,z),(2.3,1.75,.43))
-            box("glass",(x,y,z+(.24 if z>-40 else -.24)),(1.96,1.45,.07),solid=True)
+            box("window" if y>3 and x<-55 else "glass",(x,y,z+(.24 if z>-40 else -.24)),(1.96,1.45,.07),solid=True)
             box("steel",(x,y,z+(.29 if z>-40 else -.29)),(.09,1.44,.08))
             box("steel",(x,y,z+(.29 if z>-40 else -.29)),(1.96,.09,.08))
     box("cream",(-61.5,3.02,z),(24.6,.20,.60))
@@ -811,12 +858,7 @@ for x,z in [(-27,76),(-6,76),(14,83),(18,47),(58,47),(37,119),(-17,120)]:
     box("wood",(x,.15,z),(2.7,.16,2.25))
     for dx in (-.9,.9):
         box("steel",(x+dx,.88,z+1.02),(.06,1.42,.035))
-# Spawn concealment and short, separated approaches to the yard.
-for x,z,r in [(-38,-8,0),(-38,10,0),(37,-14,0),(37,18,0),(-31,-31,math.pi/2),(41,-29,math.pi/2),
-              (-40,-22,0),(-33,-27,0),(-40,23.8,0),(-32,29,0),
-              (44,-24,0),(50,26.5,0),(40,28,0),(56,32,0)]:
-    box("cream",(x,1.18,z),(6.1,2.16,.40),r,solid=True,occlude=True)
-    box("steel",(x,2.30,z),(6.1,.12,.50),r)
+# Spawns, each behind a screen the dressing puts up.
 for i,(x,z) in enumerate([(-40,-17),(-40,-13),(-36,-12),(-40,12),(-36,14),(-39,19)],1):
     marker(f"Spawn_red_{i}",(x,.14,z),-math.pi/2)
 for i,(x,z) in enumerate([(42,-19),(46,-20),(40,-11),(42,17),(46,17),(41,22)],1):
@@ -843,7 +885,8 @@ def group(name):
     global GROUP
     GROUP=name
 
-kit=SimpleNamespace(group=group,box=box,quad=quad,beam=beam,cylinder=cylinder,ramp=ramp,label=label,lamp=lamp,collide=collide)
+kit=SimpleNamespace(group=group,box=box,quad=quad,beam=beam,cylinder=cylinder,ramp=ramp,label=label,lamp=lamp,collide=collide,
+                    prop=prop,occlude=occlude,free=clear_ground)
 for i,(x,z,r) in enumerate(port_dressing.dress(kit,containers),len(cover)+1):
     marker(f"Bot_{i}",(x,.14,z),r)
 
@@ -860,7 +903,7 @@ def export_glb():
     mat_ids={}
     for name,col in PALETTE.items():
         mat_ids[name]=len(gltf["materials"])
-        gltf["materials"].append({"name":name,"doubleSided":name=="mesh",
+        gltf["materials"].append({"name":name,"doubleSided":name in ("mesh","weed"),
               "pbrMetallicRoughness":{"baseColorFactor":[*col,1],"metallicFactor":0,"roughnessFactor":.76}})
     def accessor(array,kind,minimum=False):
         array=np.asarray(array,dtype="<f4")
@@ -934,7 +977,7 @@ def export_scene():
     for name,pos,r in markers:
         nodes.append(f'[node name="{name}" type="Marker3D" parent="Markers"]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}')
     for name,txt,pos,scale,r,color,width in labels:
-        nodes.append(f'[node name="{name}" type="Label3D" parent="."]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}\ntext = {json.dumps(txt)}\nfont_size = 64\npixel_size = {scale}\nmodulate = Color{color}\noutline_size = 3\nshaded = true\ndouble_sided = false' + ("\nvisibility_range_end = 75.0" if name.startswith("Mark_") else ""))
+        nodes.append(f'[node name="{name}" type="Label3D" parent="."]\nposition = {v3(pos)}\nrotation = {v3((0,r,0))}\ntext = {json.dumps(txt)}\nfont_size = 64\npixel_size = {scale}\nmodulate = Color{color}\noutline_size = 3\nshaded = true\ndouble_sided = false')
     for i,(pos,energy,radius,interior) in enumerate(lights):
         light_name = 'Interior' if interior else 'Lamp'
         nodes.append(f'[node name="{light_name}_{i}" type="OmniLight3D" parent="Near"]\nposition = {v3(pos)}\nlight_color = Color(1, 0.88, 0.72, 1)\nlight_energy = {energy}\nomni_range = {radius}\nomni_attenuation = {0.7 if interior or radius > 30 else 1.5}\ndistance_fade_enabled = true\ndistance_fade_begin = {150.0 if radius > 30 else 60.0}\ndistance_fade_length = 30.0')
@@ -946,6 +989,16 @@ def export_scene():
     nodes.append('[node name="Barrels" type="Node3D" parent="."]')
     for i,pos in enumerate(BARRELS):
         nodes.append(f'[node name="Barrel_{i}" parent="Barrels" instance=ExtResource("barrel")]\nposition = {v3(pos)}\nrotation = {v3((0,i*2.4,0))}')
+    nodes.append('[node name="Props" type="Node3D" parent="."]')
+    models={}
+    for i,(model,pos,turn) in enumerate(props):
+        where=f'[node name="Prop_{i}" type="Node3D" parent="Props"'
+        place=f'\nposition = {v3(pos)}\nrotation = {v3((0,turn,0))}'
+        if model.startswith("japan/"):
+            nodes.append(where+']'+place+f'\nscript = ExtResource("piece")\nmodel = "{model}"\nsee_range = 90.0')
+        else:
+            models[model]=model.replace("/","_")
+            nodes.append(f'[node name="Prop_{i}" parent="Props" instance=ExtResource("{models[model]}")]'+place)
     nodes.append('[node name="Life" type="Node3D" parent="."]\nscript = ExtResource("life")')
     nodes.append('[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]\nnavigation_mesh = ExtResource("nav")')
     nodes.append('[node name="Match" type="Node3D" parent="."]\nscript = ExtResource("match")')
@@ -959,7 +1012,11 @@ def export_scene():
 [ext_resource type="NavigationMesh" path="res://zones/port/navigation.tres" id="nav"]
 [ext_resource type="Script" path="res://core/interactable.gd" id="use"]
 [ext_resource type="PackedScene" path="res://weapons/explosive_barrel.tscn" id="barrel"]
+[ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]
 '''
+    for model,key in sorted(models.items()):
+        folder,file=model.split("/")
+        header+=f'[ext_resource type="PackedScene" path="res://zones/{folder}/models/{file}.glb" id="{key}"]\n'
     (ROOT/"port.tscn").write_text(header+"\n"+"\n\n".join(resources+nodes)+"\n",encoding="utf-8",newline="\n")
     print("Boxes:",len(colliders),"markers:",len(markers),"repeated containers:",len(instances))
 

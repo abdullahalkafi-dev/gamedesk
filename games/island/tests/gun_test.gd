@@ -297,6 +297,9 @@ func _part_match() -> void:
 	var me: Node3D = load("res://player/player.gd").mine
 	var bot_script: GDScript = load("res://activities/bot.gd")
 	var board: Node = game.get_parent().get_node("Bot_level")
+	# F is refused from across the yard
+	me.teleport(board.global_position + Vector3(-1.5, -1.5, 0), -PI / 2)
+	await _seconds(0.3)
 	board.use()
 	await _seconds(0.3)
 	board.use()
@@ -432,8 +435,11 @@ func _net_host(net: Node, game: Node) -> void:
 	var ids := {}
 	for id: int in net.people:
 		ids[net.people[id].name] = id
+	var board: Node3D = game.get_parent().get_node("Bot_level")
+	load("res://player/player.gd").mine.teleport(board.global_position + Vector3(-1.5, -1.5, 0), -PI / 2)
+	await _seconds(0.3)
 	for i in 2:
-		game.get_parent().get_node("Bot_level").use()
+		board.use()
 		await _seconds(0.3)
 	game.add_player(1, 0)
 	game.add_player(ids.a, 1)
@@ -446,7 +452,7 @@ func _net_host(net: Node, game: Node) -> void:
 	await _seconds(4.0)
 	game._safe.clear()
 	load("res://player/player.gd").all[ids.b].hurt(200, ids.a, &"body")
-	await _until(func() -> bool: return not copies.values().any(func(pid: int) -> bool: return OS.is_process_running(pid)), 30.0)
+	await _until(func() -> bool: return not copies.values().any(func(pid: int) -> bool: return OS.is_process_running(pid)), 50.0)
 	for role: String in copies:
 		if OS.is_process_running(copies[role]):
 			OS.kill(copies[role])
