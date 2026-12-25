@@ -40,27 +40,51 @@ func _run() -> void:
 	quit(_failed)
 
 
-## Until the camp brings its own navigation mesh, one is baked here from its walls and flat ground.
+## Until the camp brings its own navigation mesh, one is baked here the way the camp bakes it:
+## from a second copy of the camp without doors and gates, and the ground in and around it.
 func _ground() -> void:
 	var region: NavigationRegion3D = _camp.get_node("NavigationRegion3D")
 	if region.navigation_mesh == null and ResourceLoader.exists("res://zones/camp/navigation.tres"):
 		region.navigation_mesh = load("res://zones/camp/navigation.tres")
 	if region.navigation_mesh == null:
+		var copy: Node3D = load("res://zones/camp/camp.tscn").instantiate()
+		root.add_child(copy)
+		await process_frame
+		for body: Node in copy.find_children("*", "AnimatableBody3D", true, false):
+			body.free()
 		var nav := NavigationMesh.new()
 		nav.agent_radius = 0.25
 		nav.agent_height = 1.75
 		nav.agent_max_climb = 0.5
+		nav.agent_max_slope = 46.0
+		nav.region_min_size = 4.0
 		nav.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 		nav.geometry_collision_mask = 1
 		var data := NavigationMeshSourceGeometryData3D.new()
-		NavigationServer3D.parse_source_geometry_data(nav, data, _camp.get_node("Collision"))
-		var faces := PackedVector3Array()
-		for corner: Array in [[-85, -80], [85, -80], [85, 75], [-85, -80], [85, 75], [-85, 75]]:
-			faces.append(Vector3(corner[0], 0, corner[1]))
-		data.add_faces(faces, Transform3D.IDENTITY)
+		NavigationServer3D.parse_source_geometry_data(nav, data, copy)
+		data.add_faces(_terrain(), Transform3D.IDENTITY)
 		NavigationServer3D.bake_from_source_geometry_data(nav, data)
+		copy.free()
 		region.navigation_mesh = nav
 	await _seconds(1.0)
+
+
+func _terrain() -> PackedVector3Array:
+	var heights := FileAccess.get_file_as_bytes("res://world/terrain/height.r32").to_float32_array()
+	var origin := _camp.global_position
+	var faces := PackedVector3Array()
+	var at := func(x: int, z: int) -> Vector3:
+		var i := roundi((x + origin.x + 1024) / 2)
+		var j := roundi((z + origin.z + 1024) / 2)
+		return Vector3(x, heights[j * 1025 + i] - origin.y, z)
+	for z in range(-96, 196, 2):
+		for x in range(-136, 104, 2):
+			var a: Vector3 = at.call(x, z)
+			var b: Vector3 = at.call(x + 2, z)
+			var c: Vector3 = at.call(x + 2, z + 2)
+			if minf(a.y, minf(b.y, c.y)) > -origin.y + 0.2:
+				faces.append_array([a, b, c, a, c, at.call(x, z + 2)])
+	return faces
 
 
 func _senses() -> void:

@@ -150,20 +150,32 @@ func _call_alarm(finder: Guard) -> void:
 	best.call_point = alarm_point(best.global_position)
 	best.caller = true
 	_caller = best.peer
-	raid.say("A guard is running to the alarm!", CampRaid.RAIDERS, "spot")
+	raid.say("A guard is running to the alarm!", CampRaid.RAIDERS, "radio_talk")
 
 
-## The foot of the nearest siren.
+## The foot of the siren that is the shortest walk away.
 func alarm_point(from: Vector3) -> Vector3:
 	var best := from
-	var best_distance := INF
+	var best_length := INF
 	for siren: Node in raid.camp.find_children("Siren_*", "", false, false):
-		var at := Vector3((siren as Node3D).global_position.x, raid.global_position.y + 0.1, (siren as Node3D).global_position.z)
-		at = NavigationServer3D.map_get_closest_point(raid.get_world_3d().navigation_map, at)
-		if from.distance_to(at) < best_distance:
-			best_distance = from.distance_to(at)
+		var at := (siren as Node3D).global_position
+		at.y = raid.global_position.y + 0.1
+		var length := walk_length(from, at)
+		if length < best_length:
+			best_length = length
 			best = at
 	return best
+
+
+## Metres on foot, or INF when there is no way to within reach of the place.
+func walk_length(from: Vector3, to: Vector3) -> float:
+	var path := NavigationServer3D.map_get_path(raid.get_world_3d().navigation_map, from, to, true)
+	if path.is_empty() or path[-1].distance_to(to) > Guard.CALL_REACH:
+		return INF
+	var length := 0.0
+	for i in path.size() - 1:
+		length += path[i].distance_to(path[i + 1])
+	return length
 
 
 func raise_alarm(guard: Guard) -> void:
@@ -222,16 +234,22 @@ func _give_duties() -> void:
 		return
 	for job: Interactable in raid.camp.jobs():
 		var broken: bool = not raid.state[raid.rules.PARTS[String(job.name)]]
-		var spot := NavigationServer3D.map_get_closest_point(raid.get_world_3d().navigation_map, job.global_position)
+		var spot := NavigationServer3D.map_get_closest_point(raid.get_world_3d().navigation_map, job.global_position + Vector3.DOWN)
 		var on_it := guards().filter(func(g: Guard) -> bool: return g.duty == spot)
 		if not broken:
 			for guard: Guard in on_it:
 				guard.duty = Vector3.INF
 		elif on_it.is_empty():
 			var free := guards().filter(func(g: Guard) -> bool: return g.mood == Guard.Mood.CALM and g.duty == Vector3.INF and not g.is_fixed())
-			free.sort_custom(func(a: Guard, b: Guard) -> bool: return a.global_position.distance_to(spot) < b.global_position.distance_to(spot))
-			if not free.is_empty():
-				free[0].duty = spot
+			var best: Guard = null
+			var best_length := INF
+			for guard: Guard in free:
+				var length := walk_length(guard.global_position, spot)
+				if length < best_length:
+					best_length = length
+					best = guard
+			if best:
+				best.duty = spot
 
 
 func work_on(guard: Guard) -> void:

@@ -109,7 +109,7 @@ func fell(victim: int) -> void:
 	if raid.team_of(victim) != CampRaid.RAIDERS:
 		return
 	if raid.side_members(CampRaid.RAIDERS).all(func(id: int) -> bool: return not raid.alive(id)):
-		raid.end_round("Mission lost: all raiders are down")
+		raid.end_round("Mission lost: all raiders are down", CampRaid.GUARDS)
 	else:
 		raid.say("%s is down. Help your friend up!" % raid.name_of(victim), CampRaid.RAIDERS)
 
@@ -127,11 +127,11 @@ func _check_escape() -> void:
 			return not raid.alive(id) or Activity.position_of(id).distance_to(way_out.global_position) < TOGETHER)
 		if together:
 			item.out = true
-			raid.end_round("Mission complete: the files are out")
+			raid.end_round("Mission complete: the files are out", CampRaid.RAIDERS)
 
 
 func out_of_time() -> void:
-	raid.end_round("Mission lost: out of time")
+	raid.end_round("Mission lost: out of time", CampRaid.GUARDS)
 
 
 func goal_of(bot: Bot) -> Vector3:

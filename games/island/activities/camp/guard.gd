@@ -59,6 +59,9 @@ func _gun_id() -> StringName:
 
 ## Called on every PC.
 func set_mood(value: Mood) -> void:
+	if value != mood and health > 0:
+		var line: StringName = [&"guard_clear" if mood == Mood.SEARCHING else &"guard_calm", &"guard_suspicious", &"guard_search", &"guard_alarm"][value]
+		_say(self, line)
 	mood = value
 	if _mark:
 		_mark.text = MARKS[value]
@@ -68,8 +71,14 @@ func set_mood(value: Mood) -> void:
 func show_health(value: int, by: int, part: StringName) -> void:
 	super.show_health(value, by, part)
 	if value <= 0:
+		_say(self, &"guard_down")
 		set_mood(Mood.CALM)
 		aware.clear()
+
+
+## The voice of a guard: `id` names what it has to say.
+static func _say(_guard: Node3D, _id: StringName) -> void:
+	pass
 
 
 ## Host only: puts it on its round or at its post.

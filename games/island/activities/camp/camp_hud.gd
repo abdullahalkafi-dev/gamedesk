@@ -21,6 +21,7 @@ var _job_box: VBoxContainer
 var _crackle_at := Vector3.ZERO
 var _crackle_left := 0.0
 var _clock := 0.0
+var _count := 0
 
 
 func _ready() -> void:
@@ -72,6 +73,7 @@ func _process(delta: float) -> void:
 	_crackle_left -= delta
 	var side := raid.my_side()
 	_root.visible = side >= 0 and raid.phase != &"open" and Player.mine != null
+	_sounds(side)
 	if not _root.visible:
 		return
 	var state := raid.state
@@ -89,6 +91,21 @@ func _process(delta: float) -> void:
 	_job.text = raid.personal.job
 	_bar.value = progress
 	_draw_layer.queue_redraw()
+
+
+## The music fits what happens, and the last seconds before the start are counted.
+func _sounds(side: int) -> void:
+	var state := raid.state
+	var track := ""
+	if side >= 0 and raid.running():
+		track = "fight" if state.alarm or state.moods.values().has(Guard.Mood.FIGHTING) else "stealth"
+	elif side >= 0 and raid.phase == &"results":
+		track = "win" if state.winner == side else "lose"
+	raid.props.music(track)
+	var count := ceili(state.left) if side >= 0 and raid.phase == &"countdown" and state.left <= 3.0 else 0
+	if count != _count and count > 0:
+		raid.props.sound_here("count")
+	_count = count
 
 
 func _update_big() -> void:

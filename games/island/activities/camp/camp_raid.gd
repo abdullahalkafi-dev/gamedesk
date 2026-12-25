@@ -29,7 +29,7 @@ const OPEN_REACH := 1.8              # bots open doors and gates this near
 
 ## What every PC knows about the raid. The host changes it and calls `share_state`.
 var state := {"mode": &"mission", "level": "Normal", "left": 0.0, "round": 1, "totals": [0, 0], "power": true, "radar": true,
-	"cameras": true, "alarm": false, "armed": true, "items": [], "out": 0, "charge": 0.0, "step": 0, "disguised": [], "result": "", "moods": {}}
+	"cameras": true, "alarm": false, "armed": true, "items": [], "out": 0, "charge": 0.0, "step": 0, "disguised": [], "result": "", "winner": -1, "moods": {}}
 var personal := {"sense": [], "progress": -1.0, "job": "", "noise": NOISE_MAKERS, "marked": []}     # own screen only
 var camp: Camp
 var props: Props
@@ -151,7 +151,7 @@ func remove_player(peer: int) -> void:
 		return
 	if rules:
 		rules.drop(peer)
-	_jobs.erase(peer)
+	_stop_job(peer)
 	_back.erase(peer)
 	_put_back(peer)
 	members.erase(peer)
@@ -366,11 +366,13 @@ func _reset_camp(playing: bool) -> void:
 
 
 ## Host only: the round is over. `text` says who did it.
-func end_round(text: String) -> void:
+func end_round(text: String, winner: int) -> void:
 	if not running():
 		return
 	state.result = text
-	_jobs.clear()
+	state.winner = winner
+	for id: int in _jobs.keys():
+		_stop_job(id)
 	state.charge = 0.0
 	_go(&"results", RESULTS)
 
@@ -480,7 +482,7 @@ func _open_for_bots() -> void:
 # ---------------------------------------------------------------- spawns
 func _spawn(id: int) -> void:
 	_safe[id] = SAFE
-	_jobs.erase(id)
+	_stop_job(id)
 	var at := _spawn_at(id)
 	if id > 0:
 		if Player.all.has(id):
@@ -531,7 +533,7 @@ func on_death(victim: int, by: int, _part: StringName) -> void:
 	members[victim].deaths += 1
 	if members.has(by):
 		members[by].kills += 1
-	_jobs.erase(victim)
+	_stop_job(victim)
 	state.disguised.erase(victim)
 	state.moods.erase(victim)
 	rules.drop(victim)
@@ -579,6 +581,8 @@ func start_job(id: int, kind: String, at: Vector3, seconds: float, label: String
 	if _jobs.has(id) and _jobs[id].kind == kind:
 		return
 	_jobs[id] = {"kind": kind, "at": at, "left": seconds, "total": seconds, "label": label, "number": number}
+	if kind != "help":
+		_working.rpc(id, at)
 
 
 func busy(id: int) -> bool:
@@ -589,16 +593,26 @@ func _run_jobs(delta: float) -> void:
 	for id: int in _jobs.keys():
 		var job: Dictionary = _jobs[id]
 		if not alive(id) or Activity.position_of(id).distance_to(job.at) > WORK_REACH:
-			_jobs.erase(id)
+			_stop_job(id)
 			continue
 		job.left -= delta
 		if job.left > 0.0:
 			continue
-		_jobs.erase(id)
+		_stop_job(id)
 		if job.kind == "help":
 			_stand_up(job.number)
 		else:
 			rules.job_done(job.kind, id)
+
+
+func _stop_job(id: int) -> void:
+	if _jobs.erase(id):
+		_working.rpc(id, Vector3.INF)
+
+
+@rpc("authority", "call_local", "reliable")
+func _working(id: int, at: Vector3) -> void:
+	props.working(id, at)
 
 
 func _on_job(peer: int, job: String) -> void:
@@ -637,7 +651,7 @@ func _mood(id: int, mood: int) -> void:
 			var was := guard.mood
 			guard.set_mood(mood)
 			if mood > was and mood != Guard.Mood.SEARCHING:
-				props.sound_at("spot" if mood == Guard.Mood.FIGHTING else "huh", guard.global_position)
+				props.sound_at("alert", guard.global_position)
 
 
 # ---------------------------------------------------------------- noise makers

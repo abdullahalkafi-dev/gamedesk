@@ -61,7 +61,7 @@ func _carry(item: Dictionary) -> void:
 	raid.say("%s brought a secret out: %d of %d" % [raid.name_of(who), raid.state.out, NEEDED])
 	raid.share_state()
 	if raid.state.out >= NEEDED:
-		_finish("Raiders win the round")
+		_finish("Raiders win the round", CampRaid.RAIDERS)
 
 
 ## A guard who camps beside a secret gives it away.
@@ -122,15 +122,15 @@ func job_done(kind: String, peer: int) -> void:
 
 
 func out_of_time() -> void:
-	_finish("Guards win the round: %d of %d secrets got out" % [raid.state.out, NEEDED])
+	_finish("Guards win the round: %d of %d secrets got out" % [raid.state.out, NEEDED], CampRaid.GUARDS)
 
 
-func _finish(text: String) -> void:
+func _finish(text: String, winner: int) -> void:
 	if raid.state.round == 2:
 		var totals: Array = raid.state.totals
 		var mine := "Team A %d : %d Team B" % totals
 		text += "\n%s\n%s" % [mine, "A draw" if totals[0] == totals[1] else "Team %s wins the match" % ("A" if totals[0] > totals[1] else "B")]
-	raid.end_round(text)
+	raid.end_round(text, winner)
 
 
 ## Where a raider bot goes: out with what it carries, else to the nearest secret nobody else is after.

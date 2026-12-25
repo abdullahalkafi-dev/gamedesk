@@ -378,7 +378,7 @@ func _show_shot(hits: Array) -> void:
 	_rig.fire_flash()
 	if not silenced:
 		effects.flash_light(muzzle, 2.2, 0.05)
-	_play("shot_%s" % data.sound_set, -18.0 if silenced else 0.0, data.sound_pitch)
+	_play("shot_silenced" if silenced else "shot_%s" % data.sound_set, 0.0, data.sound_pitch)
 	effects.wisp(muzzle, -camera.global_basis.z)
 	var tracer := data.action != &"auto" or _shot_count % 2 == 0
 	for hit: Dictionary in hits:

@@ -24,6 +24,10 @@ var panel: CanvasLayer
 var _items: Array[Interactable] = []
 var _generator: AudioStreamPlayer3D
 var _powered := true
+var _work := {}                      # number -> the sound of its job
+var _music: AudioStreamPlayer
+var _track := ""
+var _carried := false
 
 
 func _ready() -> void:
@@ -51,6 +55,9 @@ func _ready() -> void:
 	_generator.play()
 	for cut: Node in get_tree().get_nodes_in_group("fence_cut"):
 		cut.opened.connect(func() -> void: sound_at("fence_cut", cut.get_node("Use").global_position, 30.0))
+	_music = AudioStreamPlayer.new()
+	_music.bus = &"Music"
+	add_child(_music)
 	refresh()
 
 
@@ -131,6 +138,7 @@ func refresh() -> void:
 		_generator.playing = _powered
 		if not _powered:
 			sound_at("generator_off", _generator.global_position, 90.0)
+			sound_here("power_down")
 	var items: Array = raid.state.items
 	for i in _items.size():
 		var there: bool = raid.my_side() == CampRaid.RAIDERS and i < items.size() and items[i].carrier == 0 and not items[i].out
@@ -138,6 +146,10 @@ func refresh() -> void:
 			_items[i].global_position = items[i].at
 			_items[i].prompt = "Take the files" if raid.state.mode == &"mission" else "Take the secret"
 		_show_thing(_items[i], there)
+	var carries: bool = items.any(func(item: Dictionary) -> bool: return item.carrier == Net.my_id())
+	if carries and not _carried:
+		sound_here("pick_up")
+	_carried = carries
 	_refresh_help()
 
 
@@ -165,10 +177,37 @@ func _process(delta: float) -> void:
 				_show_thing(node, down)
 
 
-## A sound of the camp's own files, or one made from tones.
 func _stream(name: String) -> AudioStream:
-	var file := AUDIO + name + ".ogg"
-	return load(file) if ResourceLoader.exists(file) else Sounds.stream(name)
+	var folder := "res://audio/ui/" if name == "count" else AUDIO
+	return load(folder + name + ".ogg")
+
+
+## The sound of a job where somebody works; `at` INF ends it.
+func working(id: int, at: Vector3) -> void:
+	if _work.has(id):
+		_work[id].queue_free()
+		_work.erase(id)
+	if at == Vector3.INF:
+		return
+	var voice := _voice(_stream("repair").duplicate(), 25.0)
+	(voice.stream as AudioStreamOggVorbis).loop = true
+	voice.global_position = at
+	voice.play()
+	_work[id] = voice
+
+
+## "stealth" and "fight" go round; "win" and "lose" play once; "" is silence.
+func music(track: String) -> void:
+	if track == _track:
+		return
+	_track = track
+	_music.stop()
+	if track == "":
+		return
+	var stream: AudioStreamOggVorbis = load("res://audio/music/%s.ogg" % track).duplicate()
+	stream.loop = track in ["stealth", "fight"]
+	_music.stream = stream
+	_music.play()
 
 
 func _voice(stream: AudioStream, reach: float) -> AudioStreamPlayer3D:
@@ -203,7 +242,11 @@ func noise_maker(at: Vector3) -> void:
 	add_child(device)
 	device.global_position = at
 	var tween := device.create_tween().set_loops(int(NOISE_TIME))
-	tween.tween_callback(sound_at.bind("beep", at))
+	tween.tween_callback(func() -> void:
+		var voice := _voice(Sounds.beep(), 45.0)
+		voice.global_position = at
+		voice.finished.connect(voice.queue_free)
+		voice.play())
 	tween.tween_interval(1.0)
 	get_tree().create_timer(NOISE_TIME).timeout.connect(device.queue_free)
 

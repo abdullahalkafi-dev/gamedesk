@@ -32,7 +32,8 @@ func play_shot(points: PackedVector3Array) -> void:
 		effects.flash_light(from, 2.0, 0.05)
 	var camera := get_viewport().get_camera_3d()
 	var far := camera != null and camera.global_position.distance_to(from) > FAR_SOUND
-	effects.sound("shot_%s%s" % [data.sound_set, "_far" if far else ""], from, -18.0 if silenced else 3.0, data.sound_pitch)
+	var shot := "shot_silenced" if silenced else "shot_%s%s" % [data.sound_set, "_far" if far else ""]
+	effects.sound(shot, from, -6.0 if silenced else 3.0, data.sound_pitch)
 	effects.casing(_rig.global_transform, data.ejection, data.sound_set == &"shotgun")
 	var space := get_world_3d().direct_space_state
 	for point in points:
