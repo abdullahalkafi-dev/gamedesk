@@ -263,7 +263,7 @@ func _hold_torch(peer: int, player: Player, lit: bool) -> void:
 			var glow := OmniLight3D.new()
 			glow.position = Vector3(0.02, 0.06, -0.3)
 			glow.light_color = Color(1.0, 0.86, 0.66)
-			glow.light_energy = 0.35
+			glow.light_energy = 0.1
 			glow.omni_range = 0.55
 			_arms.add_child(glow)
 		if is_instance_valid(_arms) and shown != _holding.get(peer, false):
