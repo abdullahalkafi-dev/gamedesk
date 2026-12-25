@@ -36,6 +36,12 @@ func _ready() -> void:
 			mesh.set_surface_override_material(i, OVERLAY[mesh.mesh.surface_get_material(i).resource_name])
 	for body: Node in $House.find_children("*", "StaticBody3D", false, false) + $Hall.find_children("*", "StaticBody3D", false, false):
 		body.set_meta("surface", &"wood")
+	# Nobody is home: paper screens do not glow here. The door models are shared, so only these copies change.
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(i)
+			if material and material.resource_name == "paper":
+				mesh.set_surface_override_material(i, _material("old_paper"))
 	for door: Interactable in doors():
 		door.state_changed.connect(func(_state: int, instant: bool) -> void:
 			if not instant:
