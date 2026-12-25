@@ -42,6 +42,22 @@ func allows_hit(_by: int, _victim: int) -> bool:
 	return false
 
 
+## Runs on every PC when a member dies. `by` is 0 when nobody did it.
+func on_death(_victim: int, _by: int, _part: StringName) -> void:
+	pass
+
+
+## Where a player or bot stands.
+static func position_of(id: int) -> Vector3:
+	var person := person_of(id)
+	return person.global_position if person else Vector3.ZERO
+
+
+## Players have positive numbers, bots negative ones.
+static func person_of(id: int) -> Node3D:
+	return Player.all.get(id) if id > 0 else Bot.all.get(id)
+
+
 func details_for(_peer: int) -> Dictionary:
 	return {}
 
