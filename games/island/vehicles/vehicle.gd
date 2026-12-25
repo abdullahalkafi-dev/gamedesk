@@ -109,6 +109,16 @@ func add_seat(at: Vector3, boarding: Vector3, eye_height: float, hips: Vector3, 
 	_owners.append(0)
 
 
+## Whether the own player sits in this vehicle.
+func aboard() -> bool:
+	return Player.mine != null and _is_own(Player.mine.seat)
+
+
+## A player may also sit on a bench, which is no seat of any vehicle.
+func _is_own(place: Node) -> bool:
+	return place is VehicleSeat and place.vehicle == self
+
+
 func driver_id() -> int:
 	return _owners[0] if not _owners.is_empty() and _owners[0] != 0 else 1
 
@@ -276,7 +286,7 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 		place.occupant = _owners[place.index]
 		place.enabled = place.occupant == 0
 	for player: Player in Player.all.values():
-		if is_instance_valid(player) and player.seat in seats and not _owners.has(player.peer):
+		if is_instance_valid(player) and _is_own(player.seat) and not _owners.has(player.peer):
 			player.set_vehicle_seat(null)
 			if exits.has(player.peer):
 				player.teleport(exits[player.peer])
@@ -576,7 +586,7 @@ func _hear_crash(delta: float) -> void:
 	if _heard_velocity.length() - now.length() > CRASH_CHANGE:
 		play_once("vehicles/crash_%d" % (randi() % 2), -2.0)
 	var jolt := absf(now.y - _heard_velocity.y)
-	if jolt > BUMP and Player.mine and Player.mine.seat in seats:
+	if jolt > BUMP and aboard():
 		Player.mine.view.shake = maxf(Player.mine.view.shake, minf(jolt * 0.12, 0.5))
 	_heard_velocity = now
 

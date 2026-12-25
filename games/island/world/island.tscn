@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://audio/ambience.gd" id="10"]
 [ext_resource type="PackedScene" path="res://vehicles/parking.tscn" id="11"]
 [ext_resource type="Script" path="res://life/villagers.gd" id="villagers"]
+[ext_resource type="Script" path="res://life/things.gd" id="things"]
 
 [sub_resource type="PlaneMesh" id="plane"]
 size = Vector2(9000, 9000)
@@ -65,3 +66,6 @@ script = ExtResource("explore")
 
 [node name="Villagers" type="Node3D" parent="."]
 script = ExtResource("villagers")
+
+[node name="Things" type="Node3D" parent="."]
+script = ExtResource("things")

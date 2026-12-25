@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks of the living island, one part a run: "-- vehicles", "-- villagers", or "-- ride host" or "-- folk host" with two times the same with "join".
+## Checks of the living island, one part a run: "-- vehicles", "-- villagers", "-- things", or "-- ride host" or "-- folk host" with two times the same with "join".
 ## The game's classes are loaded at run time: they need the autoloads, which do not exist yet when this file compiles.
 
 const PORT := 25200
@@ -209,6 +209,81 @@ func _villagers() -> void:
 	_check(folk.people.all(func(p: Node) -> bool: return not p.indoors), "and out again in the morning")
 
 
+func _things() -> void:
+	var things := _main.get_node("Island/Things")
+	var daylight: Node = _main.get_node("Island/Daylight")
+	_main.get_node("Island/Clock").running = false
+	daylight.hour = 12.0
+	await _seconds(1.0)
+	var reachable := 0
+	var all := things.find_children("*", "Area3D", true, false).filter(func(n: Node) -> bool: return "prompt" in n and n.enabled)
+	var lost: Array[String] = []
+	for thing: Node3D in all:
+		var at: Vector3 = thing.get_child(0).global_position if not thing.has_method("leave") else thing.global_position
+		for node: Node in thing.get_children():
+			if node is CollisionShape3D:
+				at = node.global_position
+		var found := false
+		for i in 8:
+			var spot := at + Vector3(sin(i * TAU / 8.0), 0, cos(i * TAU / 8.0)) * 1.2
+			var down := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.8, spot + Vector3.DOWN * 3.5, 1)
+			var hit: Dictionary = _me.get_world_3d().direct_space_state.intersect_ray(down)
+			if not hit:
+				continue
+			_me.teleport(hit.position + Vector3.UP * 0.05, atan2(at.x - hit.position.x, at.z - hit.position.z) + PI)
+			await _seconds(0.25)
+			if _me.nearest == thing:
+				found = true
+				break
+		reachable += int(found)
+		if not found:
+			lost.append("%s at %s" % [thing.name, at])
+	for line in lost:
+		print("   cannot aim at ", line)
+	_check(all.size() >= 20 and lost.is_empty(), "%d of %d things show their prompt to somebody beside them" % [reachable, all.size()])
+
+	var gate: Node = things.get_node("Garden")
+	gate.use()
+	await _seconds(0.8)
+	_check(gate.state == 1 and gate.prompt == "Close the gate" and gate._leaf.rotation.y > 1.5, "the gate opens")
+	var radio: Node = things.get_node("Radio")
+	radio.use()
+	await _seconds(0.2)
+	_check(radio._voice.playing and radio.prompt == "Turn radio off", "the radio plays")
+	var lamp: Node = things.get_node("LampStage")
+	lamp.use()
+	await _seconds(1.0)
+	_check(lamp.state == 1 and not lamp._lamp.visible, "a lamp is switched off")
+	var fireworks: Node = things.get_node("Fireworks")
+	fireworks.use()
+	await _seconds(0.5)
+	_check(fireworks._lit == 0 and "night" in fireworks.prompt, "no fireworks by day")
+	daylight.hour = 22.0
+	await _seconds(0.3)
+	fireworks.use()
+	await _seconds(2.0)
+	_check(fireworks._lit == 1 and not fireworks.find_children("*", "CPUParticles3D", false, false).is_empty(), "fireworks burst at night")
+	var food: Node3D = things.get_node("Food_fuchka")
+	_me.teleport(food.global_position + Vector3(0, 0.1, 1.0))
+	_me.set_health(50)
+	food.use()
+	await _seconds(0.3)
+	_check(_me.health == 60 and _me.human.has_node("TeaCup"), "food in the hand makes a hurt person a little better")
+	var edge: Node = things.get_node("Water1")
+	edge.use()
+	await _seconds(0.5)
+	_check(edge._lanterns.size() == 1 and absf(edge._lanterns[0].global_position.y) < 0.1, "a paper lantern floats on the river")
+	var swing: Node = things.get_node("SwingVillage")
+	_me.teleport(swing.global_position + Vector3(1.2, 0.1, 0))
+	await _seconds(0.3)
+	swing.seat.use()
+	await _seconds(6.0)
+	_check(_me.seat == swing.seat and absf(swing._swing) > 0.4, "the swing carries whoever sits on it")
+	swing.seat.leave()
+	await _seconds(0.3)
+	_check(_me.seat == null, "and lets them off")
+
+
 ## Friends see the villagers walk, hear them answer and see them duck.
 func _folk(role: String) -> void:
 	if not await _join_three(role):
@@ -233,6 +308,10 @@ func _folk(role: String) -> void:
 	if _me.peer == _friends()[0]:
 		folk.bang(seller.global_position)
 	_check(await _until(func() -> bool: return seller.ducking > 0.0, 5.0), "and everybody sees the seller duck at a shot")
+	var gate := _main.get_node("Island/Things/Garden")
+	if _me.peer == _friends()[0]:
+		gate.use()
+	_check(await _until(func() -> bool: return gate.state == 1, 5.0), "a gate one friend opens is open for all")
 	await create_timer(3.0).timeout
 
 

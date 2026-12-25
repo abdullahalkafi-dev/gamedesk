@@ -56,9 +56,14 @@ func _process(delta: float) -> void:
 	_arm.raise = clampf(minf(after / LIFT, (LIFT * 2.0 + DRINK - after) / LIFT), 0.0, 1.0)
 	_glass.global_position = _human.hand_socket().global_position + _human.global_basis * Vector3(0.0, 0.015, 0.012)
 	if after > LIFT and after - delta <= LIFT:
-		ThingSound.play(_glass, "tea_sip", -8.0)
+		_taste()
 	if after > LIFT * 2.0 + DRINK:
 		_time = 0.0
 		_sips += 1
 		if _sips == SIPS:
 			queue_free()
+
+
+## The sound at the mouth.
+func _taste() -> void:
+	ThingSound.play(_glass, "tea_sip", -8.0)
