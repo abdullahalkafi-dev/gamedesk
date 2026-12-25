@@ -245,9 +245,10 @@ func _add_subtitle() -> void:
 	add_child(layer)
 	_text_box = PanelContainer.new()
 	_text_box.theme = IslandUI.THEME
+	_text_box.theme_type_variation = &"HudPlate"
 	_text_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_text_box)
-	_text = IslandUI.label(IslandUI.padded(_text_box, 12), "", 22)
+	_text = IslandUI.label(IslandUI.padded(_text_box, 4), "", 26)
 	_text.custom_minimum_size.x = 760
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

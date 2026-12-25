@@ -103,7 +103,7 @@ static func open(id: String) -> void:
 
 
 func _build_game() -> void:
-	var compass_panel := _panel(Vector2(780, 94), Vector2(0.5, 0), Vector2(0, 28))
+	var compass_panel := _panel(Vector2(780, 94), Vector2(0.5, 0), Vector2(0, 16))
 	var compass := COMPASS.new()
 	compass.custom_minimum_size = Vector2(700, 82)
 	compass.social = social
@@ -129,7 +129,7 @@ func _build_game() -> void:
 	_tips = FirstHints.new()
 	_game.add_child(_tips)
 	compass.hints = _tips
-	var messages := _panel(Vector2(560, 70), Vector2(0, 1), Vector2(24, -210))
+	var messages := _panel(Vector2(560, 70), Vector2(0, 1), Vector2(24, -240))
 	messages.self_modulate.a = 0.0
 	var message_box := IslandUI.padded(messages, 8)
 	_toasts = VBoxContainer.new()
