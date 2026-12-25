@@ -62,7 +62,6 @@ var _play_time := 0.0
 var _lost_time := 0.0
 var _flipped := false
 var _lantern: Array[Node3D] = []
-var _daylight: Daylight
 var _quiet := false
 
 
@@ -274,9 +273,7 @@ func _seat_changed(index: int) -> void:
 
 ## 0 by day to 1 at night.
 func night() -> float:
-	if not _daylight:
-		_daylight = get_tree().root.find_child("Daylight", true, false) as Daylight
-	return _daylight.night if _daylight else 0.0
+	return Daylight.current.night if Daylight.current else 0.0
 
 
 ## This PC moves the vehicle from now on: whatever the last one was in the middle of is finished here.

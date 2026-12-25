@@ -17,7 +17,7 @@ func _ready() -> void:
 	for i in 9:
 		rod(self, 0.045, 0.42, Vector3((i % 3 - 1) * 0.18, 0.42, (i / 3 - 1) * 0.12), [PAPER, DARK, RED][i % 3])
 	reach(Vector3(0, 0.45, 0), 0.55)
-	_sky = get_tree().root.find_child("Daylight", true, false) as Daylight
+	_sky = Daylight.current
 	used.connect(_light_up)
 
 

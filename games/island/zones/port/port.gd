@@ -51,9 +51,7 @@ func _process(delta: float) -> void:
 
 
 func _update_lamps() -> void:
-	for node: Node in get_tree().root.find_children("*", "Daylight", true, false):
-		_daylight = node as Daylight
-		break
+	_daylight = Daylight.current
 	if _daylight:
 		_set_lamps(_daylight.night)
 
