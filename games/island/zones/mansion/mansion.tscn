@@ -2570,6 +2570,18 @@ size = Vector3(1.30000, 0.12000, 0.82000)
 [sub_resource type="BoxShape3D" id="C853"]
 size = Vector3(1.30000, 0.12000, 0.82000)
 
+[sub_resource type="BoxShape3D" id="C854"]
+size = Vector3(1.30000, 0.12000, 0.82000)
+
+[sub_resource type="BoxShape3D" id="C855"]
+size = Vector3(1.30000, 0.12000, 0.82000)
+
+[sub_resource type="BoxShape3D" id="C856"]
+size = Vector3(1.30000, 0.12000, 0.82000)
+
+[sub_resource type="BoxShape3D" id="C857"]
+size = Vector3(1.30000, 0.12000, 0.82000)
+
 [sub_resource type="BoxOccluder3D" id="O0"]
 size = Vector3(1.08889, 4.40000, 0.42000)
 
@@ -8048,6 +8060,26 @@ position = Vector3(-12.00000, 7.73000, 5.83000)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
 shape = SubResource("C853")
 
+[node name="Box854" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-7.96000, 7.73000, 1.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("C854")
+
+[node name="Box855" type="CollisionShape3D" parent="Collision"]
+position = Vector3(7.96000, 7.73000, 1.60000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("C855")
+
+[node name="Box856" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-7.96000, 3.33000, 1.60000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+shape = SubResource("C856")
+
+[node name="Box857" type="CollisionShape3D" parent="Collision"]
+position = Vector3(7.96000, 3.33000, 1.60000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+shape = SubResource("C857")
+
 [node name="Occluders" type="Node3D" parent="."]
 
 
@@ -10755,6 +10787,22 @@ rotation = Vector3(0.00000, 0.00000, 0.00000)
 [node name="Hide_19" type="Marker3D" parent="Markers"]
 position = Vector3(-12.30000, 7.67000, 5.58000)
 rotation = Vector3(0.00000, 3.14159, 0.00000)
+
+[node name="Hide_20" type="Marker3D" parent="Markers"]
+position = Vector3(-7.71000, 7.67000, 1.30000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+
+[node name="Hide_21" type="Marker3D" parent="Markers"]
+position = Vector3(7.71000, 7.67000, 1.90000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
+
+[node name="Hide_22" type="Marker3D" parent="Markers"]
+position = Vector3(-7.71000, 3.27000, 1.30000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+
+[node name="Hide_23" type="Marker3D" parent="Markers"]
+position = Vector3(7.71000, 3.27000, 1.90000)
+rotation = Vector3(0.00000, -1.57080, 0.00000)
 
 [node name="Crow_1" type="Marker3D" parent="Markers"]
 position = Vector3(-4.20000, 4.80000, 38.00000)
