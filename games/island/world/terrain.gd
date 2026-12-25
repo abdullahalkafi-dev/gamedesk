@@ -60,7 +60,7 @@ func _add_blocks(material: Material) -> void:
 					var h := _heights[x + z * COUNT]
 					low = minf(low, h)
 					high = maxf(high, h)
-			if high < -8.5:
+			if high < -16.0:
 				continue
 			var block := MeshInstance3D.new()
 			block.mesh = mesh

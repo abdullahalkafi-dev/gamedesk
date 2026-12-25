@@ -1,11 +1,11 @@
 """Shares the one graphics card between jobs that run at the same time.
 
-python tools/gpu.py -- <command>           waits for one of three places, then runs
+python tools/gpu.py -- <command>           waits for one of four places, then runs
 python tools/gpu.py --alone -- <command>   waits until nothing else runs (benchmarks and light bakes)
 """
 import msvcrt, pathlib, subprocess, sys, time
 
-PLACES = 3
+PLACES = 4
 
 
 def main():

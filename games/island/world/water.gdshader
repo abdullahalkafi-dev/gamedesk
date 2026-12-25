@@ -9,8 +9,8 @@ uniform sampler2D flow_map : filter_linear, repeat_disable;
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bump_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec3 absorb = vec3(0.42, 0.16, 0.13);        // how fast each colour is lost per metre
-uniform vec3 river_tint : source_color = vec3(0.10, 0.24, 0.20);
+uniform vec3 absorb = vec3(0.50, 0.24, 0.30);        // how fast each colour is lost per metre
+uniform vec3 river_tint : source_color = vec3(0.13, 0.22, 0.15);
 uniform vec3 sea_tint : source_color = vec3(0.02, 0.20, 0.27);
 uniform int mirror_steps = 24;                       // 0 switches screen reflections off
 const float SIZE = 2048.0;
@@ -77,11 +77,10 @@ void fragment() {
 	vec3 under = texture(screen_tex, bent).rgb;
 
 	// foam where the water gets shallow, and streaks in the fast river
-	float lace = texture(noise_tex, p * 0.21 - flow * TIME * 0.05).g * 0.6 + texture(noise_tex, p * 0.63 + TIME * 0.015).b * 0.4;
+	float lace = texture(noise_tex, p * 0.17 - flow * TIME * 0.03).g * 0.5 + texture(noise_tex, p * 0.71 + TIME * 0.02).b * 0.5;
 	float swell = sin(drop * 5.0 - TIME * 1.1 + lace * 5.0) * 0.5 + 0.5;
 	float foam = (1.0 - smoothstep(0.03, 0.22 + open_sea * 0.3, drop)) * smoothstep(0.35, 0.62, lace + 0.15);
 	foam += (1.0 - river) * smoothstep(0.75, 1.0, swell) * (1.0 - smoothstep(0.2, 1.1, drop)) * smoothstep(0.45, 0.65, lace);
-	foam += river * smoothstep(0.70, 0.82, lace) * 0.25;
 	foam = clamp(foam, 0.0, 1.0) * float(!below);
 
 	vec3 tint = mix(river_tint, sea_tint, clamp(1.0 - river + open_sea, 0.0, 1.0));
@@ -123,7 +122,7 @@ void fragment() {
 	float edge = smoothstep(0.0, 0.06, drop);
 	float shown = fresnel * mirrored.a * (1.0 - foam);
 	ALBEDO = mix(tint * (1.0 - clear) * 0.75, vec3(0.86, 0.89, 0.90), foam);
-	EMISSION = (below ? under : under * clear) * (1.0 - foam) * (1.0 - fresnel) * (1.0 - 0.0) + mirrored.rgb * shown;
+	EMISSION = (below ? under : under * clear) * (1.0 - foam) * (1.0 - fresnel) + mirrored.rgb * shown;
 	NORMAL = below ? -n_view : n_view;
 	ROUGHNESS = mix(0.05, 0.7, foam);
 	SPECULAR = mix(0.5, 0.2, foam) * (1.0 - mirrored.a * (1.0 - foam));

@@ -13,7 +13,7 @@ const float SIZE = 2048.0;
 const float COUNT = 1025.0;
 const int GRASS = 0; const int MEADOW = 1; const int WOODS = 2; const int ROCK = 3;
 const int SAND = 4; const int MUD = 5; const int DIRT = 6; const int STONE = 7;
-const float TILE[8] = {3.4, 3.8, 3.2, 7.0, 3.0, 3.2, 2.6, 2.4};
+const float TILE[8] = {3.4, 3.8, 3.2, 11.0, 3.0, 3.2, 2.6, 2.4};
 const float ROUGH[8] = {1.0, 1.0, 1.0, 0.92, 0.95, 0.85, 1.0, 0.9};
 varying vec3 world;
 
@@ -83,7 +83,13 @@ void fragment() {
 			ddx = dFdx(at);
 			ddy = dFdy(at);
 		}
-		add_layer(i, w[i], at, ddx, ddy, color, bump, total);
+		if (i == ROCK || i == GRASS) {    // a second, larger copy hides the repetition from far away
+			float share = smoothstep(18.0, 90.0, length(world - CAMERA_POSITION_WORLD)) * 0.7;
+			add_layer(i, w[i] * (1.0 - share), at, ddx, ddy, color, bump, total);
+			add_layer(i, w[i] * share, at.yx * 0.21 + 3.7, ddx.yx * 0.21, ddy.yx * 0.21, color, bump, total);
+		} else {
+			add_layer(i, w[i], at, ddx, ddy, color, bump, total);
+		}
 	}
 	color /= total;
 	bump /= total;

@@ -92,7 +92,7 @@ wide = smooth(350, 600, Z)
 height = height * (1 - shore) + (gaussian_filter(height, 9) * (1 - wide) + gaussian_filter(height, 20) * wide) * shore  # gentle beaches
 for x, z, r, top in LAYOUT["islets"]:
     d = np.hypot(X - x, Z - z) + layers(40, 3, 120) * 7
-    height = np.maximum(height, top - (top + 9) * smooth(r * 0.25, r * 1.6, d))
+    height = np.maximum(height, top - (top + 40) * smooth(r * 0.2, r * 3.2, d) ** 1.3)
 
 # ---------- flat places, terraces, ponds and rivers
 free = np.zeros((N, N))
@@ -134,6 +134,8 @@ for x, z, r in LAYOUT["ponds"]:
     d = np.hypot(X - x, Z - z) + noise(16, 97) * 1.2
     height = np.where(d < r + 5, height * smooth(r - 4, r + 3, d) + -3.0 * (1 - smooth(r - 4, r + 3, d)), height)
 
+height -= smooth(925, 1010, np.maximum(np.abs(X), np.abs(Z))) * 22  # deep water at the border of the map
+
 # ---------- roads: heights smoothed along the road, the ground follows
 roads, paint, stone = [], np.zeros((N, N)), np.zeros((N, N))
 for road in LAYOUT["roads"]:
@@ -158,9 +160,10 @@ for road in LAYOUT["roads"]:
     if on_bridge.any():  # an arch, high enough for boats
         t = np.linspace(0, 1, b - a + 1)
         y[a:b + 1] = np.maximum(y[a:b + 1], y[a] + (y[b] - y[a]) * t) + np.sin(np.pi * t) * 2.2
-    d, i = distance_to(np.column_stack([line, y]), 30)
+    d, i = distance_to(np.column_stack([line, y]), 90)
     half = road["width"] / 2
-    w = (1 - smooth(half + 1.2, half + 9, d)) * ~on_bridge[i]
+    bank = 7 + np.clip(gaussian_filter(np.abs(height - y[i]), 3) * 2.6, 0, 70)  # deeper cuts get wider, gentler sides
+    w = (1 - smooth(half + 1.2, half + 1.2 + bank, d)) * ~on_bridge[i]
     height = height * (1 - w) + (y[i] - 0.07) * w
     painted = (1 - smooth(half - 0.6, half + 1.6, d)) * ~on_bridge[i]
     if road["kind"] == "stone":
@@ -196,7 +199,7 @@ print(f"heights {height.min():.1f} to {height.max():.1f} m, land {(height > 0).m
       "steepest:", ", ".join(f"{r['id']} {np.abs(np.diff([p[1] for p in r['points']])).max() * 50:.0f} %" for r in roads))
 
 # ---------- ground materials: colours balanced to fit together, stacked for a texture array
-GROUND = [("forrest_ground_01", (88, 108, 50)), ("brown_mud_leaves_01", (112, 100, 62)), ("mud_forest", (74, 58, 40)), ("rock_face_03", (122, 116, 107)),
+GROUND = [("forrest_ground_01", (80, 104, 44)), ("brown_mud_leaves_01", (104, 106, 58)), ("mud_forest", (74, 58, 40)), ("rock_face_03", (122, 116, 107)),
           ("coast_sand_01", (204, 186, 148)), ("brown_mud_02", (88, 73, 54)), ("brown_mud_dry", (146, 118, 84)), ("cobblestone_floor_08", (140, 138, 132))]
 source, colours, bumps = ROOT.parents[2] / "assets_src/polyhaven", [], []
 for name, tone in GROUND:

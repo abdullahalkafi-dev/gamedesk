@@ -14,6 +14,8 @@ const BUTTONS := {
 	"fire": MOUSE_BUTTON_LEFT, "aim": MOUSE_BUTTON_RIGHT, "next": MOUSE_BUTTON_WHEEL_DOWN, "previous": MOUSE_BUTTON_WHEEL_UP,
 }
 
+var without_mouse := false             # tests and controllers play without a captured mouse
+
 
 func _enter_tree() -> void:
 	for action: String in KEYS:
@@ -38,4 +40,4 @@ func key_name(action: String) -> String:
 
 ## True while the player is in the game and not in a menu or typing.
 func active() -> bool:
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return without_mouse or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED

@@ -93,7 +93,7 @@ func _strip(line: PackedVector3Array, side: PackedVector3Array, a: int, b: int, 
 			var q: Vector2 = rows[r + 1]
 			var corners := [_point(line, side, i, p), _point(line, side, i, q), _point(line, side, i + 1, p), _point(line, side, i + 1, q)]
 			var uv := [Vector2(p.x if lift else p.y + p.x, i * 2.0), Vector2(q.x if lift else q.y + q.x, i * 2.0), Vector2(p.x if lift else p.y + p.x, i * 2.0 + step), Vector2(q.x if lift else q.y + q.x, i * 2.0 + step)]
-			for k: int in [0, 1, 2, 1, 3, 2]:
+			for k: int in [0, 2, 1, 1, 2, 3] if lift else [0, 1, 2, 1, 3, 2]:
 				tool.set_uv(uv[k])
 				tool.add_vertex(corners[k])
 	tool.index()
