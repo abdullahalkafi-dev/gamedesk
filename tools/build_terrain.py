@@ -8,7 +8,7 @@ Writes into games/island/world/terrain:
   shape.png    RG ground normal (x, z), B stone path
   flow.png     RG direction of the river current, B its strength
   ../../textures/ground_albedo.jpg, ground_normal.jpg: the eight ground materials, stacked
-  roads.json   road centre lines with heights, and bridges
+  roads.json   road centre lines with heights, bridges, and the mountain stream above the waterfall
 """
 import json, pathlib, sys
 import numpy as np
@@ -134,6 +134,22 @@ for x, z, r in LAYOUT["ponds"]:
     d = np.hypot(X - x, Z - z) + noise(16, 97) * 1.2
     height = np.where(d < r + 5, height * smooth(r - 4, r + 3, d) + -3.0 * (1 - smooth(r - 4, r + 3, d)), height)
 
+# ---------- waterfall: a bowl of cliffs round the river's source, fed by a mountain stream
+fall = LAYOUT["waterfall"]
+d = np.hypot(X - fall["pool"][0], Z - fall["pool"][1]) + noise(9, 140) * 1.6
+north_side = smooth(-0.25, 0.35, (fall["pool"][1] - Z) / np.maximum(d, 1))
+rim = fall["pool_radius"]
+cliff = (fall["height"] + noise(14, 141) * 2.5) * smooth(rim + 1, rim + 5, d) * north_side * (1 - smooth(70, 130, d))
+height = np.where(d < rim + 1, np.minimum(height, -4.2 + 3.6 * smooth(rim * 0.5, rim, d)), np.where(cliff > 1, np.maximum(height, cliff), height))
+line = curve(fall["stream"], 1.0)
+bed = np.maximum.accumulate(gaussian_filter(at(gaussian_filter(height, 2), line[:, 0], line[:, 1]), 6)[::-1])[::-1]
+bed = np.maximum(bed, fall["height"] - 1.5)  # level at the lip, then the water drops
+d, i = distance_to(np.column_stack([line, bed]), 40)
+w = (1 - smooth(3.5, 14, d)) * (np.hypot(X - fall["pool"][0], Z - fall["pool"][1]) > rim + 3)
+height = height * (1 - w) + (bed[i] - 1.0 * (1 - smooth(1.5, 4.5, d))) * w
+free = np.maximum(free, 1 - smooth(5, 8, d))
+stream = [[round(float(v), 2) for v in (p[0], h - 0.45, p[1])] for p, h in zip(line, bed)]
+
 height -= smooth(925, 1010, np.maximum(np.abs(X), np.abs(Z))) * 22  # deep water at the border of the map
 
 # ---------- roads: heights smoothed along the road, the ground follows
@@ -194,7 +210,7 @@ length = np.sqrt(gx ** 2 + gz ** 2 + 1)
 save("shape.png", 0.5 - gx / length / 2, 0.5 - gz / length / 2, stone)
 flow = gaussian_filter(flow, (4, 4, 0))
 save("flow.png", flow[..., 0] / 2 + 0.5, flow[..., 1] / 2 + 0.5, gaussian_filter(current, 3))
-(out / "roads.json").write_text(json.dumps({"roads": roads}, separators=(",", ":")))
+(out / "roads.json").write_text(json.dumps({"roads": roads, "stream": stream}, separators=(",", ":")))
 print(f"heights {height.min():.1f} to {height.max():.1f} m, land {(height > 0).mean() * 100:.0f} %, "
       "steepest:", ", ".join(f"{r['id']} {np.abs(np.diff([p[1] for p in r['points']])).max() * 50:.0f} %" for r in roads))
 

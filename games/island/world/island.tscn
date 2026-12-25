@@ -5,8 +5,8 @@
 [ext_resource type="Script" path="res://world/roads.gd" id="3"]
 [ext_resource type="Material" path="res://world/water.tres" id="4"]
 [ext_resource type="PackedScene" path="res://world/daylight.tscn" id="5"]
-
 [ext_resource type="Script" path="res://world/places.gd" id="6"]
+[ext_resource type="PackedScene" path="res://world/stream.tscn" id="7"]
 
 [sub_resource type="PlaneMesh" id="plane"]
 size = Vector2(9000, 9000)
@@ -28,6 +28,8 @@ material_override = ExtResource("4")
 cast_shadow = 0
 mesh = SubResource("plane")
 script = ExtResource("2")
+
+[node name="Stream" parent="." instance=ExtResource("7")]
 
 [node name="Places" type="Node3D" parent="."]
 script = ExtResource("6")
