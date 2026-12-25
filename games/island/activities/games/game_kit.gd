@@ -79,6 +79,7 @@ static func text(parent: Node3D, words: String, height: float, at: Vector3, colo
 	label.outline_size = 10
 	label.modulate = color
 	label.position = at
+	label.double_sided = false
 	label.visibility_range_end = 90.0
 	parent.add_child(label)
 	return label
@@ -92,9 +93,10 @@ static func sign_board(parent: Node3D, words: String, prompt: String) -> Interac
 	for side: float in [-0.75, 0.75]:
 		rod(thing, 0.055, 0.045, 1.95, wood(), Vector3(side, 0.975, 0))
 	box(thing, Vector3(1.7, 0.8, 0.06), wood(Color(0.55, 0.4, 0.28)), Vector3(0, 1.45, 0))
-	box(thing, Vector3(1.58, 0.68, 0.02), paint(Color(0.09, 0.16, 0.2)), Vector3(0, 1.45, 0.032))
+	box(thing, Vector3(1.58, 0.68, 0.075), paint(Color(0.09, 0.16, 0.2)), Vector3(0, 1.45, 0))
 	box(thing, Vector3(1.9, 0.07, 0.24), paint(Color(0.5, 0.13, 0.1)), Vector3(0, 1.95, 0))
-	text(thing, words, 0.16, Vector3(0, 1.45, 0.05))
+	text(thing, words, 0.2, Vector3(0, 1.45, 0.05))
+	text(thing, words, 0.2, Vector3(0, 1.45, -0.05)).rotation.y = PI
 	var shape := CollisionShape3D.new()
 	var bounds := BoxShape3D.new()
 	bounds.size = Vector3(1.7, 1.9, 0.5)

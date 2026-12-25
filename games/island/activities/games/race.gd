@@ -41,15 +41,17 @@ func _ready() -> void:
 	most_members = 8
 	super()
 	_lay_course()
+	for i in _gates.size() - (0 if kind == &"car" else 1):
+		_markers.append(_marker(i))
+	_show_gates()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	var at: Vector3 = _spec.board
-	_board = Vector3(at.x, Terrain.current.height_at(at.x, at.y), at.y)
+	_board = Vector3(at.x, GameKit.floor_at(get_world_3d(), at.x, at.y), at.y)
 	var sign_ := GameKit.sign_board(self, title, "Join the %s" % title.to_lower())
 	sign_.position = _board
 	sign_.rotation.y = deg_to_rad(at.z)
 	sign_.used.connect(_on_board)
-	for i in _gates.size() - (0 if kind == &"car" else 1):
-		_markers.append(_marker(i))
-	_show_gates()
 
 
 func fresh() -> Dictionary:
@@ -354,7 +356,7 @@ func screen() -> Dictionary:
 			if not data.grid:
 				return {"headline": "%s starts in %d" % [title, ceili(data.left)],
 					"hint": "%d in the race. Friends join at the board. %s on the board: start now.   %s" % [members.size(), key("use"), leave]}
-			return {"headline": str(ceili(data.left)), "hint": "Get ready!"}
+			return {"headline": str(ceili(data.left)), "big": true, "hint": "Get ready!"}
 		&"running":
 			if mine.get("time", 0.0) > 0.0:
 				return {"headline": "Finished %s in %s" % [_ordinal(mine.place), _clock(mine.time)], "hint": leave}

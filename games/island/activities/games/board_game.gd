@@ -5,13 +5,14 @@ extends MiniGame
 
 const SIZE := 0.8
 const CELL := SIZE / 15.0
-const HEIGHT := 0.712                  # the table top
+const HEIGHT := 0.762                  # the top of the board box, which covers the table model's own pieces
+const TABLE := 0.7
 const TURN := 30.0
 const QUICK := 0.9                     # seconds before a forced move or pass happens
 const RESULTS := 8.0
 const WATCH := 4.0
 const NAMES := ["Red", "Blue"]
-const COLORS := [Color(0.85, 0.12, 0.08), Color(0.08, 0.3, 0.85)]
+const COLORS := [Color(0.62, 0.05, 0.03), Color(0.03, 0.14, 0.55)]
 const YARD_SPOTS := [Vector2(1.6, 1.6), Vector2(4.4, 1.6), Vector2(1.6, 4.4), Vector2(4.4, 4.4)]
 
 var _seats: Array[SitSpot] = []
@@ -61,11 +62,12 @@ func _at(cell: Vector2, lift := 0.0) -> Vector3:
 func _build_board() -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var paper := Color(0.9, 0.86, 0.74)
+	var thick := HEIGHT - TABLE
+	GameKit.box(_board, Vector3(SIZE + 0.05, thick, SIZE + 0.05), GameKit.wood(Color(0.42, 0.26, 0.14)), Vector3(0, -thick / 2.0 - 0.0006, 0))
+	var paper := Color(0.68, 0.63, 0.5)
 	var ink := Color(0.12, 0.09, 0.06)
-	_square(tool, Vector2(-0.15, -0.15), Vector2(15.15, 15.15), Color(0.3, 0.17, 0.08), 0.0)
 	_square(tool, Vector2.ZERO, Vector2(15, 15), ink, 0.0004)
-	var yards := [[Vector2(0, 0), COLORS[0]], [Vector2(9, 9), COLORS[1]], [Vector2(9, 0), Color(0.16, 0.45, 0.2)], [Vector2(0, 9), Color(0.82, 0.62, 0.08)]]
+	var yards := [[Vector2(0, 0), COLORS[0]], [Vector2(9, 9), COLORS[1]], [Vector2(9, 0), Color(0.05, 0.27, 0.09)], [Vector2(0, 9), Color(0.6, 0.4, 0.02)]]
 	for yard: Array in yards:
 		_square(tool, yard[0] + Vector2(0.05, 0.05), yard[0] + Vector2(5.95, 5.95), yard[1], 0.0008)
 		_square(tool, yard[0] + Vector2(0.7, 0.7), yard[0] + Vector2(5.3, 5.3), paper, 0.0012)
@@ -84,13 +86,14 @@ func _build_board() -> void:
 	for x in range(6, 9):                     # the two unused arms and the centre
 		for y in range(1, 6):
 			if x == 7:
-				_square(tool, Vector2(x + 0.06, y + 0.06), Vector2(x + 0.94, y + 0.94), Color(0.16, 0.45, 0.2), 0.0008)
-				_square(tool, Vector2(x + 0.06, 14 - y + 0.06), Vector2(x + 0.94, 14 - y + 0.94), Color(0.82, 0.62, 0.08), 0.0008)
-	_square(tool, Vector2(6.06, 6.06), Vector2(8.94, 8.94), Color(0.55, 0.45, 0.25), 0.0008)
+				_square(tool, Vector2(x + 0.06, y + 0.06), Vector2(x + 0.94, y + 0.94), Color(0.05, 0.27, 0.09), 0.0008)
+				_square(tool, Vector2(x + 0.06, 14 - y + 0.06), Vector2(x + 0.94, 14 - y + 0.94), Color(0.6, 0.4, 0.02), 0.0008)
+	_square(tool, Vector2(6.06, 6.06), Vector2(8.94, 8.94), Color(0.35, 0.27, 0.12), 0.0008)
 	tool.generate_normals()
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
-	material.roughness = 0.55
+	material.roughness = 0.8
+	material.metallic_specular = 0.2
 	GameKit.add(_board, tool.commit(), material)
 	for side in 2:
 		for i in 4:
@@ -350,7 +353,7 @@ func _use_camera() -> void:
 	var above := mine >= 0 and _overhead
 	if above:
 		var far := _board.global_basis.z * (1.0 if mine == 0 else -1.0)
-		_camera.global_transform = Transform3D(Basis.looking_at(Vector3.DOWN, far), _board.global_position + Vector3.UP * 1.12)
+		_camera.global_transform = Transform3D(Basis.looking_at(Vector3.DOWN, far), _board.global_position + Vector3.UP * 1.55)
 		if not _camera.current:
 			_camera.make_current()
 	elif _was_seated and _camera.current:

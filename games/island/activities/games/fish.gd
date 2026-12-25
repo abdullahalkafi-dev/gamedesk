@@ -39,8 +39,8 @@ static func model(id: int, metres: float) -> Node3D:
 	var fish := Node3D.new()
 	var skin := StandardMaterial3D.new()
 	skin.vertex_color_use_as_albedo = true
-	skin.roughness = 0.35
-	skin.metallic = 0.25
+	skin.roughness = 0.45
+	skin.metallic = 0.08
 	GameKit.add(fish, _body(spec), skin)
 	var fin := StandardMaterial3D.new()
 	fin.albedo_color = spec.fin

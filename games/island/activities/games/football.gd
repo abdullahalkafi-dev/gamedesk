@@ -68,7 +68,7 @@ func _build_field() -> void:
 			GameKit.rod(lines, 0.03, 0.025, 1.3, GameKit.wood(), Vector3(x, 0.65, z))
 			GameKit.box(lines, Vector3(0.4, 0.26, 0.02), GameKit.paint(COLORS[1 - team], 0.6, 0.15), Vector3(x + 0.2, 1.17, z))
 	var sign_ := GameKit.sign_board(self, "Football", "Play football")
-	sign_.position = CENTRE + Vector3(0, 0, HALF_WIDE + 2.2)
+	sign_.position = CENTRE + Vector3(-5.0, 0, HALF_WIDE + 1.3)
 	sign_.rotation.y = PI
 	sign_.used.connect(func(peer: int) -> void:
 		if peer == multiplayer.get_unique_id():
@@ -345,7 +345,7 @@ func screen() -> Dictionary:
 	var score := "%s %d  :  %d %s" % [TEAMS[0], data.score[0], data.score[1], TEAMS[1]]
 	var shown := {"headline": score if data.news == "" else "%s\n%s" % [data.news, score]}
 	if playing():
-		shown.hint = "You are %s: score in the goal with the %s flags. Hold %s to kick, %s to pass.   %s: stop" % [
+		shown.hint = "You are %s: score in the goal with the %s flags.\nHold %s to kick, %s to pass.   %s: stop" % [
 			TEAMS[members[Player.mine.peer].team], TEAMS[1 - members[Player.mine.peer].team], key("fire"), key("aim"), key("menu")]
 		if _charge >= 0.0:
 			shown.bars = [["Pass" if _low else "Kick", _charge]]

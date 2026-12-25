@@ -20,6 +20,9 @@ var _flight := 0.0
 var _last := ""
 var _rig: SeatRig
 
+const ON_ROD := Vector3(0.08, 0.98, 0.22)    # the left hand
+const WITH_FISH := Vector3(0.42, 1.55, 0.22)
+
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -59,7 +62,7 @@ func _hold() -> void:
 		return
 	_rig = SeatRig.new()
 	_rig.seat = self
-	_rig.targets = {"RightHand": Transform3D(Basis.IDENTITY, Vector3(-0.07, 1.04, 0.32)), "LeftHand": Transform3D(Basis.IDENTITY, Vector3(0.08, 0.98, 0.22))}
+	_rig.targets = {"RightHand": Transform3D(Basis.IDENTITY, Vector3(-0.07, 1.04, 0.32)), "LeftHand": Transform3D(Basis.IDENTITY, ON_ROD)}
 	skeletons[0].add_child(_rig)
 
 
@@ -96,8 +99,7 @@ func update(state: Dictionary, delta: float) -> void:
 	_float.global_position = end
 	_draw_line(tip, end, 0.02 if stage in ["reel", "bite"] else 0.35 * _flight + 0.02)
 	if _catch:
-		_catch.position = Vector3(0, 1.45, 0.75)
-		_catch.rotation.z = sin(now * 7.0) * 0.12
+		_catch.rotation.z = sin(now * 7.0) * 0.1
 
 
 func _draw_line(from: Vector3, to: Vector3, sag: float) -> void:
@@ -127,6 +129,8 @@ func _changed(stage: String, state: Dictionary) -> void:
 	elif stage == "show":
 		GameKit.sound(self, "steps/swim_2", at, 0.0)
 	_last = stage
+	if is_instance_valid(_rig):
+		_rig.targets.LeftHand = Transform3D(Basis.IDENTITY, WITH_FISH if stage == "show" else ON_ROD)
 	if _catch:
 		_catch.queue_free()
 		_catch = null
@@ -134,8 +138,11 @@ func _changed(stage: String, state: Dictionary) -> void:
 		var cm: int = state.cm
 		_catch = Node3D.new()
 		add_child(_catch)
-		var fish := Fish.model(state.fish, cm / 100.0)
-		fish.scale = Vector3.ONE * clampf(cm / 100.0, 0.25, 1.3)
+		var length := clampf(cm / 100.0, 0.25, 1.1)
+		_catch.position = WITH_FISH                 # it hangs head up from the left hand
+		var fish := Fish.model(state.fish, length)
+		fish.rotation.z = PI / 2.0
+		fish.position.y = -length * 0.5
 		_catch.add_child(fish)
-		var name_ := GameKit.text(_catch, "%s  %d cm" % [Fish.ALL[state.fish].name, cm], 0.11, Vector3(0, 0.45, 0))
+		var name_ := GameKit.text(_catch, "%s  %d cm" % [Fish.ALL[state.fish].name, cm], 0.08, Vector3(0, 0.25, 0))
 		name_.billboard = BaseMaterial3D.BILLBOARD_ENABLED

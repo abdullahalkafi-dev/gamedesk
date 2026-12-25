@@ -132,7 +132,7 @@ func _follow_me() -> void:
 
 
 # ---------------------------------------------------------------- on screen
-## What to show: {"headline": String, "hint": String, "bars": [[name, 0 to 1], ...]}; empty shows nothing.
+## What to show: {"headline": String, "big": bool, "hint": String, "bars": [[name, 0 to 1], ...]}; empty shows nothing.
 func screen() -> Dictionary:
 	return {}
 
@@ -148,8 +148,8 @@ func _build_ui() -> void:
 	IslandUI.fill(root)
 	_headline = IslandUI.headline(root, 34, 130)
 	_hint = IslandUI.headline(root, 23, 0)
-	_hint.anchor_top = 0.78
-	_hint.anchor_bottom = 0.78
+	_hint.anchor_top = 0.87
+	_hint.anchor_bottom = 0.87
 	for i in 2:
 		var bar := ProgressBar.new()
 		bar.max_value = 1.0
@@ -157,14 +157,14 @@ func _build_ui() -> void:
 		bar.show_percentage = false
 		root.add_child(bar)
 		bar.set_anchors_preset(Control.PRESET_CENTER)
-		bar.anchor_top = 0.72
-		bar.anchor_bottom = 0.72
+		bar.anchor_top = 0.82
+		bar.anchor_bottom = 0.82
 		bar.offset_left = -220.0
 		bar.offset_right = 220.0
-		bar.offset_top = -30.0 * i
-		bar.offset_bottom = -30.0 * i + 18.0
+		bar.offset_top = -36.0 * i
+		bar.offset_bottom = -36.0 * i + 24.0
 		var caption := IslandUI.label(bar, "", 18)
-		caption.position = Vector2(-150, -4)
+		caption.position = Vector2(-150, -1)
 		caption.custom_minimum_size.x = 138
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		caption.add_theme_constant_override("outline_size", 6)
@@ -178,6 +178,7 @@ func _process(_delta: float) -> void:
 	if shown.is_empty():
 		return
 	_headline.text = shown.get("headline", "")
+	_headline.add_theme_font_size_override("font_size", 90 if shown.get("big", false) else 34)
 	_hint.text = shown.get("hint", "")
 	var bars: Array = shown.get("bars", [])
 	for i in _bars.size():
@@ -185,3 +186,4 @@ func _process(_delta: float) -> void:
 		if i < bars.size():
 			(_bars[i].get_child(0) as Label).text = bars[i][0]
 			_bars[i].value = bars[i][1]
+			_bars[i].modulate = Color(1.0, 0.35, 0.3) if bars[i][0] == "Line tension" and bars[i][1] > 0.75 else Color.WHITE

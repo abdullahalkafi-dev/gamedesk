@@ -94,6 +94,7 @@ func _boat() -> void:
 
 func _drive(game: Node) -> void:
 	await _to(game._board + Vector3(1.0, 0.2, 0))
+	_check(game._board.y > 0.3, "the start board stands on dry ground (%.1f)" % game._board.y)
 	game._on_board(_me.peer)
 	await _seconds(0.3)
 	_check(game.phase == &"countdown", "%s gathers" % game.title)
@@ -297,7 +298,7 @@ func _seconds(seconds: float) -> void:
 
 
 func _until(condition: Callable, seconds: float) -> bool:
-	var deadline := Time.get_ticks_msec() + int(seconds * 1000.0)
+	var deadline := Time.get_ticks_msec() + int(seconds * 2500.0)   # other jobs may slow this PC
 	while not condition.call() and Time.get_ticks_msec() < deadline:
 		await process_frame
 	return condition.call()

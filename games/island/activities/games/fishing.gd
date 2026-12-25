@@ -19,6 +19,7 @@ const SHOW_TIME := 4.5
 const SHORTEST_FIGHT := 2.0
 
 var _spots: Array[Vector3] = []
+var _stands: Array[Interactable] = []
 var _anglers := {}                     # peer -> Angler
 var _timers := {}                      # host: peer -> seconds left in this stage, or seconds fought
 var _charge := -1.0
@@ -50,6 +51,7 @@ func _build_stand(at: Vector3, turn: float) -> void:
 	thing.position = Vector3(at.x, GameKit.floor_at(get_world_3d(), at.x, at.z), at.z)
 	thing.rotation.y = turn
 	add_child(thing)
+	_stands.append(thing)
 	var wood := GameKit.wood()
 	for side: float in [-0.3, 0.3]:
 		GameKit.rod(thing, 0.035, 0.03, 0.9, wood, Vector3(side, 0.45, 0))
@@ -58,6 +60,7 @@ func _build_stand(at: Vector3, turn: float) -> void:
 		GameKit.rod(thing, 0.012, 0.004, 2.2, GameKit.wood(Color(0.85, 0.66, 0.36)), Vector3(-0.18 + 0.18 * i, 1.08, 0.06), Vector3(-0.1, 0, 0.06 * (i - 1)))
 	GameKit.rod(thing, 0.13, 0.16, 0.26, GameKit.paint(Color(0.2, 0.3, 0.45), 0.4), Vector3(0.52, 0.13, 0))
 	GameKit.text(thing, "Fishing", 0.13, Vector3(0, 0.62, 0.06))
+	GameKit.text(thing, "Fishing", 0.13, Vector3(0, 0.62, -0.06)).rotation.y = PI
 	var shape := CollisionShape3D.new()
 	shape.shape = SphereShape3D.new()
 	shape.shape.radius = 0.6
@@ -185,6 +188,8 @@ func _process(delta: float) -> void:
 			add_child(angler)
 			_anglers[peer] = angler
 		_anglers[peer].update(members[peer], delta)
+	for thing in _stands:
+		thing.enabled = not playing()
 	_play(delta)
 	super(delta)
 
