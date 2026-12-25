@@ -1358,9 +1358,9 @@ candle(10.9,Y1+.825,11.4,.2)
 candle(-2.9,Y0,11.3,.45); candle(2.9,Y0,11.3,.45)
 for x in (-.72,.72):
     candle(x,Y0+.6,-10.5,.1)
-writing(0,-4.6,Y0+2.0,11.77,2.6,PI)
-writing(1,0,Y1+2.55,-11.77,3.0,0)
-writing(2,16.77,Y1+2.2,1.0,2.6,-PI/2)
+writing(0,-8.37,Y0+2.0,10.75,2.3,PI/2)
+writing(1,-12.8,Y1+2.3,6.27,3.2,PI)
+writing(2,12.8,Y1+2.3,6.27,3.0,PI)
 # Damp on the walls of every room.
 for y in (Y0,Y1):
     for x,a in [(-16.775,PI/2),(16.775,-PI/2)]:
@@ -1393,6 +1393,8 @@ for x,y,z in [(-13,Y0,9.5),(13,Y0,9.3),(-13,Y0,-3),(0,Y0,9.5),(-13,Y1,9.3),(13,Y
     note('Dust',x,y+1.8,z)
 note('Creak',-16.0,Y1+1.0,1.8)
 note('Creak',13.0,Y0+1.0,-2.0)
+raise_end(rooms)
+
 # The cellar: shelves of jars, chains, water that drips and the warning.
 part='Interior'
 for z in (-7.6,7.6):
@@ -1420,7 +1422,6 @@ add('black',patch_points,[tuple(range(15,-1,-1))])
 cabinet(6.8,B,4.6,1.6,PI)
 rod((27.9,2.5,-20.4),(30.6,2.5,-20.4),.02,'iron',6)
 cloth_sheet(29.2,2.48,-20.4,2.4,2.2,0)
-raise_end(rooms)
 
 part='Garden'
 for side in (-1,1):
