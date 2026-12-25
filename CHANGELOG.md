@@ -4,6 +4,7 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Smooth driving and running: the stop once a second is gone, far places are light, loading takes 16 s instead of 22. [Details](docs/changelog/2026-12-25-smoother.md)
 - 2026-12-25: Third round of the day in one place. [Details](docs/changelog/2026-12-25-third-round.md)
 - 2026-12-25: Two new ghosts with gaunt faces, strand hair and torn cloth; real chests, tools, chains and locks; a bare screen in horror nights. [Notes](docs/handover/horror.md)
 - 2026-12-25: Camp raid from start to end: escape by army truck or boat, burning radar, guards who find fallen friends, uniforms. [Notes](docs/handover/camp_rules.md)
