@@ -12,6 +12,7 @@ from collections import defaultdict
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.spatial import cKDTree
 
 WORLD = pathlib.Path(__file__).resolve().parent.parent / "games/island/world"
 LAYOUT = json.loads((WORLD / "layout.json").read_text())
@@ -242,6 +243,19 @@ for x, z in spots(0.03, np.clip(shore * inland * (0.10 + north * 0.35) + shore *
 coast = (HEIGHT > -2) & (HEIGHT < 0.7) & ~inland
 for x, z in spots(0.004, coast * smooth(0.12, 0.4, SLOPE)):
     put(RNG.choice(["boulder_a", "boulder_c", "boulder_d"]), x, z, RNG.uniform(.8, 1.8), 0.5, low, 6)
+
+# ---------- nothing grows out of a road, or up through the deck of a bridge
+for road in ROADS:
+    if road["kind"] != "asphalt":
+        continue
+    line = np.array(road["points"])
+    room = np.full(len(line), road["width"] / 2 + 0.6)
+    if road["bridge"]:
+        room[max(road["bridge"][0] - 4, 0):road["bridge"][1] + 5] += 1.9      # the deck is wider, and palms lean
+    tree = cKDTree(line[:, [0, 2]])
+    for name in set(plants) - {"lotus", "water_hyacinth", "petals_water"}:
+        d, i = tree.query(np.array([(p[0], p[2]) for p in plants[name]]).reshape(-1, 2))
+        plants[name] = [p for p, near in zip(plants[name], d < room[i]) if not near]
 
 order = sorted(k for k in plants if plants[k])
 np.concatenate([np.array(plants[k], "<f4") for k in order]).tofile(WORLD / "terrain/plants.r32")
