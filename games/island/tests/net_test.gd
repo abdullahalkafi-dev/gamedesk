@@ -351,6 +351,7 @@ func _doors_barrels_and_car() -> void:
 	await _meet("both_pressed", roles)
 	_check(door.state == 1 and _told("host", "door_now") == "1" and _told("a", "door_now") == "1", "a and b press at once: it closes, opens, and is the same for all")
 	await _meet("same_door", roles)
+	await _one_seat_for_two()
 	if _role == "a":
 		_barrel(1).take_hit(200, &"body", Vector3.FORWARD)
 	await _until(func() -> bool: return _barrel(1).gone)
@@ -378,7 +379,6 @@ func _doors_barrels_and_car() -> void:
 		_press(KEY_SPACE, true)
 		await _until(func() -> bool: return car.current_velocity().length() < 0.2)
 		await _seconds(0.5)
-		_press(KEY_SPACE, false)
 		_say("car", var_to_str(car.global_position))
 	var where: Vector3 = str_to_var(await _hear("a", "car"))
 	_report_traffic("one car driving")
@@ -386,9 +386,11 @@ func _doors_barrels_and_car() -> void:
 	_check(car.global_position.distance_to(start) > 2.0 and car.global_position.distance_to(where) < 0.5, "the car drove %.1f m and stands within %.2f m" % [car.global_position.distance_to(start), car.global_position.distance_to(where)])
 	await _meet("drove", roles)
 	if seat >= 0:
-		car.ask_exit()
+		car.ask_exit()                      # a still holds the handbrake: it stands on a slope
 	await _until(func() -> bool: return car.seats[0].occupant == 0 and car.seats[1].occupant == 0)
 	await _seconds(0.5)
+	if _role == "a":
+		_press(KEY_SPACE, false)
 	_check(car.seats[0].occupant == 0 and _players[_id("a")].seat == null and _players[_id("b")].seat == null, "both got out")
 	await _meet("out", roles)
 
@@ -518,6 +520,29 @@ func _hunt() -> void:
 	if _role == "b":
 		_check(not _me().arms.drawn and _me().arms.loadout.is_empty(), "b's hunt guns are given back")
 	await _meet("gave_up", roles)
+
+
+## a and b want the same place to sit in the same moment.
+func _one_seat_for_two() -> void:
+	var roles := ["host", "a", "b"]
+	var spots := get_nodes_in_group("shared_state").filter(func(thing: Node) -> bool: return thing.has_method("pose") and thing is Area3D)
+	spots.sort_custom(func(a: Node, b: Node) -> bool: return str(a.get_path()) < str(b.get_path()))
+	var spot: Area3D = spots[0]
+	if _role != "host":
+		_me().teleport(spot.global_position + Vector3(0.3 if _role == "a" else -0.3, 0.2, 0.6))
+	await _seconds(1.0)
+	await _meet("at_seat", roles)
+	if _role != "host":
+		spot.use()
+	await _seconds(1.5)
+	_say("sitter", str(spot.state))
+	await _meet("sat", roles)
+	_check(spot.state in [_id("a"), _id("b")] and _told("host", "sitter") == _told("a", "sitter") and _told("a", "sitter") == _told("b", "sitter"), "a and b want one seat: one sits, all see the same")
+	await _meet("seat_seen", roles)
+	if spot.state == _net.my_id():
+		spot.leave()
+	await _until(func() -> bool: return spot.state == 0)
+	await _meet("stood", roles)
 
 
 ## a and b press F on the same gun in the same moment: one of them gets it, and all agree.
