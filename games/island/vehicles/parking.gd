@@ -16,7 +16,10 @@ const SPOTS := [
 	["BanglaRickshaw", "rickshaw", -310.0, 485.0, 90.0],
 	["CampTruck", "truck", 645.0, -386.0, 90.0],     # the two ways out of the camp raid
 	["CampMotor", "motor_boat", 748.2, -270.0, 0.0],
+	["BazaarHeli", "heli", -8.0, -9.0, 90.0],
+	["PortHeli", "heli", 590.0, 50.0, -90.0]
 ]
+const CAMP_PAD := "Heli_1"                        # a marker the camp may set
 
 
 func _ready() -> void:
@@ -25,11 +28,27 @@ func _ready() -> void:
 		match spot[1]:
 			"coupe", "truck": vehicle = Car.new()
 			"rickshaw": vehicle = Rickshaw.new()
+			"heli": vehicle = Helicopter.new()
 			_: vehicle = Boat.new()
 		vehicle.name = spot[0]
 		vehicle.kind = spot[1]
 		var y := Terrain.current.height_at(spot[2], spot[3]) + 0.15 if not vehicle is Boat else Water.LEVEL
 		vehicle.position = Vector3(spot[2], y, spot[3])
 		vehicle.rotation.y = deg_to_rad(spot[4])
+		if vehicle is Helicopter:
+			_add_pad(vehicle.position - Vector3.UP * 0.15)
 		add_child(vehicle)
+	var camp := get_parent().find_child(CAMP_PAD, true, false) as Node3D
+	if camp:
+		var vehicle := Helicopter.new()
+		vehicle.name = "CampHeli"
+		vehicle.transform = Transform3D(Basis(Vector3.UP, camp.global_rotation.y), camp.global_position + Vector3.UP * 0.15)
+		_add_pad(camp.global_position)
+		add_child(vehicle)
+
+
+func _add_pad(at: Vector3) -> void:
+	var pad := Helipad.new()
+	pad.position = at
+	add_child(pad)
 
