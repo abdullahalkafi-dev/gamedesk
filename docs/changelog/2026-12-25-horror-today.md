@@ -6,6 +6,6 @@
 - Chests and planks are lighter, the grain runs along the boards, and the torch in your hand can be seen.
 - The school's board stands clear of the dead tree.
 - Ghosts have lighter levels for further off; the Nishi's veil falls like a sari.
-- Six more almirahs in the mansion, and dim moonlight in its rooms.
+- Four more almirahs in the mansion, and dim moonlight in its rooms.
 - She no longer paces on one spot when her way goes to and fro on a stair.
 - After a quiet minute she comes to the part of the house where somebody is.

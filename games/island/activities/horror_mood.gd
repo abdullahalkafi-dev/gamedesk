@@ -234,7 +234,10 @@ func _show_others() -> void:
 			var torch: SpotLight3D = _torches[peer]
 			torch.visible = lit
 			var turn := Basis.from_euler(Vector3(player.pitch, player.yaw, 0))
-			torch.global_transform = Transform3D(turn, player.get_global_transform_interpolated().origin + Vector3.UP * (player.eye_height() - 0.22) + turn * Vector3(0.22, 0, -0.15))
+			# The own beam starts ahead of the own hand, or the hand would be the brightest thing in the house.
+			var from := Vector3.UP * player.eye_height() + turn * Vector3(0.03, -0.03, -0.3) if player.is_mine() and player.view.first_person \
+					else Vector3.UP * (player.eye_height() - 0.22) + turn * Vector3(0.22, 0, -0.15)
+			torch.global_transform = Transform3D(turn, player.get_global_transform_interpolated().origin + from)
 			# A weak battery stutters before it dies.
 			var weak: bool = player.is_mine() and night.battery < 0.15 and randf() < 0.2
 			torch.light_energy = 0.4 if weak else 3.2
@@ -263,7 +266,7 @@ func _hold_torch(peer: int, player: Player, lit: bool) -> void:
 			var glow := OmniLight3D.new()
 			glow.position = Vector3(0.02, 0.06, -0.3)
 			glow.light_color = Color(1.0, 0.86, 0.66)
-			glow.light_energy = 0.1
+			glow.light_energy = 0.22
 			glow.omni_range = 0.55
 			_arms.add_child(glow)
 		if is_instance_valid(_arms) and shown != _holding.get(peer, false):

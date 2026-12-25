@@ -33,7 +33,8 @@ The rules and the ghost. The two houses are described in [horror-houses.md](horr
   results say why the night ended. F prompts say what a thing does. Spirits and results offer nothing to use.
 - Things hidden from a ghost's own screen (`Interactable.offered`) stay usable for the friends, whoever hosts.
 - Difficulty (`HorrorRules.LEVELS`): her pace, hearing, quiet start, how long she hunts, extra chances, breath, battery.
-- Own view: the arm with the torch (`GunArms.hold_thing`) with a faint glow so that it is seen, own body as shadow
+- Own view: the arm with the torch (`GunArms.hold_thing`) with a faint glow so that it is seen (the own beam starts
+  ahead of the hand), own body as shadow
   only. Others hold the torch in their hand.
 - Ghosts have three levels: near about 110 000 triangles, from 7 m about 23 000, from 17 m about 6 000 with a few
   broad strands of hair, so that it does not shimmer.
@@ -64,6 +65,5 @@ The model covers a friend as the ghost only. The computer ghost's numbers were n
 ## Weak or open
 - No real friends have played it; the sounds have not been judged by ear.
 - Cloth and hair only sway, they are not simulated, and robe and sari pass through the legs in a wide stride.
-- The hand with the torch is lit strongly by the beam that starts beside it.
 - Frame time in a night with her and four torches, 1080p High, GTX 1660 Ti, at every patrol point: school mean 9 ms
   (worst 12), mansion 10 ms (worst 13).
