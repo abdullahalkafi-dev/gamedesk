@@ -15,6 +15,7 @@ var _pedals: Array[Node3D] = []
 var _wheel_angle := 0.0
 var _pedal_angle := 0.0
 var _steer := 0.0
+var _rang := false
 var _max_speed := 5.0
 
 
@@ -66,9 +67,10 @@ func _build() -> void:
 		wheel.use_as_traction = i != 0
 		add_child(wheel)
 
-	add_seat(Vector3(0, 0.76, 0.18), Vector3(0.86, 0.65, 0.18), 1.04)
+	add_seat(Vector3(0, 0.76, 0.18), Vector3(0.86, 0.65, 0.18), 1.04, Vector3(0, 1.21, 0.1))
+	seats[0].lean = 0.6
 	for side: float in [-1.0, 1.0]:
-		add_seat(Vector3(side * 0.28, 0.51, -0.91), Vector3(side * 0.86, 0.55, -0.40), 0.99)
+		add_seat(Vector3(side * 0.28, 0.51, -0.91), Vector3(side * 0.86, 0.55, -0.40), 0.99, Vector3(side * 0.28, 1.04, -0.9))
 
 
 func _simulate(delta: float) -> void:
@@ -89,6 +91,9 @@ func _simulate(delta: float) -> void:
 func _process(delta: float) -> void:
 	_steer = move_toward(_steer, steer_input * MAX_LOCK, delta * 2.4)
 	_front.rotation.y = _steer
+	if _horn_down and not _rang:
+		ThingSound.play(self, "rickshaw_bell")
+	_rang = _horn_down
 	_wheel_angle = fposmod(_wheel_angle + speed * delta / WHEEL_RADIUS, TAU)
 	for wheel in _wheels:
 		wheel.rotation.x = _wheel_angle
@@ -99,14 +104,18 @@ func _process(delta: float) -> void:
 		pedal.rotation.x = -_pedal_angle
 
 
-func drive_targets(place_: VehicleSeat) -> Dictionary:
+func steer_amount() -> float:
+	return clampf(_steer / MAX_LOCK, -1.0, 1.0)
+
+
+func limb_targets(place_: VehicleSeat) -> Dictionary:
 	if place_.index != 0:
 		return {}
 	return {
 		"LeftHand": Transform3D(Basis.IDENTITY, place_.to_local(_front.to_global(Vector3(0.35, 0.3, -0.18)))),
 		"RightHand": Transform3D(Basis.IDENTITY, place_.to_local(_front.to_global(Vector3(-0.35, 0.3, -0.18)))),
-		"LeftFoot": Transform3D(Basis.IDENTITY, place_.to_local(_pedals[0].global_position)),
-		"RightFoot": Transform3D(Basis.IDENTITY, place_.to_local(_pedals[1].global_position))
+		"LeftFoot": Transform3D(Basis.IDENTITY, place_.to_local(_pedals[0].global_position) + Vector3(0, 0.1, -0.05)),
+		"RightFoot": Transform3D(Basis.IDENTITY, place_.to_local(_pedals[1].global_position) + Vector3(0, 0.1, -0.05))
 	}
 
 

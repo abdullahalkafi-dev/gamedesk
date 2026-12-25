@@ -129,8 +129,9 @@ def build(motor):
             for y in (-.85,.95):
                 ring("Tyre fender",(side*.96,y,.40),.18,.065,rubber,"x",28)
                 tube("Fender line",[(side*.84,y,.69),(side*.97,y,.53),(side*.97,y,.37)],.012,cream)
-        tube("Lamp stem",[(0,-1.78,.79),(0,-1.78,.99)],.022,steel)
-        ellipsoid("Navigation lamp",(0,-1.78,1.02),(.062,.065,.09),cream)
+        tube("Lamp stem",[(0,-1.78,.76),(0,-1.78,.87)],.02,steel)
+        box("Lamp housing",(0,-1.78,.885),(.085,.10,.035),iron,.012)
+        ellipsoid("Navigation lamp",(0,-1.78,.915),(.032,.04,.026),cream)
     else:
         for y in (-2.26,.58,2.05,2.78):
             t=-y/(length/2)
@@ -186,8 +187,9 @@ def build(motor):
         towel=material("Gamcha",(.9,.9,.9),image="art/gamcha_1.jpg")
         box("Folded towel",(-.18,2.05,.60),(.33,.22,.048),towel,.012)
     # Coiled mooring rope, with a short end leading to the bow.
-    points=[(.09+(.035+.002*i)*cos(i*tau/32),-length*.39+(.035+.002*i)*sin(i*tau/32),.76 if motor else .43) for i in range(90)]
-    tube("Mooring rope",points,.013,cream,6)
+    high = profile(.78)[2]+.045 if motor else .43          # on the motor boat it lies on the raised foredeck
+    points=[(.09+(.03+.0012*i)*cos(i*tau/24),-length*.39+(.03+.0012*i)*sin(i*tau/24),high) for i in range(110)]
+    tube("Mooring rope",points,.013,bamboo,6)
     export("motor_boat" if motor else "nouka")
 
 
