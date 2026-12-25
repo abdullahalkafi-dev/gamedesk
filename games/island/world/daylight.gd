@@ -15,6 +15,9 @@ const LOOKS: Array[Array] = [
 const SUN_HEIGHT := 66.0   # degrees at noon
 const SUN_HEADING := 25.0  # degrees the sun's path is turned
 
+## The one on the island, so that nobody has to search the whole tree for it.
+static var current: Daylight
+
 @export_range(0, 24) var hour := 15.5: set = set_hour
 @export_range(0, 1) var rain := 0.0: set = set_rain
 
@@ -25,6 +28,15 @@ var _wet := 0.0
 @onready var sun: DirectionalLight3D = $Sun
 @onready var environment: Environment = $WorldEnvironment.environment
 @onready var sky: ShaderMaterial = environment.sky.sky_material
+
+
+func _enter_tree() -> void:
+	current = self
+
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
 
 
 func _ready() -> void:
