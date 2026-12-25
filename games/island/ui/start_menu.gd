@@ -34,7 +34,8 @@ func _ready() -> void:
 	_actions.add_child(_host_info)
 	_build_host(_host_info)
 	_host_info.hide()
-	IslandUI.label(_actions, "Join a friend", IslandUI.SMALL, IslandUI.MUTED)
+	var home := Settings.home_address()
+	IslandUI.label(_actions, "Join our server, or a friend" if home else "Join a friend", IslandUI.SMALL, IslandUI.MUTED)
 	var join_row := IslandUI.row(_actions)
 	_address = IslandUI.edit(join_row, "Your friend's address", 128)
 	_address.text_submitted.connect(func(_text: String) -> void: _join())
@@ -47,7 +48,9 @@ func _ready() -> void:
 	IslandUI.clicks(_recent)
 	_actions.add_child(_recent)
 	_refresh_recent()
-	if not Settings.values.addresses.is_empty():
+	if home:
+		_address.text = home
+	elif not Settings.values.addresses.is_empty():
 		_address.text = Settings.values.addresses[0]
 	var lower := IslandUI.row(_actions)
 	IslandUI.button(lower, "Character", _open.bind("character"))

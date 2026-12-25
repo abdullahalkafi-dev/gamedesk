@@ -7,6 +7,8 @@ START
 4. Slow PC, or no graphics card? Settings, Graphics, Low.
 
 PLAY TOGETHER
+- Our server: its address is already filled in on the start page. Just click "Join".
+- Without the server, one of you can host:
 - One of you clicks "Host for friends", then "Start hosting". In the game press Esc, "Invite friends":
   copy the address there and send it to the others.
 - The others put that address into the start page and click "Join". You may join at any time.

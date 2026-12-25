@@ -54,6 +54,8 @@ Tested on 2026-12-25 with `tools/server.py` and `tools/server_test.py`: test pla
 .venv/Scripts/python tools/server_test.py <godot> <address:port> 6
 ```
 
+**The address on the start page** comes from a file `server.txt` (`address:port`) beside the exe. `tools/export_game.py` copies it from `.gamedesk/server.txt` in the user folder of the PC that builds, so the address is never in this repo.
+
 ## Still unknown
 
 - Real friends from different homes, with real voices.
