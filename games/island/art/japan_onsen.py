@@ -75,8 +75,8 @@ def _rocks(m):
     # big stones in the corners break up the outline of the bath
     for x, z, size in ((a0 + 0.3, b1 - 0.3, 2.3), (a1 - 0.3, b1 - 0.4, 2.0), (a1 - 0.2, b0 + 0.5, 2.6), (a0 + 0.4, b0 + 0.3, 2.4),
                        (a0 + 0.2, -3.0, 1.5), (a1 - 0.2, -4.5, 1.7), (-0.5, b1 - 0.1, 1.2)):
-        m.rock((x, 0.55, z), (size, 1.0 + size * 0.2, size * 0.85), "rock", 3, 0.2)
-        m.solid((x, 0.7, z), (size * 0.7, 1.4, size * 0.6))
+        m.rock((x, 0.85, z), (size * 1.15, 1.1 + size * 0.3, size), "rock", 3, 0.24)
+        m.solid((x, 0.9, z), (size * 0.8, 1.6, size * 0.7))
     m.tube([(6.3, 2.0, -9.8), (6.4, 1.85, -9.0)], 0.1, "bamboo", 10)
     m.tube([(6.4, 1.82, -9.0), (6.42, 1.5, -8.82), (6.43, WATER, -8.75)], [0.05, 0.04, 0.06], "onsen_water", 8)
 
