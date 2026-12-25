@@ -276,7 +276,7 @@ func set_door(amount: float, which: String) -> void:
 
 func _glow(name_: String, energy: float) -> void:
 	var m: BaseMaterial3D = _materials.get(name_)
-	if m:
+	if m and (not m.emission_enabled or m.emission_energy_multiplier != energy):
 		m.emission_enabled = true
 		m.emission_energy_multiplier = energy
 
@@ -441,7 +441,8 @@ func _apply_parts(parts: Dictionary) -> void:
 	_water_time = parts.water_time
 	_remote_heights = parts.heights
 	for which: String in doors:
-		set_door(parts.doors[which], which)
+		if doors[which] != parts.doors[which]:
+			set_door(parts.doors[which], which)
 	if paint_index != parts.paint:
 		set_paint(parts.paint)
 	if _kit != parts.kit:

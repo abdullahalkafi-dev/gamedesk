@@ -7,6 +7,9 @@ const GROW_TIME := 3.0
 const FADE_TIME := 3.5
 const SIZE := Vector3(2.6, 1.7, 2.6)  # half widths of the cloud
 
+static var _shader: Shader
+static var _puff: Texture2D
+
 var _time := 0.0
 var _spots: Array[Vector3] = []
 var _sizes: Array[float] = []
@@ -39,7 +42,14 @@ func _thick() -> Vector3:
 	return SIZE * (1.0 - pow(1.0 - clampf(_time / GROW_TIME, 0.0, 1.0), 2.5)) * 1.1
 
 
+static func prepare() -> void:
+	if _shader == null:
+		_shader = load("res://weapons/smoke.gdshader")
+		_puff = load("res://textures/fx/puff.png")
+
+
 func _ready() -> void:
+	prepare()
 	add_to_group("smoke")
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var count := int(clampf(56.0 * Graphics.now.crowd, 24.0, 72.0))
@@ -47,8 +57,8 @@ func _ready() -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * card_size
 	_material = ShaderMaterial.new()
-	_material.shader = load("res://weapons/smoke.gdshader")
-	_material.set_shader_parameter("puff", load("res://textures/fx/puff.png"))
+	_material.shader = _shader
+	_material.set_shader_parameter("puff", _puff)
 	_material.set_shader_parameter("ground", global_position.y - 0.05)
 	quad.material = _material
 	multimesh = MultiMesh.new()

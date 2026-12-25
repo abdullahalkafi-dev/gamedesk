@@ -6,6 +6,7 @@ extends Node3D
 signal loading_progress(share: float)
 
 static var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/layout.json"))
+const LOOK_EVERY := 0.2
 ## Off only to compare with the plain places.
 static var merging := true
 
@@ -13,9 +14,12 @@ var loading := false
 
 var _merge: ZoneMerge
 var _task := -1
+var _progress := -1.0
+var _wait := 0.0
 
 
 func _ready() -> void:
+	Effects.prepare()
 	for id: String in layout.zones:
 		var path := "res://zones/%s/%s.tscn" % [id, id]
 		if ResourceLoader.exists(path):
@@ -28,19 +32,31 @@ func _ready() -> void:
 	if merging:
 		_merge = ZoneMerge.new(get_children())
 		if _merge.count() > 0:
-			_task = WorkerThreadPool.add_group_task(_merge.build, _merge.count())
 			loading = true
+			await _merge.prepare(self)
+			_task = WorkerThreadPool.add_group_task(_merge.build, _merge.count())
 			set_process(true)
 
 
-func _process(_delta: float) -> void:
-	loading_progress.emit(float(WorkerThreadPool.get_group_processed_element_count(_task)) / _merge.count())
-	if WorkerThreadPool.is_group_task_completed(_task):
+func _process(delta: float) -> void:
+	if not loading:
+		_wait -= delta
+		var camera := get_viewport().get_camera_3d()
+		if _wait <= 0.0 and camera:
+			_wait = LOOK_EVERY
+			_merge.look(camera)
+		return
+	if _task >= 0:
+		var progress := float(WorkerThreadPool.get_group_processed_element_count(_task)) / _merge.count()
+		if progress != _progress:
+			_progress = progress
+			loading_progress.emit(progress * 0.9)
+		if not WorkerThreadPool.is_group_task_completed(_task):
+			return
 		_finish()
-		_merge.show()
-		_merge = null
+	if _merge.show():
 		loading = false
-		set_process(false)
+		set_process(DisplayServer.get_name() != "headless")
 		loading_progress.emit(1.0)
 
 
