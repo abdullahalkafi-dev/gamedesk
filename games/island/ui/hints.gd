@@ -57,5 +57,5 @@ func _words(id: String) -> String:
 		"move": return "%s walk   ·   %s run   ·   %s jump   ·   move the mouse to look" % [keys.call(["forward", "left", "back", "right"]), keys.call(["sprint"]), keys.call(["jump"])]
 		"map": return "%s opens the map. Right click there to put a pin for your friends." % keys.call(["map"])
 		"board": return "The notice board in the bazaar shows what you can do together."
-		"use": return "%s uses what the words on screen say." % keys.call(["use"])
+		"use": return "Press %s to do what the words in the middle say." % keys.call(["use"])
 	return "%s shows every key." % keys.call(["help"])

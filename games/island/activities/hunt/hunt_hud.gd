@@ -24,7 +24,7 @@ func _ready() -> void:
 	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_tint)
 	IslandUI.fill(_tint)
-	_clock = IslandUI.headline(root, 30, 118)
+	_clock = IslandUI.headline(root, 30, 124)
 	_big = IslandUI.headline(root, 50, 250)
 	_hint = IslandUI.headline(root, 24, 320)
 	_vote = _panel(root, Control.PRESET_CENTER_TOP, Vector2(640, 0))
@@ -54,7 +54,7 @@ func _panel(root: Control, preset: Control.LayoutPreset, least: Vector2) -> Pane
 
 func _process(_delta: float) -> void:
 	var mine := Player.mine
-	visible = mine != null
+	visible = mine != null and not Hud.covered()
 	if mine == null:
 		return
 	_vote.visible = not hunt.vote.is_empty() and Activity.of(mine.peer) == null
@@ -75,10 +75,11 @@ func _process(_delta: float) -> void:
 	_clock.text = "%d:%02d      %d alive" % [int(hunt.left) / 60, int(hunt.left) % 60, hunt.alive().size()]
 	_big.text = ""
 	_hint.text = ""
+	_big.offset_top = 250.0
 	match hunt.phase:
 		&"countdown":
 			_big.text = "Hide!  %d" % ceili(hunt.left)
-			_hint.text = "Then all guns work, on everybody. Better guns lie on the roads (gold rings)."
+			_hint.text = "Then all guns work. Better guns lie in gold rings on the roads."
 		&"running":
 			if me.state == &"down":
 				_big.text = "You are leaving your body"
@@ -89,6 +90,7 @@ func _process(_delta: float) -> void:
 				_hint.text = "The safe circle is on the map (%s)" % Settings.key_name("map")
 		&"results":
 			_clock.text = ""
+			_big.offset_top = 170.0
 			var last: Array = hunt.alive()
 			_big.text = "%s wins!" % hunt.members[last[0]].name if last.size() == 1 else "The hunt is over"
 
@@ -101,7 +103,7 @@ func _ghost_hint(me: Dictionary, mine: Player) -> String:
 		return text + "\nYou can come back to life in %d s" % ceili(me.wait)
 	if hunt.near_light(mine.global_position):
 		return "%s   Come back to life" % Settings.key_name("use")
-	return text + "\nFly to a column of light to come back to life"
+	return text + "\nFly to a column of light (yellow on the map) to come back to life"
 
 
 func _update_table() -> void:

@@ -2,6 +2,7 @@ extends Control
 ## Shows headings and nearby directions in a narrow strip.
 
 const HALF_VIEW := 62.0
+const EDGE := 10.0
 const CARDINALS: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 var social: IslandSocial
@@ -59,4 +60,4 @@ func _marker(at: Vector2, label: String, player: Player, tint: Color, taken: Arr
 	var font := get_theme_default_font()
 	var text := label.left(20)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-	draw_string(font, Vector2(clampf(x - width / 2.0, 0, size.x - width), 72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, tint)
+	draw_string(font, Vector2(clampf(x - width / 2.0, EDGE, size.x - width - EDGE), 72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, tint)

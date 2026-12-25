@@ -119,8 +119,18 @@ func start_bot(bot: Bot) -> void:
 		bot.place(_free_spawn(bot.peer))
 
 
+## The team boards say what pressing F at them would do.
+func _name_boards() -> void:
+	var mine := Player.mine
+	for team in 2:
+		var board: Interactable = _port.get_node("Team_" + TEAMS[team].to_lower())
+		var on := mine != null and members.has(mine.peer) and team_of(mine.peer) == team
+		board.prompt = "You are on the %s team" % TEAMS[team].to_lower() if on else "Join %s team" % TEAMS[team].to_lower()
+
+
 ## Team colours on every player's clothes while they are in the match.
 func _dress() -> void:
+	_name_boards()
 	for peer: int in Player.all:
 		var look: Dictionary = Net.people.get(peer, {}).get("look", {}).duplicate()
 		if members.has(peer):

@@ -18,6 +18,12 @@ var gone: Array[int] = []
 var _things: Array[Node3D] = []
 
 
+## The guns turn slowly, so that they catch the eye and show their shape.
+func _process(delta: float) -> void:
+	for thing: Node3D in _things:
+		(thing.get_child(0) as Node3D).rotate_y(delta * 1.2)
+
+
 ## Host: somewhere to put the guns of a new hunt.
 static func pick(centre: Vector2, friends: int) -> PackedVector3Array:
 	var roads: Array = JSON.parse_string(FileAccess.get_file_as_string(Terrain.FOLDER + "roads.json")).roads
@@ -71,7 +77,8 @@ func _make(i: int) -> Node3D:
 	thing.position = spots[i]
 	var view := GunView.new()
 	view.position.y = 0.75
-	view.rotation = Vector3(0, i * 2.4, PI * 0.08)
+	view.rotation = Vector3(0, i * 2.4, 0)
+	view.scale = Vector3.ONE * 1.4
 	thing.add_child(view)
 	view.show_gun(guns[i], 0, &"iron")
 	var ring := MeshInstance3D.new()

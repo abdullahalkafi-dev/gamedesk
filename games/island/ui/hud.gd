@@ -79,6 +79,11 @@ func open_relic(id: String) -> void:
 		_stack.back().call("show_relic", id)
 
 
+## Whether a full screen is open, so that activity texts make room for it.
+static func covered() -> bool:
+	return is_instance_valid(current) and not current._stack.is_empty()
+
+
 static func say(text: String) -> void:
 	if is_instance_valid(current):
 		current._toast(text)
@@ -203,7 +208,7 @@ func _process(_delta: float) -> void:
 		return
 	_hints.visible = not player.arms.drawn       # the ammunition stands there
 	_health.value = player.health
-	_health.get_parent().visible = player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null
+	_health.get_parent().visible = not player.ghost and (player.health < Player.FULL_HEALTH or Activity.of(player.peer) != null)
 	_breath.value = player.motion.breath
 	_breath.get_parent().visible = player.stance == &"swim" and not player.ghost
 	_prompt.get_parent().visible = is_instance_valid(player.nearest)

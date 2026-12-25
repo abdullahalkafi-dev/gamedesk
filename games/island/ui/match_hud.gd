@@ -20,8 +20,8 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	IslandUI.fill(root)
-	_bar = IslandUI.headline(root, 34, 118)
-	_clock = IslandUI.headline(root, 22, 160)
+	_bar = IslandUI.headline(root, 34, 122)
+	_clock = IslandUI.headline(root, 22, 174)
 	_big = IslandUI.headline(root, 54, 300)
 	_table = PanelContainer.new()
 	_table.set_anchors_preset(Control.PRESET_CENTER)
@@ -50,7 +50,7 @@ func _process(_delta: float) -> void:
 	var mine := Player.mine
 	var inside := mine != null and match_.members.has(mine.peer)
 	var watching := mine != null and Activity.of(mine.peer) == null and mine.global_position.distance_to(match_.global_position) < WATCH_DISTANCE
-	visible = match_.phase != &"open" and (inside or watching)
+	visible = match_.phase != &"open" and (inside or watching) and not Hud.covered()
 	if not visible:
 		return
 	_bar.text = "%s  %d   –   %d  %s" % [PortMatch.TEAMS[0], match_.scores[0], match_.scores[1], PortMatch.TEAMS[1]]
@@ -82,4 +82,4 @@ func _update_table() -> void:
 	for m: Dictionary in match_.members.values():
 		if best.is_empty() or m.kills > best.kills or m.kills == best.kills and m.deaths < best.deaths:
 			best = m
-	_best.text = "" if best.get("kills", 0) == 0 else "Best player: %s, %d kills" % [best.name, best.kills]
+	_best.text = "" if best.get("kills", 0) == 0 else "Best player: %s, %d %s" % [best.name, best.kills, "kill" if best.kills == 1 else "kills"]
