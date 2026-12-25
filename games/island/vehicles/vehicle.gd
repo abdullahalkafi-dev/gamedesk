@@ -43,12 +43,21 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_peer_left)
 	Net.people_changed.connect(_people_changed)
 	_build()
+	_limit_parts()
 	_add_audio()
 	_needs_seats = true
 
 
 func _build() -> void:
 	pass
+
+
+## A part is no longer drawn once it is only a few pixels: parked vehicles far away cost hundreds of draws.
+func _limit_parts() -> void:
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if part.visibility_range_end == 0.0:
+			var size := (part.global_transform.basis.get_scale() * part.get_aabb().size).abs()
+			part.visibility_range_end = clampf(maxf(size.x, maxf(size.y, size.z)) * 200.0, 60.0, 600.0)
 
 
 func add_seat(at: Vector3, boarding: Vector3, eye_height: float = 1.1) -> void:

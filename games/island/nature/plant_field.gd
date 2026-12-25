@@ -1,11 +1,11 @@
 class_name PlantField
 extends Node3D
-## Many copies of one plant: near and middle meshes in 64 m blocks, far pictures in 256 m blocks, solid trunks everywhere.
+## Many copies of one plant: near and middle meshes in 64 m blocks, far pictures in 384 m blocks, solid trunks everywhere.
 ## Which copies each mesh shows is worked out on a worker thread, so moving never stalls a frame.
 
 const BLOCK := 64.0
-## The far level needs no sorting, so it is drawn in large blocks: a sixteenth of the draw calls.
-const FAR_BLOCK := 256.0
+## The far level needs no sorting, so it is drawn in large blocks: a thirty-sixth of the draw calls.
+const FAR_BLOCK := 384.0
 const FAR_END := 1500.0
 ## Metres the camera moves before the copies are sorted into levels again.
 const STEP := 3.0
@@ -200,6 +200,9 @@ func _make_node(level: int, count: int, bounds: AABB) -> MultiMeshInstance3D:
 	multimesh.mesh = Plants.banded_mesh(id, mesh_level, fade_in, fade_out)
 	multimesh.instance_count = count
 	multimesh.visible_instance_count = 0
+	# Given here so that an upload does not work it out, from the unused end of the buffer as well.
+	var reach := multimesh.mesh.get_aabb()
+	multimesh.custom_aabb = bounds.grow(Plants.TABLE[id].scale.y * maxf(reach.position.length(), reach.end.length()))
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multimesh
 	var span := bounds.size.length() * 0.5 + _blend(level) + STEP + 10.0
