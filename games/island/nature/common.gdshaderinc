@@ -37,3 +37,27 @@ bool faded(float distance_to_camera, vec2 pixel) {
 	return d < smoothstep(fade_out.x, fade_out.y, distance_to_camera)
 		|| d >= smoothstep(fade_in.x, fade_in.y, distance_to_camera);
 }
+
+const float FIRST_BARK = 24.0;
+// Atlas layers below this one are blossoms.
+const float BLOSSOM_END = 2.5;
+
+// The colour of a leaf, blossom or distant wood before weather. The far pictures are baked with the same.
+vec3 leaf_color(vec3 tex, vec2 info, vec4 data) {
+	vec3 color = tex * TINTS[int(round(info.y))];
+	bool wood = info.x > FIRST_BARK - 0.5;
+	bool blossom = info.x < BLOSSOM_END;
+	if (!wood) {
+		color *= mix(vec3(0.90, 0.88, 0.90), vec3(1.06, 1.07, 1.04), data.a);
+		color *= blossom ? vec3(0.97, 0.89, 0.91) : vec3(0.82);
+	}
+	return color * mix(1.0, data.r, blossom ? 0.4 : 0.55);
+}
+
+// The colour of bark photos and stems, with moss on old places near the ground.
+vec3 bark_color(vec3 tex, vec2 info, vec4 data, vec3 local, float upward, float moss) {
+	vec3 color = tex * TINTS[int(round(info.y))] * (info.x < FIRST_BARK + 0.5 ? 0.75 : 1.0);
+	float patches = sin(local.x * 5.3 + sin(local.y * 3.1) * 2.0) * sin(local.z * 4.7 + local.y * 2.3);
+	float green = moss * smoothstep(0.15, 0.75, patches + upward * 0.6) * smoothstep(3.0, 0.2, local.y);
+	return mix(color, vec3(0.055, 0.085, 0.02), green) * mix(1.0, data.r, 0.55);
+}

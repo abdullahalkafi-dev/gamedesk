@@ -238,8 +238,8 @@ def petal_disc(radius, name):
 
 
 PLANTS = {
-    "grass_tall": grass(11, 44, 0.62, 0.26, 0.014, bend=0.55),
-    "grass_short": grass(13, 44, 0.22, 0.28, 0.012, bend=0.5, far=(0.4, 2.6)),
+    "grass_tall": grass(11, 30, 0.62, 0.26, 0.017, bend=0.55),
+    "grass_short": grass(13, 24, 0.23, 0.26, 0.017, bend=0.5, far=(0.4, 2.4)),
     "rice_young": grass(17, 30, 0.34, 0.11, 0.008, bend=0.3, tint="lime"),
     "rice_gold": rice_gold,
     "reed": reed,

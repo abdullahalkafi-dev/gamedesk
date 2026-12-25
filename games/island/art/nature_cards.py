@@ -325,7 +325,7 @@ def banana(g):
 
 def hydrangea(g):
     rng = random.Random(51)
-    for i in range(150):
+    for i in range(260):
         d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), abs(rng.gauss(0, 1)))).normalized()
         p = d * 0.72
         tone = mix((0.45, 0.55, 0.90), (0.74, 0.55, 0.86), rng.random())

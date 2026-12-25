@@ -1,17 +1,15 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_disabled, diffuse_lambert, specular_disabled;
 // Leaves and blossoms (and, on the lighter level, the wood): picture cards with rounded crown normals.
 // Vertex colour: R crown shade, G sway, B flutter, A random. UV2: atlas layer, tint.
 #include "res://nature/common.gdshaderinc"
 
-uniform sampler2DArray atlas : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray atlas : source_color, filter_linear_mipmap, repeat_enable;
 global uniform float night;
 
 uniform float backlight = 0.55;
 // Rise and fall of things that float on water, in metres.
 uniform float bob = 0.0;
-
-const float FIRST_BARK = 24.0;
 const float TEXELS = 512.0;
 
 varying flat float away;
@@ -21,6 +19,10 @@ void vertex() {
 	away = distance(MODEL_MATRIX[3].xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
 	instance_tint = INSTANCE_CUSTOM;
 	VERTEX = sway(VERTEX, COLOR, MODEL_MATRIX, TIME);
+	// Copies outside their distance band cost no pixels at all.
+	if (away < fade_in.x || away > fade_out.y) {
+		VERTEX = vec3(0.0);
+	}
 	VERTEX.y += bob * sin(TIME * 1.4 + MODEL_MATRIX[3].x * 2.1 + MODEL_MATRIX[3].z * 1.7 + VERTEX.x * 1.3);
 }
 
@@ -29,6 +31,11 @@ void fragment() {
 		discard;
 	}
 	bool wood = UV2.x > FIRST_BARK - 0.5;
+	// Cards seen edge-on would show as thin flat slivers, so they dissolve.
+	float facing = abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VIEW));
+	if (!wood && smoothstep(0.04, 0.26, facing) <= dither(FRAGCOORD.yx)) {
+		discard;
+	}
 	vec2 uv = wood ? UV : clamp(UV, 0.003, 0.997);
 	vec4 tex = texture(atlas, vec3(uv, round(UV2.x)));
 	// Small mip levels lose coverage; this keeps distant crowns as full as close ones.
@@ -39,19 +46,11 @@ void fragment() {
 	ALPHA = tex.a * (1.0 + mip * (abs(UV2.x - 8.0) < 0.5 ? 0.1 : 0.28));
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 
-	vec3 color = tex.rgb * TINTS[int(round(UV2.y))];
-	color *= mix(vec3(1.0), instance_tint.rgb, instance_tint.a);
 	float shade = COLOR.r;
-	if (!wood) {
-		color *= mix(vec3(0.90, 0.88, 0.90), vec3(1.06, 1.07, 1.04), COLOR.a);
-	}
-	bool blossom = UV2.x < 2.5;
-	color *= mix(1.0, shade, blossom ? 0.4 : 0.55) * (1.0 - 0.22 * wetness);
-	if (!blossom && !wood) {
-		color *= 0.82;
-	}
+	bool blossom = UV2.x < BLOSSOM_END;
+	vec3 color = leaf_color(tex.rgb, UV2, COLOR) * (1.0 - 0.22 * wetness);
+	color *= mix(vec3(1.0), instance_tint.rgb, instance_tint.a);
 	if (blossom) {
-		color *= vec3(0.97, 0.89, 0.91);
 		// Petals pass light around, so their shaded side stays warm and not sky blue.
 		EMISSION = color * vec3(0.17, 0.08, 0.065) * shade * (1.0 - night * 0.93);
 	}

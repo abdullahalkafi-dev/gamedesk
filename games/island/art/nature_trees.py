@@ -97,7 +97,7 @@ class Tree:
         return plant
 
 
-BLOSSOM = (("sakura_a", 0.52), ("sakura_b", 0.38), ("sakura_bud", 0.10))
+BLOSSOM = (("sakura_a", 0.56), ("sakura_b", 0.39), ("sakura_bud", 0.05))
 
 
 def sakura(seed, height, trunk_r, fork, limbs, reach, per_limb, per_branch, clump, lean=0.15, lumps=0.0):

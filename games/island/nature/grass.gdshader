@@ -25,6 +25,10 @@ void vertex() {
 	push.y = -near * 0.25;
 	mat3 basis = mat3(MODEL_MATRIX);
 	VERTEX += transpose(basis) * push / dot(basis[0], basis[0]);
+	// Copies outside their distance band cost no pixels at all.
+	if (away < fade_in.x || away > fade_out.y) {
+		VERTEX = vec3(0.0);
+	}
 }
 
 void fragment() {
