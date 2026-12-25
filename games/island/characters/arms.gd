@@ -189,8 +189,8 @@ func _cup(hand: Hand, gun: TriangleMesh, data: GunData) -> HandPose:
 	var half := clampf(absf(_surface(gun, at + Vector3(-0.08, 0, 0), at).x), 0.008, 0.028)
 	var pose := hand.put(at + Vector3(-half - 0.012, -0.024, -0.03), Vector3(0.62, -0.2, -0.76), Vector3(-0.78, -0.3, -0.55))
 	hand.curl(pose, 58.0)
-	return hand.reach(pose, 0, [Vector3(-half - 0.02, at.y + 0.012, at.z), Vector3(-half - 0.017, at.y + 0.025, at.z - 0.035),
-			Vector3(-half - 0.015, at.y + 0.028, at.z - 0.07)])
+	return hand.reach(pose, 0, [Vector3(-half - 0.02, at.y - 0.006, at.z), Vector3(-half - 0.017, at.y + 0.004, at.z - 0.035),
+			Vector3(-half - 0.015, at.y + 0.008, at.z - 0.07)])
 
 
 ## The left hand on the magazine as it sits in the gun.

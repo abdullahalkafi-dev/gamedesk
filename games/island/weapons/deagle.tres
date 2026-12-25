@@ -51,6 +51,7 @@ sights = PackedStringArray("iron", "red_dot")
 magazine_exit = Vector3(0, -0.2, 0.05)
 right_hand = Vector3(0, -0.02, 0.072)
 right_turn = Vector3(10, 0, 0)
+thumb = Vector3(-0.026, 0.01, 0.015)
 trigger = Vector3(0, 0.008, 0.03)
 left_pose = &"cup"
 left_hand = Vector3(0, 0, 0)

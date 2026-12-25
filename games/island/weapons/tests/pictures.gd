@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 1600x900 -s weapons/tests/pictures.gd -- out=C:/folder
 ##     [only=sights,fire,reload,boom,view,hands] [hour=15.5]
 ## only=hands: every gun at the hip, aimed and in the middle of the reload; guns=m416,akm and body=m|f limit it.
-## shots=hip,aim,reload:0.5,sprint,inspect,throw,cycle picks the moments.
+## shots=hip,aim,sights,reload:0.5,sprint,inspect,throw,cycle picks the moments; sights is aiming through each sight.
 
 var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "shots": "hip,aim,reload"}
 var _range: Node3D
@@ -188,6 +188,13 @@ func _hands() -> void:
 			await _play({"aim": true}, 40)
 			await _save("%s_aim" % id)
 			await _play({}, 30)
+		if "sights" in _args.shots:
+			for sight in _gun.data.sights.size():
+				await _pick(id, sight)
+				await _play({"aim": true}, 40)
+				await _save("%s_aim_%s" % [id, _gun.sight])
+				await _play({}, 30)
+			await _pick(id)
 		if "sprint" in _args.shots:
 			await _play({"sprint": true, "speed": 6.0}, 40)
 			await _save("%s_sprint" % id)
