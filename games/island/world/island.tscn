@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/planting.gd" id="planting"]
 [ext_resource type="Script" path="res://world/terrain.gd" id="1"]
 [ext_resource type="Script" path="res://world/water.gd" id="2"]
 [ext_resource type="Script" path="res://world/roads.gd" id="3"]
@@ -49,3 +50,6 @@ script = ExtResource("6")
 script = ExtResource("10")
 
 [node name="Parking" parent="." instance=ExtResource("11")]
+
+[node name="Planting" type="Node3D" parent="."]
+script = ExtResource("planting")
