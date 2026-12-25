@@ -49,5 +49,7 @@ func _ready() -> void:
 	var pin := IslandUI.row(legend)
 	IslandUI.icon(pin, "pin", IslandUI.PINK)
 	IslandUI.label(pin, "Shared pin", 22, IslandUI.MUTED)
+	IslandUI.label(legend, "◆  Relics found", 22, Color("f2c14e"))
+	IslandUI.label(legend, "Climb high places to clear the map.", 19, IslandUI.MUTED)
 	IslandUI.label(legend, "2 km × 2 km", 20, IslandUI.MUTED)
 	IslandUI.appear(self)
