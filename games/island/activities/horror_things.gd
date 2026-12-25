@@ -17,17 +17,25 @@ var bell: Interactable
 
 var _gate: Node3D
 var _wards: Node3D
-var _iron := _material(Color(0.11, 0.12, 0.13), 0.55, 0.7)
-var _brass := _material(Color(0.62, 0.44, 0.18), 0.35, 0.85)
-var _wood := _material(Color(0.16, 0.09, 0.05), 0.8, 0.0)
-var _old_wood := _material(Color(0.27, 0.19, 0.11), 0.9, 0.0)
-var _red := _material(Color(0.36, 0.05, 0.03), 0.6, 0.1)
-var _white := _material(Color(0.8, 0.8, 0.78), 0.9, 0.0)
+var _models: Node                    # one of each thing, to copy from
+var _surfaces := {
+	"WOOD": _pictured("black_painted_planks", Color(1.6, 1.15, 0.8), 0.8, 0.0),
+	"IRON": _pictured("green_metal_rust", Color(0.32, 0.26, 0.22), 0.55, 0.65),
+	"BRASS": _material(Color(0.62, 0.44, 0.18), 0.35, 0.85),
+	"RED": _material(Color(0.36, 0.05, 0.03), 0.45, 0.3),
+	"CERAMIC": _material(Color(0.8, 0.79, 0.72), 0.25, 0.0),
+}
+var _iron: Material = _surfaces.IRON
+var _brass: Material = _surfaces.BRASS
+var _wood: Material = _surfaces.WOOD
+var _white: Material = _surfaces.CERAMIC
 
 
 func _init(for_night: HorrorNight) -> void:
 	night = for_night
 	var house := night.house
+	_models = load("res://activities/horror_models/things.glb").instantiate()
+	night.tree_exiting.connect(_models.free)
 	for i in HorrorRules.WANTED:
 		var item := night.thing("Item%d" % i, "Take it", Vector3(0.7, 0.9, 0.7))
 		item.used.connect(night.take_item.bind(i))
@@ -53,7 +61,7 @@ func _init(for_night: HorrorNight) -> void:
 	for tool: String in HorrorRules.TOOLS:
 		var thing := night.thing("Tool_" + tool, "Take the " + HorrorRules.TOOL_NAMES[tool], Vector3(0.7, 0.9, 0.7))
 		thing.used.connect(night.take_tool.bind(tool))
-		_tool(thing, tool)
+		_copy(thing, tool).scale = Vector3.ONE * 1.1
 		_glint(thing)
 		tools[tool] = thing
 	for i in HorrorRules.WANTED + HorrorRules.TOOLS.size() + HorrorRules.LOCKS.size():
@@ -190,26 +198,12 @@ func _show_box(box: Interactable, state: Dictionary) -> void:
 		for child in box.get_children():
 			if not child is CollisionShape3D:
 				child.free()
-		var moving := Node3D.new()
-		moving.name = "Moving"
-		box.add_child(moving)
 		if state.drawer:
-			_box(box, Vector3(0, 0.3, -0.04), Vector3(0.66, 0.6, 0.38), _wood)
-			_box(box, Vector3(0, 0.62, 0), Vector3(0.72, 0.04, 0.46), _old_wood)
-			moving.position = Vector3(0, 0.45, 0.14)
-			_box(moving, Vector3(0, -0.08, 0), Vector3(0.58, 0.02, 0.34), _old_wood)
-			_box(moving, Vector3(0, 0, 0.17), Vector3(0.6, 0.19, 0.03), _old_wood)
-			_box(moving, Vector3(0, 0, 0.2), Vector3(0.1, 0.025, 0.02), _brass)
+			_copy(box, "Cabinet")
+			_copy(box, "Drawer", Vector3(0, 0.48, 0.0)).name = "Moving"
 		else:
-			_box(box, Vector3(0, 0.03, 0), Vector3(0.7, 0.06, 0.44), _old_wood)
-			for z: float in [-0.21, 0.21]:
-				_box(box, Vector3(0, 0.19, z), Vector3(0.7, 0.32, 0.03), _wood)
-			for x: float in [-0.34, 0.34]:
-				_box(box, Vector3(x, 0.19, 0), Vector3(0.03, 0.32, 0.42), _wood)
-				_box(box, Vector3(x * 1.05, 0.19, 0), Vector3(0.015, 0.34, 0.07), _iron)
-			moving.position = Vector3(0, 0.36, -0.22)
-			_box(moving, Vector3(0, 0.03, 0.22), Vector3(0.74, 0.06, 0.47), _wood)
-			_box(moving, Vector3(0, -0.02, 0.45), Vector3(0.08, 0.09, 0.02), _brass)
+			_copy(box, "Chest")
+			_copy(box, "ChestLid", Vector3(0, 0.36, -0.22)).name = "Moving"
 		var bound := Node3D.new()
 		bound.name = "Bound"
 		box.add_child(bound)
@@ -217,7 +211,7 @@ func _show_box(box: Interactable, state: Dictionary) -> void:
 	box.global_rotation = Vector3(0, state.yaw, 0)
 	var moving: Node3D = box.get_node("Moving")
 	if state.drawer:
-		moving.position.z = 0.44 if state.open else 0.14
+		moving.position.z = 0.3 if state.open else 0.0
 	else:
 		moving.rotation.x = -1.9 if state.open else 0.0
 	var bound: Node3D = box.get_node("Bound")
@@ -227,29 +221,22 @@ func _show_box(box: Interactable, state: Dictionary) -> void:
 		for child in bound.get_children():
 			child.free()
 		if lock != "":
-			_bind(bound, lock, 0.78, 0.3, 0.26)
+			_bind(bound, lock, 0.78, 0.3, 0.25 if not state.drawer else 0.2)
 	box.prompt = "Open" if state.lock == "" else "Open (needs the %s)" % HorrorRules.TOOL_NAMES[state.lock]
 
 
 ## Planks, a chain or a padlock across something `width` wide, at height `y`, `z` in front of its middle.
 func _bind(parent: Node3D, tool: String, width: float, y: float, z: float) -> void:
+	var at := Vector3(0, y, z)
 	match tool:
 		"crowbar":
-			for n in 3:
-				_box(parent, Vector3(0, y - 0.2 + n * 0.22, z), Vector3(width * 1.15, 0.13, 0.035), _old_wood, Vector3(0, 0, [0.09, -0.06, 0.13][n]))
-				for x: float in [-0.45, 0.45]:
-					_box(parent, Vector3(x * width, y - 0.2 + n * 0.22 + x * [0.09, -0.06, 0.13][n] * width, z + 0.022), Vector3(0.025, 0.025, 0.012), _iron)
+			_copy(parent, "Planks", at).scale = Vector3(width * 1.15, width * 0.4 + 0.55, 1.0)
 		"pliers":
-			for side: float in [-1.0, 1.0]:
-				for n in 16:
-					var t := n / 15.0 - 0.5
-					_box(parent, Vector3(t * width, y + side * t * 0.34 - 0.05 * cos(t * PI), z), Vector3(width / 13.0, 0.035, 0.022), _iron, Vector3(n % 2 * 1.3, 0, side * 0.3))
+			for half: String in ["Chain", "ChainBack"]:
+				_copy(parent, half, at).scale.x = width
 		"key":
-			_box(parent, Vector3(0, y, z + 0.01), Vector3(0.12, 0.11, 0.05), _brass)
-			_box(parent, Vector3(0, y + 0.085, z + 0.01), Vector3(0.09, 0.025, 0.025), _iron)
-			for x: float in [-0.035, 0.035]:
-				_box(parent, Vector3(x, y + 0.065, z + 0.01), Vector3(0.018, 0.05, 0.018), _iron)
-			_box(parent, Vector3(0, y, z - 0.012), Vector3(width * 0.7, 0.05, 0.02), _iron)
+			_copy(parent, "Hasp", at + Vector3(0, 0, 0.012)).scale.x = width
+			_copy(parent, "Padlock", at + Vector3(0, -0.004, 0.026)).scale = Vector3.ONE * 1.15
 
 
 func _show_lock(lock: Interactable, state: Dictionary) -> void:
@@ -291,34 +278,23 @@ func _show_back(state: Dictionary) -> void:
 			if not child is CollisionShape3D:
 				child.free()
 		if tool == "fuse":
-			_box(part, Vector3.ZERO, Vector3(0.26, 0.34, 0.1), _iron)
-			_box(part, Vector3(0, 0.05, 0.055), Vector3(0.06, 0.12, 0.02), _white if done else _wood)
-			_box(part, Vector3(0, -0.1, 0.055), Vector3(0.025, 0.025, 0.02), _material(Color(0.1, 0.9, 0.25) if done else Color(0.9, 0.1, 0.05), 0.4, 0.0, true))
+			_copy(part, "FuseBox")
+			if done:
+				_copy(part, "fuse", Vector3(0, 0.005, 0.02)).scale = Vector3.ONE * 0.95
+			_box(part, Vector3(0, -0.11, 0.0), Vector3(0.025, 0.025, 0.02), _material(Color(0.1, 0.9, 0.25) if done else Color(0.9, 0.1, 0.05), 0.4, 0.0, true))
 		elif not done:
 			_bind(part, tool, 0.5, 0.0, 0.0)
 
 
-func _tool(parent: Node3D, tool: String) -> void:
-	match tool:
-		"crowbar":
-			_box(parent, Vector3(0, 0.025, 0), Vector3(0.6, 0.035, 0.035), _red)
-			_box(parent, Vector3(0.32, 0.055, 0), Vector3(0.09, 0.03, 0.035), _iron, Vector3(0, 0, 0.8))
-			_box(parent, Vector3(-0.31, 0.03, 0), Vector3(0.07, 0.018, 0.045), _iron, Vector3(0, 0, -0.3))
-		"pliers":
-			for side: float in [-1.0, 1.0]:
-				_box(parent, Vector3(-0.07, 0.02, side * 0.035), Vector3(0.18, 0.025, 0.03), _red, Vector3(0, side * 0.2, 0))
-				_box(parent, Vector3(0.08, 0.02, side * 0.012), Vector3(0.12, 0.022, 0.022), _iron, Vector3(0, -side * 0.12, 0))
-		"key":
-			for n in 10:
-				var a := n * TAU / 10.0
-				_box(parent, Vector3(-0.09 + cos(a) * 0.045, 0.015, sin(a) * 0.045), Vector3(0.022, 0.02, 0.032), _brass, Vector3(0, -a, 0))
-			_box(parent, Vector3(0.03, 0.015, 0), Vector3(0.15, 0.018, 0.018), _brass)
-			for x: float in [0.07, 0.1]:
-				_box(parent, Vector3(x, 0.015, 0.022), Vector3(0.015, 0.018, 0.03), _brass)
-		"fuse":
-			_box(parent, Vector3(0, 0.03, 0), Vector3(0.11, 0.055, 0.055), _white)
-			for x: float in [-0.07, 0.07]:
-				_box(parent, Vector3(x, 0.03, 0), Vector3(0.035, 0.065, 0.065), _brass)
+## A copy of one of the models, with the house's surfaces on it.
+func _copy(parent: Node3D, id: String, at := Vector3.ZERO) -> MeshInstance3D:
+	var mesh: MeshInstance3D = _models.get_node(id).duplicate()
+	for i in mesh.mesh.get_surface_count():
+		mesh.set_surface_override_material(i, _surfaces[mesh.mesh.surface_get_material(i).resource_name])
+	mesh.position = at
+	mesh.visibility_range_end = 40.0
+	parent.add_child(mesh)
+	return mesh
 
 
 func _glint(parent: Node3D) -> void:
@@ -338,6 +314,17 @@ static func _material(colour: Color, roughness: float, metal: float, lit := fals
 	if lit:
 		material.emission_enabled = true
 		material.emission = colour
+	return material
+
+
+## A surface with one of the game's pictures laid over it from three sides.
+static func _pictured(id: String, tint: Color, roughness: float, metal: float) -> StandardMaterial3D:
+	var material := _material(tint, roughness, metal)
+	material.albedo_texture = load("res://textures/%s_diffuse.jpg" % id)
+	material.normal_enabled = true
+	material.normal_texture = load("res://textures/%s_nor_gl.jpg" % id)
+	material.uv1_triplanar = true
+	material.uv1_scale = Vector3.ONE * 1.4
 	return material
 
 

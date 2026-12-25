@@ -18,7 +18,7 @@ Get out before dawn. There are two ways.
   Back gate: put in the fuse, cut the chain, open the lock.
 
 {use}: use things. Things lie in chests and drawers. Some rooms and chests
-are shut: planks need the crowbar, chains the pliers, locks the old key.
+are shut: planks need the crowbar, chains the bolt cutter, locks the old keys.
 You hold one tool. {reload} drops it. {torch}: torch. {crouch}: walk quietly.
 Running, doors, creaking boards and dropped tools bring her.
 
@@ -309,7 +309,7 @@ func _what_next(peer: int, mine: Dictionary) -> String:
 		"pliers":
 			return "Cut a chain: on a door, a chest or the back gate."
 		"key":
-			return "Open a lock with the old key."
+			return "Open a lock with the old keys."
 		"fuse":
 			return "Put the fuse in the box at the back gate."
 	return "Search chests and drawers for lost things and tools."

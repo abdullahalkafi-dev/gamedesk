@@ -345,7 +345,7 @@ func _scare_step(delta: float) -> void:
 	_face.scream(smoothstep(0.0, 0.45, CAPTURE - _scare))
 	_face.pose(camera.global_position + forward * near, atan2(forward.x, forward.z), 0.0, false, delta)
 	# her face in the middle of the view, wherever the head hangs and however the camera tilts
-	_face.human.global_position += camera.global_position + forward * near + camera.global_basis.y * 0.07 - _face.face_point()
+	_face.human.global_position += camera.global_position + forward * near + camera.global_basis.y * 0.14 - _face.face_point()
 	if _scare <= CAPTURE * 0.5:          # the screen is black by now
 		_face.queue_free()
 		_face = null

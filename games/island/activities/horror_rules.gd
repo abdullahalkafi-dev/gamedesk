@@ -63,7 +63,7 @@ const FRIEND := {
 }
 
 const TOOLS: Array[String] = ["crowbar", "pliers", "key", "fuse"]
-const TOOL_NAMES := {"crowbar": "crowbar", "pliers": "pliers", "key": "old key", "fuse": "fuse"}
+const TOOL_NAMES := {"crowbar": "crowbar", "pliers": "bolt cutter", "key": "old keys", "fuse": "fuse"}
 const LOCKS := {"crowbar": "planks", "pliers": "chain", "key": "lock"}
 const BACK_WAY: Array[String] = ["fuse", "pliers", "key"]
 
