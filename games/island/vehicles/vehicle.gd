@@ -699,6 +699,8 @@ func _return_home() -> void:
 
 
 func set_lights(on: bool) -> void:
+	if on:
+		wake()
 	lights_on = on
 	for part in _lantern:
 		part.visible = on

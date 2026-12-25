@@ -435,11 +435,34 @@ func _apply_parts(parts: Dictionary) -> void:
 	submerged = parts.submerged
 
 
+func _visual() -> Node3D:
+	return effects.model if effects else null
+
+
+func _look() -> String:
+	return "%s %s" % [kind, doors_open]
+
+
+func _may_doze() -> bool:
+	return false                       # it has its own rest when idle
+
+
+func _dress(body: MeshInstance3D) -> void:
+	var paint: StandardMaterial3D = effects.paint()
+	if paint:
+		body.set_instance_shader_parameter("paint", paint.albedo_color)
+
+
 func _process(delta: float) -> void:
 	var idle := _parked() and rotor == 0.0 and stick.is_zero_approx() and condition >= 100.0 and not lights_on
 	_visual_idle = _visual_idle + delta if idle else 0.0
 	if _visual_idle < 1.0:
 		effects.update(delta)
+	# a parked one is the joined mesh; one in use shows its parts close by and the mesh from far off
+	if (_visual_idle >= 1.0) != (_near_body != null and _near_body.visible):
+		_show_parked(_visual_idle >= 1.0)
+	elif not _far_body:
+		_add_bodies()
 	var riding := aboard()
 	if riding and not _hud:
 		_hud = HelicopterHud.new()

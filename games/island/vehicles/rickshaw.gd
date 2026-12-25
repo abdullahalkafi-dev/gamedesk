@@ -90,6 +90,7 @@ func _simulate(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	if _parked() and speed == 0.0 and _steer == steer_input * MAX_LOCK:
 		return
 	_steer = move_toward(_steer, steer_input * MAX_LOCK, delta * 2.4)

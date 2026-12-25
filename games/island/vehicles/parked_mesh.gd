@@ -58,7 +58,7 @@ static func _join(model: Node3D, far: bool) -> ImporterMesh:
 			var clear := material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 			var painted := material.resource_name == "PAINT"
 			var own := not far and (clear or material.albedo_texture != null)
-			var name_ := material.resource_name if own else "BODY"
+			var name_ := "BODY" if not own else "GLASS" if clear else material.resource_name
 			if not buckets.has(name_):
 				buckets[name_] = {"material": material if own else _shared, "vertices": PackedVector3Array(), "normals": PackedVector3Array(),
 					"uvs": PackedVector2Array(), "extra": PackedVector2Array(), "colors": PackedColorArray(), "indices": PackedInt32Array()}

@@ -21,6 +21,7 @@ var _spray: CPUParticles3D
 var _motor := false
 var _spec := {}
 var _rowing := 0.0
+var _model: Node3D
 
 
 func _init() -> void:
@@ -38,6 +39,7 @@ func _build() -> void:
 	linear_damp = 0.15
 	can_sleep = false
 	var model: Node3D = load(_spec.model).instantiate()
+	_model = model
 	add_child(model)
 	_wood_materials(model)
 	var hull := CollisionShape3D.new()
@@ -151,6 +153,14 @@ func _simulate(_delta: float) -> void:
 	apply_torque(forward * -steer_input * absf(ahead) * 95.0)
 	if handbrake:
 		apply_central_force(-linear_velocity * 450.0)
+
+
+func _visual() -> Node3D:
+	return _model
+
+
+func _may_doze() -> bool:
+	return false                       # it bobs on the water
 
 
 func _process(delta: float) -> void:

@@ -93,7 +93,7 @@ func _alone() -> void:
 func _parked_cars() -> void:
 	await _seconds(4.0)
 	var spots: RefCounted = load("res://tests/parking_spots.gd").new(current_scene)
-	var land := _parking.get_children().filter(func(v: Node) -> bool: return v.has_method("_visual") and v._visual() != null and v.global_position.distance_to(v.parking_place.origin) < 3.0)
+	var land := _parking.get_children().filter(func(v: Node) -> bool: return v.has_method("_visual") and v._visual() != null and v.kind not in ["nouka", "motor_boat", "heli"] and v.global_position.distance_to(v.parking_place.origin) < 3.0)
 	var bad := 0
 	var asleep := 0
 	for vehicle: Node3D in land:
