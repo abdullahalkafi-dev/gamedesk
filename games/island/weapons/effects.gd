@@ -21,8 +21,8 @@ const BURSTS := {
 	&"earth": [Color(0.3, 0.22, 0.13), 14, 3.2, 0.035, 0.7, -9.8, 35.0, false],
 	&"spray": [Color(0.8, 0.9, 0.95, 0.75), 22, 3.8, 0.05, 0.7, -9.8, 20.0, false],
 	&"wisp": [Color(0.7, 0.7, 0.72, 0.16), 4, 0.5, 0.09, 0.8, 0.5, 12.0, false],
-	&"fire": [Color(1.0, 0.5, 0.12, 0.95), 24, 5.0, 0.9, 0.45, 1.5, 180.0, true],
-	&"blast_smoke": [Color(0.16, 0.14, 0.13, 0.75), 20, 2.6, 1.5, 2.6, 0.6, 180.0, false],
+	&"fire": [Color(1.0, 0.48, 0.1, 0.95), 34, 8.0, 1.8, 0.6, 1.5, 180.0, true],
+	&"blast_smoke": [Color(0.14, 0.12, 0.11, 0.85), 26, 4.5, 2.6, 3.6, 0.7, 180.0, false],
 	&"debris": [Color(0.14, 0.12, 0.1), 30, 11.0, 0.07, 1.4, -9.8, 75.0, false],
 	&"embers": [Color(1.0, 0.55, 0.15), 30, 10.0, 0.035, 0.9, -7.0, 90.0, true],
 }
@@ -31,6 +31,7 @@ const IMPACTS := {&"metal": [&"sparks"], &"concrete": [&"dust", &"grit"], &"wood
 static var _current: Effects
 
 var _bursts := {}
+var _red: StandardMaterial3D
 var _tracers: Array[MeshInstance3D] = []
 var _flights: Array[Dictionary] = []
 var _holes: Array[Decal] = []
@@ -40,6 +41,7 @@ var _voices: Array[AudioStreamPlayer3D] = []
 var _flat: Array[AudioStreamPlayer] = []
 var _lights: Array[OmniLight3D] = []
 var _streams := {}
+var _textures := {}
 var _next := {}
 var _shake := 0.0
 var _clock := 0.0
@@ -64,6 +66,15 @@ static func surface_of(collider: Object) -> StringName:
 			if collider.is_in_group(surface):
 				return surface
 	return &"concrete"
+
+
+## Loads what the first shot and the first explosion need, so neither stutters.
+func _ready() -> void:
+	for sound_name in ["shot_rifle", "shot_smg", "shot_pistol", "shot_shotgun", "shot_sniper", "explosion", "burn", "bounce", "hit", "headshot",
+			"impact_metal", "impact_concrete", "impact_wood", "impact_earth", "impact_water", "shell_casing", "shell_shot"]:
+		_stream(sound_name)
+	for file: String in ["puff", "scorch", "muzzle_flash", "bullet_hole", "hole_metal", "hole_wood", "hole_earth"]:
+		_textures[file] = load("res://textures/fx/%s.png" % file)
 
 
 # --- Sound ---
@@ -185,7 +196,9 @@ func casing(gun_transform: Transform3D, port: Vector3, shotgun: bool) -> void:
 	var node: Node3D = item.node
 	var basis_now := gun_transform.basis.orthonormalized()
 	node.global_transform = Transform3D(basis_now, gun_transform * port)
-	node.scale = Vector3(2.4, 2.4, 1.8) if shotgun else Vector3.ONE
+	node.scale = Vector3(1.8, 1.8, 1.5) if shotgun else Vector3.ONE
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = _red_case() if shotgun else null
 	node.visible = true
 	node.reset_physics_interpolation()
 	item.velocity = basis_now * Vector3(randf_range(1.2, 2.0), randf_range(1.0, 2.0), randf_range(0.0, 0.5))
@@ -197,6 +210,14 @@ func casing(gun_transform: Transform3D, port: Vector3, shotgun: bool) -> void:
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 8.0, Layers.WORLD)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	item.floor = hit.position.y + 0.006 if hit else from.y - 1.7
+
+
+func _red_case() -> StandardMaterial3D:
+	if _red == null:
+		_red = StandardMaterial3D.new()
+		_red.albedo_color = Color(0.55, 0.05, 0.03)
+		_red.roughness = 0.4
+	return _red
 
 
 func impact(at: Vector3, normal: Vector3, surface: StringName, collider: Object = null) -> void:
@@ -252,6 +273,7 @@ func explosion(at: Vector3) -> void:
 	for burst: StringName in [&"fire", &"blast_smoke", &"debris", &"embers"]:
 		_burst(burst, at + Vector3.UP * 0.3, Vector3.UP)
 	flash_light(at + Vector3.UP * 1.0, 9.0, 0.45, Color(1.0, 0.6, 0.25), 22.0)
+	_fireball(at + Vector3.UP * 0.8)
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, at + Vector3.DOWN * 1.5, Layers.WORLD)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
@@ -261,6 +283,23 @@ func explosion(at: Vector3) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		shake(clampf(1.0 - camera.global_position.distance_to(at) / 30.0, 0.0, 1.0))
+
+
+## The white-hot middle of the first moment.
+func _fireball(at: Vector3) -> void:
+	var ball := Sprite3D.new()
+	ball.texture = load("res://textures/fx/muzzle_flash.png")
+	ball.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	ball.shaded = false
+	ball.modulate = Color(3.0, 2.2, 1.4)
+	ball.pixel_size = 0.008
+	ball.position = at
+	ball.rotation.z = randf() * TAU
+	add_child(ball)
+	var tween := ball.create_tween().set_parallel()
+	tween.tween_property(ball, "pixel_size", 0.028, 0.16)
+	tween.tween_property(ball, "modulate:a", 0.0, 0.18)
+	tween.chain().tween_callback(ball.queue_free)
 
 
 # --- Particles ---

@@ -130,7 +130,16 @@ def m416_irons(body):
     old = [f for f in bm.faces if f.calc_center_median().z > .1165 and any(a < f.calc_center_median().y < b for a, b in M416_SIGHTS)]
     paint = old[0].loops[0][layer].uv.copy()
     bmesh.ops.delete(bm, geom=old, context="FACES")
-    before = set(bm.faces)
+    bm.to_mesh(body.data)
+    bm.free()
+    irons = body.copy()
+    irons.data = body.data.copy()
+    irons.name = irons.data.name = "irons"
+    bpy.context.scene.collection.objects.link(irons)
+    bm = bmesh.new()
+    bm.from_mesh(irons.data)
+    bmesh.ops.delete(bm, geom=list(bm.faces), context="FACES")
+    layer = bm.loops.layers.uv.active
     rear, front, line = -.105, .248, M416_LINE
     add_box(bm, (0, rear, .120), (.024, .026, .012))
     add_box(bm, (0, rear, .130), (.007, .007, .010))
@@ -139,19 +148,19 @@ def m416_irons(body):
     add_box(bm, (0, front, (.122 + line) / 2), (.0022, .003, line - .122))
     for side in (-1, 1):
         add_box(bm, (side * .0085, front, .134), (.0032, .012, .030))
-    new = [f for f in bm.faces if f not in before]
-    bmesh.ops.recalc_face_normals(bm, faces=new)
-    for f in new:
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
         f.smooth = False
         for loop in f.loops:
             loop[layer].uv = paint
-    bm.to_mesh(body.data)
+    bm.to_mesh(irons.data)
     bm.free()
+    return irons
 
 
 def fix_sights(name, parts):
     if name == "m416":
-        m416_irons(parts["body"])
+        parts["irons"] = m416_irons(parts["body"])
     if name in POSTS:
         y0, y1, half, floor, lift = POSTS[name]
         for v in parts["body"].data.vertices:

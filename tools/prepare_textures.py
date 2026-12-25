@@ -196,9 +196,10 @@ def weapon_fx(out):
         img[..., :3], img[..., 3] = colour, alpha
         Image.fromarray((np.clip(img, 0, 1) * 255).astype("uint8"), "RGBA").save(out / name)
 
-    puff = np.clip(1 - r * (1.05 + .7 * (lumps - .5)), 0, 1) ** 1.2 * (.55 + .75 * detail)
+    round_off = np.clip((.98 - r) * 3.5, 0, 1)  # nothing may reach the edge of the picture
+    puff = np.clip(1 - r * (1.05 + .7 * (lumps - .5)), 0, 1) ** 1.2 * (.55 + .75 * detail) * round_off
     rgba(np.dstack([.78 + .22 * detail - .12 * y] * 3), puff, "puff.png")
-    rgba((.02, .018, .015), np.clip(1.15 - r * (1.2 + lumps), 0, 1) * (.6 + .5 * detail), "scorch.png")
+    rgba((.02, .018, .015), np.clip(1.15 - r * (1.2 + lumps), 0, 1) * (.6 + .5 * detail) * round_off, "scorch.png")
     jag = r * (1 + .3 * np.cos(a * 7 + lumps * 5))
     metal = np.clip((.2 - r) * 14, 0, 1)
     ring = np.exp(-((r - .27) / .06) ** 2)

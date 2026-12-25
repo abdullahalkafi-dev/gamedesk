@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://weapons/gun_hud.gd" id="script"]
+
+[node name="GunHud" type="CanvasLayer"]
+script = ExtResource("script")

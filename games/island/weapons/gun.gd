@@ -126,6 +126,11 @@ func sensitivity() -> float:
 	return tan(deg_to_rad(camera.fov) / 2.0) / tan(deg_to_rad(hip_fov) / 2.0)
 
 
+## 0 to 1 while reloading (one shell at a time for the shotgun).
+func reload_progress() -> float:
+	return clampf(_time / data.reload_time, 0.0, 1.0) if _state == &"reload" else 0.0
+
+
 ## Cone of fire in degrees, for the crosshair.
 func spread() -> float:
 	var move := clampf(_speed / 5.0, 0.0, 1.5) * data.spread_move + (0.0 if _grounded else 3.0)
@@ -314,7 +319,7 @@ func _fire() -> void:
 		_cycle = 0.0
 		_cycle_ejected = false
 	else:
-		Effects.of(self).casing(camera.global_transform * transform, data.ejection, false)
+		_eject(false)
 		if data.action == &"semi":
 			_slide = 1.0
 	fired.emit(from, direction, hits)
@@ -380,11 +385,20 @@ func _show_shot(_from: Vector3, _direction: Vector3, hits: Array) -> void:
 			effects.impact(hit.position, hit.normal, hit.surface, hit.collider)
 
 
-## The muzzle as it appears on screen, moved from the gun's view angle to the camera's.
 func muzzle_position() -> Vector3:
-	var local := camera.global_transform.affine_inverse() * _rig.muzzle_position()
+	return _as_seen(_rig.muzzle_position())
+
+
+## A point of the gun as it appears on screen, moved from the gun's view angle to the camera's.
+func _as_seen(point: Vector3) -> Vector3:
+	var local := camera.global_transform.affine_inverse() * point
 	var scale_xy := tan(deg_to_rad(camera.fov) / 2.0) / tan(deg_to_rad(GunRig.VIEW_FOV) / 2.0)
 	return camera.global_transform * Vector3(local.x * scale_xy, local.y * scale_xy, local.z)
+
+
+func _eject(shotgun: bool) -> void:
+	var at := Transform3D(global_basis, _as_seen(to_global(data.ejection)))
+	Effects.of(self).casing(at, Vector3.ZERO, shotgun)
 
 
 # --- Recoil and breathing ---
@@ -540,8 +554,9 @@ func _state_pose() -> Array[Vector3]:
 		var out := 1.0 if data.single_shells else 1.0 - smoothstep(total * 0.82, total, _time)
 		var weight := into * out
 		var rifle := data.kind == &"rifle"
-		move += Vector3(-0.04, 0.02 if rifle else 0.0, 0.03) * weight
-		turn += Vector3(0.22, 0.25, 0.5 if rifle else 0.35) * weight
+		# Lift it towards the middle and roll it, so the magazine well shows.
+		move += Vector3(-0.09, 0.055 if rifle else 0.02, 0.02) * weight
+		turn += Vector3(0.2, 0.3, -0.65 if rifle else 0.45) * weight
 		if data.single_shells:
 			var push := sin(PI * clampf(_time / total, 0.0, 1.0))
 			move += Vector3(0, 0.012, -0.01) * push
@@ -591,7 +606,7 @@ func _advance_cycle(delta: float) -> void:
 		_play("pump" if data.action == &"pump" else "bolt_cycle", -3.0)
 	if _cycle >= 0.45 and not _cycle_ejected:
 		_cycle_ejected = true
-		Effects.of(self).casing(camera.global_transform * transform, data.ejection, data.action == &"pump")
+		_eject(data.action == &"pump")
 
 
 ## The bolt handle lifts around the barrel's line, then slides back.

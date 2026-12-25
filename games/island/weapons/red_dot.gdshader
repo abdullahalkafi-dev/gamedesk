@@ -5,7 +5,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 uniform float view_fov = 60.0;  // 0 draws with the camera's own view angle
 uniform float clip_scale = 0.3;
 uniform vec3 dot_color : source_color = vec3(1.0, 0.06, 0.03);
-uniform float dot_radius = 0.0017;  // as an angle, radians
+uniform float dot_radius = 0.0034;  // as an angle, radians
 uniform float ring_radius = 0.0;
 
 varying vec3 axis;

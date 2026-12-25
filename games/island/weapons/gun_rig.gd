@@ -49,6 +49,8 @@ func set_sight(sight_name: StringName) -> void:
 	if _optic:
 		_optic.queue_free()
 		_optic = null
+	if parts.has(&"irons"):
+		parts[&"irons"].visible = not OPTICS.has(String(sight_name))  # they fold down under an optic
 	if not OPTICS.has(String(sight_name)):
 		return
 	_optic = load(OPTICS[String(sight_name)]).instantiate()
