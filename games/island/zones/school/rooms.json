@@ -12,7 +12,8 @@
 		"behind": [
 			"Item_3",
 			"Item_4",
-			"Hide_2"
+			"Hide_2",
+			"Hide_18"
 		],
 		"door": "House/Door1"
 	},
@@ -49,7 +50,8 @@
 		"behind": [
 			"Item_12",
 			"Item_13",
-			"Hide_3"
+			"Hide_3",
+			"Hide_16"
 		],
 		"door": "House/Door6"
 	},

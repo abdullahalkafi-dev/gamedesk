@@ -570,9 +570,9 @@ for x in (-4.2,4.2):
     for y,s in [(.25,1.45),(3.65,1.5),(3.88,1.15)]: box((x,y,38),(s,.23,s),'trim')
     profile((x,3.99,38),[(0,.42),(.3,.40),(.57,.17),(.75,.06)],'trim')
     patch((x,.4,38.57),.8,1.3,0)
-for side in (-1,1):                              # both leaves stand open, rusted in place
+for side in (-1,1):                              # both leaves stand open into the garden, rusted in place
     hinge=(side*3.65,0,38.0)
-    a=side*1.95
+    a=-side*1.95
     def leaf(x,y,side=side,hinge=hinge,a=a):
         return rotated((-side*x,y,0),hinge,a)
     for i in range(13):
@@ -1721,6 +1721,11 @@ patch_points=[(3.0+.6*math.cos(i*PI/8)*random.uniform(.6,1.2),B+.004,6.0+.45*mat
 add('black',patch_points,[tuple(range(15,-1,-1))])
 # The hiding places look used: a tall almirah in the cellar, a curtain across the corner of the hut.
 cabinet(6.8,B,4.6,1.6,PI)
+# More old almirahs with a leaf left open, so that a place to hide is never far.
+for i,(x,y,z,a) in enumerate([(-7.31,B,3.6,PI/2),(3.0,B,-8.33,0),(6.0,U0,-11.33,0),(-6.0,U0,-11.33,0),(13.5,U0,5.83,PI),
+ (-12.0,U0,5.83,PI),(-16.33,U0,-8.5,PI/2),(-1.5,U1,-11.33,0),(-12.0,U1,5.83,PI)],11):
+    cabinet(x,y,z,1.3,a)
+    mark('Hide_'+str(i),*rotated((.3,0,.25),(x,y,z),a),a)
 rod((27.9,2.5,-20.4),(30.6,2.5,-20.4),.02,'iron',6)
 cloth_sheet(29.2,2.48,-20.4,2.4,2.2,0)
 

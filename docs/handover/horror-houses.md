@@ -9,6 +9,7 @@ The abandoned zamindar mansion (`zones/mansion/`) and the old Japanese school (`
 - **School**: name plates over the rooms, moonlight through the corridor windows, torn curtains, writing, damp, candles, toilets left in a mess, the caretaker's corner, a hoop and benches in the hall, rusty bars, a bicycle, drums and crows in the yard. Paper screens no longer glow.
 - **Mansion inside**: vases, plates, lamps, legs and columns are lathed and smooth (brass, glaze, glass, teak); the thakur dalan has steps, carved panels, brass lamps, garlands, a bell and old pictures; walls have wainscot, frames, family paintings, cracks, torn paper and vines; chequered marble or red cement floors with carpets; chandeliers, torn mosquito nets, a library ladder.
 - **School walls**: panels broken to the laths or patched with boards, a hand washing poster, the timetable, children's drawings, stopped clocks and coat hooks (`zones/school/board.png`).
+- **Hiding places**: old almirahs in the mansion and cleaning cupboards in the school, so that most rooms have one within about 8 m. The open gate leaves of the mansion turn into the garden and both notice boards stand clear of the walls.
 - **Both**: baked corner shade in the vertex colours, dust in the air, low fog outside (presets with volumetric fog), flickering candles, a ticking clock, dripping water, doors that creak by themselves.
 
 ## How it is made
@@ -32,7 +33,5 @@ Run the two navigation checks after every change of a model: they also write `ro
 Run `tools/build_cover.py` and then `tools/place_plants.py`: the old cover map still hides the mansion's grass.
 
 ## Open
-- `tests/horror_test.gd`: two checks fail, `Pad_help can be used` (school) and `Pad_hunt can be used` (mansion). The made-up player at the gate board asks for the neighbouring choice.
-- The mansion now has locked rooms, so the balance numbers for a friend as the Nishi should be measured again with `tests/horror_balance.gd`.
 - The cellar has only its candles for light.
 - The creaks, drips and ticks have not been listened to.

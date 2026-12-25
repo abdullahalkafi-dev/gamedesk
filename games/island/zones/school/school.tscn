@@ -200,6 +200,27 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30.000, 0.420, -13.950)
 [node name="Hide_14" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24.400, 0.420, 12.400)
 
+[node name="Hide_15" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.500, 0.420, -1.910)
+
+[node name="Hide_16" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -23.500, 3.820, 4.710)
+
+[node name="Hide_17" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.500, 0.420, -19.540)
+
+[node name="Hide_18" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23.500, 0.420, 4.690)
+
+[node name="Hide_19" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.500, 3.820, -19.540)
+
+[node name="Hide_20" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.500, 3.820, 16.490)
+
+[node name="Hide_21" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29.500, 0.420, 16.490)
+
 [node name="Patrol_1" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.300, 0.420, 18.000)
 
@@ -329,13 +350,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.600, 0.120, -26.000)
 [node name="Item_22" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.800, 0.120, -29.800)
 
-[node name="Hide_15" type="Marker3D" parent="Markers"]
+[node name="Hide_22" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.000, 0.120, -31.100)
 
-[node name="Hide_16" type="Marker3D" parent="Markers"]
+[node name="Hide_23" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.600, 0.120, -29.900)
 
-[node name="Hide_17" type="Marker3D" parent="Markers"]
+[node name="Hide_24" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.100, 0.120, -27.800)
 
 [node name="Patrol_24" type="Marker3D" parent="Markers"]
