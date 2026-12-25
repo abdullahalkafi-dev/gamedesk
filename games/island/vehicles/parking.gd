@@ -26,7 +26,7 @@ const CARS := [
 	["Start4", -23.0, 20.5, -60.0], ["Bazaar1", -94.7, 103.3, -20.0], ["Bazaar2", -138.4, 28.8, 48.0],
 	["BazaarEast1", 55.6, 32.5, 94.0], ["BazaarEast2", 49.5, 27.7, -90.0], ["Race1", 60.0, 36.0, 180.0],
 	["Race2", 54.9, 40.6, -90.0], ["Home1", 48.9, -129.6, -12.0], ["Home2", 57.5, -140.3, 167.0],
-	["Japan1", -324.7, -260.6, -174.0], ["Japan2", -334.8, -259.4, 6.0], ["Japan3", -324.0, -252.2, -177.0],
+	["Japan1", -324.7, -260.6, -174.0], ["Japan2", -334.8, -259.4, 6.0], ["Japan3", -324.0, -248.5, -177.0],
 	["JapanNorth1", -183.2, -395.3, 111.0], ["Bangla1", -243.5, 341.4, -45.0], ["Bangla2", -236.5, 348.6, 135.0],
 	["BanglaNorth1", -170.4, 505.7, -110.0], ["BanglaNorth2", -166.3, 517.1, 68.0], ["Port1", 464.3, 113.0, 66.0],
 	["Port2", 456.8, 109.7, 66.0], ["Port3", 468.3, 103.8, -114.0], ["Camp1", 617.9, -369.0, -38.0],
@@ -45,7 +45,7 @@ const CARS := [
 	["RoadSchool1", -431.0, -346.3, -66.0], ["RoadSchool2", -573.4, -254.5, 137.0],
 ]
 ## Kinds take turns down the list, so every place has a different one close by.
-const KINDS := ["coupe"]
+const KINDS := ["coupe", "jeep", "cng", "sedan", "kei"]
 const WAKE_NEAR := 6.0                            # metres round a moving vehicle that dozing ones join the physics again
 
 var _look := 0.0
@@ -82,7 +82,8 @@ func _ready() -> void:
 		car.position = Vector3(spot[1], Terrain.current.height_at(spot[1], spot[2]) + 0.3, spot[2])
 		car.rotation.y = deg_to_rad(spot[3])
 		add_child(car)
-		car.set_paint(i * 5 + 3)                  # neighbours in the list get far apart colours
+		if car.kind != "cng":                     # they are all green
+			car.set_paint(i * 5 + 3)              # neighbours in the list get far apart colours
 
 
 ## Dozing vehicles do nothing themselves. Here they are woken before a moving one reaches them,

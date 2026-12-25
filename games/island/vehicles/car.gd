@@ -4,7 +4,7 @@ extends Vehicle
 
 const PAINTS: Array[Color] = [Color(0.29, 0.009, 0.013), Color(0.018, 0.14, 0.095), Color(0.012, 0.06, 0.30),
 	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04),
-	Color(0.62, 0.02, 0.015), Color(0.83, 0.58, 0.01), Color(0.09, 0.36, 0.62), Color(0.8, 0.79, 0.74), Color(0.23, 0.035, 0.34), Color(0.0, 0.33, 0.3)]
+	Color(0.62, 0.02, 0.015), Color(0.83, 0.58, 0.01), Color(0.09, 0.36, 0.62), Color(0.8, 0.79, 0.74), Color(0.23, 0.035, 0.34), Color(0.0, 0.33, 0.3), Color(0.0, 0.2, 0.05)]
 const DOOR_ANGLE := deg_to_rad(62.0)
 
 var spec := {}
@@ -56,18 +56,7 @@ func _build() -> void:
 	_add_dust()
 
 	_collect_materials(model)
-	var hips: Vector3 = spec.driver.hips
-	var seat_at := hips - Vector3.UP * 0.42
-	var size: float = spec.driver.scale
-	add_seat(seat_at, Vector3(exit_width() - 0.4, hips.y, hips.z), 0.79, hips, size)
-	add_seat(seat_at * Vector3(-1, 1, 1), Vector3(-exit_width() + 0.4, hips.y, hips.z), 0.79, hips * Vector3(-1, 1, 1), size)
-	if kind == "truck":
-		for x: float in [0.62, -0.62]:
-			add_seat(Vector3(x, 1.9, -1.8), Vector3(signf(x) * 1.7, 1.5, -1.8), 1.0, Vector3(x, 2.3, -1.8))
-	elif kind == "army_truck":                    # the two benches under the canvas
-		for z: float in [-1.0, -2.3]:
-			for x: float in [0.82, -0.82]:
-				add_seat(Vector3(x, 1.32, z), Vector3(signf(x) * 1.75, 1.0, z), 1.0, Vector3(x, 1.74, z))
+	_add_seats()
 	set_paint(spec.paint)
 	set_kit(true)
 	set_wing(false)
@@ -117,6 +106,27 @@ func _build() -> void:
 		lamp.visible = false
 		add_child(lamp)
 		_lamps.append(lamp)
+
+
+## The driver's hips come first. Most vehicles list every seat; the older ones have a pair in front.
+func _add_seats() -> void:
+	var size: float = spec.driver.scale
+	if spec.has("seats"):
+		for hips: Vector3 in spec.seats:
+			var side := 1.0 if hips.x >= 0.0 else -1.0
+			add_seat(hips - Vector3.UP * 0.42, Vector3(side * (exit_width() - 0.4), hips.y, hips.z), spec.eye, hips, size)
+		return
+	var hips: Vector3 = spec.driver.hips
+	var seat_at := hips - Vector3.UP * 0.42
+	add_seat(seat_at, Vector3(exit_width() - 0.4, hips.y, hips.z), 0.79, hips, size)
+	add_seat(seat_at * Vector3(-1, 1, 1), Vector3(-exit_width() + 0.4, hips.y, hips.z), 0.79, hips * Vector3(-1, 1, 1), size)
+	if kind == "truck":
+		for x: float in [0.62, -0.62]:
+			add_seat(Vector3(x, 1.9, -1.8), Vector3(signf(x) * 1.7, 1.5, -1.8), 1.0, Vector3(x, 2.3, -1.8))
+	elif kind == "army_truck":                    # the two benches under the canvas
+		for z: float in [-1.0, -2.3]:
+			for x: float in [0.82, -0.82]:
+				add_seat(Vector3(x, 1.32, z), Vector3(signf(x) * 1.75, 1.0, z), 1.0, Vector3(x, 1.74, z))
 
 
 func _add_dust() -> void:
@@ -410,7 +420,7 @@ func _wheel_height(key: String) -> float:
 
 
 func exit_width() -> float:
-	return 1.45 if kind == "coupe" else 2.2
+	return spec.get("exit", 1.45 if kind == "coupe" else 2.2)
 
 
 func camera_view(place_: VehicleSeat) -> Dictionary:
@@ -439,7 +449,7 @@ func steer_amount() -> float:
 func _seat_changed(index: int) -> void:
 	super._seat_changed(index)
 	if index < 2:
-		var which := "L" if index == 0 else "R"
+		var which := "L" if seats[index].entry.x > 0.0 else "R"
 		set_door(1.0, which)
 		_close_door(which, 0.25)
 

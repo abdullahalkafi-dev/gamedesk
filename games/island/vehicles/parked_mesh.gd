@@ -4,12 +4,25 @@ extends RefCounted
 ## materials would else cost hundreds of draw calls. One mesh is made per model and look and shared.
 
 static var _made := {}                 # key -> [ArrayMesh, index of the paint surface]
+static var _making := {}               # key -> [task, ImporterMesh, index of the paint surface]
 
 
 ## `model` is read as it stands: hidden parts are left out. `key` names the kind and its fittings.
-static func of(model: Node3D, key: String) -> Array:
-	if not _made.has(key):
-		_made[key] = _join(model)
+## The distance levels of a big model take half a second, so they are worked out on another thread:
+## until they are ready the answer is empty, unless `wait` is set.
+static func of(model: Node3D, key: String, wait := false) -> Array:
+	if _made.has(key):
+		return _made[key]
+	if not _making.has(key):
+		var joined := _join(model)
+		var mesh: ImporterMesh = joined[0]
+		_making[key] = [WorkerThreadPool.add_task(mesh.generate_lods.bind(25.0, 60.0, [])), mesh, joined[1]]
+	var job: Array = _making[key]
+	if not wait and not WorkerThreadPool.is_task_completed(job[0]):
+		return []
+	WorkerThreadPool.wait_for_task_completion(job[0])
+	_making.erase(key)
+	_made[key] = [(job[1] as ImporterMesh).get_mesh(), job[2]]
 	return _made[key]
 
 
@@ -64,8 +77,7 @@ static func _join(model: Node3D) -> Array:
 		if name_ == "PAINT":
 			paint = joined.get_surface_count()
 		joined.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, bucket.material, name_)
-	joined.generate_lods(25.0, 60.0, [])
-	return [joined.get_mesh(), paint]
+	return [joined, paint]
 
 
 ## Paint, glass and textured materials keep their own surface; plain ones share a dull and a shiny one.

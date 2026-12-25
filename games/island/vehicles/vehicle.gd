@@ -11,7 +11,8 @@ const RIGHT_TIME := 3.0
 const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
 const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
 const STILL_TURN := 0.02
-const ENGINES := {"coupe": "engine", "truck": "engine_truck", "army_truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
+const ENGINES := {"coupe": "engine", "truck": "engine_truck", "army_truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw",
+	"cng": "engine_motor_boat", "kei": "engine", "jeep": "engine_truck", "sedan": "engine"}   # a nouka has oars
 const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
 const CRASH_WITHIN := 0.1
 const BUMP := 0.8                      # up or down change in m/s within CRASH_WITHIN that shakes the view
@@ -413,7 +414,8 @@ func _may_doze() -> bool:
 	return (_visual() != null and multiplayer.is_server() and reserved_for == 0 and _heard_owners == _owners
 		and _owners.count(0) == _owners.size() and not pilot.is_valid() and not held and not _horn_down and not _needs_seats
 		and not submerged and global_position.y > Water.LEVEL + 0.1 and global_basis.y.y >= 0.9
-		and linear_velocity.length_squared() < 0.04 and angular_velocity.length_squared() < 0.01)
+		and linear_velocity.length_squared() < 0.04 and angular_velocity.length_squared() < 0.01
+		and not ParkedMesh.of(_visual(), _look()).is_empty())
 
 
 func dozing() -> bool:
@@ -462,9 +464,10 @@ func _show_parked(on: bool) -> void:
 		_parked_body = MeshInstance3D.new()
 		_parked_body.layers = Layers.RENDER_CAR
 		_parked_body.visibility_range_end = PARKED_SEEN
+		_parked_body.lod_bias = 0.35
 		add_child(_parked_body)
 	if on:
-		var made := ParkedMesh.of(model, _look())
+		var made := ParkedMesh.of(model, _look(), true)
 		_parked_body.mesh = made[0]
 		_dress_parked(_parked_body, made[1])
 	_parked_body.visible = on
@@ -784,7 +787,7 @@ func _process(delta: float) -> void:
 	if kind == "rickshaw":
 		_loop_sound("engine", manned and absf(speed) > 0.4, 0.8 + absf(speed) * 0.09, -10.0)
 	else:
-		_loop_sound("engine", manned and not submerged, (0.75 if kind == "coupe" else 0.85) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
+		_loop_sound("engine", manned and not submerged, float(VehicleList.ALL[kind].get("pitch", 0.75 if kind == "coupe" else 0.85)) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
 	_loop_sound("horn", _horn_down, 1.0, -5.0)
 	_loop_sound("tyre", self is Car and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
 	_loop_sound("splash", (submerged or kind in ["nouka", "motor_boat"]) and absf(speed) > 0.7, 1.0, -15.0)
