@@ -6,6 +6,12 @@ const PAINTS: Array[Color] = [Color(0.29, 0.009, 0.013), Color(0.018, 0.14, 0.09
 	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04),
 	Color(0.62, 0.02, 0.015), Color(0.83, 0.58, 0.01), Color(0.09, 0.36, 0.62), Color(0.8, 0.79, 0.74), Color(0.23, 0.035, 0.34), Color(0.0, 0.33, 0.3), Color(0.0, 0.2, 0.05)]
 const DOOR_ANGLE := deg_to_rad(62.0)
+const DRIFT_SPEED := 7.0                            # m/s from which the handbrake slides the tail round a bend
+const DRIFT_TURN := 1.5                             # radians a second a held drift turns
+const ROLL_HOLD := 16.0
+const BOOST_PUSH := 0.8                             # of the engine's own force, added while boosting
+const BOOST_LASTS := 2.5                            # seconds a full meter gives
+const BOOST_FILLS := 9.0
 
 var spec := {}
 var wheels := {}
@@ -16,6 +22,8 @@ const CAR_LAYER := 2                                # render layer of the car me
 const DUST_SPEED := 6.0                             # m/s from which wheels raise dust on earth
 const DUST_HEARD := 90.0                            # metres within which dust is worked out
 var paint_index := 0
+var nitro := 1.0                       # what is left in the boost meter
+var _marks: DriftMarks
 var _node := {}
 var _spin := {}
 var _materials := {}
@@ -251,6 +259,8 @@ func _show_parked(on: bool) -> void:
 	if on:
 		for dust in _dust:
 			dust.emitting = false
+		if _marks:
+			_marks.slide([])
 		_glow("LAMP_RED", 0.12)
 	super._show_parked(on)
 
@@ -360,15 +370,61 @@ func _simulate(delta: float) -> void:
 		stop = maxf(stop, 0.5)
 	engine_force = push / (4.0 if spec.all_wheel_drive else 2.0)
 	brake = stop * spec.brake + (spec.hold if throttle == 0.0 and v < 1.5 else 0.0)
+	# a handbrake in a bend slides the tail without stopping the car, and the steering holds the slide
+	var drifting := sliding()
 	for key: String in ["RL", "RR"]:
 		wheels[key].wheel_friction_slip = spec.slide_grip if handbrake else spec.grip[1]
-		wheels[key].brake = spec.handbrake if handbrake else brake
+		wheels[key].brake = spec.handbrake * (0.12 if drifting else 1.0) if handbrake else brake
+	if drifting:
+		apply_torque(Vector3.UP * (steer_input * DRIFT_TURN - angular_velocity.y) * mass * 2.2)
+	_boost(delta)
+	_keep_upright()
 	_braking = stop > 0.05 or handbrake
 
 	# air drag, rolling drag and a little downforce
 	apply_central_force(-linear_velocity * linear_velocity.length() * spec.drag - linear_velocity * spec.roll_drag)
 	apply_central_force(-global_basis.y * v * v * spec.press)
 	gear = _gear_name(v)
+
+
+func sliding() -> bool:
+	return handbrake and absf(speed) > DRIFT_SPEED and absf(steer_input) > 0.1
+
+
+func _boost(delta: float) -> void:
+	var on := nitro > 0.0 and throttle > 0.0 and engine_force > 0.0 and Player.mine and _is_own(Player.mine.seat) and Input.is_action_pressed("sprint")
+	if on:
+		apply_central_force(global_basis.z * spec.force * BOOST_PUSH)
+		nitro = maxf(nitro - delta / BOOST_LASTS, 0.0)
+	else:
+		nitro = minf(nitro + delta / BOOST_FILLS, 1.0)
+
+
+## In the air the car turns its wheels down again, so that a jump ends on them. On the ground it is held
+## against leaning over, so that a hard turn or a drift does not roll it.
+func _keep_upright() -> void:
+	if global_basis.y.y < 0.0:
+		return
+	if wheels.values().any(func(w: VehicleWheel3D) -> bool: return w.is_in_contact()):
+		apply_torque(-global_basis.z * (global_basis.x.y * ROLL_HOLD + angular_velocity.dot(global_basis.z) * 3.0) * mass)
+	else:
+		apply_torque((global_basis.y.cross(Vector3.UP) * 5.0 - angular_velocity * Vector3(1.5, 0.2, 1.5)) * mass)
+
+
+func _show_slide() -> void:
+	var on := sliding() and not submerged
+	if on and not _marks:
+		_marks = DriftMarks.new()
+		add_child(_marks)
+		_marks.add_smoke(self, spec.dust[0], _dust[0].mesh)
+	if not _marks:
+		return
+	var at := []
+	if on:
+		for key: String in ["RL", "RR"]:
+			var hub: Vector3 = spec.wheels[key]
+			at.append(to_global(Vector3(hub.x, 0.0, hub.z)))
+	_marks.slide(at)
 
 
 func _gear_name(v: float) -> String:
@@ -387,6 +443,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	var camera := get_viewport().get_camera_3d()
 	_update_dust(delta, camera)
+	_show_slide()
 	if camera and camera.global_position.distance_to(global_position) > 150.0:
 		return
 	_glow("LAMP_RED", 5.0 if _braking else (1.4 if lights_on else 0.12))

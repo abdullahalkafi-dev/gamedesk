@@ -52,6 +52,9 @@ var _look := 0.0
 
 
 func _ready() -> void:
+	var help := VehicleHelp.new()
+	help.name = "Help"
+	add_child(help)
 	for spot: Array in SPOTS:
 		var vehicle: Vehicle
 		match spot[1]:

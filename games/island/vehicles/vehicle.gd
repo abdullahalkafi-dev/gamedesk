@@ -6,8 +6,10 @@ const SEND_INTERVAL := 1.0 / 20.0
 const PLAYBACK_DELAY := 0.12
 const EXIT_SPEED := 15.0 / 3.6
 const BOARD_REACH := 3.4
+const BODY_REACH := 2.6                 # or this near to the body itself, on any side
+const EXIT_SEARCH := 8.0               # metres looked round for a place when every door is blocked
 const RESET_TIME := 20.0
-const RIGHT_TIME := 3.0
+const RIGHT_TIME := 2.0
 const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
 const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
 const STILL_TURN := 0.02
@@ -63,6 +65,7 @@ var _sent := Transform3D.IDENTITY
 var _clock_offset := INF               # from the driver's clock to this one, on the fastest way
 var _play_time := 0.0
 var _lost_time := 0.0
+var _side: VehicleSide
 var _flipped := false
 var _lantern: Array[Node3D] = []
 var _daylight: Daylight
@@ -84,6 +87,7 @@ func _ready() -> void:
 	_build()
 	_limit_parts()
 	_add_audio()
+	_add_side()
 	_needs_seats = true
 
 
@@ -97,6 +101,69 @@ func _limit_parts() -> void:
 		if part.visibility_range_end == 0.0:
 			var size := (part.global_transform.basis.get_scale() * part.get_aabb().size).abs()
 			part.visibility_range_end = clampf(maxf(size.x, maxf(size.y, size.z)) * 200.0, 60.0, 600.0)
+
+
+## One box round all the collision shapes, to use from any side.
+func _add_side() -> void:
+	var box := AABB()
+	for shape: Node in get_children():
+		if shape is CollisionShape3D:
+			var part: AABB = shape.transform * shape.shape.get_debug_mesh().get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+	if box.size == Vector3.ZERO or seats.is_empty():
+		return
+	_side = VehicleSide.new()
+	_side.name = "Side"
+	_side.vehicle = self
+	_side.box = box
+	add_child(_side)
+	for seated in seats:
+		seated.collision_layer = 0
+	_name_side()
+
+
+## The seat F would give the own player: the wheel if it may be had, else the nearest other one, or -1.
+func free_seat() -> int:
+	if _owners[0] == 0 and (reserved_for == 0 or reserved_for == Net.my_id()):
+		return 0
+	var best := -1
+	var near := INF
+	for i in range(1, _owners.size()):
+		var d := Player.mine.global_position.distance_to(to_global(seats[i].entry))
+		if _owners[i] == 0 and d < near:
+			best = i
+			near = d
+	return best
+
+
+func _name_side() -> void:
+	if not _side:
+		return
+	if _flipped:
+		_side.prompt = "Turn it back over"
+	elif _owners[0] == 0 and reserved_for == 0:
+		_side.prompt = "Drive"
+	elif _owners.count(0) > (1 if _owners[0] == 0 else 0):
+		_side.prompt = "Get in"
+	else:
+		_side.prompt = "All seats are taken" if reserved_for == 0 else "Kept for a racer"
+
+
+func empty() -> bool:
+	return _owners.count(0) == _owners.size()
+
+
+## The size of the space it needs.
+func room() -> Vector3:
+	return FreeSpot.CAR
+
+
+## Everything of its own that a search for free room has to overlook.
+func own_rids() -> Array[RID]:
+	var all: Array[RID] = [get_rid()]
+	for seated in seats:
+		all.append(seated.get_rid())
+	return all
 
 
 func add_seat(at: Vector3, boarding: Vector3, eye_height: float, hips: Vector3, size := 1.0) -> void:
@@ -201,13 +268,22 @@ func _board(index: int) -> void:
 		return
 	if index == 0 and not _driver_allowed(id):
 		return
-	if player.global_position.distance_to(to_global(seats[index].entry)) > BOARD_REACH or current_velocity().length() > EXIT_SPEED:
+	if current_velocity().length() > EXIT_SPEED or not _within_reach(player.global_position + Vector3.UP * 0.9, index):
 		return
 	if _upside_time >= RIGHT_TIME and (index == 0 or _owners.count(0) == _owners.size()):
 		_right_vehicle()
 		return
 	_owners[index] = id
 	_share_seats()
+
+
+func _within_reach(body: Vector3, index: int) -> bool:
+	if body.distance_to(to_global(seats[index].entry) + Vector3.UP * 0.9) <= BOARD_REACH:
+		return true
+	if not _side:
+		return false
+	var local := to_local(body)
+	return local.distance_to(local.clamp(_side.box.position, _side.box.end)) <= BODY_REACH
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -218,21 +294,17 @@ func _exit() -> void:
 	var index := _owners.find(id)
 	if index < 0:
 		return
-	if _upside_time >= RIGHT_TIME and index == 0:
-		_right_vehicle()
-		return
 	if current_velocity().length() > EXIT_SPEED:
 		return
 	var point := _free_exit(seats[index])
-	if point == Vector3.INF:
-		return
 	_exit_points = {id: point}
 	_owners[index] = 0
 	_share_seats()
 	_exit_points.clear()
 
 
-## A free place beside the vehicle that no wall is between: dry ground first, then water, then on top.
+## A free place to stand, never none: beside the doors, behind, in front, on the roof, then anywhere open
+## near by, and at last the road. Dry ground is tried before water.
 func _free_exit(place: VehicleSeat) -> Vector3:
 	var side := signf(place.entry.x)
 	if side == 0:
@@ -240,6 +312,7 @@ func _free_exit(place: VehicleSeat) -> Vector3:
 	var offsets: Array[Vector3] = [Vector3(side, 0, 0), Vector3(-side, 0, 0), Vector3(side, 0, 1.6), Vector3(-side, 0, -1.6),
 		Vector3(side, 0, -1.6), Vector3(-side, 0, 1.6), Vector3(0, 0, -2.4), Vector3(0, 0, 2.4)]
 	var space := get_world_3d().direct_space_state
+	var top := global_position + Vector3.UP * ROOF_OUT
 	for dry: bool in [true, false]:
 		for offset in offsets:
 			var at := to_global(Vector3(offset.x * exit_width(), 0, offset.z * exit_width() * 0.9))
@@ -253,8 +326,13 @@ func _free_exit(place: VehicleSeat) -> Vector3:
 			var through := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.1, at + Vector3.UP * 1.1, Layers.WORLD)
 			if not space.intersect_ray(through) and _room_at(at):
 				return at
-	var top := global_position + Vector3.UP * ROOF_OUT
-	return top if _room_at(top) else Vector3.INF
+		if dry and _room_at(top) and space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, top + Vector3.UP, Layers.WORLD)).is_empty():
+			return top
+	var near := FreeSpot.ground(get_world_3d(), global_position, FreeSpot.PERSON, 3.0, EXIT_SEARCH, own_rids())
+	if near != FreeSpot.NONE:
+		return near
+	var road := FreeSpot.road(get_world_3d(), global_position, FreeSpot.PERSON, global_basis.z, own_rids())
+	return road.origin if road.origin != FreeSpot.NONE else top
 
 
 func _room_at(at: Vector3) -> bool:
@@ -339,6 +417,7 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 			if exits.has(player.peer):
 				_step_out(player, exits[player.peer])
 	_needs_seats = true
+	_name_side()
 	_attach_players()
 
 
@@ -499,6 +578,9 @@ func _physics_process(delta: float) -> void:
 		_show_flipped(not _flipped)
 	if multiplayer.is_server():
 		find_lost(delta)
+		if _upside_time >= RIGHT_TIME and _visual() != null and not empty() and current_velocity().length() < EXIT_SPEED:
+			_upside_time = 0.0
+			_right_vehicle()
 	if not is_multiplayer_authority():
 		if not freeze:
 			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -559,6 +641,7 @@ func _show_flipped(on: bool) -> void:
 	_flipped = on
 	for seated in seats:
 		seated.prompt = "Turn it back over" if on else seated.own_prompt
+	_name_side()
 
 
 ## Host: an empty vehicle that was left far away, or fell out of the world, goes back to its place.
@@ -676,9 +759,8 @@ func _current_spin() -> Vector3:
 ## Host only: everybody out and back to where it was parked.
 func send_home() -> void:
 	for seated in seats:                  # out beside it, or their bodies throw it when it is put back
-		var point := _free_exit(seated) if _owners[seated.index] != 0 else Vector3.INF
-		if point != Vector3.INF:
-			_exit_points[_owners[seated.index]] = point
+		if _owners[seated.index] != 0:
+			_exit_points[_owners[seated.index]] = _free_exit(seated)
 	_owners.fill(0)
 	_share_seats()
 	_exit_points.clear()

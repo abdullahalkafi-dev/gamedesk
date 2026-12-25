@@ -89,5 +89,7 @@ func _in_box(middle: Vector3, turn: Basis, size: Vector3, mask: int, own: Array[
 	query.collision_mask = mask
 	query.collide_with_areas = true
 	query.exclude = own
-	var found := _world.direct_space_state.intersect_shape(query, 1)
-	return "" if found.is_empty() else String((found[0].collider as Node).name)
+	for found: Dictionary in _world.direct_space_state.intersect_shape(query, 8):
+		if (found.collider as Node).name != &"Side":       # the neighbours' own room to get in
+			return String((found.collider as Node).name)
+	return ""

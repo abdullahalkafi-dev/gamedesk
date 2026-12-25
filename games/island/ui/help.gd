@@ -16,7 +16,8 @@ const COLUMNS := [
 	["Friends and island", [[["chat"], "Write"], [["talk"], "Hold to talk"], [["quick_chat"], "Hold to call out"], [["emote"], "Hold for gestures"],
 		[["map"], "Map"], [["journal"], "Journal"], [["scores"], "Friends, scores"], [["vote_yes", "vote_no"], "Vote yes, no"], [["menu"], "Menu"], [["help"], "This page"]]],
 	["Driving and night", [[["forward", "back"], "Drive, fly faster or slower"], [["left", "right"], "Steer"], [["handbrake"], "Handbrake, fly up"],
-		[["crouch"], "Fly down"], [["lean_left", "lean_right"], "Turn a helicopter"], [["next_seat"], "Other seat"], [["horn"], "Horn"],
+		[["crouch"], "Fly down"], [["lean_left", "lean_right"], "Turn a helicopter"], [["next_seat"], "Other seat"], [["horn"], "Horn"], [["sprint"], "Boost a car"],
+		[["car"], "Hold: call a car. In one: back on the road"],
 		[["torch"], "Torch, headlights"], [["noise"], "Noise maker (camp)"]]],
 ]
 

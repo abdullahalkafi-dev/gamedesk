@@ -202,3 +202,7 @@ func limb_targets(place_: VehicleSeat) -> Dictionary:
 		"LeftFoot": Transform3D(Basis.IDENTITY, Vector3(0.16, 0.1, 0.35)),
 		"RightFoot": Transform3D(Basis.IDENTITY, Vector3(-0.16, 0.1, 0.35))}
 
+
+
+func room() -> Vector3:
+	return Vector3(2.4, 0.8, 4.0)
