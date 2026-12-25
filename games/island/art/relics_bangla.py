@@ -325,7 +325,7 @@ def conch(m):
 
     length = 0.27
     pitch = 0.088
-    table = [(0.0, 0.006), (0.08, 0.017), (0.2, 0.042), (0.34, 0.068), (0.48, 0.079), (0.58, 0.072), (0.66, 0.056), (0.76, 0.041), (0.86, 0.027), (0.94, 0.015), (1.0, 0.003)]
+    table = [(0.0, 0.006), (0.1, 0.014), (0.2, 0.033), (0.34, 0.065), (0.48, 0.079), (0.58, 0.072), (0.66, 0.056), (0.76, 0.041), (0.86, 0.027), (0.94, 0.015), (1.0, 0.003)]
 
     def radius(t):
         for (a, ra), (b, rb) in zip(table, table[1:]):
@@ -347,24 +347,25 @@ def conch(m):
 
     def mouth(t, k, lift):
         """The almond opening; k runs across it."""
-        open_ = max(0.0, math.sin(math.pi * (t - 0.12) / 0.46)) ** 0.6
-        return point(t, -0.25 + (k - 0.5) * 1.35 * open_, lift)
+        open_ = max(0.0, math.sin(math.pi * (t - 0.14) / 0.44)) ** 1.1
+        return point(t, -0.3 - 0.5 * (0.58 - t) + (k - 0.5) * 0.95 * open_, lift)
 
     with m.at((0.0, 0.108, 0.0), rz=14, rx=-8):
         m.surf(lambda u, v: point(v, (u - 0.5) * TAU), 56, 96, "shell", lambda p, u, v: (mirror(u * 2), mirror(v * 1.7)), flip=True)
-        m.surf(lambda u, v: mouth(0.121 + 0.456 * v, u, 0.0016), 10, 30, "conch_lip", flip=True)
-        rim = [mouth(0.121 + 0.456 * i / 24, 1.0, 0.003) for i in range(25)] + [mouth(0.121 + 0.456 * (1 - i / 24), 0.0, 0.002) for i in range(1, 24)]
+        m.surf(lambda u, v: mouth(0.141 + 0.436 * v, u, 0.0016), 10, 30, "conch_lip", flip=True)
+        rim = [mouth(0.141 + 0.436 * i / 24, 1.0, 0.003) for i in range(25)] + [mouth(0.141 + 0.436 * (1 - i / 24), 0.0, 0.002) for i in range(1, 24)]
         m.tube(rim, 0.0048, "shell", 8, closed=True)
+        m.tube([mouth(0.16 + 0.39 * i / 24, 0.16, 0.0026) for i in range(25)], 0.0028, "shell", 6)      # the fold along the inner lip
         for k in (0.58, 0.67, 0.757, 0.845):                 # the raised seam that winds up the spire
             seam = [point(min(0.99, k + i / 28 * pitch), i / 28 * TAU - math.pi, 0.0006) for i in range(29)]
             m.tube(seam, 0.0026 * (1.3 - k), "shell", 5)
         # silver work: a cap on the tip and a chased collar below the spire
         m.tube([(0.118, 0, 0), (0.138, 0, 0), (0.15, 0, 0), (0.158, 0, 0)], [0.0135, 0.009, 0.0045, 0.006], "silver", 16)
-        for t, wide in ((0.6, 0.0065), (0.63, 0.003)):
+        for t, wide in ((0.6, 0.0042), (0.628, 0.0022)):
             m.tube([point(t, TAU * i / 40, 0.001) for i in range(40)], wide, "silver", 8, closed=True)
         for i in range(18):
             a = TAU * i / 18
-            m.dome(point(0.6, a, 0.0062), 0.0046, "silver", (0, math.sin(a), math.cos(a)))
+            m.dome(point(0.6, a, 0.004), 0.0028, "silver", (0, math.sin(a), math.cos(a)))
 
 
 def betel_box(m):

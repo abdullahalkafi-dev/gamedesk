@@ -206,7 +206,7 @@ def plain():
     t = tile("black_hair", (24, 20, 19), 0.35, vary=0.1)
     for x in range(0, 128, 3):
         t.line([(x, 0), (x + RNG.uniform(-3, 3), 128)], 0.8, (56, 46, 40), height=0.6)
-    t = tile("flame", (255, 128, 24), 0.6, glow=0.75, vary=0.0)
+    t = tile("flame", (255, 112, 16), 0.6, glow=0.55, vary=0.0)
     ramp = np.clip(np.linspace(0, 1, t.h), 0, 1)[:, None] * np.ones((1, t.w))
     t.blend(np.clip((ramp - 0.55) * 2.2, 0, 1), (255, 214, 104))
     t.blend(np.clip((0.4 - ramp) * 2.6, 0, 1), (208, 48, 10))

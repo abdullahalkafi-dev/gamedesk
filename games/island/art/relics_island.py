@@ -22,9 +22,11 @@ def torch(m):
         y = 0.314 + k * 0.016
         pts = [(math.sin(a) * (0.034 + 0.003 * math.sin(a * 3 + k)), y + 0.007 * math.sin(a + k), math.cos(a) * (0.034 + 0.003 * math.sin(a * 3 + k))) for a in (TAU * i / 24 for i in range(24))]
         m.tube(pts, 0.0075, "jute" if k < 2 else "char", 6, closed=True)
-    flame(m, (0, 0.38, 0), 0.11, 0.034)
-    flame(m, (0.017, 0.372, 0.012), 0.062, 0.016)
-    flame(m, (-0.019, 0.37, 0.006), 0.05, 0.013)
+    flame(m, (0, 0.38, 0), 0.135, 0.023, (0.012, 0.0), 0.012)
+    for k in range(7):                        # tongues licking round the core
+        a = TAU * k / 7 + 0.4
+        tall = 0.055 + 0.04 * ((k * 3) % 7) / 7
+        flame(m, (0.019 * math.sin(a), 0.372, 0.019 * math.cos(a)), tall, 0.0105, (0.014 * math.sin(a), 0.014 * math.cos(a)), 0.009 * (1 if k % 2 else -1))
 
 
 def oil_lamp(m):

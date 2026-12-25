@@ -61,11 +61,20 @@ def stud(m, pos, r, tile="iron", flat=0.6, out=(0, 0, 1)):
     m.dome(pos, r, tile, out, 7, max(flat, 0.6))
 
 
-def flame(m, pos, height, width=None):
+def flame(m, pos, height, width=None, lean=(0.0, 0.0), sway=0.0):
+    """A tongue of fire; `lean` moves its tip sideways, `sway` makes it lick to and fro."""
     w = width or height * 0.32
     x, y, z = pos
-    m.lathe(smooth_profile([(0, 0), (w * 0.8, height * 0.14), (w, height * 0.32), (w * 0.55, height * 0.62), (0, height)], 3), "flame", 14, (x, y, z),
-            uv=lambda p, u, v: (0.5, 1 - (p.y - y) / height * 0.9 - 0.05))
+    profile = smooth_profile([(0, 0), (w * 0.8, height * 0.14), (w, height * 0.32), (w * 0.5, height * 0.62), (0, height)], 4)
+
+    def tongue(u, v):
+        r, h = profile[min(round(v * (len(profile) - 1)), len(profile) - 1)]
+        t = h / height
+        a = u * math.tau
+        bend = math.sin(t * 7.5) * sway * t
+        return (x + lean[0] * t * t + bend + r * math.sin(a), y + h, z + lean[1] * t * t + bend * 0.5 + r * math.cos(a))
+
+    m.surf(tongue, 12, len(profile) - 1, "flame", uv=lambda p, u, v: (0.5, 1 - (p.y - y) / height * 0.9 - 0.05), closed=True)
 
 
 def leaf(m, pos, length, width, ry=0.0, tilt=0.0, tile="leaf"):
