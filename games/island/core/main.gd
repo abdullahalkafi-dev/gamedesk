@@ -1,7 +1,7 @@
 extends Node3D
 ## Start scene: the island is always loaded. Before you play, the camera drifts over it behind the menu.
 ##
-## Command line after "--": --alone, --host, --server, --join=<address>, --name=<name>, --at=<x,z>, --hour=<0-24>,
+## Command line after "--": --alone, --host, --server, --port=<port>, --join=<address>, --name=<name>, --at=<x,z>, --hour=<0-24>,
 ## --quit=<seconds> (ends by itself and reports the frame rate)
 
 const PLAYER := preload("res://player/player.tscn")
@@ -46,6 +46,7 @@ func _read_command_line() -> void:
 			"--alone": start = Net.play_alone
 			"--host": start = Net.host
 			"--server": start = Net.host.bind(true)
+			"--port": Net.port = int(value)
 			"--join": start = Net.join.bind(value)
 			"--name": Net.me = {"name": value, "look": {}}
 			"--hour":
