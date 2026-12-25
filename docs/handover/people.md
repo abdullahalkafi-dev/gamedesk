@@ -23,6 +23,10 @@
 - Things to hold: `Human.hold(&"torch" | &"cup" | &"rod" | &"")` for the arm, fingers and thing. First person:
   `var arms := GunArms.new(); camera.add_child(arms); arms.setup(look); arms.hold_thing(&"torch")`.
 - Eight people measured 1.2 ms GPU at 1920x1080, High (GTX 1660 Ti).
+- Cloth (`cloth.gdshader`, table `HumanLooks.CLOTH`): knit, plain or twill weave, folds, hems, seams, pockets and buttons
+  drawn from the rest place and raised for the light, uneven dye and wear. A new garment needs one line in the table.
+- LODs are the engine's, taken sooner (`Human.LOD_BIAS`); no visible step in the distance pictures.
+- `SeatRig` closes the hands round the bar or oar between its two hand places (`Held.shape`, `Held.close`).
 
 ## Weak or unfinished
 - Budget asked was 25-30k triangles; the head mesh (12.4k) is the largest part. No own LODs (only the engine's).
@@ -43,5 +47,5 @@ godot --path games/island --import
 godot --path games/island --windowed --resolution 600x600 -s characters/test/pictures.gd -- mode=faces out=C:/folder
 python tools/gpu.py -- godot --path games/island --windowed -s weapons/tests/pictures.gd -- only=hands out=C:/folder
 ```
-Other picture modes: line, light, hats, covered, outfits, uniforms, clips, poses, falls, feet, held, talk, cost,
+Other picture modes: line, light, hats, covered, outfits, uniforms, clips, poses, cloth, caps, motion (add --fixed-fps 30), lods, fingers, falls, feet, held, talk, cost,
 seated, weapons, play.
