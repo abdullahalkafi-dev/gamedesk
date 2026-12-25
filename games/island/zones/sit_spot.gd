@@ -65,10 +65,16 @@ func camera_view() -> Dictionary:
 
 @rpc("any_peer", "call_local", "reliable")
 func _take() -> void:
-	if not multiplayer.is_server() or not enabled or state != 0:
+	if not multiplayer.is_server() or not enabled:
 		return
 	var player: Player = Player.all.get(multiplayer.get_remote_sender_id())
-	if player and player.health > 0 and not player.seat and not player.ghost and player.global_position.distance_to(global_position) < REACH:
+	if player == null or player.health <= 0 or player.seat or player.ghost:
+		return
+	if state != 0:
+		refuse(player.peer, "Somebody sits there.")
+	elif player.global_position.distance_to(global_position) >= REACH:
+		refuse(player.peer, "Step closer and try again.")
+	else:
 		set_shared_state(player.peer)
 
 
@@ -79,7 +85,7 @@ func _give_up() -> void:
 
 
 func _on_state_changed(_state: int, instant: bool) -> void:
-	enabled = state == 0
+	prompt = "Sit" if state == 0 else "Seat taken"
 	set_physics_process(true)
 	_follow(instant)
 
@@ -103,7 +109,7 @@ func _follow(quiet: bool) -> void:
 	if wanted == _sitter and (_sitter or state == 0):
 		set_physics_process(_sitter != null)
 		return
-	if is_instance_valid(_sitter) and _sitter.seat == self:
+	if is_instance_valid(_sitter) and _sitter.is_inside_tree() and _sitter.seat == self:     # not one who has left
 		_sitter.set_vehicle_seat(null)
 		if _sitter.is_mine() and _sitter.health > 0:
 			_sitter.teleport(_from)

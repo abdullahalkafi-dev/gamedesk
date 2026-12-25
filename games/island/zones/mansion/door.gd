@@ -12,6 +12,7 @@ var _swing: Tween
 func _ready() -> void:
 	super._ready()
 	state_changed.connect(_move)
+	keep_clear($Leaf.find_children("*", "CollisionShape3D", true, false))
 
 
 func _move(value: int, instant: bool) -> void:
