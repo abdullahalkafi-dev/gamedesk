@@ -4,6 +4,8 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Evening version for friends: one click to join the server, clean roads, no car sinks into the road, the tactical woman. [Details](docs/changelog/2026-12-25-evening.md)
+- 2026-12-25: Better looking people: eyes, lips, hair locks, T-shirt design; new outfit "Tactical" and a high ponytail. [Details](docs/changelog/2026-12-25-characters.md)
 - 2026-12-25: Joining works from homes that let no UDP through, and is quick once the island is loaded; driving and the horror night tested on the real server. [Measurements](docs/04-server.md)
 - 2026-12-25: Roads cleared: no palm growing out of a bridge, no parked car or notice board in the way, a car at speed stays on the bridge; a driving test that drives like a player.
 - 2026-12-25: Smooth driving and running: the stop once a second is gone, far places are light, loading takes 16 s instead of 22. [Details](docs/changelog/2026-12-25-smoother.md)

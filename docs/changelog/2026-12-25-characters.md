@@ -8,3 +8,5 @@
 ## Tactical woman
 - New outfit "Tactical" and new hair "High Pony", after the reference sheet; one button on the character screen sets the whole
   character. First-person arms show the jacket sleeve and fingerless gloves. Old saved looks load as before.
+- She has her own face (a seventh one) with brows, lid line, blush and rose lips, a curtain fringe and warmer skin and hair.
+  Everybody's eyes are a little darker.

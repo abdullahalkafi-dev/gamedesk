@@ -40,17 +40,19 @@ Tested on 2026-12-25 with `tools/server.py` and `tools/server_test.py`: test pla
 | A hit is answered after | 49 ms | 46 ms |
 | Server | crashed in the match | ran on |
 
-- One running island needs about 1.4 GB of memory, 0.2 to 0.35 of a core when quiet and 0.8 of a core in a match with 6 players and bots.
-- The build is 495 MB. The start takes about 8 s.
+- One running island needed about 1.4 GB of memory then (2.3 GB with the evening version), 0.2 to 0.35 of a core when quiet and 0.8 of a core in a match with 6 players and bots.
+- The build is 547 MB. The start takes about 8 s.
 - When the PC at home is very busy, friends stand still for up to 0.6 s. That is the PC, not the line.
 
 **Fixed because of this test:** the server drew bullet cases and played sounds and crashed; it used a full core while nobody played; friends moved with a fixed delay of 100 ms.
 
-**How it runs there:** one folder, `/opt/gamedesk`, as a user without rights, and it ends by itself after two hours. No firewall rule was changed: the test used a UDP port that was already open and free. Stopped after the test.
+**How it runs there:** one folder, `/opt/gamedesk`, as a user without rights, and it ends by itself after two hours, or after the hours given. No firewall rule was changed: it uses a port that was already open for UDP and TCP and free. On 25 December, 17:15, it was started for 12 hours with the version the friends have.
+
+**A new version of the game:** build the server from the same commit, start it, then hand out the new game. Starting puts out everybody who is playing, so ask first.
 
 ```
 .venv/Scripts/python tools/server.py build <godot>
-.venv/Scripts/python tools/server.py start <user@machine> <port>      then: stats, log, stop, remove
+.venv/Scripts/python tools/server.py start <user@machine> <port> [hours]      then: stats, log, stop, remove
 .venv/Scripts/python tools/server_test.py <godot> <address:port> 6 [tcp] [part=walk,match,drive,horror]
 ```
 
