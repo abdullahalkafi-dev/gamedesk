@@ -217,6 +217,7 @@ func _show_state() -> void:
 		var reward: String = ExplorationSpots.REWARDS[count]
 		if found.size() >= count and reward not in rewards:
 			rewards.append(reward)
+			Settings.keep_reward(reward)
 			unlocked.emit(reward)
 	changed.emit()
 

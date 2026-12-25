@@ -53,6 +53,7 @@ right_turn = Vector3(33, 0, 0)
 trigger = Vector3(0, 0, 0.245)
 left_pose = &"under"
 left_hand = Vector3(0, 0.03, -0.11)
+support_lift = 0.028
 left_turn = Vector3(0, 0, 0)
 charge = Vector3(0.06, 0.022, 0.248)
 sound_set = &"sniper"

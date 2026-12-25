@@ -24,9 +24,11 @@ void fragment() {
 	vec3 soft = texture(mottle, UV * 2.0).rgb;
 	vec3 tone = skin * COLOR.rgb * painted;
 	tone *= 1.0 + (soft.r - 0.5) * vec3(0.06, 0.12, 0.12);
-	ALBEDO = clamp(tone * 0.86, 0.0, 1.0);
-	ROUGHNESS = 0.52 + (soft.g - 0.5) * 0.18;
-	SPECULAR = 0.35;
+	// pale tones are taken down and warmed, or full sun turns them white
+	float pale = smoothstep(0.12, 0.45, dot(tone, vec3(0.3, 0.6, 0.1)));
+	ALBEDO = clamp(tone * 0.86 * mix(vec3(1.0), vec3(0.78, 0.66, 0.60), pale), 0.0, 1.0);
+	ROUGHNESS = 0.52 + 0.1 * pale + (soft.g - 0.5) * 0.18;
+	SPECULAR = 0.35 - 0.12 * pale;
 	NORMAL_MAP = texture(pores, UV * 9.0).rgb;
 	NORMAL_MAP_DEPTH = 0.30;
 	SSS_STRENGTH = 0.25;
