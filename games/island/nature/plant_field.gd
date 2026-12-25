@@ -1,9 +1,11 @@
 class_name PlantField
 extends Node3D
-## Many copies of one plant: 64 m blocks with a near, middle and far mesh, and solid trunks everywhere.
+## Many copies of one plant: near and middle meshes in 64 m blocks, far pictures in 256 m blocks, solid trunks everywhere.
 ## Which copies each mesh shows is worked out on a worker thread, so moving never stalls a frame.
 
 const BLOCK := 64.0
+## The far level needs no sorting, so it is drawn in large blocks: a sixteenth of the draw calls.
+const FAR_BLOCK := 256.0
 const FAR_END := 1500.0
 ## Metres the camera moves before the copies are sorted into levels again.
 const STEP := 3.0
@@ -19,6 +21,7 @@ var _copies: Array[Transform3D] = []
 var _tints: Array[Color] = []
 var _blocks: Array[Dictionary] = []
 var _bands: Array[Vector2] = []   # from and to distance of each level
+var _sorted := 0   # how many levels the blocks sort; the one past them is the far level
 var _seen := Vector3.INF
 var _task := -1
 var _results: Array[Dictionary] = []   # what the worker found, waiting to be shown
@@ -88,18 +91,28 @@ func _rebuild() -> void:
 	if id.is_empty():
 		return
 	_bands = _level_bands()
-	var cells := {}
-	for i in _copies.size():
-		var origin := _copies[i].origin
-		var cell := Vector2i(floori(origin.x / BLOCK), floori(origin.z / BLOCK))
-		if not cells.has(cell):
-			cells[cell] = PackedInt32Array()
-		cells[cell].append(i)
+	_sorted = _bands.size() - (1 if _bands.back().y == FAR_END else 0)
+	var cells := _cells(BLOCK)
 	for cell: Vector2i in cells:
 		_blocks.append(_make_block(cells[cell]))
+	if _sorted < _bands.size():
+		var far := _cells(FAR_BLOCK)
+		for cell: Vector2i in far:
+			_make_far(far[cell])
 	if _body.is_empty() and Plants.TABLE[id].solid != "":
 		for cell: Vector2i in cells:
 			_body.append(_make_body(cells[cell]))
+
+
+func _cells(size: float) -> Dictionary:
+	var cells := {}
+	for i in _copies.size():
+		var origin := _copies[i].origin
+		var cell := Vector2i(floori(origin.x / size), floori(origin.z / size))
+		if not cells.has(cell):
+			cells[cell] = PackedInt32Array()
+		cells[cell].append(i)
+	return cells
 
 
 func _level_bands() -> Array[Vector2]:
@@ -109,7 +122,8 @@ func _level_bands() -> Array[Vector2]:
 		"tree":
 			ends = [reach * 0.25, reach, FAR_END]
 		"rock":
-			ends = [reach * 0.25, FAR_END]
+			# The middle level is the one that still throws shadows.
+			ends = [reach * 0.25, reach * 0.5, FAR_END]
 		"grass":
 			ends = [Graphics.now.grass_range * 0.3, Graphics.now.grass_range]
 		"flat":
@@ -129,22 +143,40 @@ func _blend(boundary: int) -> float:
 
 
 func _make_block(members: PackedInt32Array) -> Dictionary:
+	var bounds := _bounds(members)
+	var nodes: Array[MultiMeshInstance3D] = []
+	for level in _sorted:
+		nodes.append(_make_node(level, members.size(), bounds))
+	if Plants.TABLE[id].kind == "tree":
+		nodes.append(_make_shadow_node(members.size(), bounds))
+	return {"members": members, "bounds": bounds, "packed": _pack(members), "nodes": nodes, "whole": [false, false, false]}
+
+
+## Holds every copy from the start: the shader drops the ones nearer than the far level.
+func _make_far(members: PackedInt32Array) -> void:
+	var node := _make_node(_sorted, members.size(), _bounds(members))
+	node.multimesh.buffer = _pack(members)
+	node.multimesh.visible_instance_count = members.size()
+	node.visible = true
+
+
+func _bounds(members: PackedInt32Array) -> AABB:
 	var bounds := AABB(_copies[members[0]].origin, Vector3.ZERO)
+	for i in members:
+		bounds = bounds.expand(_copies[i].origin)
+	return bounds
+
+
+func _pack(members: PackedInt32Array) -> PackedFloat32Array:
 	var packed := PackedFloat32Array()
 	for i in members:
 		var copy := _copies[i]
 		var b := copy.basis
-		bounds = bounds.expand(copy.origin)
 		packed.append_array([b.x.x, b.y.x, b.z.x, copy.origin.x, b.x.y, b.y.y, b.z.y, copy.origin.y, b.x.z, b.y.z, b.z.z, copy.origin.z])
 		if not _tints.is_empty():
 			var tint := _tints[i]
 			packed.append_array([tint.r, tint.g, tint.b, tint.a])
-	var nodes: Array[MultiMeshInstance3D] = []
-	for level in _bands.size():
-		nodes.append(_make_node(level, members.size(), bounds))
-	if Plants.TABLE[id].kind == "tree":
-		nodes.append(_make_shadow_node(members.size(), bounds))
-	return {"members": members, "bounds": bounds, "packed": packed, "nodes": nodes, "whole": [false, false, false, false]}
+	return packed
 
 
 ## Near trees throw the shadow of their lighter mesh: it looks the same on the ground at a third of the cost.
@@ -163,7 +195,9 @@ func _make_node(level: int, count: int, bounds: AABB) -> MultiMeshInstance3D:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_custom_data = not _tints.is_empty()
-	multimesh.mesh = Plants.banded_mesh(id, level, fade_in, fade_out)
+	# Rocks have no far mesh: their far level is the middle one.
+	var mesh_level := mini(level, 1) if Plants.TABLE[id].kind == "rock" else level
+	multimesh.mesh = Plants.banded_mesh(id, mesh_level, fade_in, fade_out)
 	multimesh.instance_count = count
 	multimesh.visible_instance_count = 0
 	var node := MultiMeshInstance3D.new()
@@ -199,10 +233,10 @@ func _sort(block: Dictionary, eye: Vector3) -> void:
 	var stride := packed.size() / members.size()
 	for k: int in block.nodes.size():
 		# The node past the last level is the near trees' shadow.
-		var level := k if k < _bands.size() else 0
+		var level := k if k < _sorted else 0
 		var from := _bands[level].x - (_blend(level - 1) + STEP if level > 0 else 1.0)
-		var to := _bands[level].y + (_blend(level) + STEP if k < _bands.size() else 0.0)
-		var result := {"node": block.nodes[k], "shown": -1, "visible": false, "shadow": closest < SHADOW_REACH if level == 1 and k < _bands.size() else null}
+		var to := _bands[level].y + (_blend(level) + STEP if k < _sorted else 0.0)
+		var result := {"node": block.nodes[k], "shown": -1, "visible": false, "shadow": closest < SHADOW_REACH if level == 1 and k < _sorted else null}
 		var all := closest >= from and farthest <= to
 		if farthest < from or closest > to:
 			block.whole[k] = false
