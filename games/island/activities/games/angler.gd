@@ -22,6 +22,12 @@ var _rig: SeatRig
 
 const ON_ROD := Vector3(0.08, 0.98, 0.22)    # the left hand
 const WITH_FISH := Vector3(0.42, 1.55, 0.22)
+const ON_GRIP := Vector3(-0.07, 1.04, 0.32)    # the right hand
+const CAST_TIME := 0.7
+const STRIKE_TIME := 0.45
+
+var charge := -1.0                     # own cast being drawn back, 0 to 1
+var _since := 10.0                     # seconds since the stage changed
 
 
 func _ready() -> void:
@@ -62,7 +68,7 @@ func _hold() -> void:
 		return
 	_rig = SeatRig.new()
 	_rig.seat = self
-	_rig.targets = {"RightHand": Transform3D(Basis.IDENTITY, Vector3(-0.07, 1.04, 0.32)), "LeftHand": Transform3D(Basis.IDENTITY, ON_ROD)}
+	_rig.targets = {"RightHand": Transform3D(Basis.IDENTITY, ON_GRIP), "LeftHand": Transform3D(Basis.IDENTITY, ON_ROD)}
 	skeletons[0].add_child(_rig)
 
 
@@ -81,12 +87,14 @@ func update(state: Dictionary, delta: float) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), person.get_global_transform_interpolated().origin if person.is_mine() else person.global_position)
 	var now := Time.get_ticks_msec() * 0.001
 	var bend: float = {"ready": 0.55, "wait": 0.85, "bite": 1.05 + sin(now * 20.0) * 0.08, "reel": 1.15 + sin(now * 9.0) * 0.12, "show": 0.2}[stage]
-	_rod.rotation.x = lerp_angle(_rod.rotation.x, bend, 1.0 - exp(-9.0 * delta))
+	_since += delta
+	bend = _pose(stage, bend, now)
+	_rod.rotation.x = lerp_angle(_rod.rotation.x, bend, 1.0 - exp(-14.0 * delta))
 	var tip := _tip.global_position
 	var end := tip + Vector3.DOWN * 0.9
 	_float.visible = stage != "show"
 	if stage in ["wait", "bite", "reel"]:
-		_flight = minf(_flight + delta * 1.4, 1.0)
+		_flight = minf(_flight + delta * 1.4, 1.0) if _since > CAST_TIME * 0.6 else 0.0
 		var water := Vector3(at.x, Water.height_at(at.x, at.z), at.z)
 		var bob := sin(now * 2.2) * 0.008
 		if stage == "bite":
@@ -100,6 +108,34 @@ func update(state: Dictionary, delta: float) -> void:
 	_draw_line(tip, end, 0.02 if stage in ["reel", "bite"] else 0.35 * _flight + 0.02)
 	if _catch:
 		_catch.rotation.z = sin(now * 7.0) * 0.1
+
+
+## Moves the hands for the cast, the strike and the reel, and returns how far the rod leans.
+func _pose(stage: String, bend: float, now: float) -> float:
+	var right := ON_GRIP
+	var left := WITH_FISH if stage == "show" else ON_ROD
+	if stage == "ready" and charge >= 0.0:
+		right = ON_GRIP.lerp(Vector3(-0.14, 1.55, -0.02), charge)
+		left = ON_ROD.lerp(Vector3(0.0, 1.45, 0.02), charge)
+		bend = lerpf(bend, -0.7, charge)
+	elif stage == "wait" and _since < CAST_TIME:
+		var back := _since < CAST_TIME * 0.4
+		right = Vector3(-0.14, 1.62, -0.05) if back else Vector3(-0.07, 1.28, 0.5)
+		left = Vector3(0.0, 1.5, 0.0) if back else Vector3(0.08, 1.15, 0.42)
+		bend = -0.8 if back else 1.35
+	elif stage == "reel":
+		if _since < STRIKE_TIME:
+			right = Vector3(-0.1, 1.38, 0.16)
+			left = Vector3(0.06, 1.25, 0.1)
+			bend = 0.15
+		else:
+			left = ON_ROD + Vector3(0.05, sin(now * 13.0) * 0.07, 0.07 + cos(now * 13.0) * 0.07)
+	if is_instance_valid(_rig):
+		var step := 1.0 - exp(-16.0 * get_process_delta_time())
+		for hand: Array in [["RightHand", right], ["LeftHand", left]]:
+			var at: Vector3 = (_rig.targets[hand[0]] as Transform3D).origin
+			_rig.targets[hand[0]] = Transform3D(Basis.IDENTITY, at.lerp(hand[1], step))
+	return bend
 
 
 func _draw_line(from: Vector3, to: Vector3, sag: float) -> void:
@@ -128,9 +164,8 @@ func _changed(stage: String, state: Dictionary) -> void:
 		GameKit.sound(self, "steps/swim_0", at, -2.0, 1.2)
 	elif stage == "show":
 		GameKit.sound(self, "steps/swim_2", at, 0.0)
+	_since = 10.0 if _last == "" else 0.0
 	_last = stage
-	if is_instance_valid(_rig):
-		_rig.targets.LeftHand = Transform3D(Basis.IDENTITY, WITH_FISH if stage == "show" else ON_ROD)
 	if _catch:
 		_catch.queue_free()
 		_catch = null

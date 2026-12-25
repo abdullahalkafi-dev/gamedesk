@@ -25,6 +25,8 @@ var lights_on := false
 var speed := 0.0
 var submerged := false
 var held := false                      # no throttle: a race has not started
+var boost := 1.0                       # engine strength, to help those behind in a race
+var pilot := Callable()                # drives without a player: returns (throttle, steering, handbrake)
 
 var _owners: Array[int] = []
 var _revision := 0
@@ -320,6 +322,12 @@ func _physics_process(delta: float) -> void:
 	steer_input = Input.get_axis("right", "left") if driving else 0.0
 	handbrake = driving and Input.is_action_pressed("handbrake")
 	_horn_down = driving and Input.is_action_pressed("horn")
+	if pilot.is_valid():
+		var drive: Vector3 = pilot.call()
+		throttle = drive.x
+		steer_input = drive.y
+		handbrake = drive.z > 0.0
+		sleeping = false
 	if held:
 		throttle = 0.0
 		handbrake = true
@@ -494,7 +502,7 @@ func _hear_bell() -> void:
 func _process(delta: float) -> void:
 	_hear_bell()
 	_hear_seats()
-	var manned := not _owners.is_empty() and _owners[0] != 0
+	var manned := not _owners.is_empty() and _owners[0] != 0 or pilot.is_valid()
 	if kind == "rickshaw":
 		_loop_sound("engine", manned and absf(speed) > 0.4, 0.8 + absf(speed) * 0.09, -10.0)
 	else:

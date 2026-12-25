@@ -144,7 +144,7 @@ func _simulate(_delta: float) -> void:
 	var across := linear_velocity.dot(side)
 	var force: float = _spec.force
 	var drag: float = _spec.drag
-	apply_central_force(forward * (throttle * force - ahead * (70.0 + absf(ahead) * drag)))
+	apply_central_force(forward * (throttle * boost * force - ahead * (70.0 + absf(ahead) * drag)))
 	apply_central_force(-side * across * (800.0 + absf(across) * 250.0))
 	apply_torque(Vector3.UP * (steer_input * (500.0 + absf(ahead) * 360.0) - angular_velocity.y * 1000.0))
 	apply_torque(forward * -steer_input * absf(ahead) * 95.0)

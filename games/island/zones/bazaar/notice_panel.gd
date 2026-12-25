@@ -3,7 +3,7 @@ extends Control
 
 signal close_panel
 
-const SHEET := Vector2(1100, 900)
+const SHEET := Vector2(1100, 950)
 const WIDTHS := [260.0, 250.0, 130.0, 200.0]
 const NOTICES := [
 	{"name": "Port arena", "zone": "port", "where": "River port"},
@@ -16,6 +16,7 @@ const NOTICES := [
 	{"name": "Boat race", "zone": "bazaar", "where": "Main river"},
 	{"name": "Football", "zone": "bangla", "where": "Village field"},
 	{"name": "Ludo", "zone": "bazaar", "where": "Bazaar table"},
+	{"name": "Hide and seek", "zone": "bangla", "where": "Both villages"},
 ]
 const STATES := {&"open": "Open to join", &"countdown": "Starting", &"running": "Running", &"results": "Just finished"}
 

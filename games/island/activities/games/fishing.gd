@@ -12,22 +12,20 @@ const STANDS := [
 const WALK_AWAY := 3.5
 const CAST := [4.0, 18.0]              # metres at no and at full power
 const CHARGE_TIME := 1.3
-const BITE_AFTER := [3.0, 9.0]
+const BITE_AFTER := [2.5, 8.0]
 const BITE_WINDOW := 1.4
 const LAG_GRACE := 0.4
 const SHOW_TIME := 4.5
 const SHORTEST_FIGHT := 2.0
+const SLACK := 2.5                      # seconds a slack line holds
 
 var _spots: Array[Vector3] = []
 var _stands: Array[Interactable] = []
 var _anglers := {}                     # peer -> Angler
 var _timers := {}                      # host: peer -> seconds left in this stage, or seconds fought
 var _charge := -1.0
-var _tension := 0.0
-var _landed := 0.0
-var _slack := 0.0
-var _run := 0.0
-var _calm := 0.0
+var _line_state := new_line()
+var _click := 0.0
 var _stage := ""                       # own stage last frame
 
 
@@ -59,8 +57,13 @@ func _build_stand(at: Vector3, turn: float) -> void:
 	for i in 3:
 		GameKit.rod(thing, 0.012, 0.004, 2.2, GameKit.wood(Color(0.85, 0.66, 0.36)), Vector3(-0.18 + 0.18 * i, 1.08, 0.06), Vector3(-0.1, 0, 0.06 * (i - 1)))
 	GameKit.rod(thing, 0.13, 0.16, 0.26, GameKit.paint(Color(0.2, 0.3, 0.45), 0.4), Vector3(0.52, 0.13, 0))
-	GameKit.text(thing, "Fishing", 0.13, Vector3(0, 0.62, 0.06))
-	GameKit.text(thing, "Fishing", 0.13, Vector3(0, 0.62, -0.06)).rotation.y = PI
+	GameKit.box(thing, Vector3(0.66, 0.24, 0.04), GameKit.paint(Color(0.93, 0.86, 0.66), 0.6), Vector3(0, 0.56, 0))
+	GameKit.box(thing, Vector3(0.6, 0.19, 0.05), GameKit.paint(Color(0.1, 0.34, 0.42), 0.6), Vector3(0, 0.56, 0))
+	for face: float in [1.0, -1.0]:
+		var words := GameKit.text(thing, "Fishing", 0.13, Vector3(0, 0.56, 0.028 * face), Color(1.0, 0.93, 0.7))
+		words.rotation.y = 0.0 if face > 0.0 else PI
+	GameKit.bunting(thing, Vector3(-0.34, 0.9, 0), Vector3(0.34, 0.9, 0), 5)
+	GameKit.lamp(thing, Vector3(0.34, 1.05, 0))
 	var shape := CollisionShape3D.new()
 	shape.shape = SphereShape3D.new()
 	shape.shape.radius = 0.6
@@ -187,6 +190,7 @@ func _process(delta: float) -> void:
 			angler.person = Player.all[peer]
 			add_child(angler)
 			_anglers[peer] = angler
+		_anglers[peer].charge = _charge if peer == multiplayer.get_unique_id() else -1.0
 		_anglers[peer].update(members[peer], delta)
 	for thing in _stands:
 		thing.enabled = not playing()
@@ -201,11 +205,7 @@ func _mine() -> String:
 func _play(delta: float) -> void:
 	var stage := _mine()
 	if stage == "reel" and _stage != "reel":
-		_tension = 0.4
-		_landed = 0.1
-		_slack = 0.0
-		_run = 0.0
-		_calm = 1.0
+		_line_state = new_line()
 	_stage = stage
 	var active := Controls.active()
 	if stage == "ready" and active:
@@ -226,28 +226,46 @@ func _play(delta: float) -> void:
 
 ## Hold to pull the fish in; let go while it runs, or the line breaks.
 func _fight(delta: float, pull: bool) -> void:
-	if _landed >= 1.0 or _tension >= 1.0 or _slack > 2.5:
+	if is_over(_line_state):
 		return
 	var state: Dictionary = members[Player.mine.peer]
-	var span: Array = Fish.ALL[state.fish].length
-	var strength: float = 0.7 + 0.6 * state.cm / float(span[1])
-	_calm -= delta
-	if _calm <= 0.0:
-		if _run > 0.0:
-			_run = 0.0
-			_calm = randf_range(0.8, 2.0)
-		else:
-			_run = 1.0
-			_calm = randf_range(0.5, 1.1)
-	_tension = clampf(_tension + delta * ((0.38 if pull else -0.5) + _run * strength * (0.35 if pull else 0.12)), 0.0, 1.0)
-	_landed = clampf(_landed + delta * (0.2 / strength * (1.0 - 0.6 * _run) if pull else -0.04 * strength), 0.0, 1.0)
-	_slack = _slack + delta if _tension <= 0.02 else 0.0
-	if _landed >= 1.0 or _tension >= 1.0 or _slack > 2.5:
-		if _tension >= 1.0:
+	fight_step(_line_state, strength(state.fish, state.cm), pull, delta)
+	_click -= delta
+	if pull and _click <= 0.0:
+		_click = 0.45
+		GameKit.sound(self, "games/reel.wav", Player.mine.global_position + Vector3.UP, -8.0, 1.0 - _line_state.tension * 0.2)
+	if is_over(_line_state):
+		if _line_state.tension >= 1.0:
 			Hud.say("The line broke.")
-		elif _slack > 2.5:
+		elif _line_state.slack > SLACK:
 			Hud.say("The line was slack and the fish got free.")
-		_reeled.rpc_id(1, _landed >= 1.0)
+		_reeled.rpc_id(1, _line_state.landed >= 1.0)
+
+
+## How hard a fish fights, about 0.7 for the smallest to 1.6 for a big old one.
+static func strength(fish: int, cm: int) -> float:
+	var span: Array = Fish.ALL[fish].length
+	return 0.6 + 0.4 * cm / float(span[1]) + 0.6 * cm / 130.0
+
+
+static func new_line() -> Dictionary:
+	return {"tension": 0.35, "landed": 0.1, "slack": 0.0, "run": false, "next": 1.0}
+
+
+static func is_over(line: Dictionary) -> bool:
+	return line.landed >= 1.0 or line.tension >= 1.0 or line.slack > SLACK
+
+
+## One moment of the fight. The fish runs now and then: pulling against it soon breaks the line.
+static func fight_step(line: Dictionary, force: float, pull: bool, delta: float) -> void:
+	line.next -= delta
+	if line.next <= 0.0:
+		line.run = not line.run
+		line.next = randf_range(0.5, 0.7 + 0.4 * force) if line.run else randf_range(0.9, 2.2)
+	var run: float = 1.0 if line.run else 0.0
+	line.tension = clampf(line.tension + delta * ((0.29 if pull else -0.6) + run * force * (0.3 if pull else 0.12)), 0.0, 1.0)
+	line.landed = clampf(line.landed + delta * (0.28 / force * (1.0 - 0.6 * run) if pull else -0.015 * force), 0.0, 1.0)
+	line.slack = line.slack + delta if line.tension <= 0.02 else 0.0
 
 
 func screen() -> Dictionary:
@@ -262,7 +280,7 @@ func screen() -> Dictionary:
 			return {"headline": "A bite!", "hint": "Click %s now!" % fire}
 		"reel":
 			return {"headline": "Reel it in", "hint": "Hold %s to pull. Let go when the line is tight." % fire,
-				"bars": [["Fish landed", _landed], ["Line tension", _tension]]}
+				"bars": [["Fish landed", _line_state.landed], ["Line tension", _line_state.tension]]}
 		"show":
 			var state: Dictionary = members[Player.mine.peer]
 			return {"headline": "%s, %d cm" % [Fish.ALL[state.fish].name, state.cm]}

@@ -238,7 +238,7 @@ func _simulate(delta: float) -> void:
 		if speed < -0.8:
 			stop = throttle
 		else:
-			push = throttle * minf(spec.force, spec.power / maxf(v, 1.0))
+			push = throttle * boost * minf(spec.force, spec.power / maxf(v, 1.0))
 	elif throttle < 0.0:
 		if speed > 0.8:
 			stop = -throttle
