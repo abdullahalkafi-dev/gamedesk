@@ -4,6 +4,12 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Camp raid from start to end: escape by army truck or boat, burning radar, guards who find fallen friends, uniforms. [Notes](docs/handover/camp_rules.md)
+- 2026-12-25: Every gun has its own recoil and feel; frag, smoke, flash and fire grenades; bots take cover, flank and call out; watch a friend while you are down. [Notes](docs/handover/guns.md)
+- 2026-12-25: 24 villagers who live their day; drums, swings, bells, fireworks, stall food and paper lanterns; safer, smoother vehicles. [Notes](docs/handover/life.md)
+- 2026-12-25: Hide and seek in both villages, computer rivals in the races, goals with nets. [Notes](docs/handover/games.md)
+- 2026-12-25: More places to hide in both horror houses, a rebuilt mansion inside, clear notice boards. [Notes](docs/handover/horror-houses.md)
+- 2026-12-25: The host checks every request, seats are freed before a match places you, match clocks stay together. [Review](docs/handover/logic-review.md)
 - 2026-12-25: Horror night plays from start to end: the ghost acts only on what she saw or heard, searches, opens doors; Calm, Normal and Nightmare; torch in the hand; leaving from the pause menu. [Notes](docs/handover/horror.md)
 - 2026-12-25: Less needless processor work in map, compass, faces, feet and daylight; 40 faults in the rules listed for fixing. [Processor](docs/handover/cpu.md), [rules](docs/handover/logic-review.md)
 - 2026-12-25: Changing the graphics quality no longer freezes the game for seconds. [Numbers](docs/12-speed.md)

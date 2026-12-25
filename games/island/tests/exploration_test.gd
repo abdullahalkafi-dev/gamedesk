@@ -98,6 +98,7 @@ func _start() -> void:
 
 func _find() -> void:
 	_check(_search.found.is_empty() and _search.available("daruma"), "a new game: nothing found")
+	_check(_search.known_circles().size() == 1, "at first only the bazaar is on the map")
 	_me.teleport(Vector3(0, 8, 0))
 	_search.get_node("Relic_daruma/Use").use()
 	await process_frame
@@ -158,7 +159,6 @@ func _night() -> void:
 
 func _lookouts() -> void:
 	var props: Script = load("res://activities/exploration/props.gd")
-	_check(_search.known_circles().size() == 1, "at first only the bazaar is on the map")
 	for id: String in _spots.LOOKOUTS:
 		if _spots.LOOKOUTS[id].has("tower"):
 			var top: Vector3 = props.lookout_top(id)

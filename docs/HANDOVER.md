@@ -5,7 +5,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 ## In short
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
-- `main` runs as a real Windows exe. Last check on 25 December, early afternoon: 20 s without script errors, 69 frames a second at 1600x900 while the PC was busy with other jobs (93 on a quieter PC), spawn view, High, GTX 1660 Ti. Size: 1.13 GB.
+- `main` runs as a real Windows exe. Last check on 25 December, early afternoon: 20 s without script errors, 110 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.14 GB.
 - Seven parts are being worked on at the same time, each on its own branch (see "Work in progress").
 
 ## Done and on `main`
@@ -30,7 +30,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Lighthouse and shared house with 42 shelves | done | `zones/lighthouse`, `zones/home`, [lighthouse-home.md](handover/lighthouse-home.md) |
 | Army camp, the place | done; the view west over the camp is over the drawing budget | `zones/camp`, [camp.md](handover/camp.md) |
 | Character voices, sounds for each situation, music | done; nobody has listened yet, some sounds are not connected | `audio/`, [sound.md](handover/sound.md) |
-| Camp raid, two modes with guard bots | playable; its test is not stable yet | `activities/camp/`, [camp_rules.md](handover/camp_rules.md) |
+| Camp raid, two modes with guard bots | playable from start to escape by truck or boat; all three test parts pass | `activities/camp/`, [camp_rules.md](handover/camp_rules.md) |
 | Sitting, tea stall, notice board, wardrobe, life in the villages | done | `zones/`, [places.md](handover/places.md) |
 | Horror night in the mansion and the old school | playable, all parts of `horror_test` pass; three difficulties; the ghosts' look and the review's faults are being worked on | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
 | Helicopter with parachutes and helipads | flies, tested | `vehicles/helicopter.gd` |
@@ -40,22 +40,21 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 
 ## Work in progress
 
-Third round, started on 25 December at 11:45. Everything from the rounds before is merged. Each part commits often on its own branch. Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
+Third round, 25 December. Merged at 13:50: camp raid, gunfight and port, small games with hide and seek, living island (24 villagers, things that react, vehicles), horror houses, and the shared rules (the host checks every F, seats are freed at once, clocks are kept together). Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
 
 | Part | Folder |
 |---|---|
-| Camp raid: logic of both modes, exits, props, guards' look (`camp_test` fails: "the raider bot makes for a secret") | `agent-a56cadcf397cf4450` |
-| Horror night, second round: look of both ghosts, faults 1, 4, 12, 13, 35, 37 of the review | `agent-a54907db74c22c97d` |
-| Horror houses: rooms, light, hiding places, navigation | `agent-afc385d2825052c5b` |
-| Gunfight: gun feel, bots, port look | `agent-aa8b8a20dc930bef8` |
-| Small games: fishing, race, football, board game | `agent-a7e0633d17fddcb6b` |
-| Living island: vehicles, villagers, things that react, detail pass | `agent-aa4aaf30064c7b871` |
+| Horror night, second round: look of both ghosts, real chests and tools, faults of the review | `agent-a54907db74c22c97d` |
+| Port arena, second look: fuller yard, light at dusk | `agent-aa8b8a20dc930bef8` |
+| Villages and bazaar close up: goods on shelves, crops, path edges, tea stall | `agent-aa4aaf30064c7b871` |
+| Processor work, second round: grass, parked vehicles, first use of effects, loading | `cpu-work` |
+| Second review of the rules: everything merged today | `codex-port` |
 
-[handover/logic-review.md](handover/logic-review.md) lists 40 faults in the rules, found by reading the code. Each part above fixes its own; the shared files (activity, interactable, player, vehicle, music) are fixed in the folder `codex-port`. Requests that a cheating friend could send (11, 25, 31) are left as they are on purpose: the game is only for friends.
+[handover/logic-review.md](handover/logic-review.md) lists 40 faults found by reading the code. All that broke a game are fixed on `main`, except the horror ones (1, 4, 12, 13, 35, 37), which are fixed on the horror branch. Requests that a cheating friend could send (11, 25 in part, 31 in part) are left as they are on purpose: the game is only for friends.
 
 [handover/cpu.md](handover/cpu.md) lists what still costs processor time; the ones marked "Proposed" are open.
 
-Not started: speed, second round (camp views, Low memory), see [12-speed.md](12-speed.md).
+Tests that press F must stand beside the thing first: the host refuses anyone further than 4.3 m away.
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
