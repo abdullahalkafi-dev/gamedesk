@@ -87,6 +87,7 @@ func _reply(sent: int) -> void:
 
 func emote(gesture: StringName) -> void:
 	_play(Net.my_id(), gesture)
+	CharacterVoice.gesture(Player.mine, gesture)
 	if not multiplayer.get_peers().is_empty():
 		_emote.rpc(gesture)
 

@@ -148,33 +148,24 @@ func _seated() -> void:
 	await _shot("driving", Vector3(1.8, 1.4, 2.4), Vector3(0, 0.75, 0), 40.0, 60)
 
 
-## A stand-in gun: its own origin in the middle, its barrel along -Z.
-func _gun(length: float) -> Node3D:
-	var gun := Node3D.new()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.06, 0.06, 0.07)
-	for piece: Array in [[Vector3(0.045, 0.07, length), Vector3.ZERO], [Vector3(0.035, 0.11, 0.05), Vector3(0, -0.08, length * 0.16)]]:
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = BoxMesh.new()
-		mesh.mesh.size = piece[0]
-		mesh.position = piece[1]
-		mesh.material_override = material
-		gun.add_child(mesh)
-	return gun
-
-
+## The ten guns as other players see them; guns=m416,akm limits it, views=front,side,up,down,left picks them.
 func _weapons() -> void:
+	var views := {"front": [Vector3(0.7, 1.55, 1.5), Vector3(0, 1.3, 0.2), 0.0], "side": [Vector3(-1.7, 1.45, 0.3), Vector3(0, 1.3, 0.3), 0.0],
+			"left": [Vector3(1.6, 1.5, 0.6), Vector3(0, 1.3, 0.3), 0.0], "up": [Vector3(-1.9, 1.45, 0.3), Vector3(0, 1.4, 0.3), 0.7],
+			"down": [Vector3(-1.9, 1.45, 0.3), Vector3(0, 1.2, 0.3), -0.7]}
+	var wanted: PackedStringArray = _args.get("views", "front,side,left").split(",")
+	var ids: PackedStringArray = _args.get("guns", "m416,akm,aug,m24,shotgun,ump,bizon,p90,mac10,deagle").split(",")
 	for body: String in _args.body.split(","):
-		for kind: String in ["rifle", "pistol"]:
+		for id: String in ids:
 			var person := _person(_look(body, 0, 0, 1, "port"), Vector3.ZERO)
-			person.set_weapon(kind)
-			person.hand_socket().add_child(_gun(0.8 if kind == "rifle" else 0.2))
-			await _shot("gun_%s_%s_front" % [body, kind], Vector3(0.7, 1.55, 2.2), Vector3(0, 1.2, 0), 36.0, 60)
-			await _shot("gun_%s_%s_side" % [body, kind], Vector3(-2.3, 1.45, 0.25), Vector3(0, 1.2, 0.25), 36.0)
-			person.set_aim(0.7)
-			await _shot("gun_%s_%s_up" % [body, kind], Vector3(-2.3, 1.45, 0.25), Vector3(0, 1.3, 0.25), 36.0)
-			person.set_aim(-0.7)
-			await _shot("gun_%s_%s_down" % [body, kind], Vector3(-2.3, 1.45, 0.25), Vector3(0, 1.1, 0.25), 36.0)
+			var data: Resource = load("res://weapons/%s.tres" % id)
+			person.set_weapon(data.kind, data)
+			var view: Node3D = load("res://weapons/gun_view.gd").new()
+			person.hand_socket().add_child(view)
+			view.show_gun(id, 0, &"iron")
+			for moment: String in wanted:
+				person.set_aim(views[moment][2])
+				await _shot("gun_%s_%s_%s" % [body, id, moment], views[moment][0], views[moment][1], 36.0, 40)
 			_clear()
 
 

@@ -58,7 +58,7 @@ func _on_changed(key: String) -> void:
 
 func _sound(box: VBoxContainer) -> void:
 	for bus: String in Settings.BUS_NAMES:
-		_slider(box, bus, bus, 0.0, 1.0, 0.05)
+		_slider(box, {"Voice": "Voice chat", "Voices": "Characters"}.get(bus, bus), bus, 0.0, 1.0, 0.05)
 	var devices: Array[String] = ["Default"]
 	for device: String in AudioServer.get_input_device_list():
 		if device not in devices:

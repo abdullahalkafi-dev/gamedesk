@@ -65,6 +65,8 @@ func _make_gun() -> void:
 	camera.add_child(gun)
 	thrower = GrenadeThrower.new()
 	camera.add_child(thrower)
+	gun.arms.setup(player.human.look)
+	gun.arms.thrower = thrower
 	hud = load("res://weapons/gun_hud.tscn").instantiate()
 	add_child(hud)
 	hud.bind(gun, thrower)
@@ -142,7 +144,8 @@ func _show_gun(id: StringName, skin: int, sight: StringName) -> void:
 	gun_id = id
 	_skin = skin
 	_sight = sight
-	player.human.set_weapon(&"none" if id == &"" else load("res://weapons/%s.tres" % id).kind)
+	var held: GunData = null if id == &"" else load("res://weapons/%s.tres" % id)
+	player.human.set_weapon(held.kind if held else &"none", held)
 	if player.is_mine():
 		return
 	if not is_instance_valid(_view):

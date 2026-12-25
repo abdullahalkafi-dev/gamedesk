@@ -72,6 +72,7 @@ func _ready() -> void:
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hit_boxes = HitBoxes.attach(self)
 	Footsteps.attach(self)
+	CharacterVoice.attach(self)
 	apply_info()
 
 

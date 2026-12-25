@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const START := preload("res://ui/start_menu.tscn")
 const PAUSE := preload("res://ui/pause_menu.tscn")
-const PANELS := {"character": preload("res://ui/character_menu.tscn"), "settings": preload("res://ui/settings_menu.tscn"), "map": preload("res://ui/map.tscn")}
+const PANELS := {"character": preload("res://ui/character_menu.tscn"), "settings": preload("res://ui/settings_menu.tscn"), "map": preload("res://ui/map.tscn"), "journal": preload("res://ui/journal.tscn")}
 const COMPASS := preload("res://ui/compass.gd")
 const EMOTES := preload("res://ui/emotes.gd")
 const TOAST_TIME := 6.0
@@ -68,6 +68,13 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if current == self:
 		current = null
+
+
+## Opens the journal on one relic, to turn it in the hand.
+func open_relic(id: String) -> void:
+	if _stack.is_empty():
+		_open("journal")
+		_stack.back().call("show_relic", id)
 
 
 static func say(text: String) -> void:
@@ -162,7 +169,7 @@ func _update_hints(line: HBoxContainer) -> void:
 	for old: Node in line.get_children():
 		line.remove_child(old)
 		old.queue_free()
-	for hint: Array in [["map", "Map"], ["scores", "Friends"], ["emote", "Gestures"], ["menu", "Menu"]]:
+	for hint: Array in [["map", "Map"], ["journal", "Journal"], ["scores", "Friends"], ["emote", "Gestures"], ["menu", "Menu"]]:
 		var cap := IslandUI.label(line, Settings.key_name(hint[0]).replace("Escape", "Esc"), IslandUI.SMALL, IslandUI.INK)
 		var box := StyleBoxFlat.new()
 		box.bg_color = IslandUI.CREAM
@@ -331,14 +338,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_open("pause")
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("map") and not _stack.is_empty() and _stack.back().get_meta("screen") == "map":
-		_pop()
-		get_viewport().set_input_as_handled()
-		return
+	for screen: String in ["map", "journal"]:
+		if event.is_action_pressed(screen) and not _stack.is_empty() and _stack.back().get_meta("screen") == screen:
+			_pop()
+			get_viewport().set_input_as_handled()
+			return
 	if not Net.online() or not Controls.active() or not _stack.is_empty() or _chat.visible:
 		return
 	if event.is_action_pressed("map"):
 		_open("map")
+	elif event.is_action_pressed("journal"):
+		_open("journal")
 	elif event.is_action_pressed("scores") and Activity.of(Net.my_id()) == null:
 		_friends.show()
 	elif event.is_action_pressed("chat"):

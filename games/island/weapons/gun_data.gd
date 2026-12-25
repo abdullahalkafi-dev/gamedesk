@@ -65,10 +65,29 @@ const SIGHT_NAMES := {"iron": "Iron sights", "red_dot": "Red dot", "scope4": "4x
 @export var muzzle := Vector3(0, 0.07, -0.44)
 @export var ejection := Vector3(0.03, 0.07, 0.0)
 @export var rail := Vector3(0, 0.1, 0.0)
-@export var grip := Vector3(0, 0.0, 0.1)
 @export var sights := PackedStringArray(["iron"])
 ## Way the magazine leaves the gun; unused when the model has none.
 @export var magazine_exit := Vector3(0, -0.25, 0.03)
+
+@export_group("Hands")
+## Middle of the pistol grip where the right hand holds it.
+@export var right_hand := Vector3(0, -0.02, 0.14)
+## Degrees: how far the grip leans, how far the wrist stands out, roll of the hand.
+@export var right_turn := Vector3(20, 0, 0)
+## Where the right thumb ends; zero lays it along the other side of the grip.
+@export var thumb := Vector3.ZERO
+## Where the trigger finger rests.
+@export var trigger := Vector3(0, 0, 0.09)
+## "under" the handguard, round a "fore" grip, or "cup" over the right hand.
+@export var left_pose: StringName = &"under"
+@export var left_hand := Vector3(0, 0.04, -0.16)
+## As right_turn for a foregrip; otherwise degrees the hand under the gun is turned.
+@export var left_turn := Vector3.ZERO
+## Charging handle or bolt knob; for single shells the loading port.
+@export var charge := Vector3(0, 0.1, 0.08)
+
+## Extra way the gun moves while reloading, so the hand at the magazine stays in view.
+@export var reload_shift := Vector3.ZERO
 
 @export_group("Sound")
 ## Name of the shot sound set: rifle, smg, pistol, shotgun or sniper.
@@ -98,3 +117,13 @@ func damage_at(distance: float, part: StringName) -> float:
 	var fall := lerpf(1.0, falloff_min, clampf(inverse_lerp(falloff_start, falloff_end, distance), 0.0, 1.0))
 	var area := head_multiplier if part == &"head" else limb_multiplier if part == &"limb" else 1.0
 	return damage * fall * area
+
+
+## Where another person's left wrist goes to carry this gun, from the pistol grip, in the gun's space;
+## zero for a pistol, held with both hands together.
+func support_wrist() -> Vector3:
+	if left_pose == &"cup":
+		return Vector3.ZERO
+	var at := left_hand - right_hand + (Vector3(-0.055, -0.02, 0.04) if left_pose == &"fore" else Vector3(-0.055, -0.03, 0.04))
+	at.z = maxf(at.z, muzzle.z - right_hand.z + 0.17)    # on a short gun the fingers stay behind the muzzle
+	return at

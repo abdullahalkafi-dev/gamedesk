@@ -76,9 +76,10 @@ func _ready() -> void:
 	look["team_color"] = PortMatch.COLORS[match_.team_of(peer)]
 	human.set_look(look)
 	_boxes = HitBoxes.attach(self)
+	CharacterVoice.attach(self)
 	gun = load("res://weapons/%s.tres" % GUNS[absi(peer) % GUNS.size()])
 	_ammo = gun.magazine
-	human.set_weapon(gun.kind)
+	human.set_weapon(gun.kind, gun)
 	_view = GunView.new()
 	human.hand_socket().add_child(_view)
 	_view.show_gun(gun.id, 0, &"iron")
@@ -214,6 +215,8 @@ func _look_for_enemies() -> void:
 		_miss = Vector2.from_angle(randf() * TAU) * randf_range(0.6, 1.0)
 		if best == null:
 			_forget = FORGET
+		else:
+			CharacterVoice.remark(self, &"enemy")
 	_target = best
 	if best:
 		_last_seen = best.global_position
@@ -283,6 +286,7 @@ func _shoot(delta: float) -> void:
 	if _ammo <= 0 or (_target == null and _ammo < gun.magazine * 0.4):
 		_reload = 2.4
 		match_.show_bot_gesture(peer, &"reload")
+		CharacterVoice.remark(self, &"reload")
 		return
 	if _target == null:
 		return

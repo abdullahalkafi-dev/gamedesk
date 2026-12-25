@@ -26,7 +26,8 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Walking, running, swimming, climbing steps, two cameras | done | `player/` |
 | People, gestures, clothes | done: six faces and four hair styles for each sex. Weak: about 33k triangles each, pale skin too bright in full sun | `characters/` |
 | Network for 8, voice, chat, map, compass, menus | done; voice to be tried with real microphones | `core/net.gd`, `audio/voice.gd`, `ui/` |
-| 42 relics | table and first models only | `activities/relics/` |
+| Exploration: 42 relics, puzzles, journal, lookouts | done; rewards cannot be worn yet | `activities/exploration/`, [exploration.md](handover/exploration.md) |
+| Hands on all ten guns | works; the hand hides the sight of the shotgun | `characters/arms.gd` |
 
 ## Work in progress
 
@@ -37,13 +38,13 @@ Started again on 25 December at 08:15, nine parts at the same time. Each has its
 | Army camp, the place | `agent-ae99d89f796bd1c11` | `worktree-agent-a64d9165ca532c306` | [camp.md](handover/camp.md) |
 | Camp raid rules, guard bots | `agent-a56cadcf397cf4450` | camp branch | [11-activities.md](11-activities.md) |
 | Horror night | `agent-a54907db74c22c97d` | `worktree-agent-afc385d2825052c5b` | [horror.md](handover/horror.md) |
-| Exploration, journal, relic places | `agent-a52eddfb781f98eb6` | `worktree-agent-acaedabe9d99ab8f2` | [exploration.md](handover/exploration.md) |
 | Lighthouse and shared house | `agent-abb74ab8464a9fa4b` | `main` | [08-island.md](08-island.md) |
-| First-person arms, gun grips | `agent-a35714b433072b46f` | `main` | [people.md](handover/people.md) |
+| Arms: main part merged; now clear sight when aiming the shotgun, small flaws, wearable rewards | `agent-a35714b433072b46f` | `main` | [people.md](handover/people.md) |
 | Speed: draw calls, stutters | `agent-ab48f20e7c165fb7d` | `worktree-agent-a47472d867906c070` | [speed.md](handover/speed.md) |
 | Port, villages, sitting, notice board | `agent-a7e0633d17fddcb6b` | `main` | "Known faults" below |
 | Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
 | Character voices, sounds for each situation, music | `agent-a4b7f5d9a2c0458ec` | `main` | `assets_src/sounds/list.json` |
+| Helicopter with parachutes and helipads | `agent-aa4aaf30064c7b871` | `main` | [10-working-on-a-part.md](10-working-on-a-part.md) |
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
@@ -54,7 +55,7 @@ After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.p
 2. Finish and merge the camp place, then write `activities/camp_raid.gd`. The rules are in [11-activities.md](11-activities.md). `Bot.match_` is typed `PortMatch`: make a small shared base for it, and add patrol, suspicion and alarm.
 3. Finish the horror night, then exploration.
 4. Finish the speed work and run a clean benchmark (`tools/gpu.py --alone`). Target: 60 or more everywhere on High with a GTX 1660 Ti.
-5. First-person arms that hold the gun. Now the gun floats.
+5. Wearable rewards from the exploration.
 6. Connect what exists but does nothing yet: `NoticeBoard` and `Wardrobe` in the bazaar, `TeaStall` in the village, sitting on benches.
 7. Use the size budget (5 to 6 GB installed): sharper textures as an extra step for strong cards, more plant and house variety, better sounds, baked light indoors. Video memory is the real limit, so keep mip levels per preset.
 8. Test with real friends over the internet. Nothing has been put on the server yet.
