@@ -115,7 +115,7 @@ def shell(m):
         floor_slab(m, x0, x1, BACK, CORRIDOR, F1)
     floor_slab(m, -END, END, CORRIDOR, FRONT, F1)
     planks(m, -END + 0.08, END - 0.08, CORRIDOR, FRONT - 0.08, F1)
-    m.box((0, F1 + WALL + 0.02, 0), (END * 2 - 0.1, 0.04, FRONT * 2 - 0.1), "boards", skip="Y", grain=0)
+    m.box((0, F1 + WALL + 0.02, 0), (END * 2 - 0.1, 0.04, FRONT * 2 - 0.1), "boards", skip="Y", solid=True, grain=0)
     # Outer walls. The corridor side is all windows, with the entrance in the middle.
     bays = [-18.6 + 2.0 * i for i in range(19)]
     ground = [x for x in bays if not -3.2 < x < 1.2]

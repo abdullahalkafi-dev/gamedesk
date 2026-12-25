@@ -48,7 +48,8 @@ func pose(at: Vector3, yaw: float, speed: float, crawling: bool, delta: float) -
 
 
 func _dress() -> void:
-	var cloth := _cloth(kind == "nishi")
+	var cloth := _cloth(kind == "nishi", true)
+	var worn := _cloth(kind == "nishi", false)       # the clothes on the body keep their shape
 	for mesh: MeshInstance3D in human.find_children("*", "MeshInstance3D", true, false):
 		var part := String(mesh.name)
 		for i in mesh.mesh.get_surface_count():
@@ -58,7 +59,7 @@ func _dress() -> void:
 			elif id == "EYE":
 				mesh.set_surface_override_material(i, _flat("eye", Color(0.004, 0.004, 0.004), 0.05))
 			elif id in ["TOP", "BOTTOM", "ORNA"]:
-				mesh.set_surface_override_material(i, cloth)
+				mesh.set_surface_override_material(i, worn)
 		if part.begins_with("HAIR"):
 			mesh.set_surface_override_material(0, _flat("hair", Color(0.008, 0.008, 0.01), 0.3))
 	var skeleton: Skeleton3D = human.find_children("*", "Skeleton3D", true, false)[0]
@@ -98,6 +99,8 @@ func _hair(head: Vector3) -> Mesh:
 		var around := rng.randf() * TAU              # 0 is the face side (+z)
 		var front := absf(wrapf(around, -PI, PI)) < 0.85
 		if front and kind == "nishi" and sin(around) > -0.15:
+			continue
+		if kind == "onryo" and around > 0.12 and around < 0.42:    # a parting, so that one eye looks through
 			continue
 		var out := Vector3(sin(around), 0, cos(around))
 		var length := rng.randf_range(0.42, 0.75) if front else rng.randf_range(0.55, 0.95)
@@ -176,12 +179,13 @@ static func _flat(id: String, colour: Color, roughness: float) -> StandardMateri
 	return _made[id]
 
 
-static func _cloth(red_edge: bool) -> ShaderMaterial:
-	var id := "cloth_red" if red_edge else "cloth"
+static func _cloth(red_edge: bool, loose: bool) -> ShaderMaterial:
+	var id := "cloth %s %s" % [red_edge, loose]
 	if not _made.has(id):
 		var material := ShaderMaterial.new()
 		material.shader = load("res://activities/ghost_cloth.gdshader")
 		material.set_shader_parameter("noise_tex", load("res://textures/fx/noise.png"))
+		material.set_shader_parameter("loose", 1.0 if loose else 0.0)
 		if red_edge:
 			material.set_shader_parameter("colour", Color(0.66, 0.64, 0.58))
 			material.set_shader_parameter("stain", Color(0.24, 0.045, 0.035))

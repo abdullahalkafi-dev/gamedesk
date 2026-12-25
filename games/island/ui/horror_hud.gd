@@ -57,7 +57,7 @@ func _ready() -> void:
 	box.add_child(_battery)
 	_help = IslandUI.label(box, "", 18, IslandUI.MUTED)
 	_big = _centred(40, 250)
-	_message = _centred(30, 700)
+	_message = _centred(30, 620)
 	_meter = Control.new()
 	_meter.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_meter.position = Vector2(-220, -230)
@@ -79,7 +79,9 @@ func _centred(font_size: int, top: float) -> Label:
 	var label := IslandUI.label(_root, "", font_size)
 	label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	label.position.y = top
+	label.offset_left = 0.0
+	label.offset_right = 0.0
+	label.offset_top = top
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_constant_override("outline_size", 8)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
