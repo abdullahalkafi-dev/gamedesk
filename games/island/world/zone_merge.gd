@@ -5,6 +5,7 @@ extends RefCounted
 ## Make one on the main thread, run build(i) for i below count() on any thread, then call show().
 
 const CELL := 32.0
+const SWAP_USEC := 2000
 ## A longer mesh than this would spoil culling in a cell, and is one draw call anyway.
 const LONGEST := 48.0
 ## Scripts whose meshes stand still.
@@ -14,7 +15,7 @@ const OWN_SPACE := "(VERTEX(\\.\\w+)?\\s*[-+*/]?=[^=])|NODE_POSITION|MODEL_MATRI
 const PARTS: Array[int] = [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]
 
 var _groups: Array[Dictionary] = []
-var _hidden: Array[MeshInstance3D] = []
+var _swaps := {}
 var _by_key := {}
 var _arrays := {}   # mesh -> one array set for each surface
 var _kinds := {}   # material -> [may merge, one shadow mesh can stand in for it, culls no side]
@@ -101,23 +102,35 @@ func build(index: int) -> void:
 
 
 ## Puts the joined meshes where the originals are and hides those.
-func show() -> void:
-	for group in _groups:
-		var node := MeshInstance3D.new()
-		node.mesh = (group.made as ImporterMesh).get_mesh()
-		node.cast_shadow = group.cast
-		node.layers = group.layers
-		node.gi_mode = group.gi
-		if group.range > 0.0:
-			# The range was measured from each mesh's middle; the joined mesh has one middle for all.
-			var middle := node.mesh.get_aabb().get_center()
-			var spread := 0.0
-			for centre: Vector3 in group.centres:
-				spread = maxf(spread, middle.distance_to(centre))
-			node.visibility_range_end = group.range + spread
-		(group.anchor as Node3D).add_child(node)
-	for mesh in _hidden:
-		mesh.visible = false
+func show() -> bool:
+	var until := Time.get_ticks_usec() + SWAP_USEC
+	while not _swaps.is_empty():
+		var key: Array = _swaps.keys().back()
+		var swap: Dictionary = _swaps[key]
+		for group: Dictionary in swap.groups:
+			_show_group(group)
+		for mesh: MeshInstance3D in swap.originals:
+			mesh.visible = false
+		_swaps.erase(key)
+		if Time.get_ticks_usec() >= until:
+			break
+	return _swaps.is_empty()
+
+
+func _show_group(group: Dictionary) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = (group.made as ImporterMesh).get_mesh()
+	node.cast_shadow = group.cast
+	node.layers = group.layers
+	node.gi_mode = group.gi
+	if group.range > 0.0:
+		# The range was measured from each mesh's middle; the joined mesh has one middle for all.
+		var middle := node.mesh.get_aabb().get_center()
+		var spread := 0.0
+		for centre: Vector3 in group.centres:
+			spread = maxf(spread, middle.distance_to(centre))
+		node.visibility_range_end = group.range + spread
+	(group.anchor as Node3D).add_child(node)
 
 
 func _still(mesh: MeshInstance3D, place: Node3D) -> bool:
@@ -196,7 +209,7 @@ func _add(mesh: MeshInstance3D, place: Node3D) -> void:
 			var stand_in: Material = _two_sided if kind[2] else null
 			_put([anchor, cell, stand_in, [], GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, mesh.visibility_range_end, mesh.layers, mesh.gi_mode],
 				source, transform, centre, true)
-	_hidden.append(mesh)
+	_swaps[[anchor, cell]].originals.append(mesh)
 
 
 func _put(key: Array, source: Array, transform: Transform3D, centre: Vector3, shadow: bool) -> void:
@@ -205,5 +218,9 @@ func _put(key: Array, source: Array, transform: Transform3D, centre: Vector3, sh
 			"shadow": shadow, "parts": [], "centres": PackedVector3Array()}
 		_by_key[key] = group
 		_groups.append(group)
+		var cell_key := [key[0], key[1]]
+		if not _swaps.has(cell_key):
+			_swaps[cell_key] = {"groups": [], "originals": []}
+		_swaps[cell_key].groups.append(group)
 	_by_key[key].parts.append([source, transform])
 	_by_key[key].centres.append(centre)

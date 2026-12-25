@@ -13,9 +13,11 @@ var loading := false
 
 var _merge: ZoneMerge
 var _task := -1
+var _progress := -1.0
 
 
 func _ready() -> void:
+	Effects.prepare()
 	for id: String in layout.zones:
 		var path := "res://zones/%s/%s.tscn" % [id, id]
 		if ResourceLoader.exists(path):
@@ -34,10 +36,15 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	loading_progress.emit(float(WorkerThreadPool.get_group_processed_element_count(_task)) / _merge.count())
-	if WorkerThreadPool.is_group_task_completed(_task):
+	if _task >= 0:
+		var progress := float(WorkerThreadPool.get_group_processed_element_count(_task)) / _merge.count()
+		if progress != _progress:
+			_progress = progress
+			loading_progress.emit(progress * 0.9)
+		if not WorkerThreadPool.is_group_task_completed(_task):
+			return
 		_finish()
-		_merge.show()
+	if _merge.show():
 		_merge = null
 		loading = false
 		set_process(false)

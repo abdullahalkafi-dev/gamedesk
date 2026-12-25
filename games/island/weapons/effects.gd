@@ -35,7 +35,7 @@ static var _current: Effects
 static var _off := OS.has_feature("dedicated_server")     # nobody sees or hears a server
 
 var _bursts := {}
-var _red: StandardMaterial3D
+static var _red: StandardMaterial3D
 var _tracers: Array[MeshInstance3D] = []
 var _flights: Array[Dictionary] = []
 var _holes: Array[Decal] = []
@@ -44,9 +44,11 @@ var _casings: Array[Dictionary] = []
 var _voices: Array[AudioStreamPlayer3D] = []
 var _flat: Array[AudioStreamPlayer] = []
 var _lights: Array[OmniLight3D] = []
-var _streams := {}
-var _textures := {}
-var _shell: PackedScene
+static var _streams := {}
+static var _textures := {}
+static var _shell: PackedScene
+static var _burst_scenes := {}
+static var _tracer_scene: PackedScene
 var _next := {}
 var _shake := 0.0
 var _clock := 0.0
@@ -90,12 +92,32 @@ func _ready() -> void:
 	if _off:
 		set_process(false)
 		return
+	prepare()
+
+
+static func prepare() -> void:
+	if _off or _shell != null:
+		return
+	Grenade.prepare()
+	FirePatch.prepare()
+	SmokeCloud.prepare()
 	for sound_name in ["shot_rifle", "shot_smg", "shot_pistol", "shot_shotgun", "shot_sniper", "explosion", "burn", "bounce", "hit", "headshot",
-			"impact_metal", "impact_concrete", "impact_wood", "impact_earth", "impact_water", "impact_glass", "impact_cloth", "crack", "shell_casing", "shell_shot"]:
+			"impact_metal", "impact_concrete", "impact_wood", "impact_earth", "impact_water", "impact_glass", "impact_cloth", "crack", "shell_casing", "shell_shot", "pin", "throw", "flash_bang", "flash_ring", "smoke_hiss"]:
 		_stream(sound_name)
 	for file: String in ["puff", "scorch", "muzzle_flash", "bullet_hole", "hole_metal", "hole_wood", "hole_earth", "hole_glass", "hole_cloth"]:
 		_textures[file] = load("res://textures/fx/%s.png" % file)
 	_shell = load("res://gear/shell.glb")
+	_red_case()
+	_tracer_scene = _pack_node(_make_tracer())
+	for kind: StringName in BURSTS:
+		_burst_scenes[kind] = _pack_node(_make_burst(BURSTS[kind]))
+
+
+static func _pack_node(node: Node) -> PackedScene:
+	var scene := PackedScene.new()
+	scene.pack(node)
+	node.free()
+	return scene
 
 
 # --- Sound ---
@@ -129,7 +151,7 @@ func sound_from_afar(sound_name: String, at: Vector3, volume: float, pitch: floa
 	get_tree().create_timer(camera.global_position.distance_to(at) / SOUND_SPEED, false).timeout.connect(sound.bind(sound_name, at, volume, pitch))
 
 
-func _stream(sound_name: String) -> AudioStream:
+static func _stream(sound_name: String) -> AudioStream:
 	if not _streams.has(sound_name):
 		var found: Array[AudioStream] = []
 		for file: String in [sound_name, sound_name + "_0", sound_name + "_1", sound_name + "_2"]:
@@ -178,13 +200,13 @@ func tracer(from: Vector3, to: Vector3) -> void:
 	var length := from.distance_to(to)
 	if length < 3.0:
 		return
-	var mesh: MeshInstance3D = _pooled(_tracers, "tracer", TRACERS, _make_tracer)
+	var mesh: MeshInstance3D = _pooled(_tracers, "tracer", TRACERS, _tracer_scene.instantiate)
 	_flights = _flights.filter(func(f: Dictionary) -> bool: return f.node != mesh)
 	_flights.append({"node": mesh, "from": from, "direction": from.direction_to(to), "length": length, "at": 1.5})
 	_place_tracer(_flights.back())
 
 
-func _make_tracer() -> MeshInstance3D:
+static func _make_tracer() -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.012, 0.012, 1.0)
@@ -251,7 +273,7 @@ func casing(gun_transform: Transform3D, port: Vector3, shotgun: bool) -> void:
 	item.floor = hit.position.y + 0.006 if hit else from.y - 1.7
 
 
-func _red_case() -> StandardMaterial3D:
+static func _red_case() -> StandardMaterial3D:
 	if _red == null:
 		_red = StandardMaterial3D.new()
 		_red.albedo_color = Color(0.55, 0.05, 0.03)
@@ -280,14 +302,14 @@ func impact(at: Vector3, normal: Vector3, surface: StringName, collider: Object 
 
 func _hole(at: Vector3, normal: Vector3, surface: StringName, collider: Object) -> void:
 	var size: float = {&"wood": 0.085, &"glass": 0.16}.get(surface, 0.075)
-	var hole := _decal(_holes, MAX_HOLES, "res://textures/fx/%s.png" % HOLES[surface], Vector3(size, 0.1, size))
+	var hole := _decal(_holes, MAX_HOLES, HOLES[surface], Vector3(size, 0.1, size))
 	_stick(hole, at, normal, collider)
 
 
 func _decal(pool: Array[Decal], limit: int, texture: String, size: Vector3) -> Decal:
 	pool.assign(pool.filter(func(d: Variant) -> bool: return is_instance_valid(d)))
 	var decal: Decal = pool.pop_front() if pool.size() >= limit else Decal.new()
-	decal.texture_albedo = load(texture)
+	decal.texture_albedo = _textures[texture]
 	decal.size = size
 	decal.cull_mask = Layers.RENDER_WORLD
 	decal.distance_fade_enabled = true
@@ -320,7 +342,7 @@ func explosion(at: Vector3) -> void:
 	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, at + Vector3.DOWN * 1.5, Layers.WORLD)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
-		var scorch := _decal(_scorches, MAX_SCORCH, "res://textures/fx/scorch.png", Vector3(4.0, 1.0, 4.0))
+		var scorch := _decal(_scorches, MAX_SCORCH, "scorch", Vector3(4.0, 1.0, 4.0))
 		_stick(scorch, hit.position, hit.normal, null)
 	sound("explosion", at, 8.0)
 	var camera := get_viewport().get_camera_3d()
@@ -331,7 +353,7 @@ func explosion(at: Vector3) -> void:
 ## The white-hot middle of the first moment.
 func _fireball(at: Vector3) -> void:
 	var ball := Sprite3D.new()
-	ball.texture = load("res://textures/fx/muzzle_flash.png")
+	ball.texture = _textures["muzzle_flash"]
 	ball.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ball.shaded = false
 	ball.modulate = Color(3.0, 2.2, 1.4)
@@ -352,7 +374,7 @@ func _burst(kind: StringName, at: Vector3, direction: Vector3) -> void:
 	if not _bursts.has(kind):
 		_bursts[kind] = []
 	var big: bool = kind in [&"fire", &"blast_smoke", &"debris", &"embers"]
-	var particles: CPUParticles3D = _pooled(_bursts[kind], String(kind), 4 if big else 8, _make_burst.bind(spec))
+	var particles: CPUParticles3D = _pooled(_bursts[kind], String(kind), 4 if big else 8, (_burst_scenes[kind] as PackedScene).instantiate)
 	particles.position = at
 	particles.direction = direction
 	particles.amount = maxi(int(spec[1] * Graphics.now.crowd), 3)
@@ -360,7 +382,7 @@ func _burst(kind: StringName, at: Vector3, direction: Vector3) -> void:
 	particles.restart()
 
 
-func _make_burst(spec: Array) -> CPUParticles3D:
+static func _make_burst(spec: Array) -> CPUParticles3D:
 	var particles := CPUParticles3D.new()
 	var soft: bool = spec[3] > 0.04 or spec[0].a < 1.0
 	var quad := QuadMesh.new()
@@ -377,7 +399,7 @@ func _make_burst(spec: Array) -> CPUParticles3D:
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 		material.roughness = 1.0
 	if soft or spec[7]:
-		material.albedo_texture = load("res://textures/fx/puff.png")
+		material.albedo_texture = _textures["puff"]
 	quad.material = material
 	particles.mesh = quad
 	particles.emitting = false
@@ -416,7 +438,9 @@ func _process(delta: float) -> void:
 	for flight in _flights:
 		flight.at += 380.0 * delta
 		_place_tracer(flight)
-	_flights = _flights.filter(func(f: Dictionary) -> bool: return f.at < f.length + 5.0)
+	for i in range(_flights.size() - 1, -1, -1):
+		if _flights[i].at >= _flights[i].length + 5.0:
+			_flights.remove_at(i)
 	for light in _lights:
 		if light.visible:
 			light.light_energy -= light.get_meta("fade") * delta

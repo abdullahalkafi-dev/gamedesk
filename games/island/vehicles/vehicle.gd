@@ -63,6 +63,7 @@ var _lost_time := 0.0
 var _flipped := false
 var _lantern: Array[Node3D] = []
 var _daylight: Daylight
+var _quiet := false
 
 
 func _ready() -> void:
@@ -381,7 +382,20 @@ func _forget(_reason: String) -> void:
 	place(parking_place)
 
 
+func _parked() -> bool:
+	return (sleeping and not freeze and kind not in ["nouka", "motor_boat"] and not submerged
+		and global_position.y > Water.LEVEL + 0.1 and global_basis.y.y >= 0.15
+		and _owners.count(0) == _owners.size() and not pilot.is_valid() and not held
+		and throttle == 0.0 and steer_input == 0.0 and not handbrake and not _horn_down)
+
+
 func _physics_process(delta: float) -> void:
+	if (_parked() and not _needs_seats and not _flipped and _heard_velocity.length_squared() < 0.01
+			and global_position.distance_to(parking_place.origin) < LOST_MOVED):
+		speed = 0.0
+		_lost_time = 0.0
+		_send_motion(delta)
+		return
 	_hear_crash(delta)
 	if _needs_seats:
 		_attach_players()
@@ -419,6 +433,10 @@ func _physics_process(delta: float) -> void:
 		sleeping = false
 	if not sleeping or submerged or global_position.y < Water.LEVEL - 0.9:
 		_simulate(delta)
+	_send_motion(delta)
+
+
+func _send_motion(delta: float) -> void:
 	_idle_send = maxf(_idle_send - delta, 0.0)
 	_send_wait -= delta
 	if _send_wait <= 0.0:
@@ -662,6 +680,10 @@ func _hear_bell() -> void:
 
 
 func _process(delta: float) -> void:
+	var quiet := _parked() and _heard_owners == _owners and not _horn_down
+	if quiet and _quiet:
+		return
+	_quiet = quiet
 	_hear_bell()
 	_hear_seats()
 	var manned := not _owners.is_empty() and _owners[0] != 0 or pilot.is_valid()
@@ -678,10 +700,11 @@ func _loop_sound(key: String, on: bool, pitch_: float, volume: float) -> void:
 	var audio: AudioStreamPlayer3D = _sound.get(key)
 	if not audio:
 		return
-	var camera := get_viewport().get_camera_3d()
-	on = on and (not camera or camera.global_position.distance_to(global_position) < audio.max_distance)
-	audio.pitch_scale = pitch_
-	audio.volume_db = volume
+	if on:
+		var camera := get_viewport().get_camera_3d()
+		on = not camera or camera.global_position.distance_to(global_position) < audio.max_distance
+		audio.pitch_scale = pitch_
+		audio.volume_db = volume
 	if on and not audio.playing:
 		audio.play()
 	elif not on and audio.playing:

@@ -9,6 +9,8 @@ const DAMAGE := 14.0                 # each tick in the middle
 const TICK := 0.5
 const CRACKLE := 2.4
 
+static var _template: PackedScene
+
 var live := true
 var report := Callable()
 var _time := 0.0
@@ -20,7 +22,9 @@ var _light: OmniLight3D
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_flames = _make_flames()
+	prepare()
+	_flames = _template.instantiate()
+	_flames.amount = maxi(int(110 * Graphics.now.crowd), 40)
 	add_child(_flames)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.5, 0.18)
@@ -50,7 +54,16 @@ func _physics_process(delta: float) -> void:
 		Grenade.blast(get_world_3d(), global_position + Vector3.UP * 0.2, RADIUS, DAMAGE, [], report)
 
 
-func _make_flames() -> CPUParticles3D:
+static func prepare() -> void:
+	if _template != null:
+		return
+	var flames := _make_flames()
+	_template = PackedScene.new()
+	_template.pack(flames)
+	flames.free()
+
+
+static func _make_flames() -> CPUParticles3D:
 	var flames := CPUParticles3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.55, 0.75)
@@ -64,7 +77,6 @@ func _make_flames() -> CPUParticles3D:
 	material.albedo_texture = load("res://textures/fx/puff.png")
 	quad.material = material
 	flames.mesh = quad
-	flames.amount = maxi(int(110 * Graphics.now.crowd), 40)
 	flames.lifetime = 0.8
 	flames.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	flames.emission_ring_radius = RADIUS * 0.8
