@@ -1,9 +1,13 @@
 class_name Ambience
 extends Node
-## The sound of where you are: birds, wind, sea, river, rain, night insects and the haunted wood.
+## The sound of where you are: birds, wind, sea, river, rain, insects, frogs, bamboo and the haunted wood.
+## Now and then a single bird or a rooster calls from somewhere around.
 
-const FOLDER := "res://audio/ambience/%s.wav"
-const LOUDNESS := {"birds": -15.0, "wind": -21.0, "sea": -9.0, "river": -13.0, "rain": -9.0, "night": -17.0, "dread": -13.0}
+const FOLDER := "res://audio/ambience/%s"
+const LOUDNESS := {"birds": -15.0, "wind": -21.0, "sea": -9.0, "river": -13.0, "rain": -9.0, "night": -17.0, "dread": -13.0, "cicadas": -27.0, "frogs": -17.0, "bamboo": -14.0}
+const RECORDED: Array[String] = ["cicadas", "frogs", "bamboo"]
+const CALLS: Array[String] = ["koel", "crow", "rooster"]
+const CALL_EVERY := Vector2(18.0, 60.0)
 const CHECK_EVERY := 0.5
 const FADE := 0.45          # share of the way to the wanted loudness per second
 const SEA_RINGS: Array[float] = [15.0, 40.0, 80.0, 130.0]
@@ -12,6 +16,8 @@ var _players: Dictionary[String, AudioStreamPlayer] = {}
 var _wanted: Dictionary[String, float] = {}
 var _rivers: Array[PackedVector3Array] = []
 var _wait := 0.0
+var _next_call := CALL_EVERY.x
+var _caller: AudioStreamPlayer3D
 var _daylight: Daylight
 
 
@@ -19,12 +25,19 @@ func _ready() -> void:
 	_daylight = get_parent().get_node("Daylight")
 	for id: String in LOUDNESS:
 		var player := AudioStreamPlayer.new()
-		player.stream = load(FOLDER % id)
+		player.stream = load(FOLDER % id + (".ogg" if id in RECORDED else ".wav"))
+		if player.stream is AudioStreamOggVorbis:
+			player.stream.loop = true
 		player.bus = &"Ambience"
 		player.volume_linear = 0.0
 		add_child(player)
 		_players[id] = player
 		_wanted[id] = 0.0
+	_caller = AudioStreamPlayer3D.new()
+	_caller.bus = &"Ambience"
+	_caller.volume_db = -8.0
+	_caller.unit_size = 22.0
+	add_child(_caller)
 	for river: Dictionary in Places.layout.rivers:
 		var line := PackedVector3Array()
 		for p: Array in river.points:
@@ -38,6 +51,10 @@ func _process(delta: float) -> void:
 	if camera and _wait <= 0.0:
 		_wait = CHECK_EVERY
 		_listen(camera.global_position)
+	_next_call -= delta
+	if camera and _next_call <= 0.0:
+		_next_call = randf_range(CALL_EVERY.x, CALL_EVERY.y)
+		_call(camera.global_position)
 	for id in _players:
 		var player := _players[id]
 		var volume := lerpf(player.volume_linear, _wanted[id] * db_to_linear(LOUDNESS[id]), 1.0 - pow(1.0 - FADE, delta))
@@ -63,7 +80,29 @@ func _listen(ear: Vector3) -> void:
 	_wanted.rain = rain * above
 	_wanted.dread = haunted * lerpf(0.35, 1.0, night) * above
 	_wanted.sea = _sea(ear) * above
+	_wanted.cicadas = _wanted.birds * forest
+	_wanted.frogs = _wanted.night * _inside(ear, Places.layout.ponds + Places.layout.forests.palm, 1.5)
+	_wanted.bamboo = _inside(ear, Places.layout.forests.bamboo, 1.0) * above
 	_wanted.river = _river(ear) * above
+
+
+## 1 in the middle of one of the circles (x, z, radius), 0 outside.
+func _inside(ear: Vector3, circles: Array, wider: float) -> float:
+	var most := 0.0
+	for spot: Array in circles:
+		most = maxf(most, 1.0 - smoothstep(spot[2] * 0.5, spot[2] * wider, Vector2(ear.x - spot[0], ear.z - spot[1]).length()))
+	return most
+
+
+## By day a bird calls from a tree; the rooster only in the early morning.
+func _call(ear: Vector3) -> void:
+	if _wanted.birds < 0.2 or _caller.playing:
+		return
+	var early := _daylight.hour > 5.0 and _daylight.hour < 8.0
+	_caller.stream = load(FOLDER % (CALLS[2] if early else CALLS[randi() % 2]) + ".ogg")
+	var side := Vector2.from_angle(randf() * TAU) * randf_range(25.0, 60.0)
+	_caller.global_position = ear + Vector3(side.x, 6.0, side.y)
+	_caller.play()
 
 
 func _sea(ear: Vector3) -> float:
