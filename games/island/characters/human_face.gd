@@ -84,10 +84,10 @@ func update(head: MeshInstance3D, delta: float, talk: float, gesture: String, st
 
 	var want := _expression(gesture, state, aiming)
 	var jaw: float = want.get("jawOpen", 0.0)
-	want.jawOpen = jaw + _mouth * 0.14
+	want.jawOpen = jaw + _mouth * 0.04
 	want.browInnerUp = float(want.get("browInnerUp", 0.0)) + _mouth * 0.25
 	for i in VISEMES.size():
-		want[VISEMES[i]] = _mouth if i == _viseme else 0.0
+		want[VISEMES[i]] = _mouth * 0.7 if i == _viseme else 0.0
 	for side: String in ["Left", "Right"]:
 		want["eyeBlink" + side] = 1.0 if dead else sin(_blink * PI)
 	for shape: String in ["eyeSquintLeft", "eyeSquintRight", "eyeWideLeft", "eyeWideRight", "browDownLeft", "browDownRight",

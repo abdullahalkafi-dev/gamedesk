@@ -72,6 +72,11 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 	return parts
 
 
+## The height of the body at rest above which an outfit's long top hides the trousers.
+static func covered_from(outfit: String) -> float:
+	return {"bangla": 0.68, "japan": 0.88}.get(outfit, 10.0)
+
+
 ## The shared material that replaces the imported one called name on the mesh called part of the body "m" or "f".
 static func material(name: String, part: String, body: String) -> Material:
 	var pattern := 0
@@ -100,7 +105,7 @@ static func _make(name: String, pattern: int) -> Material:
 		"TOP", "VEST", "CAP", "ORNA", "BOTTOM":
 			var twill := name in ["VEST", "BOTTOM", "CAP"]
 			var cloth := _shader("cloth", {"weave": _texture("twill_normal" if twill else "knit_normal"), "pattern": pattern, "roughness": 0.85 if twill else 0.92})
-			if name == "ORNA":
+			if name == "ORNA" or pattern in [2, 3]:     # the scarf and the long tops show their inside too
 				cloth.shader = cloth.shader.duplicate()
 				cloth.shader.code = cloth.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;")
 			return cloth
@@ -119,7 +124,9 @@ static func _make(name: String, pattern: int) -> Material:
 			m.metallic_specular = 0.2
 		"TEETH":
 			m.albedo_texture = _texture("teeth")
-			m.roughness = 0.3
+			m.albedo_color = Color(0.72, 0.64, 0.55)    # or they shine blue from the sky in shade
+			m.roughness = 0.45
+			m.metallic_specular = 0.2
 		"TONGUE":
 			m.albedo_color = Color(0.55, 0.22, 0.22)
 			m.roughness = 0.35

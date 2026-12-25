@@ -97,6 +97,8 @@ func set_look(value: Dictionary) -> void:
 			mesh.set_instance_shader_parameter("trim", colours[1])
 		mesh.set_instance_shader_parameter("skin", HumanLooks.SKINS[int(_look.skin) % HumanLooks.SKINS.size()])
 		mesh.set_instance_shader_parameter("hair", _look.hair_color)
+		if part.begins_with("BOTTOM"):
+			mesh.set_instance_shader_parameter("covered_from", HumanLooks.covered_from(_look.outfit))
 		if part == "TOP_tshirt":
 			mesh.set_surface_override_material(0, HumanLooks.material("TOP", "TOP_uniform" if _look.outfit == "guard" else part, _body))
 	_put_on_hat(str(_look.get("hat", "")))

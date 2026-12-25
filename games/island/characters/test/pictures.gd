@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 900x900 -s characters/test/pictures.gd -- mode=faces out=C:/folder
 ## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated,
 ## weapons (held guns, aiming up and down), play (every movement state through Human's own blending),
-## hats (the unlocked hats and clothes colours), covered (hair under them), uniforms, falls, feet, held, talk, light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
+## hats (the unlocked hats and clothes colours), covered (hair under them), uniforms, falls, feet, held, talk, poses, cost, light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
 ## clips=walk,run limits mode=clips; body=m or f limits faces, clips and outfits.
 
 var _args := {"mode": "line", "clips": "", "body": "m,f", "hour": "15.0"}
@@ -328,3 +328,57 @@ func _talk() -> void:
 	a.set_talking(0.9)
 	for i in 4:
 		await _shot("talk_%d" % i, Vector3(0, 1.55, 1.9), Vector3(0, 1.45, 0), 30.0, 12 if i else 90)
+	a.look_at_point(a.eye_position() + a.global_basis.z)
+	for i in 4:
+		await _shot("lips_%d" % i, a.eye_position() + a.global_basis.z * 0.55, a.eye_position() + Vector3(0, -0.04, 0), 26.0, 7 if i else 40)
+
+
+## Every outfit in every movement state, to find skin or hair that comes through clothes.
+func _poses() -> void:
+	var states := {"walk": ["ground", Vector2(0, 1.6)], "run": ["ground", Vector2(0, 4.2)], "crouch": ["crouch", Vector2.ZERO],
+			"prone": ["prone", Vector2.ZERO], "drive": ["drive", Vector2.ZERO], "swim": ["swim", Vector2(0, 1.8)],
+			"aim": ["ground", Vector2.ZERO], "wave": ["ground", Vector2.ZERO], "bow": ["ground", Vector2.ZERO], "cheer": ["ground", Vector2.ZERO]}
+	var wanted: PackedStringArray = _args.clips.split(",") if _args.clips else PackedStringArray(states.keys())
+	var outfits := ["casual", "bangla", "japan", "port", "guard", "swim"]
+	for body: String in _args.body.split(","):
+		for name: String in wanted:
+			for i in outfits.size():
+				var person := _person(_look(body, i % 6, i % 4, i % 5, outfits[i], [0, 1, 6, 0, 2, 3][i], 0),
+						Vector3((i % 3 - 1) * 1.5, 0, -(i / 3) * 1.8), 1.0)
+				if name == "aim":
+					person.set_weapon(&"rifle")
+				person.set_motion(states[name][0], states[name][1])
+			var passed := 0.0
+			var played := false
+			while passed < 0.9:
+				await process_frame
+				passed += root.get_process_delta_time()
+				if not played:
+					for person in _people:
+						person.play_gesture(name)
+					played = true
+			await _shot("pose_%s_%s" % [body, name], Vector3(0.3, 2.3, 3.7), Vector3(0, 0.65, -0.7), 45.0, 1)
+			_clear()
+
+
+## GPU time of eight people, as the difference to the same view without them.
+func _cost() -> void:
+	var view := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	_camera.position = Vector3(0, 1.6, 4.6)
+	_camera.look_at(Vector3(0, 0.9, 0))
+	var times: Array[float] = []
+	for count: int in [0, 8]:
+		for i in count:
+			_person(_look("m" if i % 2 == 0 else "f", i % 6, i % 4, i % 5, ["casual", "bangla", "japan", "port", "guard"][i % 5]),
+					Vector3((i % 4 - 1.5) * 0.9, 0, -(i / 4) * 1.4))
+		for i in 90:
+			await process_frame
+		var sum := 0.0
+		for i in 120:
+			await process_frame
+			sum += RenderingServer.viewport_get_measured_render_time_gpu(view)
+		times.append(sum / 120.0)
+		print("people %d  GPU %.2f ms  triangles %d" % [count, times.back(),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	print("eight people: %.2f ms" % (times[1] - times[0]))
