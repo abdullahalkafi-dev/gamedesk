@@ -3,7 +3,8 @@ extends Vehicle
 ## Drives an exported vehicle. The model faces +Z, its left is +X.
 
 const PAINTS: Array[Color] = [Color(0.29, 0.009, 0.013), Color(0.018, 0.14, 0.095), Color(0.012, 0.06, 0.30),
-	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04)]
+	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04),
+	Color(0.62, 0.02, 0.015), Color(0.83, 0.58, 0.01), Color(0.09, 0.36, 0.62), Color(0.8, 0.79, 0.74), Color(0.23, 0.035, 0.34), Color(0.0, 0.33, 0.3)]
 const DOOR_ANGLE := deg_to_rad(62.0)
 
 var spec := {}
@@ -28,6 +29,7 @@ var _remote_heights := {}
 var _dust: Array[CPUParticles3D] = []
 var _dust_wait := 0.0
 var _still := 0.0                      # seconds it has stood empty, dry and shut
+static var _parked_paints := {}         # one paint material per colour for all parked cars
 
 
 func _build() -> void:
@@ -223,12 +225,41 @@ func _collect_materials(n: Node) -> void:
 		_collect_materials(c)
 
 
+func _visual() -> Node3D:
+	return model
+
+
+func _look() -> String:
+	return "%s %s %s" % [kind, _kit, _wing]
+
+
+func _may_doze() -> bool:
+	return super._may_doze() and doors.L + doors.R == 0.0
+
+
+func _show_parked(on: bool) -> void:
+	if on:
+		for dust in _dust:
+			dust.emitting = false
+		_glow("LAMP_RED", 0.12)
+	super._show_parked(on)
+
+
+func _dress_parked(body: MeshInstance3D, paint_surface: int) -> void:
+	var key := "%s %d" % [kind, paint_index]
+	if not _parked_paints.has(key):
+		_parked_paints[key] = _materials["PAINT"].duplicate()
+	body.set_surface_override_material(paint_surface, _parked_paints[key])
+
+
 func set_paint(i: int) -> void:
+	wake()
 	paint_index = posmod(i, PAINTS.size())
 	_materials["PAINT"].albedo_color = PAINTS[paint_index].linear_to_srgb()
 
 
 func set_kit(on: bool) -> void:
+	wake()
 	_kit = on
 	for n: String in spec.kit[0]:
 		_node[n].visible = on
@@ -237,6 +268,7 @@ func set_kit(on: bool) -> void:
 
 
 func set_wing(on: bool) -> void:
+	wake()
 	_wing = on and spec.wing.size() > 0
 	for n: String in spec.wing:
 		_node[n].visible = on
@@ -262,6 +294,7 @@ func set_lights(on: bool) -> void:
 func toggle_door(which: String) -> void:
 	if absf(speed) > 1.0:
 		return
+	wake()
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_method(set_door.bind(which), doors[which], 0.0 if doors[which] > 0.5 else 1.0, 0.9)
 

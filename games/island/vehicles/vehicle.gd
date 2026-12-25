@@ -23,6 +23,8 @@ const CATCH_UP := 0.03                  # share of the playback clock's error ma
 const CLOCK_DRIFT := 0.0005            # seconds a packet, so that a changed connection is learnt again
 const DARK := 0.5                      # how far into the night a driver gets the lamps on
 const ROOF_OUT := 3.0                  # where somebody comes out when every side is blocked
+const DOZE_AFTER := 1.5                # seconds parked and still before it stops costing anything
+const PARKED_SEEN := 450.0             # metres a parked vehicle is drawn
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -64,6 +66,9 @@ var _flipped := false
 var _lantern: Array[Node3D] = []
 var _daylight: Daylight
 var _quiet := false
+var _dozing := false
+var _still_parked := 0.0
+var _parked_body: MeshInstance3D
 
 
 func _ready() -> void:
@@ -291,12 +296,15 @@ func _share_seats() -> void:
 
 func send_state_to(peer: int) -> void:
 	_set_seats.rpc_id(peer, _owners, _revision, global_transform, current_velocity(), _current_spin(), {}, _moving_parts())
+	if _dozing:
+		_rest.rpc_id(peer, _revision, global_transform, _moving_parts())
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector3, spin: Vector3, exits: Dictionary, parts: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or revision < _revision:
 		return
+	wake()
 	var previous := get_multiplayer_authority()
 	var next_owners: Array[int] = []
 	next_owners.assign(owners)
@@ -389,7 +397,90 @@ func _parked() -> bool:
 		and throttle == 0.0 and steer_input == 0.0 and not handbrake and not _horn_down)
 
 
+## The model that stands still while the vehicle is parked, or null for one that never dozes.
+func _visual() -> Node3D:
+	return null
+
+
+## What the joined parked mesh depends on.
+func _look() -> String:
+	return kind
+
+
+## Parked and empty for good: a car nobody uses runs no script, is frozen and is one mesh. The springs may
+## keep it creeping for ever, so it need not be asleep.
+func _may_doze() -> bool:
+	return (_visual() != null and multiplayer.is_server() and reserved_for == 0 and _heard_owners == _owners
+		and _owners.count(0) == _owners.size() and not pilot.is_valid() and not held and not _horn_down and not _needs_seats
+		and not submerged and global_position.y > Water.LEVEL + 0.1 and global_basis.y.y >= 0.9
+		and linear_velocity.length_squared() < 0.04 and angular_velocity.length_squared() < 0.01)
+
+
+func dozing() -> bool:
+	return _dozing
+
+
+## The host says it has come to rest; everybody stops working on it until something happens.
+@rpc("any_peer", "call_local", "reliable")
+func _rest(revision: int, at: Transform3D, parts: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or revision != _revision or _visual() == null:
+		return
+	global_transform = at
+	_samples.clear()
+	_clock_offset = INF
+	_observed_velocity = Vector3.ZERO
+	_observed_spin = Vector3.ZERO
+	_apply_parts(parts)
+	_dozing = true
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+	speed = 0.0
+	for sound: AudioStreamPlayer3D in _sound.values():
+		sound.stop()
+	_show_parked(true)
+	reset_physics_interpolation()
+	set_process(false)
+	set_physics_process(false)
+
+
+func wake() -> void:
+	_still_parked = 0.0
+	if not _dozing:
+		return
+	_dozing = false
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = not is_multiplayer_authority()
+	sleeping = false
+	_show_parked(false)
+	set_process(true)
+	set_physics_process(true)
+
+
+func _show_parked(on: bool) -> void:
+	var model := _visual()
+	if on and not _parked_body:
+		_parked_body = MeshInstance3D.new()
+		_parked_body.layers = Layers.RENDER_CAR
+		_parked_body.visibility_range_end = PARKED_SEEN
+		add_child(_parked_body)
+	if on:
+		var made := ParkedMesh.of(model, _look())
+		_parked_body.mesh = made[0]
+		_dress_parked(_parked_body, made[1])
+	_parked_body.visible = on
+	model.visible = not on
+
+
+## Puts this vehicle's own paint on the shared mesh.
+func _dress_parked(_body: MeshInstance3D, _paint_surface: int) -> void:
+	pass
+
+
 func _physics_process(delta: float) -> void:
+	_still_parked = _still_parked + delta if _may_doze() else 0.0
+	if _still_parked > DOZE_AFTER:
+		_rest.rpc(_revision, global_transform, _moving_parts())
+		return
 	if (_parked() and not _needs_seats and not _flipped and _heard_velocity.length_squared() < 0.01
 			and global_position.distance_to(parking_place.origin) < LOST_MOVED):
 		speed = 0.0
@@ -404,7 +495,7 @@ func _physics_process(delta: float) -> void:
 	if _flipped != (_upside_time >= RIGHT_TIME):
 		_show_flipped(not _flipped)
 	if multiplayer.is_server():
-		_find_lost(delta)
+		find_lost(delta)
 	if not is_multiplayer_authority():
 		if not freeze:
 			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -468,7 +559,8 @@ func _show_flipped(on: bool) -> void:
 
 
 ## Host: an empty vehicle that was left far away, or fell out of the world, goes back to its place.
-func _find_lost(delta: float) -> void:
+## Parking also calls this for dozing ones.
+func find_lost(delta: float) -> void:
 	var fallen := global_position.y < FALLEN
 	if _owners.count(0) != _owners.size() or not fallen and global_position.distance_to(parking_place.origin) < LOST_MOVED:
 		_lost_time = 0.0
@@ -542,6 +634,7 @@ func _apply_parts(parts: Dictionary) -> void:
 func _motion(revision: int, sent: float, at: Transform3D, velocity_: Vector3, spin: Vector3, parts: Dictionary) -> void:
 	if revision != _revision or multiplayer.get_remote_sender_id() != driver_id():
 		return
+	wake()
 	# played back by the driver's clock, so packets that come unevenly do not shake those who watch
 	_clock_offset = minf(Time.get_ticks_msec() * 0.001 - sent, _clock_offset + CLOCK_DRIFT)
 	_samples.append([sent + _clock_offset, at, velocity_, spin, parts])
@@ -604,6 +697,7 @@ func _reset(at: Transform3D) -> void:
 
 
 func place(at: Transform3D) -> void:
+	wake()
 	global_transform = at
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO

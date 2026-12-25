@@ -104,6 +104,10 @@ func _process(delta: float) -> void:
 		pedal.rotation.x = -_pedal_angle
 
 
+func _visual() -> Node3D:
+	return _model
+
+
 func steer_amount() -> float:
 	return clampf(_steer / MAX_LOCK, -1.0, 1.0)
 

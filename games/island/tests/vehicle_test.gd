@@ -86,6 +86,46 @@ func _alone() -> void:
 	_check(motor.seats.size() == 4 and _boat.seats.size() == 5, "boat capacities")
 	var truck: Node3D = _parking.get_node("PortTruck")
 	_check(truck.seats.size() == 4 and _car.seats.size() == 2, "car capacities")
+	await _parked_cars()
+
+
+## Every land vehicle where it was parked: free, level, dry, able to leave, costing nothing until it is used.
+func _parked_cars() -> void:
+	await _seconds(4.0)
+	var spots: RefCounted = load("res://tests/parking_spots.gd").new(current_scene)
+	var land := _parking.get_children().filter(func(v: Node) -> bool: return v.has_method("_visual") and v._visual() != null and v.global_position.distance_to(v.parking_place.origin) < 3.0)
+	var bad := 0
+	var asleep := 0
+	for vehicle: Node3D in land:
+		var at := vehicle.global_position
+		var yaw := atan2(vehicle.global_basis.z.x, vehicle.global_basis.z.z)
+		var own: Array[RID] = [vehicle.get_rid()]
+		for seat: Area3D in vehicle.seats:
+			own.append(seat.get_rid())
+		var fault: String = spots.fault(at, yaw, own)
+		if vehicle.global_basis.y.y < 0.97 or absf(at.y - vehicle.parking_place.origin.y) > 0.6:
+			fault = "tipped or sunk (%.2f)" % (at.y - vehicle.parking_place.origin.y)
+		if fault and String(vehicle.name) in vehicle.get_parent().CARS.map(func(c: Array) -> String: return c[0]):
+			bad += 1
+			print("  %s at %s: %s" % [vehicle.name, at.snappedf(0.1), fault])
+		asleep += int(vehicle.dozing())
+	_check(land.size() >= 60 and bad == 0, "%d parked vehicles stand free, level and dry" % land.size())
+	_check(asleep >= land.size() - 3, "%d of them cost nothing while they stand" % asleep)
+	_boat.release_peer(_me.peer)
+	var car: Node3D = _parking.get_node("Start1")
+	_check(car.dozing() and not car.model.visible, "the car beside the start waits as one mesh")
+	_at_seat(car, 0)
+	await _seconds(0.2)
+	car.seats[0].use()
+	await _seconds(0.5)
+	_check(_me.seat == car.seats[0] and car.model.visible and not car.dozing(), "it wakes when someone gets in")
+	var before := car.global_position
+	await _hold("forward", 3.0)
+	_check(before.distance_to(car.global_position) > 8.0, "and drives away (%.1f m)" % before.distance_to(car.global_position))
+	await _hold("handbrake", 3.0)
+	car.ask_exit()
+	await _seconds(8.0)
+	_check(_me.seat == null and car.dozing(), "and rests again where it was left")
 
 
 func _network(role: String) -> void:
