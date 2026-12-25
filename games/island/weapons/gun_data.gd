@@ -70,6 +70,21 @@ const SIGHT_NAMES := {"iron": "Iron sights", "red_dot": "Red dot", "scope4": "4x
 ## Way the magazine leaves the gun; unused when the model has none.
 @export var magazine_exit := Vector3(0, -0.25, 0.03)
 
+@export_group("Hands")
+## Middle of the pistol grip where the right hand holds it.
+@export var right_hand := Vector3(0, -0.02, 0.14)
+## Degrees: how far the grip leans, how far the wrist stands out, roll of the hand.
+@export var right_turn := Vector3(20, 0, 0)
+## Where the trigger finger rests.
+@export var trigger := Vector3(0, 0, 0.09)
+## "under" the handguard, round a "fore" grip, or "cup" over the right hand.
+@export var left_pose: StringName = &"under"
+@export var left_hand := Vector3(0, 0.04, -0.16)
+## As right_turn for a foregrip; otherwise degrees the hand under the gun is turned.
+@export var left_turn := Vector3.ZERO
+## Charging handle or bolt knob; for single shells the loading port.
+@export var charge := Vector3(0, 0.1, 0.08)
+
 @export_group("Sound")
 ## Name of the shot sound set: rifle, smg, pistol, shotgun or sniper.
 @export var sound_set: StringName = &"rifle"

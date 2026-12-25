@@ -1,9 +1,10 @@
 extends SceneTree
 ## Takes pictures of the test range in play: sights, firing, reloading, grenades and the HUD.
 ## godot --path games/island --windowed --resolution 1600x900 -s weapons/tests/pictures.gd -- out=C:/folder
-##     [only=sights,fire,reload,boom,view] [hour=15.5]
+##     [only=sights,fire,reload,boom,view,hands] [hour=15.5]
+## only=hands: every gun at the hip, aimed and in the middle of the reload; guns=m416,akm and body=m|f limit it.
 
-var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": ""}
+var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "shots": "hip,aim,reload"}
 var _range: Node3D
 var _walker: CharacterBody3D
 var _gun: Node3D
@@ -168,3 +169,31 @@ func _view() -> void:
 	_walker.hud.popup("+25", Vector3(26, 1.6, -10), true)
 	await _play({}, 4)
 	await _save("hud_range")
+
+
+func _hands() -> void:
+	_stand(Vector3(0, 0, 2), Vector3(2, 1.2, -20))
+	_gun.arms.setup({"body": _args.body, "outfit": _args.outfit, "skin": 1, "top_color": HumanLooks.TOP_COLORS[0]})
+	var ids: PackedStringArray = _args.guns.split(",", false)
+	for id: StringName in _gun.IDS:
+		if not ids.is_empty() and not String(id) in ids:
+			continue
+		await _pick(id)
+		if "hip" in _args.shots:
+			await _save("%s_hip" % id)
+		if "aim" in _args.shots:
+			await _play({"aim": true}, 40)
+			await _save("%s_aim" % id)
+			await _play({}, 30)
+		for at: String in _args.shots.split(",", false):
+			if not at.begins_with("reload"):
+				continue
+			_gun.refill()
+			await _play({"trigger": true}, 2)
+			await _play({}, 90)
+			await _play({"reload": true}, 2)
+			var share := float(at.trim_prefix("reload").trim_prefix(":")) if ":" in at else 0.3
+			while _gun.reloading and _gun._time < _gun.data.reload_time * share:
+				await _play({}, 1)
+			await _save("%s_%s" % [id, at.replace(":", "")])
+			await _play({}, 400)

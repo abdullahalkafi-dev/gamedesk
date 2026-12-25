@@ -63,6 +63,9 @@ var _breathing := Vector2.ZERO
 var _slide := 0.0
 var _marks := {}
 
+## The player's arms on the gun.
+var arms := GunArms.new()
+
 @onready var camera: Camera3D = get_parent()
 
 
@@ -75,6 +78,7 @@ func _ready() -> void:
 		_reserves.append(gun.reserve)
 		_skins.append(0)
 		_sights.append(0)
+	add_child(arms)
 	select(0)
 
 
@@ -101,6 +105,14 @@ var reserve_ammo: int:
 var reloading: bool:
 	get:
 		return _state == &"reload"
+## Whether the reload that runs started with nothing left.
+var reload_empty: bool:
+	get:
+		return _was_empty
+## 0 to 1 while a pump or bolt is worked after a shot; 1 when done.
+var cycle: float:
+	get:
+		return _cycle
 var holstered: bool:
 	get:
 		return _state == &"holstered"
@@ -209,6 +221,7 @@ func update(delta: float, input: Dictionary) -> void:
 	_breathe(delta, input.get("hold_breath", input.get("sprint", false)))
 	_pose(delta)
 	_animate_parts(delta)
+	arms.pose(delta, self)
 
 
 func _read(delta: float, input: Dictionary) -> void:
@@ -290,6 +303,7 @@ func _equip(to: int) -> void:
 	index = to
 	_rig = GunRig.build(data, skin, sight, true)
 	add_child(_rig)
+	arms.hold(_rig)
 	_cycle = 1.0
 	_cycle_ejected = true
 	_cooldown = 0.0

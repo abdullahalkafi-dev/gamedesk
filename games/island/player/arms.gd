@@ -65,6 +65,8 @@ func _make_gun() -> void:
 	camera.add_child(gun)
 	thrower = GrenadeThrower.new()
 	camera.add_child(thrower)
+	gun.arms.setup(player.human.look)
+	gun.arms.thrower = thrower
 	hud = load("res://weapons/gun_hud.tscn").instantiate()
 	add_child(hud)
 	hud.bind(gun, thrower)
