@@ -206,7 +206,11 @@ def long_hair():
 
 def pulled(tie):
     def flow(p, u):
-        return unit(tie - p) + wavy(p, .05)
+        """Away from the face first, then towards the tie."""
+        sgn = np.where(p[:, 0] >= 0, 1.0, -1.0)
+        away = np.stack([.55 * sgn, -np.ones(len(p)), .15 * np.ones(len(p))], 1)
+        front = step(-10, 55, p[:, 1])[:, None]
+        return unit(tie - p) * (1 - front) + unit(away) * front + wavy(p, .05)
     return flow
 
 
@@ -219,11 +223,12 @@ def pony():
     s = Style((2.6, 3.0, 1.0))
     tie = A([0, -112.0, 52])
     r = s.roots(420, 9)
-    s.strands(r, pulled(tie), np.minimum(length(tie - r), 190) * .95, 7, 6.0, 1.0, seed=9)
-    r = tail_roots(tie + A([0, -8, 0]), 110, 17, 10)
+    s.strands(r, pulled(tie), np.minimum(length(tie - r) * 1.15, 220), 8, 6.0, 1.0, seed=9)
+    r = tail_roots(tie + A([0, -4, 0]), 110, 14, 10)
+    s.knot = (tie + A([0, -3, 0]), A([19, 16, 19]))
 
     def fall(p, u):
-        g = vec(len(p), 0, -1.0 * (1 - u) ** 2 - .05, -.25 - 1.2 * u) + wavy(p, .12)
+        g = vec(len(p), 0, -.45 * (1 - u) ** 2 - .02, -.35 - 1.2 * u) + wavy(p, .12)
         g[:, 0] -= (p[:, 0] - tie[0]) * .006
         return g
     s.strands(r, fall, np.random.default_rng(10).uniform(190, 290, len(r)), 10, 7.5, 2.0, free=True, seed=10, ends=.3)
@@ -234,7 +239,7 @@ def bun():
     s = Style((2.6, 3.0, 1.0))
     tie = A([0, -106.0, 4])
     r = s.roots(440, 11)
-    s.strands(r, pulled(tie), np.minimum(length(tie - r), 200) * .96, 7, 6.0, .8, seed=11)
+    s.strands(r, pulled(tie), np.minimum(length(tie - r) * 1.15, 230), 8, 6.0, .8, seed=11)
     rng = np.random.default_rng(12)
     centre, radius = tie + A([0, -16, -2]), A([37, 25, 33])
     n, steps = 90, 7

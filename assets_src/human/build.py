@@ -563,7 +563,7 @@ def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, w
 def garments(rig):
     near_neck = lambda c: abs(c.x) < .115 and c.z > 1.45
     neck = (*C.NECK_CUT, near_neck, {"inset": .0035, "depth": .020, "inward": (0, -.12, -1)})
-    by_neck = lambda v: .02 + .6 * step(.030, .012, np.abs((v - C.NECK_CUT[0]) @ C.NECK_CUT[1])) * step(.13, .10, np.abs(v[:, 0])) * (v[:, 2] > 1.45)
+    by_neck = lambda v: .02 + .9 * step(.030, .012, np.abs((v - C.NECK_CUT[0]) @ C.NECK_CUT[1])) * step(.13, .10, np.abs(v[:, 0])) * (v[:, 2] > 1.45)
 
     def sleeves(a):
         p = B.from_arm(A([[a, 0, 0]]))[0]

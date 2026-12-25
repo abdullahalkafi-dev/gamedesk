@@ -81,7 +81,7 @@ def sprint(t):
 
 
 def walk_back(t):
-    p = gait(28 / FPS - t, SPEED["walk_back"], 28, .62, .36, 12, 34, .045, 0, .055, .012, -2, 14, 22)
+    p = gait(28 / FPS - t, SPEED["walk_back"], 28, .58, .30, 12, 34, .045, 0, .055, .012, -2, 14, 22)
     p.lean(5, "Spine")
     return p
 
@@ -262,7 +262,7 @@ def slide(t):
     feet(p, (.03, -.66, .03), (.07, -.22, -.015), (32, 0), 6)
     p.poles["LeftKnee"] = V(.2, -.5, 1.4)
     p.poles["RightKnee"] = V(-.9, -.5, .8)
-    hand_at(p, "Left", 1, V(.42, .34, .10), (.5, .6, -.2), (0, 0, 1), V(.8, .1, .6))
+    hand_at(p, "Left", 1, V(.38, .30, .24), (.5, .6, -.2), (0, 0, 1), V(.8, .1, .6))
     rest_hand(p, "Left", 1, .3)
     hand_at(p, "Right", -1, V(-.30, -.28, .52), (.1, -1, .1), (-1, 0, .3), V(-.8, .2, .2))
     rest_hand(p, "Right", -1, 1.0)
@@ -304,7 +304,7 @@ def swim_forward(t):
         u = (c + ph) % 1
         a = 2 * math.pi * u
         under = u < .55
-        y = -1.02 + 1.05 * s01(0, .55, u) if under else .03 - 1.05 * s01(.55, 1.0, u)
+        y = -.72 + .98 * s01(0, .55, u) if under else .26 - .98 * s01(.55, 1.0, u)
         z = 1.24 - .40 * math.sin(math.pi * u / .55) if under else 1.24 + .34 * math.sin(math.pi * (u - .55) / .45)
         x = .20 - .05 * math.sin(math.pi * u / .55) if under else .22 + .18 * math.sin(math.pi * (u - .55) / .45)
         hand_at(p, side, s, V(s * x, y, z), (0, -1, -.35 * math.sin(a)), (0, -.2, 1) if under else (s * .3, 0, 1), V(s * .9, -.3, 1.45))
@@ -380,7 +380,7 @@ def climb_up(t):
     p.lean(-20 * push * (1 - free), "Neck", "Head")
     for side, s in SIDES:
         start = V(s * .26, -.02, .88)
-        edge = V(s * .24, -.34, ledge + .05)
+        edge = V(s * .24, -.34, max(ledge + .05, .90))
         end = V(s * .27, -.03, .86)
         at = start.lerp(edge, reach).lerp(end, free)
         hand_at(p, side, s, at, (0, -1, .05 if t > .2 else 1), (0, .1, 1), V(s * .75, .4, at.z + .1))
@@ -501,7 +501,7 @@ def throw(t):
     feet(p, (.05, -.08 - .10 * go * (1 - done), 0), (.05, .09, .03 * go * (1 - done)), (0, -14 * go * (1 - done)), 14)
     rest = V(-.27, -.04, .92)
     back = V(-.30, .34, 1.62)
-    front = V(-.12, -.62, 1.36)
+    front = V(-.13, -.52, 1.36)
     at = rest.lerp(back, wind).lerp(front, go).lerp(rest, done)
     over = V(-.45, -.10, 1.86)
     at = at.lerp(over, math.sin(math.pi * s01(.46, .66, t)) * .6)
@@ -572,7 +572,7 @@ def cheer(t):
     pump = math.sin(2 * math.pi * 2.0 * t)
     for side, s in SIDES:
         low = V(s * .27, -.03, .88)
-        high = V(s * (.34 + .02 * pump), -.08, 1.93 + .07 * pump)
+        high = V(s * (.34 + .02 * pump), -.08, 1.86 + .05 * pump)
         hand_at(p, side, s, low.lerp(high, k), V(0, 0, -1).lerp(V(s * .15, 0, 1), k), V(s, 0, 0).lerp(V(0, 1, 0), k), V(s * .8, .1, 1.3))
         fist(p, side, s, k)
     p.hips.z += -.035 * k * (.5 + .5 * pump)

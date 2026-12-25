@@ -6,7 +6,7 @@ from spec import V
 from body import ARM, HEAD_AT, SHOULDER, foot, leg, noise, sided, to_arm, torso
 from sdf import A, axis, box, bump, capsule, chain, ellipsoid, length, smax, smin, step
 
-NECK_CUT = (A([0, -.040, 1.524]), A([0, .42, .907]))            # point and direction (x, f, z)
+NECK_CUT = (A([0, -.040, 1.536]), A([0, .42, .907]))            # point and direction (x, f, z)
 
 
 def fold(x, sharp=2.0):

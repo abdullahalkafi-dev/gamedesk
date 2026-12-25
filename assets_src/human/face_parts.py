@@ -64,7 +64,7 @@ def eye_picture(n=512):
         col -= (np.exp(-(off / w) ** 2) * step(.42, .85, r) * .16)[..., None] * A([.2, 1, 1])
     streak = sum(np.sin(a * k + rng.uniform(0, 6) + 3 * r) * g for k, g in ((23, .5), (41, .4), (67, .35), (97, .25))) / 1.5
     t = r / .285
-    iris = A([.125, .055, .020]) * (1 + .38 * streak[..., None]) + A([.13, .070, .022]) * (bump(t, .52, .16) * (.7 + .3 * streak))[..., None]
+    iris = A([.085, .034, .012]) * (1 + .38 * streak[..., None]) + A([.085, .044, .014]) * (bump(t, .52, .16) * (.7 + .3 * streak))[..., None]
     iris = iris * (1 - .72 * step(.80, 1.0, t))[..., None] * (1 - .35 * step(-.2, .9, yy / .285))[..., None]
     iris = np.where((t < .37)[..., None], .008, iris)
     edge = step(.36, .41, t)[..., None]
@@ -165,7 +165,7 @@ def brows(part, count=130):
         f0, f1, f2 = front_of(x, z), front_of(x1, z1), front_of(x2, z2)
         for i in range(count):
             path = A([(x[i], f0[i] - .2, z[i]), (x1[i], f1[i] + .45, z1[i]), (x2[i], f2[i] + .3, z2[i])]) * A([sgn, 1, 1])
-            v, f, uv = ribbon(path, A([.55, .50, .08]) * (.8 + .2 * thick), A([.0, 1, .0]))
+            v, f, uv = ribbon(path, A([.50, .44, .08]) * (.3 + .7 * thick), A([.0, 1, .0]))
             part.add(v, f, (.62 + .3 * rng.random(),) * 3, uv, path[0])
 
 
@@ -185,7 +185,7 @@ def lashes(part):
                 p1 = root + A([fan * .38, .92, (.08 if upper else -.35)]) * n * .5
                 p2 = root + A([fan * .75, 1.10, up * (.50 if upper else .55)]) * n * .8
                 path = (A([root - A([0, .5, 0]), p1, p2]) + EYE) * A([sgn, 1, 1])
-                v, f_, uv = ribbon(path, [thick, thick * .75, .04], A([0, 0, 1.0]))
+                v, f_, uv = ribbon(path, A([thick, thick * .75, .04]) * V["lash"] ** .5, A([0, 0, 1.0]))
                 part.add(v, f_, (.16, .14, .13), uv, (root + EYE) * A([sgn, 1, 1]))
 
 

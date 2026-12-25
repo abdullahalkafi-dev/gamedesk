@@ -25,12 +25,12 @@ def brow_line(s):
 
 def lid_upper(dx):
     s = np.clip((dx + .8) / 14.0, -1, 1)
-    return 4.15 * (1 - np.abs(s) ** 2.2) ** .75 + dx * .085
+    return 4.15 * V["eye_open"] * (1 - np.abs(s) ** 2.2) ** .75 + dx * .085
 
 
 def lid_lower(dx):
     s = np.clip((dx - 1.0) / 14.0, -1, 1)
-    return -4.7 * (1 - np.abs(s) ** 2.4) ** .8 + dx * .075
+    return -4.7 * (.5 + .5 * V["eye_open"]) * (1 - np.abs(s) ** 2.4) ** .8 + dx * .075
 
 
 def slit(x):
@@ -166,7 +166,7 @@ def tint(p):
     mix((.82, .80, .82), .45 * np.exp(-((z - slit(x) - 12.5) / 4.5) ** 2) * step(34, 18, x) * step(76, 84, f))   # upper lip shadow
     top, bot, zs = lip_top(x), lip_bottom(x), slit(x)
     lip = step(1.0, -.7, z - top) * step(1.2, -1.0, bot - z) * step(MOUTH + 1, MOUTH - 2.5, x) * step(66, 72, f)
-    mix((.80, .42, .44) if V["female"] else (.82, .53, .51), lip * .95)
+    mix((.76, .33, .38) if V["female"] else (.80, .50, .49), lip * .97)
     mix((.90, .84, .86), lip * step(.5, -1.5, z - zs))                                            # the upper lip is darker
     mix((.42, .24, .24), step(1.3, .1, np.abs(z - zs)) * step(MOUTH + 2, MOUTH - 1, x) * front * .75)
     cave = step(84, 78, f + .35 * x) * step(1.25, .95, length((q - A([0, 58, -70])) / A([25, 25, 15])))
