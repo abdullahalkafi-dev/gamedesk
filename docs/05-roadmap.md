@@ -6,7 +6,7 @@
 |---|---|
 | 1. Base | done |
 | 2. Look | done, speed work open |
-| 3. People | first version done, better one nearly ready |
+| 3. People | people done, first-person arms open |
 | 4. Port arena | playable |
 | 5. Horror | half built |
 | 6. Exploration | half built |

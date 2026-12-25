@@ -5,7 +5,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 ## In short
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
-- `main` runs as a real Windows exe. Last check: 25 s without script errors, 82 frames a second at 1600x900, spawn view, High, GTX 1660 Ti, while other jobs were running. Size: 1.05 GB.
+- `main` runs as a real Windows exe. Last check: 25 s without script errors, 95 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.06 GB.
 - Four parts were stopped half way. Each sits **committed on its own branch, not merged**, with its own note (see "Unfinished parts").
 - The rules of the army camp are designed but not written.
 
@@ -24,7 +24,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Guns, sights, grenades, barrels, shooting range | done | `weapons/`, `gear/` |
 | Cars, truck, boats, rickshaw | done | `vehicles/` |
 | Walking, running, swimming, climbing steps, two cameras | done | `player/` |
-| People, gestures, clothes | first version; better one on a branch | `characters/` |
+| People, gestures, clothes | done: six faces and four hair styles for each sex. Weak: about 33k triangles each, pale skin too bright in full sun | `characters/` |
 | Network for 8, voice, chat, map, compass, menus | done; voice to be tried with real microphones | `core/net.gd`, `audio/voice.gd`, `ui/` |
 | 42 relics | table and first models only | `activities/relics/` |
 
@@ -34,7 +34,7 @@ Run `git worktree list` to see the full path of each folder. The branch has the 
 
 | Part | State | Folder | Note |
 |---|---|---|---|
-| New people (natural faces, 6 for each sex, hair), then first-person arms | people nearly ready, arms not started | `agent-a7c0e804b50fb47f9` | [handover/people.md](handover/people.md) |
+| First-person arms | not started; the people of this branch are merged | `agent-a7c0e804b50fb47f9` | [handover/people.md](handover/people.md) |
 | Army camp, the place itself | all models built; the game scripts never ran, no navigation, no pictures yet | `agent-a64d9165ca532c306` | [handover/camp.md](handover/camp.md) |
 | Horror night, old school, mansion finishing | school, ghosts, rules, HUD and sounds written; never played, no test | `agent-afc385d2825052c5b` | [handover/horror.md](handover/horror.md) |
 | Relic models, exploration, towers, lighthouse, shared house | all 42 relic models rebuilt; the rest not started | `agent-acaedabe9d99ab8f2` | [handover/exploration.md](handover/exploration.md) |
@@ -45,7 +45,7 @@ After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.p
 
 ## Next steps, in this order
 
-1. Merge the new people. Look at the pictures and the character menu.
+1. Look at the character menu with the new people, and check how they hold guns seen from outside.
 2. Finish and merge the camp place, then write `activities/camp_raid.gd`. The rules are in [11-activities.md](11-activities.md). `Bot.match_` is typed `PortMatch`: make a small shared base for it, and add patrol, suspicion and alarm.
 3. Finish the horror night, then exploration.
 4. Finish the speed work and run a clean benchmark (`tools/gpu.py --alone`). Target: 60 or more everywhere on High with a GTX 1660 Ti.
