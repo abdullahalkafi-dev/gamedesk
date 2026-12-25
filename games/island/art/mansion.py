@@ -36,13 +36,39 @@ MATERIALS = {
     'painting_1': ('art/painting_1', (1, 1, 1)),
     'painting_2': ('art/painting_2', (1, 1, 1)),
     'kantha_1': ('art/kantha_1', (1, 1, 1)),
+    'sheet': ('concrete_wall_007', (1.02, 0.98, 0.88)),
+    'paper': ('concrete_wall_007', (0.92, 0.82, 0.60)),
+    'sepia': ('concrete_wall_007', (0.30, 0.22, 0.13)),
+    'web': (None, (0.62, 0.63, 0.66)),
 }
+# The main house stands on a plinth, so the cellar under it is at ground level and nothing is buried.
+LIFT = 3.15
 meshes = defaultdict(lambda: ([], [], [], []))
 colliders = []
 occluders = []
 markers = []
 doors = []
 part = 'Exterior'
+
+
+def raise_start():
+    return ({key: len(mesh[0]) for key, mesh in meshes.items()}, len(colliders), len(occluders), len(markers), len(doors))
+
+
+def raise_end(start):
+    """Lifts everything built since raise_start() onto the plinth."""
+    sizes, solid, occ, mark_count, door_count = start
+    def up(p):
+        return (p[0], p[1] + LIFT, p[2])
+    for key, (vs, _, _, _) in meshes.items():
+        for i in range(sizes.get(key, 0), len(vs)):
+            vs[i] = (vs[i][0], vs[i][1], vs[i][2] + LIFT)
+    for i in range(solid, len(colliders)):
+        c = colliders[i]
+        colliders[i] = ('ramp', up(c[1]), up(c[2]), c[3]) if c[0] == 'ramp' else (up(c[0]), c[1], c[2])
+    occluders[occ:] = [(up(p), size, a) for p, size, a in occluders[occ:]]
+    markers[mark_count:] = [(n, up(p), a) for n, p, a in markers[mark_count:]]
+    doors[door_count:] = [(up(p), a) for p, a in doors[door_count:]]
 
 
 def add(mat, vertices, faces, mapped=False):
@@ -269,11 +295,12 @@ def mark(name,x,y,z,angle=0):
 
 # Main house, symmetrical street frontage and shaded quadrangle.
 Y0,Y1,TOP=.12,4.52,9.03
+house=raise_start()
 for y in (Y0,Y1):
     wall_line(-17,12,17,12,y,4.4,9,['window']*4+['door' if y==Y0 else 'window']+['window']*4)
-    wall_line(17,12,17,-12,y,4.4,6,['window','door','window','window','door','window'] if y==Y0 else ['window']*6)
-    wall_line(17,-12,-17,-12,y,4.4,9,['window']*4+['door' if y==Y0 else 'window']+['window']*4)
-    wall_line(-17,-12,-17,12,y,4.4,6,['window','door','window','window','door','window'] if y==Y0 else ['window','door','window','window','window','window'])
+    wall_line(17,12,17,-12,y,4.4,6,['window']*6)
+    wall_line(17,-12,-17,-12,y,4.4,9,['window']*9)
+    wall_line(-17,-12,-17,12,y,4.4,6,['window','door','window','window','window','window'])
     # The upper courtyard arcade is open above its balustrade.
     part='Interior'
     for a,b,n in [((-6,4),(6,4),4),((6,4),(6,-4),2),((6,-4),(-6,-4),4),((-6,-4),(-6,4),2)]:
@@ -344,23 +371,74 @@ for a,b in [((-6,6.5),(-1.5,6.5)),((1.5,6.5),(6,6.5)),((-6,8.3),(-6,12)),((6,8.3
     balustrade(a,b,Y1)
 # Service stair in the west wing uses a dedicated external return gallery.
 part='Exterior'
-slab(-20,-17,-8,-4,Y0,'stone')
-slab(-20,-17,-8,-4,Y1,'stone')
-stairs((-18.5,Y0,5.6),(-18.5,Y1,-4),1.8,rails=True)
+slab(-21,-17,-8,7,Y0,'stone')
+slab(-21,-17,-8,-4,Y1,'stone')
+stairs((-20,Y0,5.6),(-20,Y1,-4),1.6,rails=True)
+for x,z in [(-20.8,6.8),(-20.8,-1),(-20.8,-7.8),(-17.4,6.8)]:
+    box((x,(Y0-LIFT)/2-.1,z),(.3,LIFT,.3),'trim')
+# The courtyard floor is at the height of the rooms, with its paving and dry cistern.
+slab(-6,6,-4,4,Y0,'stone')
+for i in range(6):
+    for j in range(4):
+        box((-5+i*2,.175,-3+j*2),(1.94,.07,1.94),'tile',random.uniform(-.013,.013))
+profile((0,.15,0),[(0,1.5),(.18,1.5),(.24,1.25),(.65,1.25),(.75,1.35)],'stone',20,False,False)
+profile((0,.15,0),[(.75,1.35),(.75,1.05),(.38,1.01),(.33,.02)],'trim',20,False,False)
+profile((0,.15,0),[(.35,.48),(.58,.48),(.67,.26),(1.35,.22),(1.42,.49),(1.55,.52)],'trim',12)
+colliders.append(((0,.54,0),(2.0,.84,2.0),0))
+raise_end(house)
+# The ground stair to the gallery, and the broad front steps up the plinth.
+stairs((-18.5,0.0,13.4),(-18.5,Y0+LIFT,6.9),1.8,rails=True)
+stairs((0,0.0,22.5),(0,Y0+LIFT,16.0),6.0,'stone',False)
+for x in (-3.3,3.3):
+    for i in range(7):
+        t=i/6
+        box((x,(1-t)*(Y0+LIFT)/2,16.2+t*6.0),(.5,(1-t)*(Y0+LIFT)+.35,1.05),'trim',solid=True)
+        profile((x,(1-t)*(Y0+LIFT)+.17,16.2+t*6.0),[(0,.2),(.25,.26),(.42,.12),(.55,.14)],'trim',10)
+
+
+def plinth(x1,z1,x2,z2,height=LIFT+.1,thick=.5):
+    """A brick base wall with a stone cap and dark vents."""
+    dx,dz=x2-x1,z2-z1
+    w=math.hypot(dx,dz)
+    a=math.atan2(-dz,dx)
+    centre=((x1+x2)/2,0,(z1+z2)/2)
+    box(rotated((0,height/2,0),centre,a),(w,height,thick),'damp',a,True,True)
+    box(rotated((0,.22,0),centre,a),(w+.05,.44,thick+.14),'stone',a)
+    box(rotated((0,height-.09,0),centre,a),(w+.05,.18,thick+.2),'trim',a)
+    n=int(w/3.4)
+    for i in range(n):
+        x=-w/2+w*(i+.5)/n
+        for side in (-1,1):
+            p=rotated((x,1.55,side*(thick/2+.012)),centre,a)
+            face(p,0,0,.62,.9,a if side==1 else a+PI,'book')
+            for k in (-.2,0,.2):
+                box(rotated((x+k,1.55,side*(thick/2+.03)),centre,a),(.035,.9,.03),'iron',a)
+            box(rotated((x,2.08,side*(thick/2+.04)),centre,a),(.9,.14,.1),'trim',a)
+        patch(rotated((x+1.3,.5,thick/2+.02),centre,a),random.uniform(.7,1.4),random.uniform(.7,1.6),a)
+
+
+plinth(-17,12,-7.5,12)
+plinth(7.5,12,17,12)
+plinth(-7.5,15.9,-3,15.9)
+plinth(3,15.9,7.5,15.9)
+plinth(-7.5,12,-7.5,15.9)
+plinth(7.5,15.9,7.5,12)
+plinth(-17,-12,-1.6,-12)
+plinth(1.6,-12,17,-12)
+plinth(-17,-12,-17,12)
+plinth(17,12,17,1.8)
+plinth(17,-1.8,17,-12)
+box((0,2.95,-12),(3.3,.55,.6),'trim',solid=True)
 # Garden plane, divided around the descending cellar access and well.
 # A ground cut is needed in the island terrain where the tunnel entrance descends.
 part='Ground'
 for x1,x2,z1,z2 in [(-65,-22,-65,65),(22,39,-65,65),(39,45,-65,-1.65),(39,45,1.65,65),(45,65,-65,65),(-22,22,-65,-19),(-22,-1.65,-19,-12),(1.65,22,-19,-12),(-22,22,12,65),(-22,-17,-12,12),(17,22,-12,12),(-6,6,-4,4)]:
     slab(x1,x2,z1,z2,-.04 if x2-x1>12 or z2-z1>12 else .02,'earth',.12)
-# Front path, courtyard paving and courtyard cistern.
-for i in range(18):
-    box((0,.06,17+i*1.1),(4.5,.08,1.05),'tile',random.uniform(-.02,.02))
-for i in range(6):
-    for j in range(4):
-        box((-5+i*2,.055,-3+j*2),(1.94,.07,1.94),'tile',random.uniform(-.013,.013))
-# A low fountain in the front court with a dry cracked basin.
+# Front path and the low fountain in the front court with a dry cracked basin.
+for i in range(14):
+    box((0,.06,23+i*1.1),(4.5,.08,1.05),'tile',random.uniform(-.02,.02))
 part='Garden'
-for x,z,r in [(0,25,2.6),(0,0,1.25)]:
+for x,z,r in [(0,27.5,2.4)]:
     profile((x,.03,z),[(0,r+.25),(.18,r+.25),(.24,r),(.65,r),(.75,r+.10)],'stone',20,False,False)
     profile((x,.03,z),[(.75,r+.1),(.75,r-.2),(.38,r-.24),(.33,.02)],'trim',20,False,False)
     profile((x,.03,z),[(.35,.48),(.58,.48),(.67,.26),(1.35,.22),(1.42,.49),(1.55,.52)],'trim',12)
@@ -368,7 +446,7 @@ for x,z,r in [(0,25,2.6),(0,0,1.25)]:
 
 # Underground chamber and tunnel, ending in a stair beside the well.
 part='Interior'
-B=-3.15
+B=.1
 slab(-8,8,-9,9,B,'stone')
 for a,b,n in [((-8,9),(-8,-9),4)]:
     wall_line(*a,*b,B,3.15,n,'solid',False)
@@ -377,15 +455,20 @@ box((8,B+1.5,5.3),(.42,3.0,7.4),'brick',solid=True)
 box((-4.85,B+1.5,-9),(6.3,3.0,.42),'brick',solid=True)
 box((4.85,B+1.5,-9),(6.3,3.0,.42),'brick',solid=True)
 box((0,B+1.5,9),(16,3,.42),'brick',solid=True)
-slab(-8,8,-9,9,-.10,'stone',.23)
 slab(8,39,-1.65,1.65,B,'stone')
 for z in (-1.65,1.65):
     box((26,B+1.49,z),(36,2.98,.32),'brick',solid=True)
-slab(8,39,-1.65,1.65,-.1,'stone',.25)
-stairs((39,B,0),(45,.02,0),2.2,'stone',False)
+slab(8,39,-1.65,1.65,B+3.15,'stone',.25)
+slab(39,45,-1.1,1.1,B,'stone',.1)
+for x in range(10,39,4):
+    for z in (-1.9,1.9):
+        box((x,1.65,z),(.45,3.3,.25),'trim')
+for z in (-1.75,1.75):
+    box((28,3.33,z),(22,.2,.3),'trim')
 # The rear passage gives the cellar a second route out.
-slab(-2,2,-12,-9,B,'stone')
-stairs((0,B,-12),(0,.02,-19),2.5,'stone',False)
+slab(-2,2,-19,-9,B,'stone',.1)
+for x in (-2,2):
+    box((x,B+1.5,-10.5),(.32,3.0,3.0),'brick',solid=True)
 part='Garden'
 # Well surround with a gap for the underground stair exit.
 for i in range(14):
@@ -570,6 +653,7 @@ def clock(x,y,z):
     rod(center,(x+.12,y+2.08,z+.29),.012,'iron',5)
     rod(center,(x-.02,y+2.15,z+.29),.012,'iron',5)
 
+rooms=raise_start()
 # Dining room, dance hall and music platform.
 table(-13.0,Y0,9.5,5.3,1.2)
 for i in range(5):
@@ -637,32 +721,35 @@ for y in (Y0,Y1):
             table(x,y,z,.6,.5,.72)
             lamp(x,y+.80,z)
     for x in (-5.2,5.2): picture(x,y+2.75,-6.24,.9,1.3,0)
+raise_end(rooms)
 # Cellar clutter, keeping the through-route clear.
 for x,z in [(-5,-6),(-5,5),(5,-5),(5,5)]:
     trunk(x,B,z)
     profile((x+1,B,z),[(0,.38),(.18,.43),(.7,.45),(1.05,.36)],'wood',10)
 
+U0,U1=Y0+LIFT,Y1+LIFT
 # Generous marker offsets keep AI and player routes clear of furniture and walls.
-item_positions=[(-11,Y0,7.5),(-15,Y0,7.4),(12,Y0,9.6),(15,Y0,7.8),(-14,Y0,-3.5),(-12,Y0,3.5),
- (12,Y0,-9),(0,Y0,-9.3),(-5,Y0,-10),(5,Y0,-10),(10,Y0,3.1),(-5,Y0,5.3),
- (10,Y1,9),(-11,Y1,8.3),(13,Y1,-2),(-13,Y1,1),(0,Y1,-9),(-5,Y1,-9),(5,Y1,-9),
+item_positions=[(-11,U0,7.5),(-15,U0,7.4),(12,U0,9.6),(15,U0,7.8),(-14,U0,-3.5),(-12,U0,3.5),
+ (12,U0,-9),(0,U0,-9.3),(-5,U0,-10),(5,U0,-10),(10,U0,3.1),(-5,U0,5.3),
+ (10,U1,9),(-11,U1,8.3),(13,U1,-2),(-13,U1,1),(0,U1,-9),(-5,U1,-9),(5,U1,-9),
  (-4,B,4),(33,B,0),(-27,.16,-19),(28,.12,-19),(-29,.06,17)]
 for i,p in enumerate(item_positions,1): mark('Item_'+str(i),*p)
-for i,(x,y,z,a) in enumerate([(-15.9,Y0,10.3,PI/2),(-15.5,Y0,1.65,PI/2),(13.1,Y1,7.9,PI),(-15.85,Y1,10.1,PI/2),
- (15.75,Y1,-4.7,-PI/2),(-15.75,Y1,-4.7,PI/2),(15.75,Y1,3.0,-PI/2),(-15.75,Y1,3.0,PI/2),(6.8,B,3.8,PI),(29,.12,-21,0)],1):
+for i,(x,y,z,a) in enumerate([(-15.9,U0,10.3,PI/2),(-15.5,U0,1.65,PI/2),(13.1,U1,7.9,PI),(-15.85,U1,10.1,PI/2),
+ (15.75,U1,-4.7,-PI/2),(-15.75,U1,-4.7,PI/2),(15.75,U1,3.0,-PI/2),(-15.75,U1,3.0,PI/2),(6.8,B,3.8,PI),(29,.12,-21,0)],1):
     mark('Hide_'+str(i),x,y,z,a)
-for i,p in enumerate([(0,Y0,5.45),(14,Y0,9.2),(-13,Y0,-5),(0,Y1,-5.2),(0,B,-5),(-25,.04,18)],1): mark('GhostSpawn_'+str(i),*p)
-for i,p in enumerate([(0,.02,33),(-7,.02,17),(7,.02,17),(2.5,.12,1),(-7.2,Y0,4.9),(7.2,Y0,4.9),(-7.2,Y0,-3.7),(7.2,Y0,-3.7),
- (0,Y0,-8.3),(-13,Y0,-1),(13,Y0,-1),(-7.2,Y1,4.8),(7.2,Y1,4.8),(0,Y1,-5.2),(0,B,0),(41,-2,0)],1): mark('Patrol_'+str(i),*p)
+for i,p in enumerate([(0,U0,5.45),(14,U0,9.2),(-13,U0,-5),(0,U1,-5.2),(0,B,-5),(-25,.04,18)],1): mark('GhostSpawn_'+str(i),*p)
+for i,p in enumerate([(0,.02,33),(-7,.02,17),(7,.02,17),(2.5,U0,1),(-7.2,U0,4.9),(7.2,U0,4.9),(-7.2,U0,-3.7),(7.2,U0,-3.7),
+ (0,U0,-8.3),(-13,U0,-1),(13,U0,-1),(-7.2,U1,4.8),(7.2,U1,4.8),(0,U1,-5.2),(0,B,0),(41,.12,0)],1): mark('Patrol_'+str(i),*p)
 for i in range(8): mark('Start_'+str(i+1),-2.4+(i%4)*1.6,.02,39+(i//4)*1.6,0)
 for i,p in enumerate([(0,.02,44),(58,.02,0),(-29,.02,45)],1): mark('Exit_'+str(i),*p)
-for i,p in enumerate([(-13,Y0+2.4,9),(13,Y0+2.6,9),(-13,Y0+2.1,-3),(13,Y0+2.1,-9),(0,Y0+2.4,-9),(0,Y0+2.5,5.3),
- (-13,Y1+2.2,9),(13,Y1+2.2,9),(13,Y1+2.2,-3),(-13,Y1+2.2,-3),(0,Y1+2.2,-9),(0,B+2.2,0),(27,B+2.2,0),(0,2.8,15)],1): mark('Lamp_'+str(i),*p)
-for i,p in enumerate(item_positions[:18]+[(0,2.27,7.35),(0,.05,25)],1): mark('Noise_'+str(i),*p)
+for i,p in enumerate([(-13,U0+2.4,9),(13,U0+2.6,9),(-13,U0+2.1,-3),(13,U0+2.1,-9),(0,U0+2.4,-9),(0,U0+2.5,5.3),
+ (-13,U1+2.2,9),(13,U1+2.2,9),(13,U1+2.2,-3),(-13,U1+2.2,-3),(0,U1+2.2,-9),(0,B+2.2,0),(27,B+2.2,0),(0,2.8,15)],1): mark('Lamp_'+str(i),*p)
+for i,p in enumerate(item_positions[:18]+[(0,2.27+LIFT,7.35),(0,.05,25)],1): mark('Noise_'+str(i),*p)
 # Openable leaves supplement open arches so the chase routes stay connected.
 for x,y,z,a in [(-8.6,Y0,8,PI/2),(8.6,Y0,8,PI/2),(-8.6,Y0,-4.9,PI/2),(8.6,Y0,-4.9,PI/2),
  (-8.6,Y1,8,PI/2),(8.6,Y1,8,PI/2),(-8.6,Y1,-4.9,PI/2),(8.6,Y1,-4.9,PI/2),(0,Y0,-6.5,0),(0,Y1,-6.5,0)]:
     doors.append(((x,y,z),a))
+doors[:]=[((p[0],p[1]+LIFT,p[2]),a) for p,a in doors]
 part='Door'
 box((.56,1.12,0),(1.12,2.24,.12),'wood')
 for yy in (.45,1.5):
@@ -686,11 +773,13 @@ track([(75,0),(55,8),(38,17),(23,29),(5,39)],4.0)
 track([(5,75),(4,58),(0,40)],4.0)
 part='Exterior'
 
+facade=raise_start()
 for x in (-16.8,-13.25,-9.47,-5.7,-1.9,1.9,5.7,9.47,13.25,16.8):
     for y in (4.35,8.72):
         box((x,y,12.52),(.34,.29,.3),'trim')
     for yy in (.65,5.16):
         patch((x+random.uniform(-.21,.21),yy,12.24),.62,random.uniform(.5,1.1),0)
+raise_end(facade)
 part='Garden'
 for x,z in [(-26,23),(21,18),(-25,-26),(-35,1),(33,15),(39,-4),(-30,32),(28,32),(17,-23)]:
     for j in range(17):
@@ -705,6 +794,7 @@ for j in range(32):
     x=random.choice((-1,1))*random.uniform(2.6,7.2); z=random.uniform(17,35)
     box((x,.055,z),(random.uniform(.16,.5),.09,random.uniform(.2,.45)),'stone',random.uniform(0,PI))
 part='Interior'
+inside=raise_start()
 for y in (Y0,Y1):
     for x in (-16.73,16.73):
         for z in (-8,0,8):
@@ -716,6 +806,154 @@ for x,z,w,d in [(-13,9.5,6.25,2.8),(13,9.4,4.2,2.8)]:
     add('red',[(x-w/2,y,z-d/2),(x-w/2,y,z+d/2),(x+w/2,y,z+d/2),(x+w/2,y,z-d/2)],[(0,1,2,3)])
     for side in (-1,1):
         box((x+side*(w/2-.07),y+.004,z),(.06,.008,d),'gold')
+
+raise_end(inside)
+# Forty years of neglect: sheets, frames, webs, papers, toys, photographs and the prayer room.
+def dust_sheet(x,y,z,w,d,h):
+    """A sheet thrown over something of this size; it hangs in folds nearly to the floor."""
+    n=12
+    points=[]
+    for j in range(n+1):
+        for i in range(n+1):
+            u,v=i/n*2-1,j/n*2-1
+            edge=max(abs(u),abs(v))
+            fall=max(0,(edge-.62)/.38)
+            fold=.05*math.sin(u*11+v*3)*fall+.05*math.sin(v*13)*fall
+            points.append((x+u*w/2*(1+.22*fall)+fold, y+h+.04-(h-.08)*fall**.8+random.uniform(-.018,.018), z+v*d/2*(1+.22*fall)+fold))
+    faces=[(j*(n+1)+i,(j+1)*(n+1)+i,(j+1)*(n+1)+i+1,j*(n+1)+i+1) for j in range(n) for i in range(n)]
+    add('sheet',points,faces)
+
+
+def cobweb(x,y,z,sx,sz,size=.9):
+    c=Vector((x,y,z))
+    spokes=[Vector((sx,-.05,.02*sz)),Vector((sx*.8,-.45,sz*.45)),Vector((sx*.55,-.7,sz*.6)),Vector((sx*.3,-.45,sz*.85)),Vector((.02*sx,-.05,sz))]
+    spokes=[v.normalized()*size*random.uniform(.75,1.1) for v in spokes]
+    def thread(a,b):
+        side=(b-a).cross(Vector((.3,.5,.8))).normalized()*.002
+        add('web',[tuple(a-side),tuple(b-side),tuple(b+side),tuple(a+side)],[(0,1,2,3),(3,2,1,0)])
+    for v in spokes:
+        thread(c,c+v)
+    for ring in (.3,.47,.64,.81,.96):
+        for a,b in zip(spokes,spokes[1:]):
+            mid=(a+b)*.45*ring
+            thread(c+a*ring,c+mid)
+            thread(c+mid,c+b*ring)
+
+
+def papers(x1,x2,z1,z2,y,count):
+    for i in range(count):
+        x,z,a=random.uniform(x1,x2),random.uniform(z1,z2),random.uniform(0,2*PI)
+        pts=[rotated((dx,random.uniform(.004,.02),dz),(x,y,z),a) for dx,dz in [(-.1,-.14),(-.1,.14),(.1,.14),(.1,-.14)]]
+        add('paper',pts,[(0,1,2,3)])
+
+
+def portrait(x,y,z,w,h,angle=0,tilt=0.0):
+    """An old photograph of a person who never lived: a pale oval and shoulders, no face."""
+    c=(x,y,z)
+    for dx,dy,fw,fh in [(0,h/2,w+.1,.06),(0,-h/2,w+.1,.06),(-w/2,0,.06,h),(w/2,0,.06,h)]:
+        box(rotated((dx+dy*tilt,dy-dx*tilt,.02),c,angle),(fw,fh,.05),'wood',angle)
+    face(rotated((0,0,.012),c,angle),0,0,w,h,angle,'paper')
+    head=[rotated((w*.17*math.cos(i*PI/8)-tilt*h*.1,h*.1+h*.19*math.sin(i*PI/8),.02),c,angle) for i in range(16)]
+    add('sepia',head,[tuple(range(16))])
+    body=[rotated((dx*w,dy*h,.019),c,angle) for dx,dy in [(-.36,-.47),(.36,-.47),(.3,-.22),(.1,-.08),(-.1,-.08),(-.3,-.22)]]
+    add('sepia',body,[tuple(range(6))])
+
+
+def broken_frame(x,y,z,a):
+    """A frame that fell: it lies in pieces with its picture torn out."""
+    for dx,dz,length,turn in [(0,-.3,.8,0),(-.42,.02,.62,PI/2+.12),(.38,.1,.4,PI/2-.35),(.1,.36,.55,.3)]:
+        box(rotated((dx,.04,dz),(x,y,z),a),(length,.05,.07),'gold',a+turn)
+    add('painting_2',[rotated(p,(x,y,z),a) for p in [(-.3,.012,-.22),(-.34,.014,.2),(.12,.05,.26),(.26,.013,-.2)]],[(0,1,2,3)],True)
+    for i in range(6):
+        add('mirror',[rotated((random.uniform(-.5,.5),.012,random.uniform(-.4,.5)),(x,y,z),a) for _ in range(3)],[(0,1,2),(2,1,0)])
+
+
+def toys(x,y,z):
+    # A wooden horse on rockers, blocks, a top and a little cart.
+    for s in (-.14,.14):
+        for i in range(6):
+            t0,t1=i/6-.5,(i+1)/6-.5
+            rod((x+t0*.8,y+.03+t0*t0*.3,z+s),(x+t1*.8,y+.03+t1*t1*.3,z+s),.022,'red',6)
+        for xx in (-.18,.18):
+            rod((x+xx,y+.05,z+s),(x+xx*.8,y+.34,z+s*.5),.028,'wood',6)
+    box((x,y+.4,z),(.5,.17,.18),'wood')
+    box((x+.26,y+.55,z),(.13,.3,.12),'wood')
+    box((x+.34,y+.69,z),(.22,.11,.11),'wood')
+    rod((x-.25,y+.44,z),(x-.38,y+.25,z),.03,'root',6)
+    for i in range(5):
+        xx,zz=x+random.uniform(-.9,.9),z+random.uniform(.35,.9)
+        box((xx,y+.06,zz),(.11,.11,.11),random.choice(['red','green','cloth','book']),random.uniform(0,PI))
+    profile((x-.6,y+.01,z+.5),[(0,.005),(.08,.075),(.11,.03),(.16,.012)],'red',10)
+    box((x+.7,y+.12,z-.3),(.34,.1,.22),'green',.6)
+    for dx in (-.14,.14):
+        for dz in (-.13,.13):
+            rod((x+.7+dx,y+.07,z-.3+dz-.015),(x+.7+dx,y+.07,z-.3+dz+.015),.06,'wood',10)
+
+
+def prayer_room(y):
+    """The family shrine in the back room: steps of stone, brass, lamps and dry flowers."""
+    box((0,y+.3,-11.0),(2.6,.6,1.3),'stone',solid=True)
+    box((0,y+.75,-11.25),(1.9,.3,.8),'trim',solid=True)
+    for x in (-.85,.85):
+        column(x,-11.3,y+.6,1.9,.08)
+    prism((0,y+2.5,-11.3),[(-1.1,0),(1.1,0),(.6,.28),(0,.75),(-.6,.28)],.18,'trim')
+    face((0,y+1.55,-11.55),0,0,1.2,1.3,0,'red')
+    profile((0,y+.9,-11.2),[(0,.22),(.08,.24),(.16,.12),(.5,.09),(.62,.16),(.66,.02)],'gold',12)
+    for x in (-1.0,-.55,.55,1.0):
+        profile((x,y+.6,-10.55),[(0,.08),(.03,.09),(.06,.035),(.2,.03),(.23,.085),(.26,.07)],'gold',10)
+    for x in (-.3,.3):
+        profile((x,y+.6,-10.5),[(0,.11),(.1,.15),(.2,.1),(.25,.06),(.28,.08)],'gold',12)
+    for i in range(22):
+        t=i/21
+        xx=-1.05+2.1*t
+        sag=math.sin(t*PI)
+        profile((xx,y+2.35-.35*sag,-11.18),[(0,.015),(.035,.045),(.07,.012)],'root' if i%3 else 'red',7)
+    for i in range(7):
+        rod((-.12+i*.04,y+.62,-10.48),(-.16+i*.055,y+.88,-10.48),.004,'root',4)
+    for i in range(14):
+        a=i*2.4
+        box((math.cos(a)*(.3+i*.06),y+.012,-9.9+math.sin(a)*.45),(.07,.012,.05),'root',a)
+    drape(-2.55,y+.1,-11.4,.9,2.4,.25,'red')
+    mark('Altar_1',0,y+.62,-10.45)
+
+
+clutter=raise_start()
+part='Interior'
+prayer_room(Y0)
+for x,y,z,w,d,h in [(-10.4,Y0,3.6,1.5,.9,1.0),(-15.4,Y0,-10.6,1.8,1.1,.9),(11.6,Y0,4.3,1.3,1.3,1.1),(14.8,Y0,-3.6,2.0,1.0,.8),
+                    (-9.9,Y1,-3.2,1.1,1.1,.9),(11.0,Y1,9.0,1.0,1.4,.8),(-3.6,Y1,-10.4,1.6,.9,1.2),(14.6,Y1,1.6,1.2,1.2,1.0),
+                    (-12.8,Y1,-9.6,2.2,1.2,.85),(4.4,Y0,10.3,1.9,.9,.95)]:
+    dust_sheet(x,y,z,w,d,h)
+    colliders.append(((x,y+h/2,z),(w*.85,h,d*.85),0))
+for y in (Y0,Y1):
+    for x1,x2,z1,z2 in [(-16.6,-9,-11.6,-7),(-16.6,-9,-6,-.5),(-16.6,-9,.5,6),(-16.6,-9,7,11.6),(9,16.6,-11.6,-7),(9,16.6,-6,-.5),(9,16.6,.5,6),(9,16.6,7,11.6)]:
+        papers(x1,x2,z1,z2,y,9)
+        for cx,cz,sx,sz in [(x1-.35,z1-.35,1,1),(x2+.35,z2+.35,-1,-1)]:
+            if random.random()<.75:
+                cobweb(cx+.22*sx,y+3.95,cz+.22*sz,sx,sz,random.uniform(.8,1.4))
+    papers(-5.6,5.6,4.4,11.2,y,14)
+    papers(-5.6,5.6,-11.2,-6.9,y,8)
+for x,y,z,a in [(-11.5,Y0,5.3,.4),(13.6,Y0,-5.2,2.1),(-2.2,Y1,10.4,1.1),(10.4,Y1,-9.8,3.6),(-15.0,Y1,-2.2,.9),(3.2,Y0,9.9,4.4)]:
+    broken_frame(x,y,z,a)
+for i,(x,y,z,a) in enumerate([(-16.72,Y0,-9.6,PI/2),(-16.72,Y0,-8.6,PI/2),(-16.72,Y0,-7.7,PI/2),(16.72,Y0,4.6,-PI/2),(16.72,Y0,5.5,-PI/2),
+                    (-4.6,Y1,-11.72,0),(-3.7,Y1,-11.72,0),(2.6,Y1,-11.72,0),(16.72,Y1,-9.4,-PI/2),(-16.72,Y1,6.0,PI/2),(-2.2,Y0,-11.72,0),(2.2,Y0,-11.72,0)]):
+    portrait(x,y+1.95+random.uniform(-.12,.12),z,random.uniform(.45,.62),random.uniform(.62,.8),a,random.uniform(-.09,.09))
+toys(12.0,Y1,7.2)
+toys(-12.6,Y1,-4.0)
+for x,z in [(-15.2,3.0),(13.0,-2.0),(3.5,-10.4)]:
+    cobweb(x,Y0+3.95,z,1,1,.7)
+# Noisy boards along the ways people take.
+for x,y,z in [(-3,Y0,5.6),(3,Y0,9.0),(-10,Y0,-3.6),(10.4,Y0,3.6),(-12.6,Y0,7.0),(12.4,Y0,-7.8),(0,Y0,-7.4),
+              (-3,Y1,5.6),(4,Y1,-5.4),(-11,Y1,3.6),(11,Y1,-3.6),(-13,Y1,-8.0),(13,Y1,7.0)]:
+    mark('Board_'+str(len([m for m in markers if m[0].startswith('Board_')])+1),x,y,z)
+raise_end(clutter)
+part='Interior'
+papers(-7,7,-8,8,B,26)
+for x,z,sx,sz in [(-7.7,-8.7,1,1),(7.7,8.7,-1,-1),(-7.7,8.7,1,-1),(7.7,-8.7,-1,1)]:
+    cobweb(x,B+2.75,z,sx,sz,1.3)
+for x in (12,19,26,34):
+    cobweb(x,B+2.7,-1.45,1,1,.8)
+
 
 def export_models():
     for section in ('Exterior','Interior','Ground','Garden','Door'):
@@ -784,7 +1022,7 @@ def save_scene():
     for name,p,a in markers:
         node(name,'Marker3D','Markers',f'position = {v(p)}\nrotation = {v((0,a,0))}')
     node('Lamps','Node3D','Near')
-    for i,p in enumerate([(0,2.65,5.3),(13,2.4,9),(-13,2.1,-3),(0,B+2.1,0)]):
+    for i,p in enumerate([(0,2.65+LIFT,5.3),(13,2.4+LIFT,9),(-13,2.1+LIFT,-3),(0,B+2.1,0)]):
         node(f'Wick{i+1}','OmniLight3D','Near/Lamps',f'position = {v(p)}\nlight_color = Color(1, 0.71, 0.37, 1)\nlight_energy = 0.38\nomni_range = 5.5\ndistance_fade_enabled = true\ndistance_fade_begin = 16.0\ndistance_fade_length = 12.0')
     node('Doors','Node3D','Near')
     for i,(p,a) in enumerate(doors):
@@ -797,6 +1035,9 @@ def save_scene():
 def save_materials():
     for name,(tex,tint) in MATERIALS.items():
         path=OUT/'materials'/f'{name}.tres'
+        if tex is None:
+            path.write_text(f'[gd_resource type="StandardMaterial3D" format=3]\n[resource]\nresource_name = "{name}"\ntransparency = 1\ncull_mode = 2\nalbedo_color = Color({tint[0]}, {tint[1]}, {tint[2]}, 0.4)\nroughness = 1.0\n',encoding='utf8')
+            continue
         if tex.startswith('art/'):
             path.write_text(f'[gd_resource type="StandardMaterial3D" format=3]\n[ext_resource type="Texture2D" path="res://textures/{tex}.jpg" id="1"]\n[resource]\nalbedo_texture = ExtResource("1")\nroughness = 0.94\n',encoding='utf8')
             continue

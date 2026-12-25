@@ -1,10 +1,13 @@
-extends Zone
-## The mansion exposes local hiding, search, patrol and escape poses to the horror rules.
+extends HauntedHouse
+## The abandoned zamindar mansion, home of the Nishi, who calls people by their names.
 
-signal creak(position: Vector3)
+const GATE := Vector3(5.6, 0.0, 41.0)
 
 
 func _ready() -> void:
+	super()
+	ghost_kind = "nishi"
+	$Collision.set_meta("surface", &"wood")
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(i)
@@ -13,36 +16,7 @@ func _ready() -> void:
 				if ResourceLoader.exists(path):
 					mesh.set_surface_override_material(i, load(path))
 	for door: Interactable in $Near/Doors.get_children():
-		door.creak.connect(func(at: Vector3) -> void: creak.emit(at))
-
-
-func _poses(prefix: String) -> Array[Marker3D]:
-	var result: Array[Marker3D] = []
-	for marker: Marker3D in $Markers.get_children():
-		if marker.name.begins_with(prefix):
-			result.append(marker)
-	return result
-
-
-func items() -> Array[Marker3D]:
-	return _poses("Item_")
-
-
-func hides() -> Array[Marker3D]:
-	return _poses("Hide_")
-
-
-func patrols() -> Array[Marker3D]:
-	return _poses("Patrol_")
-
-
-func ghost_spawns() -> Array[Marker3D]:
-	return _poses("GhostSpawn_")
-
-
-func starts() -> Array[Marker3D]:
-	return _poses("Start_")
-
-
-func exits() -> Array[Marker3D]:
-	return _poses("Exit_")
+		door.creak.connect(func(at: Vector3) -> void:
+			play_at(&"door_creak" if door.state == 1 else &"things/door_close", at, -2.0)
+			creak.emit(at))
+	open_for_play(Transform3D(Basis.IDENTITY, GATE))
