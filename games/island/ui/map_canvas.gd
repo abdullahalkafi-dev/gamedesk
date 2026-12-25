@@ -1,0 +1,143 @@
+class_name IslandMapCanvas
+extends Control
+## Draws the terrain and live map symbols in island coordinates.
+
+signal marker_placed(at: Vector2)
+
+const SIDE := 512
+const LAND := Color("bfc3a0")
+const FOREST := Color("829e83")
+const FIELD := Color("d9ca91")
+const WATER := Color("7caca9")
+const INK := Color("414c48")
+const PLACE_NAMES := {
+	"bazaar": "Bazaar", "japan": "Japanese village", "shrine": "Shrine", "bangla": "Bangladeshi village",
+	"paddy": "Rice fields", "port": "River port", "mansion": "Mansion", "school": "Old school",
+	"lighthouse": "Lighthouse", "onsen": "Hot spring", "pagoda": "Pagoda",
+}
+
+static var _picture: ImageTexture
+static var _roads: Array = []
+
+var social: IslandSocial
+var zoom := 1.0
+var pan := Vector2.ZERO
+var _dragging := false
+
+
+func _ready() -> void:
+	clip_contents = true
+	if not _picture:
+		_make_picture()
+		_roads = JSON.parse_string(FileAccess.get_file_as_string(Terrain.FOLDER + "roads.json")).roads
+
+
+func _make_picture() -> void:
+	var heights := FileAccess.get_file_as_bytes(Terrain.FOLDER + "height.r32").to_float32_array()
+	var mask := (load(Terrain.FOLDER + "mask.png") as Texture2D).get_image()
+	var shape := (load(Terrain.FOLDER + "shape.png") as Texture2D).get_image()
+	var image := Image.create_empty(SIDE, SIDE, false, Image.FORMAT_RGB8)
+	for y: int in SIDE:
+		for x: int in SIDE:
+			var sx := x * 2
+			var sy := y * 2
+			var h := heights[sx + sy * Terrain.COUNT]
+			var m := mask.get_pixel(sx, sy)
+			var normal := shape.get_pixel(sx, sy)
+			var tone := LAND.lerp(FOREST, m.b).lerp(FIELD, m.g)
+			var light := 1.0 + (normal.r + normal.g - 1.0) * 0.50
+			if h <= Water.LEVEL:
+				tone = WATER.lerp(Color("648f98"), clampf(-h / 18.0, 0.0, 1.0))
+			else:
+				tone = (tone * light).lerp(Color("e2d6b2"), clampf(h / 150.0, 0.0, 0.55))
+				if fposmod(h, 12.0) < 0.8 and h > 5.0:
+					tone = tone.lerp(INK, 0.13)
+			image.set_pixel(x, y, tone)
+	_picture = ImageTexture.create_from_image(image)
+
+
+func _process(_delta: float) -> void:
+	if is_visible_in_tree():
+		queue_redraw()
+
+
+func _map_rect() -> Rect2:
+	var length := minf(size.x, size.y) * zoom
+	return Rect2((size - Vector2.ONE * length) / 2 + pan, Vector2.ONE * length)
+
+
+func _point(at: Vector2) -> Vector2:
+	var rect := _map_rect()
+	return rect.position + (at / Terrain.SIZE + Vector2.ONE * 0.5) * rect.size
+
+
+func _world(at: Vector2) -> Vector2:
+	var rect := _map_rect()
+	return ((at - rect.position) / rect.size - Vector2.ONE * 0.5) * Terrain.SIZE
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = event.pressed
+		elif event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+			var at := _world(event.position)
+			if _map_rect().has_point(event.position):
+				marker_placed.emit(at)
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var before := _world(event.position)
+			zoom = clampf(zoom * (1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.2), 1.0, 4.0)
+			pan += event.position - _point(before)
+			_limit_pan()
+		accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		pan += event.relative
+		_limit_pan()
+		accept_event()
+
+
+func _limit_pan() -> void:
+	var range_ := size * (zoom - 1.0) * 0.5
+	pan = pan.clamp(-range_, range_)
+
+
+func _draw() -> void:
+	if not _picture:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), WATER)
+	draw_texture_rect(_picture, _map_rect(), false)
+	for road: Dictionary in _roads:
+		var points := PackedVector2Array()
+		for p: Array in road.points:
+			points.append(_point(Vector2(p[0], p[2])))
+		var width := 3.0 if road.kind == "asphalt" else 1.5
+		draw_polyline(points, Color("746b57"), width + 2.0, true)
+		draw_polyline(points, Color("e7dbb6"), width, true)
+	for id: String in Places.layout.zones:
+		var place := Places.position_of(id)
+		var at := _point(Vector2(place.x, place.z))
+		draw_circle(at, 4.0, INK)
+		_caption(at + Vector2(0, -9), PLACE_NAMES.get(id, id.capitalize()), INK, 16)
+	for peer: int in Player.all:
+		var player: Player = Player.all[peer]
+		var at := _point(Vector2(player.global_position.x, player.global_position.z))
+		var angle := -player.yaw
+		var arrow := PackedVector2Array([Vector2(0, -14), Vector2(9, 8), Vector2(0, 4), Vector2(-9, 8)])
+		for i: int in arrow.size():
+			arrow[i] = at + arrow[i].rotated(angle)
+		var tint := IslandUI.PINK if player == Player.mine else IslandUI.TEAL
+		draw_colored_polygon(arrow, tint)
+		_caption(at + Vector2(0, 28), Net.people.get(peer, {}).get("name", ""), INK, 18)
+	if social:
+		for peer: int in social.markers:
+			var at := _point(social.markers[peer])
+			draw_circle(at, 9.0, INK)
+			draw_circle(at, 6.0, IslandUI.PINK if peer == Net.my_id() else IslandUI.TEAL)
+
+
+func _caption(at: Vector2, text: String, color: Color, points: int) -> void:
+	var font := get_theme_default_font()
+	var span := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	var start := at - Vector2(span / 2, 0)
+	draw_string_outline(font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, 4, Color("dfddc1"))
+	draw_string(font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, color)
