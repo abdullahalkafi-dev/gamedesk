@@ -374,6 +374,7 @@ func _animate_body(delta: float) -> void:
 	_tree["parameters/weapon/blend_amount"] = _weapon_blend
 	# a gesture moves the left arm itself
 	_pose.support_weight = lerpf(_pose.support_weight, _weapon_blend if armed and _gesture == "" else 0.0, blend)
+	_pose.shouldered = _pose.support_weight if _weapon == "rifle" and _weapon_clip == "rifle_aim" else lerpf(_pose.shouldered, 0.0, blend)
 
 	if _gesture != "" and not _tree["parameters/upper/active"] and not _tree["parameters/full/active"]:
 		_gesture = ""
