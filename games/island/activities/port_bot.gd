@@ -155,8 +155,7 @@ func _walk(delta: float) -> Vector3:
 	if _target and _spot == Vector3.INF:
 		_progress = 0.0
 		return super._walk(delta)
-	var goal := _agent.get_next_path_position() - global_position
-	goal.y = 0.0
+	var goal := _next_step()
 	if _agent.is_navigation_finished() or goal.length() < 0.15:
 		# The way ends short of the spot, for example behind a box: it is not for this bot.
 		_progress += delta

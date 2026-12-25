@@ -60,7 +60,6 @@ func _build() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, 1.3, 0)
 	continuous_cd = true
-	collision_mask = Layers.WORLD | Layers.VEHICLE     # people are pushed aside by it, never the other way
 	angular_damp = 0.8
 	set_meta("surface", &"metal")
 	for part: Array in BOXES:
@@ -72,6 +71,7 @@ func _build() -> void:
 		add_child(shape)
 	for i in HIPS.size():
 		add_seat(HIPS[i] - Vector3.UP * 0.42, ENTRIES[i], 1.06, HIPS[i], 0.92)
+	seats[0].own_prompt = "Fly"
 	seats[0].prompt = "Fly"
 	effects = HelicopterEffects.new()
 	effects.name = "Effects"
@@ -209,7 +209,7 @@ func _change_seat() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("next_seat") and Controls.active() and Player.mine and Player.mine.seat is VehicleSeat and Player.mine.seat in seats:
+	if event.is_action_pressed("next_seat") and Controls.active() and aboard():
 		_change_seat.rpc_id(1)
 
 
@@ -225,17 +225,23 @@ func _physics_process(delta: float) -> void:
 func _host_rules(delta: float) -> void:
 	for id in _owners.duplicate():
 		if id != 0 and not _may_fly(id):
-			var at: Vector3 = _door_point(_owners.find(id))
-			at.y -= height_above_ground() - 0.3
+			var index := _owners.find(id)
+			var at := _free_exit(seats[index]) if height_above_ground() < JUMP_HEIGHT else Vector3.INF
+			if at == Vector3.INF:
+				at = _door_point(index)
+				at.y -= height_above_ground() - 0.3
 			_release({id: at})
 	if condition > 0.0:
 		return
 	_wreck_time += delta
 	if _wreck_time >= RETURN_AFTER:
-		_wreck_time = 0.0
-		_condition.rpc(100.0)
-		place(parking_place)
-		_share_seats()
+		_return_home()
+
+
+func _return_home() -> void:
+	_wreck_time = 0.0
+	_condition.rpc(100.0)
+	super._return_home()
 
 
 func _simulate(delta: float) -> void:
@@ -386,11 +392,13 @@ func _condition(value: float) -> void:
 func _break_up() -> void:
 	_wreck_time = 0.0
 	var exits := {}
+	var low := height_above_ground() < JUMP_HEIGHT
 	for i in _owners.size():
 		var player: Player = Player.all.get(_owners[i])
 		if player:
 			player.set_health(maxi(player.health - HURT, 1))
-			exits[_owners[i]] = _door_point(i)
+			var beside := _free_exit(seats[i]) if low else Vector3.INF
+			exits[_owners[i]] = _door_point(i) if beside == Vector3.INF else beside
 	var high := height_above_ground() > CHUTE_HEIGHT
 	var velocity_ := current_velocity()
 	_release(exits)
@@ -428,11 +436,11 @@ func _apply_parts(parts: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	effects.update(delta)
-	var aboard := Player.mine != null and Player.mine.seat is VehicleSeat and Player.mine.seat in seats
-	if aboard and not _hud:
+	var riding := aboard()
+	if riding and not _hud:
 		_hud = HelicopterHud.new()
 		_hud.helicopter = self
 		add_child(_hud)
-	elif not aboard and _hud:
+	elif not riding and _hud:
 		_hud.queue_free()
 		_hud = null

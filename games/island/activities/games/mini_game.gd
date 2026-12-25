@@ -17,9 +17,7 @@ var _bars: Array[ProgressBar] = []
 
 
 func _ready() -> void:
-	var file := ConfigFile.new()
-	file.load(records_file)
-	records = file.get_value("records", title, {})
+	_load_records()
 	data = fresh()
 	members_changed.connect(_follow_me)
 	members_changed.connect(_applied)
@@ -30,9 +28,16 @@ func _ready() -> void:
 		members = {}
 		data = fresh()
 		phase = &"open"
+		_load_records()                      # not the ones of the friend who was host
 		_follow_me()
 		_applied())
 	_build_ui()
+
+
+func _load_records() -> void:
+	var file := ConfigFile.new()
+	file.load(records_file)
+	records = file.get_value("records", title, {})
 
 
 ## The shared data of a game nobody has touched.
@@ -66,6 +71,16 @@ func _applied() -> void:
 func drop(peer: int) -> void:
 	if members.erase(peer):
 		sync()
+
+
+## Host only: a friend who gives up leaves the same way as one who walks off.
+func quit_member(peer: int) -> void:
+	drop(peer)
+
+
+## Whether this one won the game that just ended; the music asks.
+func won(_peer: int) -> bool:
+	return false
 
 
 ## Host only: true when a member can no longer play, for example because they walked away.
@@ -148,17 +163,24 @@ func _build_ui() -> void:
 	IslandUI.fill(root)
 	_headline = IslandUI.headline(root, 34, 130)
 	_hint = IslandUI.headline(root, 23, 0)
-	_hint.anchor_top = 0.87
-	_hint.anchor_bottom = 0.87
+	_hint.anchor_top = 0.83
+	_hint.anchor_bottom = 0.83
+	_hint.add_theme_constant_override("outline_size", 6)
+	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
 	for i in 2:
 		var bar := ProgressBar.new()
 		bar.max_value = 1.0
 		bar.step = 0.01
 		bar.show_percentage = false
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(0.03, 0.04, 0.06, 0.75)
+		back.set_corner_radius_all(6)
+		back.set_expand_margin_all(4.0)
+		bar.add_theme_stylebox_override("background", back)
 		root.add_child(bar)
 		bar.set_anchors_preset(Control.PRESET_CENTER)
-		bar.anchor_top = 0.82
-		bar.anchor_bottom = 0.82
+		bar.anchor_top = 0.77
+		bar.anchor_bottom = 0.77
 		bar.offset_left = -220.0
 		bar.offset_right = 220.0
 		bar.offset_top = -36.0 * i

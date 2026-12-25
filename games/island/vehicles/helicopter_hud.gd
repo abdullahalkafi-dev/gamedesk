@@ -50,8 +50,9 @@ func _process(_delta: float) -> void:
 	_advice.add_theme_color_override("font_color", IslandUI.PINK if advice[1] else IslandUI.TEAL)
 	_keys.text = "%s jump out    %s change seat" % [Settings.key_name("use"), Settings.key_name("next_seat")]
 	if Player.mine.seat == helicopter.seats[0]:
-		_keys.text = "%s up  %s down  %s turn  hold right mouse to steer\n%s doors  %s light  %s get out  %s seat" % [
-			Settings.key_name("jump"), Settings.key_name("crouch"), Settings.key_name("left") + "/" + Settings.key_name("right"),
+		_keys.text = "%s up  %s down  %s/%s fly on and back  %s/%s turn  %s/%s slide\n%s doors  %s light  %s get out  %s seat" % [
+			Settings.key_name("jump"), Settings.key_name("crouch"), Settings.key_name("forward"), Settings.key_name("back"),
+			Settings.key_name("left"), Settings.key_name("right"), Settings.key_name("lean_left"), Settings.key_name("lean_right"),
 			Settings.key_name("horn"), Settings.key_name("torch"), Settings.key_name("use"), Settings.key_name("next_seat")]
 	_ball.queue_redraw()
 
@@ -67,7 +68,7 @@ func _advise(height: float, velocity: Vector3) -> Array:
 	if helicopter.pilot_id() != 0 and helicopter.rotor < 0.98:
 		return ["Rotor starting %d %%" % roundi(helicopter.rotor * 100.0), false]
 	if not helicopter.airborne:
-		return ["Ready" if helicopter.pilot_id() != 0 else "No pilot", false]
+		return ["Ready: hold %s to lift off" % Settings.key_name("jump") if helicopter.pilot_id() != 0 else "No pilot", false]
 	if height > 30.0:
 		return ["Flying" if helicopter.pilot_id() != 0 else "No pilot! Take the front seat", helicopter.pilot_id() == 0]
 	var at := helicopter.global_position

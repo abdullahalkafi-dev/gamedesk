@@ -16,6 +16,7 @@ const NOTICES := [
 	{"name": "Boat race", "zone": "bazaar", "where": "Main river", "how": "Press %s at the start board on the beach.", "key": "use"},
 	{"name": "Football", "zone": "bangla", "where": "Village field", "how": "Press %s at the board beside the field.", "key": "use"},
 	{"name": "Ludo", "zone": "bazaar", "where": "Bazaar table", "how": "Sit at the ludo table with %s.", "key": "use"},
+	{"name": "Hide and seek", "zone": "bangla", "where": "Both villages", "how": "Press %s at a board in either village.", "key": "use"},
 ]
 const STATES := {&"open": "Open to join", &"countdown": "Starting", &"running": "Running", &"results": "Just finished"}
 

@@ -5,7 +5,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 ## In short
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
-- `main` runs as a real Windows exe. Last check at 11:50: 20 s without script errors, 93 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.12 GB.
+- `main` runs as a real Windows exe. Last check on 25 December, early afternoon: 20 s without script errors, 69 frames a second at 1600x900 while the PC was busy with other jobs (93 on a quieter PC), spawn view, High, GTX 1660 Ti. Size: 1.13 GB.
 - Seven parts are being worked on at the same time, each on its own branch (see "Work in progress").
 
 ## Done and on `main`
@@ -32,7 +32,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Character voices, sounds for each situation, music | done; nobody has listened yet, some sounds are not connected | `audio/`, [sound.md](handover/sound.md) |
 | Camp raid, two modes with guard bots | playable; its test is not stable yet | `activities/camp/`, [camp_rules.md](handover/camp_rules.md) |
 | Sitting, tea stall, notice board, wardrobe, life in the villages | done | `zones/`, [places.md](handover/places.md) |
-| Horror night in the mansion and the old school | playable by hand; `horror_test` hangs, two boards could not be used | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
+| Horror night in the mansion and the old school | playable, all parts of `horror_test` pass; three difficulties; the ghosts' look and the review's faults are being worked on | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
 | Helicopter with parachutes and helipads | flies, tested | `vehicles/helicopter.gd` |
 | Menus in one style, network checks with lag | done | `ui/`, `tests/router_test.gd` |
 | Speed, first round | done: driving no longer stalls, worst village view from 5,387 to 2,438 draws | `world/zone_merge.gd`, [12-speed.md](12-speed.md) |
@@ -45,11 +45,15 @@ Third round, started on 25 December at 11:45. Everything from the rounds before 
 | Part | Folder |
 |---|---|
 | Camp raid: logic of both modes, exits, props, guards' look (`camp_test` fails: "the raider bot makes for a secret") | `agent-a56cadcf397cf4450` |
-| Horror night: rules, ghost, whole nights played by test | `agent-a54907db74c22c97d` |
+| Horror night, second round: look of both ghosts, faults 1, 4, 12, 13, 35, 37 of the review | `agent-a54907db74c22c97d` |
 | Horror houses: rooms, light, hiding places, navigation | `agent-afc385d2825052c5b` |
 | Gunfight: gun feel, bots, port look | `agent-aa8b8a20dc930bef8` |
 | Small games: fishing, race, football, board game | `agent-a7e0633d17fddcb6b` |
 | Living island: vehicles, villagers, things that react, detail pass | `agent-aa4aaf30064c7b871` |
+
+[handover/logic-review.md](handover/logic-review.md) lists 40 faults in the rules, found by reading the code. Each part above fixes its own; the shared files (activity, interactable, player, vehicle, music) are fixed in the folder `codex-port`. Requests that a cheating friend could send (11, 25, 31) are left as they are on purpose: the game is only for friends.
+
+[handover/cpu.md](handover/cpu.md) lists what still costs processor time; the ones marked "Proposed" are open.
 
 Not started: speed, second round (camp views, Low memory), see [12-speed.md](12-speed.md).
 

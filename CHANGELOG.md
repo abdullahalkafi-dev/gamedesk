@@ -4,6 +4,8 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Horror night plays from start to end: the ghost acts only on what she saw or heard, searches, opens doors; Calm, Normal and Nightmare; torch in the hand; leaving from the pause menu. [Notes](docs/handover/horror.md)
+- 2026-12-25: Less needless processor work in map, compass, faces, feet and daylight; 40 faults in the rules listed for fixing. [Processor](docs/handover/cpu.md), [rules](docs/handover/logic-review.md)
 - 2026-12-25: Changing the graphics quality no longer freezes the game for seconds. [Numbers](docs/12-speed.md)
 - 2026-12-25: A new player finds the way: short tips, a key page (F1), activities on the map and the notice board. Island Hunt with guns to find and a fairer circle; port bots take cover and throw grenades. The menu test passes. [Notes](docs/handover/flow.md)
 - 2026-12-25: Clothes of real cloth with seams, folds and wear; livelier faces; better side steps, sitting and reloading; hands fit all ten guns, wheel and oar.
