@@ -69,9 +69,17 @@ func _process(delta: float) -> void:
 	feet.y = _ground
 	if player.seat:
 		feet = player.seat.global_transform.origin
-	if player.seat and player.seat.has_method("camera_view") and not first_person:
-		_follow_vehicle(player.seat.camera_view(), turn, delta)
-		return
+	if player.seat and player.seat.has_method("camera_view"):
+		var place: Dictionary = player.seat.camera_view()
+		turn = Basis(Vector3.UP, place.get("yaw", 0.0)) * turn
+		if first_person and place.has("eye"):
+			camera.global_transform = Transform3D(turn, place.eye)
+			camera.fov = FOV
+			camera.near = 0.03
+			return
+		elif not first_person:
+			_follow_vehicle(place, turn, delta)
+			return
 
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	_bob += delta * speed * 1.75

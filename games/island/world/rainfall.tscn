@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/rainfall.gd" id="1"]
+
+[sub_resource type="Gradient" id="soft"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="streak_texture"]
+gradient = SubResource("soft")
+width = 16
+height = 4
+
+[sub_resource type="StandardMaterial3D" id="streak"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.72, 0.79, 0.88, 0.34)
+albedo_texture = SubResource("streak_texture")
+billboard_mode = 2
+distance_fade_mode = 1
+distance_fade_min_distance = 0.8
+distance_fade_max_distance = 3.5
+
+[sub_resource type="QuadMesh" id="drop"]
+material = SubResource("streak")
+size = Vector2(0.007, 0.55)
+
+[sub_resource type="ParticleProcessMaterial" id="fall"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1, 16)
+direction = Vector3(0.08, -1, 0.05)
+spread = 1.5
+initial_velocity_min = 15.0
+initial_velocity_max = 19.0
+gravity = Vector3(0, 0, 0)
+collision_mode = 2
+
+[node name="Rainfall" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 0)
+cast_shadow = 0
+amount = 11000
+lifetime = 1.6
+visibility_aabb = AABB(-20, -32, -20, 40, 36, 40)
+local_coords = false
+collision_base_size = 0.1
+process_material = SubResource("fall")
+draw_pass_1 = SubResource("drop")
+
+[node name="Roofs" type="GPUParticlesCollisionHeightField3D" parent="."]
+size = Vector3(36, 40, 36)
+resolution = 1

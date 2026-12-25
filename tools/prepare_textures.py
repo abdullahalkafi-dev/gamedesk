@@ -99,7 +99,6 @@ if __name__ == "__main__":
                 if any(k in f.name for k in ("_glass_", "_spec_", "_opacity_", "_emissive_")):
                     continue
                 shutil.copy2(f, TEX / (f.name if "textures" in f.parts else f"{d.name}_{f.name}"))
-    shutil.copy2(PH / "industrial_sunset_02_puresky.hdr", TEX / "sky.hdr")
 
     m = GUNS / "m416"
     smooth = Image.open(m / "m416_m416_MetallicSmoothness.png").convert("RGBA").resize((2048, 2048), Image.LANCZOS)
@@ -111,5 +110,5 @@ if __name__ == "__main__":
     for f in [*TEX.glob("*nor_gl*.jpg"), *WEAPONS.glob("*_normal.png")]:
         write_import(f, compress__mode=2, compress__normal_map=1, mipmaps__generate="true")
     for k in ("ground", "struct", "props"):
-        write_import(ROOT / f"games/island/maps/yard/lightmap_{k}.exr", compress__mode=2, mipmaps__generate="false")
+        write_import(ROOT / f"games/island/zones/port/yard/lightmap_{k}.exr", compress__mode=2, mipmaps__generate="false")
     print(len(list(TEX.iterdir())), "map textures")
