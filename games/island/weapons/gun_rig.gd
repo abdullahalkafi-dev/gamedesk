@@ -54,7 +54,7 @@ static func prop(path: String) -> Node3D:
 
 
 func set_skin(skin: int) -> void:
-	var material := _finish(posmod(skin, data.skins.size()))
+	var material := _finish(posmod(skin, data.skins.size() + GunFinishes.IDS.size()))
 	for mesh in _meshes:
 		mesh.material_override = material
 
@@ -124,9 +124,12 @@ func _prepare(mesh: MeshInstance3D) -> void:
 		mesh.visibility_range_end = 250.0
 
 
-func _finish(skin: int) -> ORMMaterial3D:
-	var key := "%s/%d/%s" % [data.id, skin, first_person]
-	if not _materials.has(key):
+func _finish(skin: int) -> BaseMaterial3D:
+	var reward := skin - data.skins.size()
+	var key := "%s/%d/%s" % [data.id, skin, first_person] if reward < 0 else "%s/%s" % [GunFinishes.IDS[reward], first_person]
+	if not _materials.has(key) and reward >= 0:
+		_materials[key] = _view_model(GunFinishes.make(GunFinishes.IDS[reward]))
+	elif not _materials.has(key):
 		var material := ORMMaterial3D.new()
 		material.albedo_texture = data.skins[skin]
 		material.orm_texture = data.orm

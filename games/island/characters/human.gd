@@ -58,6 +58,9 @@ var _saccade_in := 1.0
 var _smile := 0.0
 var _first_person := false
 var _face := {}
+var _head_bone: BoneAttachment3D
+var _hat: Node3D
+var _hat_id := ""
 
 
 static func random_look(seed_value: int) -> Dictionary:
@@ -73,7 +76,8 @@ func _ready() -> void:
 		set_look(_look if not _look.is_empty() else HumanLooks.random_look(1))
 
 
-## Keys: body "m"/"f", face 0-5, hair 0-3, skin 0-4, hair_color, outfit (HumanLooks.OUTFITS), top_color, bottom_color, team_color.
+## Keys: body "m"/"f", face 0-5, hair 0-3, skin 0-4, hair_color, outfit (HumanLooks.OUTFITS), top_color, bottom_color, team_color,
+## hat ("" or one of HumanLooks.HATS).
 ## Missing keys keep their last value.
 func set_look(value: Dictionary) -> void:
 	if value.is_empty():
@@ -95,6 +99,7 @@ func set_look(value: Dictionary) -> void:
 		mesh.set_instance_shader_parameter("skin", HumanLooks.SKINS[int(_look.skin) % HumanLooks.SKINS.size()])
 		mesh.set_instance_shader_parameter("hair", _look.hair_color)
 	_apply_face_identity()
+	_put_on_hat(str(_look.get("hat", "")))
 	set_first_person(_first_person)
 
 
@@ -180,6 +185,27 @@ func set_first_person(on: bool) -> void:
 		if part == "BODY_head" or part == "CAP" or part.begins_with("HAIR"):
 			(_parts[part] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on \
 					else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if _hat:
+		for mesh: MeshInstance3D in _hat.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on \
+					else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## A hat takes the place of the cap and sits on the top of the skull.
+func _put_on_hat(id: String) -> void:
+	if id != _hat_id:
+		if _hat:
+			_hat.free()
+			_hat = null
+		_hat_id = id
+		if id in HumanLooks.HATS:
+			_hat = Hats.make(id)
+			var skull := (_parts["BODY_head"] as MeshInstance3D).get_aabb()
+			var top := Vector3(0, skull.end.y + 0.004, skull.get_center().z)
+			_hat.transform = _skeleton.get_bone_global_rest(_skeleton.find_bone("Head")).affine_inverse() * Transform3D(Basis.IDENTITY, top)
+			_head_bone.add_child(_hat)
+	if _hat and _parts.has("CAP"):
+		(_parts["CAP"] as MeshInstance3D).visible = false
 
 
 func _build(body: String) -> void:
@@ -201,6 +227,11 @@ func _build(body: String) -> void:
 	_head = _parts["BODY_head"]
 	for clip in _player.get_animation_list():
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if clip in LOOPS else Animation.LOOP_NONE
+	_head_bone = BoneAttachment3D.new()
+	_skeleton.add_child(_head_bone)
+	_head_bone.bone_name = "Head"
+	_hat = null
+	_hat_id = ""
 	_pose = preload("res://characters/human_pose.gd").new()
 	_skeleton.add_child(_pose)
 	var attach := BoneAttachment3D.new()

@@ -2,11 +2,12 @@ extends SceneTree
 ## Takes pictures of the test range in play: sights, firing, reloading, grenades and the HUD.
 ## godot --path games/island --windowed --resolution 1600x900 -s weapons/tests/pictures.gd -- out=C:/folder
 ##     [only=sights,fire,reload,boom,view,hands] [hour=15.5]
+## skin=2 puts on a finish (numbers past the own skins are the unlocked ones).
 ## only=hands: every gun at the hip, aimed and in the middle of the reload; guns=m416,akm and body=m|f limit it.
 ## fov=65 sets the view angle, pitch=60 looks up (degrees), crouch=1 crouches.
 ## shots=hip,aim,sights,reload:0.5,sprint,inspect,throw,cycle picks the moments; sights is aiming through each sight.
 
-var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "fov": "", "pitch": "0", "crouch": "", "shots": "hip,aim,reload"}
+var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "fov": "", "pitch": "0", "crouch": "", "skin": "0", "shots": "hip,aim,reload"}
 var _range: Node3D
 var _walker: CharacterBody3D
 var _gun: Node3D
@@ -189,6 +190,7 @@ func _hands() -> void:
 			continue
 		await _pick(id)
 		await _play(held, 20)
+		_gun._rig.set_skin(int(_args.skin))
 		if "hip" in _args.shots:
 			await _save("%s_hip" % id)
 		if "aim" in _args.shots:

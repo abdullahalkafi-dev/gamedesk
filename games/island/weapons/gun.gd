@@ -184,7 +184,11 @@ func next_sight() -> void:
 
 
 func next_skin() -> void:
-	_skins[index] = (_skins[index] + 1) % data.skins.size()
+	var own := data.skins.size()
+	for step in own + GunFinishes.IDS.size():
+		_skins[index] = (_skins[index] + 1) % (own + GunFinishes.IDS.size())
+		if skin < own or GunFinishes.IDS[skin - own] in Settings.values.rewards:
+			break
 	_rig.set_skin(skin)
 	switched.emit(id)
 

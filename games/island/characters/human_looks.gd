@@ -12,6 +12,9 @@ const FACE_HAIR := {"BROW_m": "eyebrow012", "BROW_f": "eyebrow001", "LASH_m": "e
 const SKINS := [Color(0.89, 0.69, 0.56), Color(0.82, 0.60, 0.46), Color(0.74, 0.52, 0.37), Color(0.58, 0.38, 0.26), Color(0.42, 0.27, 0.19)]
 const HAIR_COLORS := [Color(0.07, 0.055, 0.05), Color(0.16, 0.09, 0.05), Color(0.30, 0.17, 0.08), Color(0.42, 0.14, 0.08), Color(0.55, 0.40, 0.20)]
 const TOP_COLORS := [Color(0.19, 0.36, 0.52), Color(0.65, 0.16, 0.14), Color(0.13, 0.40, 0.30), Color(0.88, 0.85, 0.78), Color(0.90, 0.62, 0.16), Color(0.44, 0.22, 0.45), Color(0.12, 0.13, 0.20), Color(0.85, 0.42, 0.46)]
+## Clothes colours that finding relics unlocks.
+const REWARD_COLORS := {"colour_indigo": Color(0.10, 0.11, 0.38), "colour_jamdani": Color(0.55, 0.03, 0.09), "colour_sakura": Color(0.95, 0.66, 0.74)}
+const HATS := ["hat_straw", "hat_fox_mask"]
 const BOTTOM_COLORS := [Color(0.16, 0.18, 0.24), Color(0.30, 0.27, 0.22), Color(0.10, 0.10, 0.11), Color(0.20, 0.30, 0.45), Color(0.80, 0.76, 0.68)]
 
 static var _materials := {}

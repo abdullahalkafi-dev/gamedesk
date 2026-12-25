@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 900x900 -s characters/test/pictures.gd -- mode=faces out=C:/folder
 ## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated,
 ## weapons (held guns, aiming up and down), play (every movement state through Human's own blending),
-## light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
+## hats (the unlocked hats and clothes colours), light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
 ## clips=walk,run limits mode=clips; body=m or f limits faces, clips and outfits.
 
 var _args := {"mode": "line", "clips": "", "body": "m,f", "hour": "15.0"}
@@ -70,6 +70,16 @@ func _shot(name: String, from: Vector3, to: Vector3, fov: float, frames := 30) -
 	root.get_texture().get_image().save_png("%s/%s.png" % [_args.out, name])
 	print("%s  draw calls %d  triangles %d" % [name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+
+
+func _hats() -> void:
+	var colours: Array = HumanLooks.REWARD_COLORS.values()
+	for i in 4:
+		var look := _look("m" if i < 2 else "f", i, i, i, "port" if i == 1 else "casual")
+		look.merge({"hat": HumanLooks.HATS[i % 2], "top_color": colours[i % 3]}, true)
+		_person(look, Vector3((i - 1.5) * 0.6, 0, 0))
+	await _shot("hats_front", Vector3(0, 1.75, 2.4), Vector3(0, 1.5, 0), 34.0, 60)
+	await _shot("hats_side", Vector3(2.4, 1.75, 1.7), Vector3(0, 1.45, 0), 34.0)
 
 
 func _light() -> void:
