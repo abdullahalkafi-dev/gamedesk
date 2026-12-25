@@ -74,15 +74,20 @@ func _ground() -> StringName:
 	var mask := Terrain.current.mask_at(at.x, at.z)
 	if mask.r > 0.4:
 		return &"gravel"
-	if at.y < BEACH and maxf(absf(at.x), absf(at.z)) > 500.0:
+	var place := _place(at)
+	if place.is_empty() and at.y < BEACH and maxf(absf(at.x), absf(at.z)) > 500.0:
 		return &"sand"
 	if _grass.get_pixel(clampi(floori(at.x) + 1024, 0, 2047), clampi(floori(at.z) + 1024, 0, 2047)).r > BARE:
 		return &"grass"
-	for place in PAVED:
-		var zone: Dictionary = Places.layout.zones[place]
+	return &"stone" if place in PAVED else &"earth"
+
+
+func _place(at: Vector3) -> String:
+	for id: String in Places.layout.zones:
+		var zone: Dictionary = Places.layout.zones[id]
 		if Vector2(at.x - zone.pos[0], at.z - zone.pos[1]).length() < zone.radius:
-			return &"stone"
-	return &"earth"
+			return id
+	return ""
 
 
 func _play(id: StringName, loudness: float) -> void:

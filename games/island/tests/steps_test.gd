@@ -1,7 +1,7 @@
 extends SceneTree
 ## Footsteps: the right sound for each ground, none while standing, none for ghosts.
 
-const GROUNDS := {"stone": Vector2(-40, 25), "gravel": Vector2(-560, 40), "water": Vector2(-60, -604), "earth": Vector2(-357, 523), "grass": Vector2(-320, 480)}
+const GROUNDS := {"stone": Vector2(-40, 25), "gravel": Vector2(-560, 40), "water": Vector2(-60, -604), "earth": Vector2(-357, 523), "grass": Vector2(-320, 480), "sand": Vector2(80, 600)}
 const KINDS: Array[String] = ["stone", "wood", "grass", "gravel", "earth", "sand", "metal", "water", "land", "swim"]
 
 var _failed := 0
