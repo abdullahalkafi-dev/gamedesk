@@ -46,6 +46,10 @@ static func entries() -> Array[Dictionary]:
 			if activity.title.nocasecmp_to(notice.name) == 0:
 				entry.players = "%d of %d" % [activity.members.size(), activity.most_members]
 				entry.state = STATES.get(activity.phase, "Open to join")
+		var search := Exploration.current
+		if notice.name == "Exploration" and is_instance_valid(search):
+			entry.players = "%d of %d" % [search.found.size(), Relics.ITEMS.size()]
+			entry.state = "Always open"
 		out.append(entry)
 	return out
 

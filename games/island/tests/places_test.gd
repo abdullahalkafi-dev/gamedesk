@@ -54,7 +54,7 @@ func _alone() -> void:
 	for entry: Dictionary in entries:
 		by_name[entry.name] = entry
 	_check(by_name["Port arena"].players.begins_with("0 of") and by_name["Port arena"].state == "Open to join", "port arena is open with nobody in it")
-	_check(by_name["Camp raid"].state == "Coming soon", "an activity that is not there says so")
+	_check(by_name["Camp raid"].state == "Open to join", "the camp raid is open")
 	load("res://ui/hud.gd").open("notices")
 	await _seconds(0.2)
 	_check(not root.find_children("NoticePanel", "Control", true, false).is_empty(), "the panel opens")
