@@ -32,6 +32,8 @@ static func build(gun: GunData, skin: int, sight_name: StringName, is_first_pers
 		rig._prepare(mesh)
 	if is_first_person and gun.kind == &"pistol" and not rig.parts.has(&"mag"):
 		rig._add_magazine()
+	if gun.action == &"bolt" and rig.parts.has(&"bolt"):
+		rig._add_bolt_body()
 	rig.set_skin(skin)
 	rig.set_sight(sight_name)
 	rig.flash = rig._make_flash()
@@ -103,16 +105,36 @@ func _add_magazine() -> void:
 	box.size = Vector3(0.018, 0.105, 0.032)
 	var shape := SurfaceTool.new()
 	shape.append_from(box, 0, Transform3D(Basis(Vector3.RIGHT, -0.18), data.right_hand + Vector3(0, -0.012, 0.002)))
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.09, 0.095, 0.1)
-	steel.metallic = 0.8
-	steel.roughness = 0.4
-	shape.set_material(_view_model(steel))
+	shape.set_material(_steel(0.09))
 	var magazine := MeshInstance3D.new()
 	magazine.mesh = shape.commit()
 	_prepare(magazine)
 	add_child(magazine)
 	parts[&"mag"] = magazine
+
+
+## The rod of the bolt, hidden in the receiver until the handle is drawn back. Without it the handle floats.
+func _add_bolt_body() -> void:
+	var handle: MeshInstance3D = parts[&"bolt"]
+	var rod := CylinderMesh.new()
+	rod.top_radius = 0.0095
+	rod.bottom_radius = 0.0095
+	rod.height = 0.11
+	rod.material = _steel(0.35)
+	var body := MeshInstance3D.new()
+	body.mesh = rod
+	body.rotation.x = PI / 2.0
+	body.position = Vector3(0, data.muzzle.y, handle.get_aabb().position.z - 0.035)
+	_prepare(body)
+	handle.add_child(body)
+
+
+func _steel(shade: float) -> BaseMaterial3D:
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(shade, shade * 1.05, shade * 1.1)
+	steel.metallic = 0.8
+	steel.roughness = 0.4
+	return _view_model(steel)
 
 
 func _prepare(mesh: MeshInstance3D) -> void:

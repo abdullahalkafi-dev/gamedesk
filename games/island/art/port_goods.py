@@ -276,6 +276,8 @@ def yard_walls(kit, rng):
     for axis, line, start, end, high in YARD_WALLS:
         length = end - start
         mid = (start + end) / 2
+        # they hide the whole middle yard from eye height, so it need not be drawn behind them
+        kit.occlude((line, high / 2, mid) if axis == "x" else (mid, high / 2, line), (length, high - .2, .2), math.pi / 2 if axis == "x" else 0.0)
         for side in (1, -1):
             at = At(kit, line, mid, math.pi / 2 * side) if axis == "x" else At(kit, mid, line, 0.0 if side > 0 else math.pi)
             at.box("brick", 0, .5, .14, (length, .8, .02))

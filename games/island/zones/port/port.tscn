@@ -925,6 +925,15 @@ size = Vector3(6.00000, 2.10000, 0.30000)
 [sub_resource type="BoxOccluder3D" id="Occluder_125"]
 size = Vector3(6.00000, 2.10000, 0.30000)
 
+[sub_resource type="BoxOccluder3D" id="Occluder_126"]
+size = Vector3(58.00000, 2.80000, 0.20000)
+
+[sub_resource type="BoxOccluder3D" id="Occluder_127"]
+size = Vector3(58.00000, 2.00000, 0.20000)
+
+[sub_resource type="BoxOccluder3D" id="Occluder_128"]
+size = Vector3(58.00000, 2.80000, 0.20000)
+
 [sub_resource type="BoxShape3D" id="Use_Team_red"]
 size = Vector3(1.10000, 2.20000, 3.60000)
 
@@ -5185,6 +5194,21 @@ occluder = SubResource("Occluder_124")
 position = Vector3(56.00000, 1.15000, 32.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 occluder = SubResource("Occluder_125")
+
+[node name="Occluder_126" type="OccluderInstance3D" parent="."]
+position = Vector3(-22.00000, 1.50000, 6.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+occluder = SubResource("Occluder_126")
+
+[node name="Occluder_127" type="OccluderInstance3D" parent="."]
+position = Vector3(24.00000, 1.10000, 6.00000)
+rotation = Vector3(0.00000, 1.57080, 0.00000)
+occluder = SubResource("Occluder_127")
+
+[node name="Occluder_128" type="OccluderInstance3D" parent="."]
+position = Vector3(0.00000, 1.50000, 25.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+occluder = SubResource("Occluder_128")
 
 [node name="Boat_1" type="Marker3D" parent="Markers"]
 position = Vector3(-35.00000, -3.00000, 156.00000)
