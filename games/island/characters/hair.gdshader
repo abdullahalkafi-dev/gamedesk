@@ -7,7 +7,8 @@ instance uniform vec3 hair : source_color, instance_index(1) = vec3(0.10, 0.07, 
 
 void fragment() {
 	vec4 s = texture(strands, UV);
-	ALPHA = smoothstep(0.04, 0.75, s.a);
+	// half from a blurred level, so the hairline fades into the skin
+	ALPHA = smoothstep(0.04, 0.85, mix(s.a, texture(strands, UV, 2.5).a, 0.45));
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}

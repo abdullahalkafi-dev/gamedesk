@@ -3,7 +3,8 @@ extends SceneTree
 ##
 ## godot --path games/island --windowed --resolution 900x900 -s characters/test/pictures.gd -- mode=faces out=C:/folder
 ## mode: faces (close-ups), line (eight people), clips (three moments of every clip), outfits, seated,
-## weapons (held guns, aiming up and down), play (every movement state through Human's own blending).
+## weapons (held guns, aiming up and down), play (every movement state through Human's own blending),
+## light (pale and dark skin, hair and T-shirt shoulders facing the sun and away from it; try hour=12 and 17.8).
 ## clips=walk,run limits mode=clips; body=m or f limits faces, clips and outfits.
 
 var _args := {"mode": "line", "clips": "", "body": "m,f", "hour": "15.0"}
@@ -69,6 +70,19 @@ func _shot(name: String, from: Vector3, to: Vector3, fov: float, frames := 30) -
 	root.get_texture().get_image().save_png("%s/%s.png" % [_args.out, name])
 	print("%s  draw calls %d  triangles %d" % [name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+
+
+func _light() -> void:
+	var skins := [0, 0, 1, 3]
+	for i in skins.size():
+		_person(_look("f" if i % 2 == 0 else "m", i, [1, 0, 0, 3][i], skins[i], "casual", [3, 1, 0, 2][i]), Vector3((i - 1.5) * 0.6, 0, 0))
+	for side: Array in [["front", 0.0], ["turned", PI]]:
+		var turn := Basis(Vector3.UP, side[1])
+		for person in _people:
+			person.position = turn * Vector3((_people.find(person) - 1.5) * 0.6, 0, 0)
+			person.rotation.y = side[1]
+		await _shot("light_%s_%s_heads" % [side[0], _args.hour], turn * Vector3(0, 1.62, 2.3), Vector3(0, 1.48, 0), 34.0, 60)
+		await _shot("light_%s_%s_shoulders" % [side[0], _args.hour], turn * Vector3(1.6, 1.7, 1.8), Vector3(0, 1.3, 0), 36.0)
 
 
 ## Every face from the front, three quarters and the side at one metre, lit from two sides, and in full at three.

@@ -61,12 +61,12 @@ def sleeve(a, radii, at=(-40, 40, 120, 200), squash=.97):
     return (np.sqrt(a[..., 1] ** 2 + ((a[..., 2] + 3) * squash) ** 2) - r) / 1000
 
 
-def upper(q, p, ease, hang=True):
+def upper(q, p, ease, hang=True, yoke=.040):
     """Body part of a top garment with the line from neck to shoulder."""
     d = torso(q) - ease
     if hang:
         d = smin(d, ellipsoid(q, (0, -.004, 1.08), (.168 * (V["waist_w"] + V["pelvis_w"]) / 2, .120 * V["depth"], .30)), .05)
-    d = smin(d, capsule(q, (.070, -.030, 1.450), (SHOULDER[0] - .012, -.022, 1.430), .043 * V["neck"], .040 * V["arm"]), .045)
+    d = smin(d, capsule(q, (.070, -.030, 1.450), (SHOULDER[0] - .012, -.022, 1.430), .043 * V["neck"], yoke * V["arm"]), .045)
     return d
 
 
@@ -89,9 +89,9 @@ def tshirt(p):
     q = sided(p)
     z = q[..., 2]
     a = to_arm(q)
-    d = upper(q, p, .009)
+    d = upper(q, p, .009, yoke=.031)
     d = smin(d, smax(trousers(p, False) - .011, .89 - z, .02), .04)
-    d = with_sleeve(q, d, sleeve(a, [44, 56, 60, 58]), 215)
+    d = with_sleeve(q, d, sleeve(a, [37, 49, 58, 57]), 215)
     d = creases(q, p, a, d, .75)
     return smin(d, collar(q) - .0062, .010)
 
