@@ -130,6 +130,14 @@ func _part_feel() -> void:
 			var b: PackedVector2Array = paths[ids[j]]
 			same += int(a.size() == b.size() and a[a.size() - 1].distance_to(b[b.size() - 1]) < 0.002)
 	_check(same == 0, "no two guns kick the same way")
+	# nobody dies faster or slower than the balance table allows (docs/handover/guns.md)
+	var odd: Array[String] = []
+	for gun: Resource in _gun.guns:
+		var hits := ceili(100.0 / roundi(gun.damage_at(5.0, &"body") * gun.pellets))
+		var time: float = (hits - 1) * 60.0 / gun.shots_per_minute
+		if gun.action == &"auto" and (time < 0.27 or time > 0.45) or roundi(gun.damage_at(5.0, &"head") * gun.pellets) < 50:
+			odd.append("%s %.2f s" % [gun.id, time])
+	_check(odd.is_empty(), "time to kill in range, two head hits are enough with any gun %s" % [odd])
 	# a magazine that is already in stays in, even when the reload is broken off
 	await _pick(&"m416")
 	_gun._mags[_gun.index] = 10
