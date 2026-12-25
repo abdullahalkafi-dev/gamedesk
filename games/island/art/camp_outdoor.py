@@ -13,6 +13,30 @@ def rough(m, x, y, z, amount=0.12):
     return (x + noise.noise(Vector((x, y, z)) * 0.6) * amount, y, z + noise.noise(Vector((z, y, x)) * 0.6) * amount)
 
 
+def tuft(m, x, y, z):
+    """A few blades of dry grass, seen from both sides."""
+    for _ in range(5):
+        a, lean = m.rng.random() * math.tau, m.rng.uniform(0.04, 0.14)
+        dx, dz = math.cos(a), math.sin(a)
+        foot = [(x - dz * 0.022, y - 0.02, z + dx * 0.022), (x + dz * 0.022, y - 0.02, z - dx * 0.022)]
+        tip = (x + dx * lean, y + m.rng.uniform(0.14, 0.34), z + dz * lean)
+        m.face([foot[0], foot[1], tip], "weed")
+        m.face([foot[1], foot[0], tip], "weed")
+
+
+def overgrow(m, a, b, c, d, count):
+    """Grass and small stones over a slope with the lower edge a-b and the upper edge d-c."""
+    a, b, c, d = map(Vector, (a, b, c, d))
+    for k in range(count):
+        u, v = m.rng.random(), m.rng.random()
+        p = a.lerp(d, v).lerp(b.lerp(c, v), u)
+        if k % 14 == 0:
+            size = m.rng.uniform(0.08, 0.22)
+            m.rock((p.x, p.y + 0.02, p.z), (size, size * 0.6, size), "rock", 1)
+        else:
+            tuft(m, p.x, p.y, p.z)
+
+
 def bank(m, x0, x1, z0, z1, top, run_w, run_e, run_n, run_s, mat="turf", holes=()):
     """An earth mound: a flat top over x0..x1, z0..z1 and slopes of the given widths."""
     lo = [(x0 - run_w, 0, z1 + run_s), (x1 + run_e, 0, z1 + run_s), (x1 + run_e, 0, z0 - run_n), (x0 - run_w, 0, z0 - run_n)]
@@ -30,7 +54,8 @@ def bank(m, x0, x1, z0, z1, top, run_w, run_e, run_n, run_s, mat="turf", holes=(
                 lump = 0.0 if v in (0, 4) or u in (0, n) else noise.noise(p * 0.8) * 0.16
                 row.append((p.x, p.y + lump, p.z))
             rows.append(row)
-        m.grid(rows, mat, smooth=True)
+        m.grid(rows, mat, smooth=True, flip=True)
+        overgrow(m, a, b, c, d, int((b - a).length * (d - a).length * 1.2))
     m.slab(x0, x1, z0, z1, top, mat, 0.12, "concrete", holes, solid=False)
 
 
@@ -149,17 +174,13 @@ def bunker(m):
 def drain(m):
     """An earth bank over a concrete culvert that runs along x, under both fences. 2.8 m high, 16 m long."""
     top, half = 2.8, 8.0
-    for s in (-1, 1):
-        for side in (-1, 1):
-            a, b = sorted((side * 0.86, side * half))
-            rows = []
-            n = 8
-            profile = [(-5.0, 0.0), (-3.7, 1.35), (-2.3, top), (0.0, top + 0.08), (2.3, top), (3.7, 1.35), (5.0, 0.0)]
-            for x, y in profile:
-                rows.append([rough(m, x, y + (noise.noise(Vector((x, k, side))) * 0.14 if 0 < y else 0), a + (b - a) * k / n) for k in range(n + 1)])
-            if s == 1:
-                m.grid(rows, "turf", smooth=True)
-        break
+    profile = [(-5.0, 0.0), (-3.7, 1.35), (-2.3, top), (0.0, top + 0.08), (2.3, top), (3.7, 1.35), (5.0, 0.0)]
+    for side in (-1, 1):
+        a, b = sorted((side * 0.86, side * half))
+        rows = [[rough(m, x, y + (noise.noise(Vector((x, k, side))) * 0.14 if 0 < y else 0), a + (b - a) * k / 8) for k in range(9)] for x, y in profile]
+        m.grid(rows, "turf", smooth=True, flip=True)
+        for x in (-1, 1):
+            overgrow(m, (x * 5.0, 0, a), (x * 5.0, 0, b), (x * 2.3, top, b), (x * 2.3, top, a), 130)
     for side in (-1, 1):
         a, b = sorted((side * 0.86, side * half))
         m.hull([(x, y, z) for z in (a, b) for x, y in ((-5.0, 0), (-2.3, top), (2.3, top), (5.0, 0))])
@@ -168,7 +189,7 @@ def drain(m):
         pts = [(x, y, side * half) for x, y in length]
         m.face(pts[::-1] if side > 0 else pts, "concrete")
     rows = [[(x, y, -0.86), (x, y, 0.86)] for x, y in ((-2.45, 2.62), (0, top + 0.08), (2.45, 2.62))]
-    m.grid(rows, "turf", smooth=True)
+    m.grid(rows, "turf", smooth=True, flip=True)
     m.hull([(x, y, z) for z in (-0.86, 0.86) for x, y in ((-2.6, 2.2), (-2.3, top), (2.3, top), (2.6, 2.2))])
     # culvert: floor, walls, roof; ring joints every 1.2 m
     for z in (-0.78, 0.78):
@@ -219,7 +240,7 @@ def ledge(m, x0, x1, z0, z1, top, bottom=-0.3):
             bulge = 0.0 if j == levels else max(0.0, noise.noise(q * 1.4) + 0.3) * 0.5 + (0.12 if j % 2 else 0.0)
             row.append(q + out * bulge)
         rows.append(row)
-    m.grid(rows, "rock", smooth=False, flip=False)
+    m.grid(rows, "rock", smooth=False, flip=True)
     m.face([p for p in rows[-1][:-1]], "rock")
     m.solid((centre.x, (top + bottom) / 2, centre.z), (x1 - x0, top - bottom, z1 - z0))
 

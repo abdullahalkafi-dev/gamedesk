@@ -23,7 +23,7 @@ def bag(m, centre, yaw, length=0.62, height=0.19, depth=0.34):
                 y = math.copysign(abs(s) ** 0.6, s) * height / 2
                 row.append((x, y, z))
             rows.append(row)
-        m.grid(rows, "sandbag", smooth=True, flip=True)
+        m.grid(rows, "sandbag", smooth=True)
 
 
 def sandbags(m, a, b, rows=6, solid=True):
@@ -330,7 +330,7 @@ def lamp_post(m, light=True):
     m.cyl((0, 5.79, 0.82), 0.11, 0.05, "lamp_glow", 10)
     m.solid((0, 2.9, 0), (0.22, 5.8, 0.22))
     if light:
-        m.lamp((0, 5.45, 0.9), 3.4, 15.0, "out")
+        m.lamp((0, 5.45, 0.9), 8.0, 22.0, "out")
 
 
 def flag_pole(m, height=9.0):

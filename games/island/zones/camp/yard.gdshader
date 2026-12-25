@@ -23,8 +23,9 @@ void fragment() {
 	float mid = texture(noise_tex, p * 0.13).g;
 	float fine = texture(noise_tex, p * 0.9).b;
 	float soil = clamp(m.g * 1.2 + smoothstep(0.52, 0.72, big * 0.6 + mid * 0.4), 0.0, 1.0);
-	vec3 stones = texture(gravel, p * 0.3).rgb * vec3(0.68, 0.66, 0.6);
-	vec3 earth = texture(mud, p * 0.27).rgb * vec3(0.8, 0.7, 0.58);
+	vec3 stones = texture(gravel, p * 0.3).rgb;
+	stones = mix(vec3(dot(stones, vec3(0.3, 0.6, 0.1))), stones, 0.25) * vec3(0.72, 0.72, 0.68);
+	vec3 earth = texture(mud, p * 0.27).rgb * vec3(0.62, 0.56, 0.47);
 	vec3 col = mix(stones, earth, soil);
 	vec3 bump = mix(texture(gravel_normal, p * 0.3).rgb, texture(mud_normal, p * 0.27).rgb, soil);
 	float slab = smoothstep(0.35, 0.65, m.r + (fine - 0.5) * 0.3);
@@ -33,7 +34,7 @@ void fragment() {
 	vec3 paved = texture(concrete, p * 0.35).rgb * vec3(0.8, 0.79, 0.76) * (1.0 - seam * 0.55);
 	col = mix(col, paved * mix(1.0, 0.7, smoothstep(0.55, 0.8, mid)), slab);
 	bump = mix(bump, texture(concrete_normal, p * 0.35).rgb, slab);
-	col *= 0.82 + big * 0.36;
+	col *= (0.82 + big * 0.36) * (1.0 - smoothstep(0.62, 0.95, m.g) * 0.4 * (1.0 - slab));
 	float puddle = wetness * smoothstep(0.5, 0.62, mid + m.g * 0.2);
 	ALBEDO = col * mix(1.0, 0.55, wetness);
 	NORMAL_MAP = mix(bump, vec3(0.5, 0.5, 1.0), puddle);

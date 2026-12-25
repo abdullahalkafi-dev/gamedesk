@@ -14,7 +14,7 @@ japan_lib.AO_RAYS = 16
 japan_lib.GRAIN.update({"wood": "v", "planks": "u", "crate_wood": "u"})
 japan_lib.MOSSY.update({"concrete": 0.25, "sandbag": 0.15, "rock": 0.6})
 japan_lib.CLEAN.update({"win_lit", "glass", "lamp_glow", "red_glow", "mesh", "coil", "camo", "signs", "flag",
-                        "screen", "beam_glow", "water"})
+                        "screen", "beam_glow", "water", "weed"})
 
 DOOR_W = 1.3
 DOOR_H = 2.25
@@ -236,7 +236,7 @@ class Camp(Model):
         self.cyl((x, y - 0.26, z), 0.07, 0.05, "lamp_glow", 8)
         self.lamp((x, y - 0.45, z), energy, reach)
 
-    def wall_lamp(self, pos, yaw=0.0, energy=1.8, reach=10.0, light=False):
+    def wall_lamp(self, pos, yaw=0.0, energy=2.6, reach=11.0, light=True):
         """A bulkhead lamp above a door; it looks to local +z."""
         with self.at(pos, yaw):
             self.box((0, 0, 0.04), (0.26, 0.2, 0.08), "metal_dark", 0.02)

@@ -388,7 +388,11 @@ def extras(m):
         with m.at((x, 0, z)):
             camo_net(m, w, d, h)
     for x0, x1 in ((-14.0, -2.0), (4.0, 18.0)):
-        out.bank(m, x0, x1, 60.5, 61.5, 1.05, 1.4, 1.4, 1.2, 1.2)
+        out.bank(m, x0, x1, 60.5, 61.5, 1.05, 1.4, 1.4, 1.2, 1.2, "earth")
+        for k in range(int((x1 - x0) * 3)):
+            z = RNG.uniform(-1.4, 1.4)
+            size = RNG.uniform(0.12, 0.45)
+            m.rock((RNG.uniform(x0 - 0.4, x1 + 0.4), 1.05 - max(0.0, abs(z) - 0.5) * 0.85, 61.0 + z), (size, size * 0.6, size), "rock" if k % 3 else "turf", 1)
         m.hull([(x0 - 1.4, 0, 59.3), (x0 - 1.4, 0, 62.7), (x1 + 1.4, 0, 59.3), (x1 + 1.4, 0, 62.7), (x0, 1.05, 60.5), (x1, 1.05, 60.5), (x0, 1.05, 61.5), (x1, 1.05, 61.5)])
         sandbags(m, (x0 + 1, 58.4), (x1 - 1, 58.4), 0, False)
     for i, (x, z) in enumerate(((-97, -26), (-96, 14))):

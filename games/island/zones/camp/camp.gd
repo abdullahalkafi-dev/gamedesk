@@ -24,6 +24,8 @@ const SMALL_MODELS := ["barrier", "hesco", "cam_pole"]
 const PROP_RANGE := {"crate": 70.0, "crate_wood": 90.0, "tyre_stack": 90.0, "bin": 70.0, "aircon": 60.0, "generator": 60.0, "barrel_green": 110.0}
 const SOLID_PROPS := ["crate", "crate_wood", "barrel_green", "tyre_stack", "bin", "generator"]
 const SEARCH_PITCH := -0.32
+const SEE_THROUGH := ["mesh", "coil", "camo", "flag"]   # their shadows have holes, so they cast their own
+const MERGE_FROM := 3                   # a model with this many materials casts its shadow as one plain mesh
 
 var area: Array[AABB]:
 	get:
@@ -177,8 +179,59 @@ func _model(id: String) -> Dictionary:
 			Mats.apply(node.mesh)
 			found["inner" if node.name.begins_with("inner") else "body"] = node.mesh
 		source.free()
+		if found.has("body"):
+			found["shadow"] = _shadow_mesh(found.body)
 		_models[id] = found
 	return _models[id]
+
+
+## Every material of a model is drawn once more for every shadow map. One plain mesh with the same shape
+## costs one draw instead. Null if the model is simple or has parts with holes.
+func _shadow_mesh(mesh: Mesh) -> Mesh:
+	if mesh.get_surface_count() < MERGE_FROM:
+		return null
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for i in mesh.get_surface_count():
+		var material := mesh.surface_get_material(i)
+		if SEE_THROUGH.any(func(id: String) -> bool: return material == Mats.material(id)):
+			return null
+		var arrays := mesh.surface_get_arrays(i)
+		var start := points.size()
+		points.append_array(arrays[Mesh.ARRAY_VERTEX])
+		normals.append_array(arrays[Mesh.ARRAY_NORMAL])
+		for index: int in arrays[Mesh.ARRAY_INDEX]:
+			indices.append(start + index)
+	var whole := []
+	whole.resize(Mesh.ARRAY_MAX)
+	whole[Mesh.ARRAY_VERTEX] = points
+	whole[Mesh.ARRAY_NORMAL] = normals
+	whole[Mesh.ARRAY_INDEX] = indices
+	var maker := ImporterMesh.new()
+	maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, whole)
+	maker.generate_lods(60.0, 60.0, [])
+	return maker.get_mesh()
+
+
+## The pieces of one model at its places, with the plain shadow mesh in place of their own shadows.
+func _place(model: Dictionary, id: String, list: Array, reach: float) -> void:
+	var meshes := [model.body]
+	if model.shadow:
+		meshes.append(model.shadow)
+	for mesh: Mesh in meshes:
+		var nodes: Array[GeometryInstance3D] = []
+		if list.size() >= BATCH:
+			nodes.append(_many(mesh, self, list, reach))
+		else:
+			for at: Transform3D in list:
+				nodes.append(_instance(mesh, self, at, reach))
+		for i in nodes.size():
+			nodes[i].name = "%s_%d" % [id, i + 1]
+			if mesh == model.shadow:
+				nodes[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			elif model.shadow:
+				nodes[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _instance(mesh: Mesh, parent: Node, at: Transform3D, reach := 0.0) -> MeshInstance3D:
@@ -238,14 +291,11 @@ func _build_pieces() -> void:
 		var list: Array = places[id]
 		var reach := SMALL_RANGE if id in SMALL_MODELS else 0.0
 		if model.has("body"):
-			if list.size() >= BATCH:
-				_many(model.body, self, list, reach).name = id
-			else:
-				for i in list.size():
-					_instance(model.body, self, list[i], reach).name = "%s_%d" % [id, i + 1]
+			_place(model, id, list, reach)
 		if model.has("inner"):
+			# furniture stands under a roof, so it needs no shadow of its own
 			for at: Transform3D in list:
-				_instance(model.inner, $Near, at, INSIDE_RANGE)
+				_instance(model.inner, $Near, at, INSIDE_RANGE).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for at: Transform3D in list:
 			_build_parts(model.data, at, props)
 	for key: String in props:
@@ -482,12 +532,12 @@ func _lamp(spec: Dictionary, at: Vector3) -> void:
 	lamp.light_color = Color(spec.colour[0], spec.colour[1], spec.colour[2])
 	lamp.light_energy = spec.energy
 	lamp.omni_range = spec.range
-	lamp.omni_attenuation = 1.3
+	lamp.omni_attenuation = 1.3 if spec.kind != "out" else 0.9
 	lamp.distance_fade_enabled = true
 	var indoors: bool = spec.kind != "out"
 	lamp.distance_fade_begin = 24.0 if indoors else 110.0
 	lamp.distance_fade_length = 10.0 if indoors else 40.0
-	lamp.distance_fade_shadow = 20.0
+	lamp.distance_fade_shadow = 14.0
 	lamp.shadow_enabled = indoors and Graphics.now.local_shadows
 	lamp.set_meta("energy", float(spec.energy))
 	lamp.set_meta("kind", spec.kind)
@@ -504,7 +554,7 @@ func _set_lamps() -> void:
 		if kind == "red":
 			amount = 0.0 if power else 1.0
 		elif power:
-			amount = dark if kind == "out" else maxf(dark, 0.55)
+			amount = smoothstep(0.0, 0.4, dark) if kind == "out" else maxf(dark, 0.8)
 		lamp.visible = amount > 0.02
 		lamp.light_energy = float(lamp.get_meta("energy")) * amount
 	for head: Node3D in _search:
