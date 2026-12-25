@@ -27,6 +27,7 @@ var _stretch := []
 var _remote_heights := {}
 var _dust: Array[CPUParticles3D] = []
 var _dust_wait := 0.0
+var _still := 0.0                      # seconds it has stood empty, dry and shut
 
 
 func _build() -> void:
@@ -341,6 +342,11 @@ func _process(delta: float) -> void:
 	_update_dust(delta, camera)
 	if camera and camera.global_position.distance_to(global_position) > 150.0:
 		return
+	_glow("LAMP_RED", 5.0 if _braking else (1.4 if lights_on else 0.12))
+	var parked: bool = (sleeping or freeze) and _owners.max() == 0 and absf(speed) < 0.05 and not submerged and doors.L + doors.R == 0.0
+	_still = _still + delta if parked else 0.0
+	if _still > 1.0:
+		return                                     # wheels, rods and steering are where they were left
 	for key: String in wheels:
 		_spin[key] = wrapf(_spin[key] + (wheels[key].get_rpm() / 60.0 * TAU if is_multiplayer_authority() else speed / float(spec.wheels[key].y)) * delta, -PI, PI)
 		_node["HUB_" + key].rotation = Vector3(_spin[key], 0, 0)
@@ -358,7 +364,6 @@ func _process(delta: float) -> void:
 			_node[("STEER_" if key.begins_with("F") else "HUB_") + key].position.y = _wheel_height(key)
 	_node["CABIN_steering_spin"].transform = _node["cabin_home"] * Transform3D(Basis(Vector3.UP, steering * spec.wheel_turn), Vector3.ZERO)
 	_move_rods()
-	_glow("LAMP_RED", 5.0 if _braking else (1.4 if lights_on else 0.12))
 
 
 func _wheel_height(key: String) -> float:
