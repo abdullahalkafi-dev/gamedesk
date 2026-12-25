@@ -41,7 +41,7 @@ void fragment() {
 	vec2 bz = texture(normal_map, p.xy).rg * 2.0 - 1.0;
 	vec3 bumped = normalize(n + vec3(0.0, bx.y, bx.x) * weight.x + vec3(by.x, 0.0, -by.y) * weight.y + vec3(bz.x, bz.y, 0.0) * weight.z);
 
-	color = mix(color, vec3(dot(color, vec3(0.3, 0.55, 0.15))), 0.55) * 1.4;
+	color = mix(color, vec3(dot(color, vec3(0.3, 0.55, 0.15))), 0.55) * 1.15;
 	vec3 moss = texture(moss_map, world.xz * 0.9).rgb * vec3(0.5, 0.75, 0.28);
 	float grain = dot(color, vec3(0.33));
 	float cover = smoothstep(0.35, 0.75, bumped.y * 0.8 + COLOR.g * 0.65 - 0.4 + (0.22 - grain) * 1.2) * step(0.05, COLOR.g);

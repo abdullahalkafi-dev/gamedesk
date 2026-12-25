@@ -31,9 +31,9 @@ void fragment() {
 		discard;
 	}
 	bool wood = UV2.x > FIRST_BARK - 0.5;
-	// Cards seen edge-on would show as thin flat slivers, so they dissolve.
+	// Cards seen edge-on would show as thin flat slivers, so they are left out.
 	float facing = abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VIEW));
-	if (!wood && smoothstep(0.04, 0.26, facing) <= dither(FRAGCOORD.yx)) {
+	if (!wood && facing < 0.13) {
 		discard;
 	}
 	vec2 uv = wood ? UV : clamp(UV, 0.003, 0.997);
