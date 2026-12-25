@@ -37,8 +37,7 @@ func _process(delta: float) -> void:
 		return
 	_wait = 0.7
 	if not is_instance_valid(_sky):
-		var found := get_tree().root.find_children("*", "Daylight", true, false)
-		_sky = found[0] if found else null
+		_sky = Daylight.current
 	var night: float = _sky.night if _sky else 0.0
 	_lamp.visible = state == 0
 	_lamp.light_energy = power * lerpf(0.12, 1.0, night)

@@ -586,9 +586,7 @@ func _set_lamps() -> void:
 
 
 func _find_daylight() -> void:
-	for node: Node in get_tree().root.find_children("*", "Daylight", true, false):
-		_daylight = node as Daylight
-		break
+	_daylight = Daylight.current
 	_darkness = _daylight.night if _daylight else 0.0
 	_set_lamps()
 
