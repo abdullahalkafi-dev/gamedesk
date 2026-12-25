@@ -1,5 +1,5 @@
 """Prepares game textures: copies map textures, packs gun maps as AO/roughness/metallic, draws noise and decals."""
-import pathlib, shutil
+import json, pathlib, shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -92,9 +92,12 @@ def draw_fx(out):
 
 if __name__ == "__main__":
     TEX.mkdir(parents=True, exist_ok=True)
+    ground = set(json.loads((ROOT / "assets_src/lists/ground.json").read_text())["textures"]) - {"cobblestone_floor_08"}  # stacked by build_terrain.py
     for d in PH.iterdir():
-        if d.is_dir():
+        if d.is_dir() and d.name not in ground:
             for f in d.rglob("*.jpg"):
+                if any(k in f.name for k in ("_glass_", "_spec_", "_opacity_", "_emissive_")):
+                    continue
                 shutil.copy2(f, TEX / (f.name if "textures" in f.parts else f"{d.name}_{f.name}"))
     shutil.copy2(PH / "industrial_sunset_02_puresky.hdr", TEX / "sky.hdr")
 
