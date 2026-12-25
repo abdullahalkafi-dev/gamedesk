@@ -177,12 +177,17 @@ func _fill() -> void:
 	for old in _list.get_children():
 		_list.remove_child(old)
 		old.queue_free()
+	var preset := IslandUI.row(_list)
+	var title := IslandUI.label(preset, "Ready-made", IslandUI.SMALL, IslandUI.MUTED)
+	title.custom_minimum_size = Vector2(LABEL_WIDTH, 46)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	IslandUI.button(preset, "Tactical woman", _wear.bind(HumanLooks.TACTICAL_WOMAN))
 	_option("body", ["Man", "Woman"], HumanLooks.BODIES)
 	_option("face", range(HumanLooks.FACES[_look.body].size()).map(func(i: int) -> String: return str(i + 1)))
 	_option("hair", HumanLooks.HAIR[_look.body])
 	_option("skin", HumanLooks.SKINS)
 	_option("hair_color", HumanLooks.HAIR_COLORS, HumanLooks.HAIR_COLORS)
-	_option("outfit", ["Casual", "Bangladeshi", "Japanese", "Port team", "Swimming"], HumanLooks.OUTFITS)
+	_option("outfit", ["Casual", "Bangladeshi", "Japanese", "Port team", "Swimming", "Tactical"], HumanLooks.OUTFITS)
 	var won: Array = Settings.values.rewards
 	var extra: Array = HumanLooks.REWARD_COLORS.keys().filter(func(id: String) -> bool: return id in won).map(
 			func(id: String) -> Color: return HumanLooks.REWARD_COLORS[id])
@@ -239,6 +244,13 @@ func _pick(field: String, value: Variant) -> void:
 		_fill.call_deferred()
 	else:
 		_human.call("set_look", _look)
+
+
+## Sets the whole character at once.
+func _wear(ready_made: Dictionary) -> void:
+	_look.merge(ready_made, true)
+	_show_face(false)
+	_fill.call_deferred()
 
 
 func _save() -> void:

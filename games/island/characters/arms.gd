@@ -59,7 +59,11 @@ func setup(look: Dictionary) -> void:
 		if not mesh.visible:
 			continue
 		var skin := part == "ARM"
-		mesh.set_surface_override_material(0, _material("SKIN" if skin else "TOP", "BODY_arms" if skin else part))
+		if part == "GLOVES":
+			for surface in mesh.mesh.get_surface_count():
+				mesh.set_surface_override_material(surface, _material(String(mesh.mesh.surface_get_material(surface).resource_name), part))
+		else:
+			mesh.set_surface_override_material(0, _material("SKIN" if skin else "TOP", "BODY_arms" if skin else part))
 		var colours: Array = wanted.get(part, [])
 		if not colours.is_empty():
 			mesh.set_instance_shader_parameter("tint", colours[0])
@@ -385,7 +389,7 @@ func _build(body: String) -> void:
 
 ## The people's own materials, drawn like the gun: its view angle and pulled towards the eye.
 func _material(name: String, part: String) -> Material:
-	var key := part + _body
+	var key := name + part + _body
 	if not _materials.has(key):
 		var material: ShaderMaterial = HumanLooks.material(name, part, _body).duplicate()
 		material.set_shader_parameter("view_fov", GunRig.VIEW_FOV)

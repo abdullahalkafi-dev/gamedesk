@@ -5,11 +5,13 @@ import os
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.kdtree import KDTree
 
 import body as B
 import clothes as C
 import mh
 import rig as R
+import tactical as T
 from sdf import A, step
 from spec import V
 
@@ -23,6 +25,8 @@ SLEEVES = {
     "panjabi": (505, 5.0, [(45, 57), (120, 52), (260, 46), (330, 43), (450, 37), (505, 33)], 2.6),
     "kameez": (425, 4.0, [(45, 55), (120, 50), (260, 43), (330, 41), (425, 35)], 2.2),
     "happi": (335, 7.0, [(45, 58), (150, 62), (335, 68)], 2.6),
+    "jacket": (325, 13.0, [(45, 60), (125, 56), (190, 50), (260, 50), (295, 56), (325, 45)], 4.0),
+    "tactical": (315, 3.0, [(45, 50), (120, 45), (230, 37), (315, 33)], .7),
     "rashguard": (505, 2.2, [(45, 52), (120, 46), (260, 36), (330, 36), (505, 26)], .7),
 }
 
@@ -186,12 +190,38 @@ def sleeve(rig, name, cross, make, geo):
     ob.data.validate()
 
 
+def gloves(rig, part, make, geo):
+    """Fingerless gloves over both hands."""
+    v0, _, ids, _, _ = part
+    mesh = next(o for o in rig.children if o.name.startswith("ARM")).data
+    v = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", v)
+    v = v.reshape(-1, 3) * A([1, -1, 1])
+    faces = [tuple(p.vertices) for p in mesh.polygons]
+    bone = np.array(R.NAMES)[mh.weights(R.NAMES).argmax(1)][ids]
+    tree = KDTree(len(ids))
+    for i, p in enumerate(v0[ids]):
+        tree.insert(p, i)
+    tree.balance()
+    near = [tree.find(p)[1] for p in v]
+    a = B.to_arm(mirrored(v))[:, 0]
+    keep, faces, slot, lift = T.glove(v, faces, bone[near], a, B.WRIST)
+    n = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("normal", n)
+    n = n.reshape(-1, 3)[keep] * A([1, -1, 1])
+    out = v[keep] + n * lift[:, None]
+    hand = step(B.WRIST - 40, B.WRIST - 6, a[keep])[:, None]
+    weights = arm_weights(out, a[keep]) * (1 - hand) + mh.weights(R.NAMES)[ids][np.array(near)[keep]] * hand
+    make("GLOVES", geo(out, faces, ["GLOVE", "GEAR"], slot), weights, rig)
+
+
 def build(folder, sex, part, make, geo, collection, log):
     """part: (skin points, skin weights, point ids, faces, map places) of the arm faces of the whole person."""
     rig = skeleton()
     bpy.context.scene.collection.objects.unlink(rig)
     collection.objects.link(rig)
     skin(rig, part, log)
+    gloves(rig, part, make, geo)
     v0, _, ids, _, _ = part
     cross = Cross(v0[ids][v0[ids][:, 0] > 0])
     for name in SLEEVES:
