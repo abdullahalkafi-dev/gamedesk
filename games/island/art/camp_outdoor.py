@@ -37,7 +37,7 @@ def bank(m, x0, x1, z0, z1, top, run_w, run_e, run_n, run_s, mat="turf", holes=(
 # ---------------------------------------------------------------- bunker
 def bunker(m):
     """A command bunker under an earth mound, entered from two huts on top; stairs lead down at both ends."""
-    top, floor, ceil = BUNKER_TOP, 0.1, 2.9
+    top, floor, ceil = BUNKER_TOP, 0.1, 3.1
     x0, x1, z0, z1 = -10.0, 10.0, -4.5, 4.5
     bank(m, x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, top, 4.1, 4.1, 4.1, 4.1,
          holes=[(-10.2, -5.9, -0.95, 0.95), (5.9, 10.2, -0.95, 0.95)])
@@ -54,7 +54,7 @@ def bunker(m):
         m.wall(a, b, ceil - floor, "concrete", "concrete", floor, 0.4)
     # the stairs: from the mound top inwards and down
     for s in (-1, 1):
-        m.stairs((s * 4.7, floor, 0), (s * 10.0, top, 0), 1.6, "concrete_floor", rails=(True, True), solid_under=False)
+        m.stairs((s * 5.6, floor, 0), (s * 10.0, top, 0), 1.6, "concrete_floor", rails=(True, True), solid_under=False)
         for z in (-0.98, 0.98):
             m.wall((s * 10.2, z), (s * 6.4, z), top - ceil + 0.15, "concrete", "concrete", ceil - 0.1, 0.16)
         m.solid((s * 10.1, top - 0.2, 0), (0.3, 0.4, 1.9))
@@ -95,10 +95,10 @@ def bunker(m):
     m.wall((0.0, 1.25), (0.0, 4.3), h, "concrete", "concrete", floor, 0.24)
     for x in (-3.0, 0.0, 3.0):
         m.lamp((x, 2.55, 0), 1.1, 5.5)
-        m.box((x, 2.86, 0), (0.7, 0.06, 0.16), "lamp_glow", 0.02)
+        m.box((x, ceil - 0.04, 0), (0.7, 0.06, 0.16), "lamp_glow", 0.02)
     for s in (-1, 1):
         m.lamp((s * 7.5, 2.55, -2.6), 1.0, 6.0)
-        m.box((s * 7.5, 2.86, -2.6), (0.7, 0.06, 0.16), "lamp_glow", 0.02)
+        m.box((s * 7.5, ceil - 0.04, -2.6), (0.7, 0.06, 0.16), "lamp_glow", 0.02)
         m.lamp((s * 3.5, 2.5, 0.0), 1.6, 8.0, "red", [1.0, 0.12, 0.08])
         m.box((s * 3.5, 2.8, 1.08), (0.18, 0.12, 0.08), "red_glow", 0.02)
     for z in (-1.0, 1.0):
@@ -140,7 +140,7 @@ def bunker(m):
         m.marker("Patrol_bunker_1", (-3.4, floor, 0.0))
         m.marker("Patrol_bunker_2", (3.4, floor, 0.0))
         m.marker("Patrol_bunker_3", (-2.3, floor, -2.4))
-        m.marker("Patrol_bunker_4", (2.0, floor, 2.4))
+        m.marker("Patrol_bunker_4", (2.8, floor, 1.85))
         m.marker("Patrol_bunker_5", (-7.6, floor, -2.4))
         m.marker("Patrol_bunker_6", (7.6, floor, -2.4))
 

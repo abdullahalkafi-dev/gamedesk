@@ -6,7 +6,7 @@ extends SceneTree
 const FOLDER := "res://zones/camp/"
 const HEIGHTS := "res://world/terrain/height.r32"
 const ORIGIN := Vector3(672, 38, -452)
-const PATCH := Rect2(-136, -96, 240, 292)     # ground outside the camp that guards and raiders may cross
+const PATCH := Rect2(-156, -96, 260, 292)     # ground outside the camp that guards and raiders may cross
 
 var _failed := 0
 
@@ -26,9 +26,9 @@ func _run() -> void:
 			body.free()
 	var nav := NavigationMesh.new()
 	nav.agent_radius = 0.25
-	nav.agent_height = 1.75
+	nav.agent_height = 1.5
 	nav.agent_max_climb = 0.5
-	nav.agent_max_slope = 46.0
+	nav.agent_max_slope = 43.0
 	nav.cell_size = 0.25
 	nav.cell_height = 0.25
 	nav.region_min_size = 4.0
@@ -41,27 +41,27 @@ func _run() -> void:
 	var region := camp.get_node("NavigationRegion3D") as NavigationRegion3D
 	region.navigation_mesh = nav
 	print("saved ", ResourceSaver.save(nav, FOLDER + "navigation.tres") == OK, ", polygons ", nav.get_polygon_count())
-	for i in 4:
+	for i in 30:
 		await physics_frame
 	var map := camp.get_world_3d().navigation_map
 	NavigationServer3D.map_force_update(map)
-	var start: Vector3 = camp.raider_starts()[0].global_position
+	var start: Vector3 = camp.guard_starts()[0].global_position
 	var wanted: Array = camp.secrets() + camp.exits() + camp.posts() + camp.guard_starts() + camp.raider_starts() + camp.covers()
 	for route: Array in camp.patrols():
 		wanted += route
 	var total := 0
 	for marker: Marker3D in wanted:
 		var goal := marker.global_position
-		var nearest := NavigationServer3D.map_get_closest_point(map, goal)
-		var path := NavigationServer3D.map_get_path(map, start, goal, true)
 		# things on tables and in safes are reached when one can stand within arm's length of them
-		var reach := 1.3 if marker.name.begins_with("Secret") else 0.7
-		var flat := Vector2(nearest.x - goal.x, nearest.z - goal.z).length()
-		var ok := not path.is_empty() and path[-1].distance_to(nearest) < 0.6 and flat < reach and absf(nearest.y - goal.y) < 1.4
+		var secret := marker.name.begins_with("Secret")
+		if secret:
+			goal.y -= 0.8
+		var path := NavigationServer3D.map_get_path(map, start, goal, true)
+		var ok := not path.is_empty() and absf(path[-1].y - goal.y) < 1.4 and Vector2(path[-1].x - goal.x, path[-1].z - goal.z).length() < (1.3 if secret else 0.7)
 		total += 1
 		if not ok:
 			_failed += 1
-			print("FAIL ", marker.name, " at ", goal, " nearest ", nearest, " path ends ", path[-1] if path else Vector3.ZERO)
+			print("FAIL ", marker.name, " at ", marker.global_position, " path ends ", path[-1] if path else Vector3.ZERO)
 	print("reachable ", total - _failed, " of ", total)
 	quit(_failed)
 
