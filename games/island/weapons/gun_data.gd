@@ -65,7 +65,6 @@ const SIGHT_NAMES := {"iron": "Iron sights", "red_dot": "Red dot", "scope4": "4x
 @export var muzzle := Vector3(0, 0.07, -0.44)
 @export var ejection := Vector3(0.03, 0.07, 0.0)
 @export var rail := Vector3(0, 0.1, 0.0)
-@export var grip := Vector3(0, 0.0, 0.1)
 @export var sights := PackedStringArray(["iron"])
 ## Way the magazine leaves the gun; unused when the model has none.
 @export var magazine_exit := Vector3(0, -0.25, 0.03)
@@ -118,3 +117,13 @@ func damage_at(distance: float, part: StringName) -> float:
 	var fall := lerpf(1.0, falloff_min, clampf(inverse_lerp(falloff_start, falloff_end, distance), 0.0, 1.0))
 	var area := head_multiplier if part == &"head" else limb_multiplier if part == &"limb" else 1.0
 	return damage * fall * area
+
+
+## Where another person's left wrist goes to carry this gun, from the pistol grip, in the gun's space;
+## zero for a pistol, held with both hands together.
+func support_wrist() -> Vector3:
+	if left_pose == &"cup":
+		return Vector3.ZERO
+	var at := left_hand - right_hand + (Vector3(-0.055, -0.02, 0.04) if left_pose == &"fore" else Vector3(-0.055, -0.03, 0.04))
+	at.z = maxf(at.z, muzzle.z - right_hand.z + 0.17)    # on a short gun the fingers stay behind the muzzle
+	return at

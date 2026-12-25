@@ -78,7 +78,7 @@ func _ready() -> void:
 	_boxes = HitBoxes.attach(self)
 	gun = load("res://weapons/%s.tres" % GUNS[absi(peer) % GUNS.size()])
 	_ammo = gun.magazine
-	human.set_weapon(gun.kind)
+	human.set_weapon(gun.kind, gun)
 	_view = GunView.new()
 	human.hand_socket().add_child(_view)
 	_view.show_gun(gun.id, 0, &"iron")
