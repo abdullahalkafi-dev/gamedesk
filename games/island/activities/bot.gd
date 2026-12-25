@@ -12,6 +12,7 @@ const SIDE_VIEW := 0.25              # cosine: it sees about 75 degrees to each 
 const THINK_EVERY := 0.12
 const FORGET := 5.0                  # seconds it still searches where it last saw somebody
 const HEARING := 45.0
+const WAYPOINT := 0.6                # metres at which a point of the path counts as passed
 const NAMES: Array[String] = ["Kenji", "Rafi", "Hana", "Mitu", "Sora", "Jamal", "Yuki", "Nadia", "Taro", "Rumi", "Aiko", "Tuhin"]
 const GUNS: Array[StringName] = [&"m416", &"akm", &"ump", &"aug", &"p90", &"bizon", &"shotgun", &"m416"]
 ## reaction in seconds, aim error in degrees, seconds until that error is gone, pause between bursts
@@ -86,7 +87,7 @@ func _ready() -> void:
 	_view.show_gun(gun.id, 0, &"iron")
 	if multiplayer.is_server():
 		_agent = NavigationAgent3D.new()
-		_agent.path_desired_distance = 0.6
+		_agent.path_desired_distance = WAYPOINT
 		_agent.target_desired_distance = 1.2
 		add_child(_agent)
 	else:
@@ -245,7 +246,7 @@ func hear(at: Vector3) -> void:
 
 func _choose_way() -> void:
 	if _target:
-		if global_position.distance_to(_target.global_position) > (12.0 if gun.sound_set == &"shotgun" else 38.0):
+		if global_position.distance_to(_target.global_position) > _fight_range():
 			_agent.target_position = _target.global_position
 	elif _forget > 0.0 and _last_seen != Vector3.INF:
 		_agent.target_position = _last_seen
@@ -254,9 +255,23 @@ func _choose_way() -> void:
 		_agent.target_position = match_.roam_point(self)
 
 
+## Nearer than this it stays and fights; farther away it closes in.
+func _fight_range() -> float:
+	return 12.0 if gun.sound_set == &"shotgun" else 38.0
+
+
+## The way to the next point of the path. The navigation mesh can lie well above the foot of a ramp: a bot
+## standing under such a point has passed it, whatever the difference in height.
+func _next_step() -> Vector3:
+	var step := _agent.get_next_path_position() - global_position
+	var rise := absf(step.y)
+	step.y = 0.0
+	_agent.path_desired_distance = WAYPOINT if step.length() > 0.2 else maxf(rise + 0.3, WAYPOINT)
+	return step
+
+
 func _walk(delta: float) -> Vector3:
-	var goal := _agent.get_next_path_position() - global_position
-	goal.y = 0.0
+	var goal := _next_step()
 	var way := goal.normalized() if goal.length() > 0.15 and not _agent.is_navigation_finished() else Vector3.ZERO
 	var speed := RUN
 	if _target:
@@ -265,7 +280,7 @@ func _walk(delta: float) -> Vector3:
 		if _strafe_time <= 0.0:
 			_strafe_time = randf_range(0.6, 1.6)
 			_strafe = [-1.0, 0.0, 1.0].pick_random()
-		var close := to.length() < (12.0 if gun.sound_set == &"shotgun" else 38.0)
+		var close := to.length() < _fight_range()
 		if close:
 			way = to.cross(Vector3.UP).normalized() * _strafe
 			if test_move(global_transform, way * 0.5):

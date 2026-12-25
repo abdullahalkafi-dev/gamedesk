@@ -1,11 +1,16 @@
 extends SceneTree
 ## The camp raid alone with bots and one stand-in friend: the board, both modes from start to result,
 ## what the guards notice, drops, the radio crackle, the change of sides, medkits and helping up.
+## All of it runs in one go, or in three parts side by side: `-- part=guards`, `part=friends`, `part=raiders`.
 
 const FRIEND := 2
+const PARTS := ["guards", "friends", "raiders"]
+const PORT := 24547                  # each part hosts on its own: this one and the two after it, never the game's
+const FASTER := 2                    # the game runs this many times faster, with steps as short as in play
 enum { CALM, SUSPICIOUS, SEARCHING, FIGHTING }
 
 var _failed := 0
+var net_port := PORT
 var _game: Node
 var _camp: Node3D
 var _me: Node3D
@@ -18,6 +23,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	seed(7)
+	Engine.physics_ticks_per_second *= FASTER
+	Engine.max_physics_steps_per_frame *= FASTER
+	Engine.time_scale = FASTER
 	var main: Node = load("res://core/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -30,13 +38,24 @@ func _run() -> void:
 	_me = load("res://player/player.gd").mine
 	_bots = load("res://activities/bot.gd").all
 	await _ground()
-	_senses()
-	await _board()
-	await _stealth()
-	await _mission()
-	await _mission_lost()
-	await _secrets()
-	await _server()
+	var parts := PARTS
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("part="):
+			parts = [arg.trim_prefix("part=")]
+	for part: String in parts:
+		net_port = PORT + PARTS.find(part)
+		match part:
+			"guards":
+				_senses()
+				await _board()
+				await _stealth()
+				await _server()
+			"friends":
+				await _start_mission()
+				await _mission()
+				await _mission_lost()
+			"raiders":
+				await _secrets()
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
 	quit(_failed)
 
@@ -129,6 +148,20 @@ func _board() -> void:
 	_check(_guards().all(func(g: Node3D) -> bool: return g.mood == CALM), "nobody has noticed anything")
 
 
+## The mission under way with its guards standing still.
+func _start_mission() -> void:
+	_game.ask_raid(&"mission", "Normal", 0)
+	_game.ask_start()
+	await _seconds(3.5)
+	_freeze_guards()
+
+
+func _freeze_guards() -> void:
+	for guard: Node3D in _guards():
+		guard.process_mode = Node.PROCESS_MODE_DISABLED
+		guard.station(Transform3D(Basis.IDENTITY, guard.post), guard.route)
+
+
 func _stealth() -> void:
 	var guards := _guards()
 	var guard: Node3D = guards.filter(func(g: Node3D) -> bool: return not g.route.is_empty())[0]
@@ -179,9 +212,8 @@ func _stealth() -> void:
 	_check(guard.mood == CALM, "a silenced shot 32 m away is not heard")
 	_game.garrison.sound(_spot(20, 17), "shot", 0)
 	_check(guard.mood == SEARCHING, "a loud shot is")
-	for other: Node3D in guards:
-		other.process_mode = Node.PROCESS_MODE_DISABLED
-		other.station(Transform3D(Basis.IDENTITY, other.post), other.route)
+	_game.ask_quit()
+	await _seconds(0.5)
 
 
 func _mission() -> void:
@@ -295,6 +327,7 @@ func _secrets() -> void:
 	_check(after < before - 8.0 or state.items.any(func(i: Dictionary) -> bool: return i.carrier == bot.peer), "the raider bot makes for a secret (%.0f to %.0f m)" % [before, after])
 	bot.process_mode = Node.PROCESS_MODE_DISABLED
 	_game.rules.drop(bot.peer)
+	bot.global_position = _spot(-70, -70)      # or it would pick its secret up again
 	# camping guard
 	var watcher: Node3D = _bots[guards[0]]
 	watcher.global_position = state.items[4].at + Vector3(6, 0, 0)
@@ -357,7 +390,7 @@ func _server() -> void:
 	var net := root.get_node("Net")
 	net.leave()
 	await _seconds(0.5)
-	net.port = 24547   # not the game's port: a running game may hold that one
+	net.port = net_port
 	_check(net.host(true) == OK, "a dedicated server starts")
 	net.people[FRIEND] = {"name": "Friend", "look": {}}
 	net.people_changed.emit()
@@ -411,15 +444,19 @@ func _guards() -> Array:
 
 
 func _until(done: Callable, most: float) -> void:
-	for i in ceili(most * Engine.physics_ticks_per_second):
+	for i in _frames(most):
 		if done.call():
 			return
 		await physics_frame
 
 
 func _seconds(s: float) -> void:
-	for i in ceili(s * Engine.physics_ticks_per_second):
+	for i in _frames(s):
 		await physics_frame
+
+
+func _frames(seconds: float) -> int:
+	return ceili(seconds * Engine.physics_ticks_per_second / FASTER)
 
 
 func _check(ok: bool, what: String) -> void:

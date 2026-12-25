@@ -228,8 +228,7 @@ func _walk(delta: float) -> Vector3:
 	if is_fixed():
 		wish = Vector3.ZERO
 	elif caller:
-		var way := _agent.get_next_path_position() - global_position
-		wish = Vector3(way.x, 0, way.z).normalized() * RUN
+		wish = _next_step().normalized() * RUN
 	if wish.length() < 0.2:
 		_stuck = 0.0
 		if not _target:
