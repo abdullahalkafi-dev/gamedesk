@@ -1,22 +1,25 @@
-"""The small things that make the river port look used: names on the boxes, puddles, ropes, nets, sacks,
-cable drums, ways up, the dispatch office and the lamps of the three lanes. port_build.py calls dress()."""
+"""The small things that make the river port look used: names on the boxes, puddles, ropes, the screens,
+the tea corner, ways up, the dispatch office, the lamps and the goods of port_goods.py. port_build.py calls dress()."""
 import math
 import random
 
-LINES = ("MEGHNA LINES", "PADMA CARGO", "JAMUNA FREIGHT", "SURMA SHIPPING", "KARNAPHULI CO.", "HALDA RIVER")
-LETTERS = ("MGLU", "PDCU", "JMFU", "SRSU", "KNPU", "HLDU")
+import port_goods as goods
+
 # Cover in the wide open parts, clear of the walking lanes: (x, z, kind).
-COVER = [(-18, 74, "sacks"), (10, 81, "drums"), (25, 99, "pallets"), (-27, 119, "nets"),
-         (-16, -31, "pallets"), (12, -31, "sacks"), (60, 46, "drums"), (-14, 92, "nets"),
+COVER = [(-18, 74, "sacks"), (10, 81, "drum"), (25, 99, "pallets"), (-27, 119, "nets"),
+         (-16, -31, "pallets"), (12, -31, "sacks"), (60, 46, "drum"), (-14, 92, "nets"),
          (27, 120, "sacks"), (-2, 120, "pallets")]
 PUDDLES = [(-30, -6, 3.2, 2.0), (-21, 21, 2.4, 3.4), (-6, -22, 4.0, 2.2), (9, 12, 2.0, 1.6), (27, -8, 3.6, 2.8),
            (47, 6, 2.2, 3.0), (-12, 58, 4.6, 2.6), (21, 72, 2.4, 2.4), (-45, 66, 3.0, 4.2), (36, 45, 2.0, 1.4),
            (-24, 106, 3.4, 2.2), (15, 137, 5.0, 2.4), (-6, 147, 3.0, 1.6), (47, 133, 2.8, 2.8), (62, 75, 1.8, 1.2),
            (-52, 30, 2.6, 2.0), (3, 100, 2.0, 2.6), (68, -20, 3.0, 2.2), (-38, -33, 2.4, 1.6)]
-# The screens that hide the spawns, as port_build.py places them: (x, z, turned).
-SCREENS = [(-38, -8, 0), (-38, 10, 0), (37, -14, 0), (37, 18, 0), (-31, -31, 1), (41, -29, 1), (-40, -22, 0), (-33, -27, 0),
-           (-40, 23.8, 0), (-32, 29, 0), (44, -24, 0), (50, 26.5, 0), (40, 28, 0), (56, 32, 0)]
-NOTICES = ("BERTH 1", "NO SMOKING", "KEEP CLEAR", "BERTH 2", "MAX 10 KM/H", "HARD HAT AREA", "YARD C")
+# The screens that hide the spawns: (x, z, turned, what it is).
+SCREENS = [(-38, -8, 0, "brick"), (-38, 10, 0, "sacks"), (37, -14, 0, "boxes"), (37, 18, 0, "brick"), (-31, -31, 1, "tin"), (41, -29, 1, "sacks"),
+           (-40, -22, 0, "boxes"), (-33, -27, 0, "tin"), (-40, 23.8, 0, "tin"), (-32, 29, 0, "boxes"), (44, -24, 0, "tin"), (50, 26.5, 0, "brick"),
+           (40, 28, 0, "sacks"), (56, 32, 0, "boxes")]
+# Lorries stand here, outside the fences too: (x, z, turn, colour, solid ground inside the arena).
+LORRIES = [(62, -18, 0.0, "teal"), (-34, 78, math.pi / 2, "blue"), (36, 108, math.pi, "green"), (64, 139, -math.pi / 2, "orange"),
+           (-20, -47, 0.0, "blue"), (22, -47, math.pi, "teal"), (-52, 56, math.pi / 2, "green")]
 
 
 def dress(kit, containers):
@@ -25,34 +28,54 @@ def dress(kit, containers):
     puddles(kit, rng)
     quay(kit, rng)
     stains(kit, rng)
-    screens(kit)
+    screens(kit, rng)
     lane_signs(kit)
     markers = []
-    kit.group("Near_Dressing")
+    kit.group("Goods")
+    builders = {"sacks": sacks, "drum": cable_drum, "pallets": pallets, "nets": netted_bales}
+    for x, z, turn, colour in LORRIES:
+        goods.lorry(goods.At(kit, x, z, turn), rng, colour)
+        if z > -40 and x > -44:
+            markers += [(x, z - 2.4, 0), (x, z + 2.4, math.pi)]
+    goods.tea_corner(kit, -27, 90, math.pi / 2)
+    goods.tea_corner(kit, -68, 6, math.pi / 2)
+    for x, z, turn in ((-8, 140, .2), (48, 141, -.3)):
+        kit.prop("bangla/net_rack", (x, .12, z), turn)
+        kit.collide((x, 1.2, z), (4.8, 2.2, .7), "cloth", turn)
+    for x, z, turn in ((45, 62, .3), (63, 90, 1.5), (-30, 141, 0.0)):
+        kit.prop("bangla/jute", (x, .14, z), turn)
+        kit.collide((x, .8, z), (2.0, 1.5, .9), "cloth", turn)
+    for x, z, turn in ((-42.9, -30, 1.6), (29.9, 68, 1.6), (-19, 24.3, .1), (73.8, 96, 1.5), (-60.3, -17, 1.6)):
+        kit.prop("japan/bicycle", (x, .12, z), turn)
     for x, z, kind in COVER:
-        {"sacks": sacks, "drums": cable_drum, "pallets": pallets, "nets": netted_bales}[kind](kit, x, z, rng)
-        markers += [(x, z - 1.9, 0), (x, z + 1.9, math.pi)]
+        if kit.free(x, z, 1.7, .7, .2):
+            builders[kind](kit, x, z, rng)
+            markers += [(x, z - 1.9, 0), (x, z + 1.9, math.pi)]
     ways_up(kit)
     office(kit, rng)
     litter(kit, rng)
     lane_lamps(kit)
+    goods.yard_walls(kit, rng)
+    kit.group("Goods")
+    for x, z in goods.fill(kit, rng, builders):
+        markers += [(x, z - 1.7, 0), (x, z + 1.7, math.pi)]
+    goods.ground_wear(kit, rng)
     return markers
 
 
 def markings(kit, containers, rng):
     """Owner and number on both long sides of every stacked container, under made-up names."""
+    kit.group("Markings")
     for n, (x, y, z, rotation) in enumerate(containers):
-        owner = n % len(LINES)
-        number = f"{LETTERS[owner]} {rng.randrange(100000, 999999)} {rng.randrange(10)}"
         along = (math.cos(rotation), -math.sin(rotation))
         out = (math.sin(rotation), math.cos(rotation))
+        number = rng.randrange(8)
         for side in (1, -1):
             turn = rotation if side == 1 else rotation + math.pi
             def at(a, h):
                 return (x + along[0] * a * side + out[0] * 1.245 * side, y + h, z + along[1] * a * side + out[1] * 1.245 * side)
-            kit.label(f"Mark_{n}_{side + 1}_a", LINES[owner], at(-2.6, 1.68), .0085, turn)
-            kit.label(f"Mark_{n}_{side + 1}_b", number, at(3.6, 2.12), .0036, turn)
-            kit.label(f"Mark_{n}_{side + 1}_c", "MAX 30 480 KG   TARE 2 230 KG", at(3.6, .52), .0022, turn)
+            goods.sign(kit, f"owner_{n % 6}", at(-2.6, 1.6), turn, 4.6)
+            goods.sign(kit, f"number_{number}", at(3.8, 2.1), turn, 1.7)
 
 
 def puddles(kit, rng):
@@ -76,23 +99,21 @@ def stains(kit, rng):
         kit.quad("stain", [corner(-1, -1), corner(-1, 1), corner(1, 1), corner(1, -1)], uv=[(-1, -1), (-1, 1), (1, 1), (1, -1)])
 
 
-def screens(kit):
-    """Posts, a striped foot, ribs and a stencilled notice on both faces of the screens."""
+def screens(kit, rng):
+    """What hides a spawn: a brick wall with posters, sacks, tin sheets or a short container."""
     kit.group("Screens")
-    for n, (x, z, turned) in enumerate(SCREENS):
+    for x, z, turned, kind in SCREENS:
         turn = math.pi / 2 if turned else 0.0
-        along = (math.cos(turn), -math.sin(turn))
-        out = (math.sin(turn), math.cos(turn))
-        def at(a, h, off=0.0):
-            return (x + along[0] * a + out[0] * off, h, z + along[1] * a + out[1] * off)
-        for a in (-3.05, -1.0, 1.0, 3.05):
-            kit.box("steel", at(a, 1.22), (.13, 2.28, .52), turn)
-        for side in (1, -1):
-            for i in range(20):
-                kit.box("yellow" if i % 2 else "black", at(-2.85 + i * .3, .27, .215 * side), (.3, .3, .012), turn)
-            kit.box("steel", at(0, 1.45, .22 * side), (6.0, .06, .03), turn)
-            kit.label(f"Notice_{n}_{side + 1}", NOTICES[(n + side) % len(NOTICES)], at(-.05 * side, 1.82, .215 * side), .0047, turn if side == 1 else turn + math.pi)
-            kit.box("red" if (n + side) % 3 else "blue", at(2.0 * side, 1.05, .22 * side), (.55, .42, .04), turn)
+        at = goods.At(kit, x, z, turn)
+        if kind == "brick":
+            goods.brick_wall(at, rng)
+        elif kind == "sacks":
+            goods.sack_wall(at, rng)
+        elif kind == "tin":
+            goods.tin_wall(at, rng)
+        else:
+            goods.box_wall(at, rng, rng.choice(("red", "green", "blue", "rust", "orange")))
+        kit.occlude((x, 1.15, z), (6.0, 2.1, .3), turn)
 
 
 def lane_signs(kit):
@@ -216,39 +237,56 @@ def ways_up(kit):
 
 
 def office(kit, rng):
-    # shelves with ledgers, a river chart, cabinets, chairs, a fan and a radio in the dispatch office
+    """Three rooms upstairs: records, the clerks with the river map, and the berth master."""
+    # ledgers on shelves in the records room
     for y in (3.75, 4.3, 4.85):
-        kit.box("wood", (58.6, y, 93.35), (3.4, .05, .42))
-        x = 57.05
-        while x < 60.1:
+        kit.box("wood", (58.4, y, 93.35), (3.4, .05, .42))
+        x = 56.85
+        while x < 59.9:
             w = rng.uniform(.06, .13)
             h = rng.uniform(.27, .42)
             kit.box(rng.choice(("red", "blue", "green", "cream", "black")), (x + w / 2, y + .025 + h / 2, 93.38), (w, h, .3))
             x += w + rng.uniform(.005, .05)
     for i in range(3):
-        kit.box("steel", (70.9, 3.8, 87.4 + i * .72), (.62, 1.5, .66), solid=True)
+        kit.box("steel", (56.5, 3.8, 89.6 + i * .72), (.62, 1.5, .66), solid=True)
         for y in (3.45, 3.95, 4.45):
-            kit.box("black", (70.57, y, 87.4 + i * .72), (.04, .05, .3))
-    kit.box("cream", (63.9, 4.5, 93.55), (3.6, 1.7, .05))
-    hanging(kit, "blue", (62.3, 4.1, 93.5), (65.5, 4.9, 93.5), .35, .09, 9)
-    for dx, dy in ((-.9, .3), (.2, -.2), (1.1, .45), (.6, .1)):
-        kit.box("red", (63.9 + dx, 4.45 + dy, 93.5), (.07, .07, .04))
-    kit.box("glow", (60.0, 5.68, 89.5), (1.3, .06, .3))
-    kit.lamp((60.0, 5.3, 89.5), 1.8, 6, True)
-    kit.label("Chart", "MEGHNA RIVER BERTHS", (63.9, 5.2, 93.5), .0032, math.pi)
-    for x, z in ((66.3, 91.3), (61.0, 89.0)):
-        kit.box("black", (x, 3.52, z), (.5, .08, .5))
-        kit.box("black", (x, 3.9, z + .24), (.5, .6, .07))
+            kit.box("black", (56.83, y, 89.6 + i * .72), (.04, .05, .3))
+    # desks with files and loose papers
+    for x, z in ((58.6, 89.4), (64.4, 91.4), (69.2, 90.2)):
+        kit.box("wood", (x, 3.82, z), (1.6, .08, .85), solid=True)
+        for dx in (-.72, .72):
+            kit.box("steel", (x + dx, 3.42, z), (.07, .74, .75))
+        for _ in range(9):
+            kit.box("white", (x + rng.uniform(-.6, .6), 3.87 + rng.uniform(0, .004), z + rng.uniform(-.28, .28)), (.21, .006, .3), rng.uniform(0, 3.1))
+        for i in range(rng.randrange(3, 7)):
+            kit.box(rng.choice(("red", "green", "cream")), (x + .55, 3.88 + i * .045, z - .15), (.24, .04, .32), rng.uniform(-.15, .15))
+        kit.cylinder("orange", (x - .55, 3.91, z + .2), .045, .1, 10)
+        kit.box("black", (x, 3.52, z + .85), (.5, .08, .5))
+        kit.box("black", (x, 3.9, z + 1.08), (.5, .6, .07))
         for dx in (-.2, .2):
             for dz in (-.2, .2):
-                kit.box("steel", (x + dx, 3.28, z + dz), (.05, .48, .05))
-    kit.box("black", (66.8, 4.02, 89.9), (.34, .2, .18))
-    kit.beam("steel", (66.9, 4.1, 89.9), (67.05, 4.55, 89.9), .015)
-    kit.box("white", (68.1, 3.93, 89.8), (.3, .012, .42), .3)
-    kit.cylinder("orange", (68.5, 3.97, 90.2), .05, .11, 10)
-    for i in range(4):
-        a = i * math.tau / 4 + .5
-        kit.beam("steel", (64, 5.6, 90), (64 + .7 * math.cos(a), 5.6, 90 + .7 * math.sin(a)), .14, .02)
+                kit.box("steel", (x + dx, 3.28, z + .85 + dz), (.05, .48, .05))
+    for _ in range(14):
+        kit.box("white", (rng.uniform(57, 71), 3.056 + rng.uniform(0, .004), rng.uniform(87, 92.8)), (.21, .004, .3), rng.uniform(0, 3.1))
+    # the river map, a wall board and posters
+    kit.box("cream", (63.7, 4.5, 93.57), (3.6, 1.7, .05))
+    hanging(kit, "blue", (62.1, 4.1, 93.52), (65.3, 4.9, 93.52), .35, .09, 9)
+    for dx, dy in ((-.9, .3), (.2, -.2), (1.1, .45), (.6, .1)):
+        kit.box("red", (63.7 + dx, 4.45 + dy, 93.52), (.07, .07, .04))
+    kit.label("Chart", "MEGHNA RIVER BERTHS", (63.7, 5.2, 93.52), .0032, math.pi)
+    goods.sign(kit, "poster_1", (68.3, 4.5, 93.59), math.pi, .75)
+    goods.sign(kit, "jetty", (70.4, 4.5, 93.59), math.pi, 1.5)
+    goods.sign(kit, "smoke", (60.62, 4.55, 92.2), -math.pi / 2, 1.3)
+    kit.box("black", (71.1, 4.02, 92.6), (.34, .2, .18))
+    # a lamp and a fan in each room
+    for x in (58.4, 63.7, 69.1):
+        kit.box("glow", (x, 5.7, 88.4), (1.1, .05, .26))
+        kit.lamp((x, 5.3, 89.5), 1.6, 5.5, True)
+        kit.cylinder("steel", (x, 5.55, 90.6), .025, .36, 8)
+        kit.cylinder("black", (x, 5.36, 90.6), .13, .1, 10)
+        for i in range(3):
+            a = i * math.tau / 3 + x
+            kit.beam("wood", (x, 5.36, 90.6), (x + .75 * math.cos(a), 5.36, 90.6 + .75 * math.sin(a)), .15, .02)
 
 
 def litter(kit, rng):
@@ -275,11 +313,14 @@ def litter(kit, rng):
 def lane_lamps(kit):
     """Posts with a hooded lamp, so each lane has its own pools of light at night."""
     kit.group("LaneLamps")
-    for x, z in ((-20, -34), (22, -34), (-9, 18), (24, 5), (-20, 68), (16, 90)):
+    for x, z in ((-20, -34), (22, -34), (52, -34), (-30, 54), (8, 56), (50, 52), (-20, 68), (16, 90), (-32, -5), (32, 4), (-10, 118), (38, 132), (-30, 144), (66, 70)):
         kit.cylinder("steel", (x, 2.3, z), .09, 4.4, 8)
         kit.cylinder("concrete", (x, .3, z), .28, .4, 10)
         kit.beam("steel", (x, 4.45, z), (x, 4.45, z + .7), .08)
         kit.box("black", (x, 4.46, z + .9), (.42, .16, .5))
         kit.box("glow", (x, 4.36, z + .9), (.32, .05, .4))
         kit.collide((x, 2.3, z), (.2, 4.4, .2), "metal")
-        kit.lamp((x, 4.1, z + .9), 3.2, 12)
+        kit.lamp((x, 4.1, z + .9), 3.6, 14)
+    for x, z in ((-28, 5), (30, 5), (-13, 37), (11, 13), (62, 80), (40, 64)):
+        kit.box("glow", (x, 3.4, z), (.3, .1, .3))
+        kit.lamp((x, 3.3, z), 2.4, 11)

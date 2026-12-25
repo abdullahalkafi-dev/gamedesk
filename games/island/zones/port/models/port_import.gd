@@ -11,7 +11,10 @@ const PAINT := {
 	"white": Color(0.90, 0.89, 0.82), "orange": Color(0.90, 0.39, 0.11),
 }
 ## Cloth and rope are small enough for a flat colour.
-const PLAIN := {"sack": Color(0.55, 0.47, 0.33), "rope": Color(0.42, 0.34, 0.21)}
+const PLAIN := {
+	"sack": Color(0.55, 0.47, 0.33), "rope": Color(0.42, 0.34, 0.21), "cement": Color(0.47, 0.47, 0.44), "weed": Color(0.2, 0.31, 0.08),
+	"tarp_blue": Color(0.07, 0.2, 0.42), "tarp_green": Color(0.1, 0.27, 0.18), "tarp_orange": Color(0.62, 0.25, 0.06),
+}
 var _materials: Dictionary = {}
 
 
@@ -74,6 +77,16 @@ func _create(id: String) -> Material:
 			poster.albedo_texture = _tex("art/poster_3.jpg")
 			poster.roughness = 0.86
 			return poster
+		"patch":
+			return _building("concrete_floor_worn_001", Color(0.8, 0.79, 0.75))
+		"signs":
+			var signs := StandardMaterial3D.new()
+			signs.albedo_texture = _tex("port_signs.png")
+			signs.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			signs.roughness = 0.82
+			return signs
+		"window":
+			return _shader("lamp", {"strength": 0.9})
 		"road":
 			return _building("asphalt_02", Color(0.65, 0.65, 0.62))
 		"roof":

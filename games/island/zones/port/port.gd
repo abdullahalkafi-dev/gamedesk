@@ -6,7 +6,6 @@ const MARKERS := {
 	"cover": "Bot_", "gate": "Gate_", "tower": "Tower_",
 	"boat": "Boat_", "truck": "Truck_",
 }
-const COUNTS := {"red": 6, "blue": 6, "free": 16, "cover": 60, "gate": 8, "tower": 4, "boat": 3, "truck": 4}
 const Swarm := preload("res://zones/life/swarm.gd")
 ## Gulls over the water: middle, how wide they circle, how many.
 const GULLS: Array[Array] = [[Vector3(4, 9, 158), 14.0, 7], [Vector3(60, 14, 168), 22.0, 6]]
@@ -62,7 +61,10 @@ func _set_lamps(darkness: float) -> void:
 	for light: OmniLight3D in _lamps:
 		if not light.has_meta("day_energy"):
 			light.set_meta("day_energy", light.light_energy)
-		var amount := maxf(darkness, 0.62) if light.name.begins_with("Interior") else darkness
+		# Lamps come on at dusk, before the sky is black.
+		var amount := clampf(darkness * 2.5, 0.0, 1.0)
+		if light.name.begins_with("Interior"):
+			amount = maxf(amount, 0.62)
 		light.visible = amount > 0.02
 		light.light_energy = float(light.get_meta("day_energy")) * amount
 
@@ -93,6 +95,8 @@ func truck_places() -> Array[Marker3D]:
 
 func _places(kind: String) -> Array[Marker3D]:
 	var result: Array[Marker3D] = []
-	for i: int in range(1, int(COUNTS[kind]) + 1):
+	var i := 1
+	while has_node("Markers/%s%d" % [MARKERS[kind], i]):
 		result.append(get_node("Markers/%s%d" % [MARKERS[kind], i]) as Marker3D)
+		i += 1
 	return result
