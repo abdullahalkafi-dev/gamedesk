@@ -251,15 +251,16 @@ func _walk(delta: float) -> void:
 		if _path.is_empty() or _path[-1].distance_to(_goal) > 3.0:
 			_goal = at                  # no way there: give it up
 	var move := speed * delta
+	# Only the way over the ground counts: the mesh floats above the floor, and her feet stay on the floor.
 	while _next < _path.size() and move > 0.0:
 		var to := _path[_next] - at
-		var length := to.length()
+		var length := Vector2(to.x, to.z).length()
 		if length <= move:
 			at = _path[_next]
 			_next += 1
 			move -= length
 		else:
-			at += to / length * move
+			at += to * (move / length)
 			yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 - exp(-8.0 * delta))
 			move = 0.0
 	_stand()

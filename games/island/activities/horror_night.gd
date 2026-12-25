@@ -440,6 +440,8 @@ func _physics_process(delta: float) -> void:
 			share()
 	if _mind and phase == &"running":
 		_mind.step(delta)
+		if _mind == null:                # that step caught the last one
+			return
 		ghost_at = _mind.at
 		ghost_yaw = _mind.yaw
 		ghost_flags = _mind.flags
