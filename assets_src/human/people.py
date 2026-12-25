@@ -26,15 +26,17 @@ FACES = {
         ({"caucasian": .68, "african": .12, "asian": .2}, {"head/head-diamond": .35, "cheek/*-cheek-bones-incr": .35, "nose/nose-scale-vert-incr": .25, "eyes/*-eye-corner2-up": .3}),
         ({"asian": .5, "caucasian": .5}, {"head/head-invertedtriangular": .45, "chin/chin-width-decr": .3, "nose/nose-volume-decr": .35, "eyes/*-eye-scale-incr": .25}),
         # the made-up face of the tactical woman: slim jaw, small chin and nose, large almond eyes, full lips
-        ({"asian": .78, "caucasian": .22}, {"head/head-oval": .55, "head/head-invertedtriangular": .2, "cheek/*-cheek-volume-incr": .3,
-             "chin/chin-width-decr": .5, "eyes/*-eye-scale-incr": .8, "eyes/*-eye-height2-incr": .5,
-             "eyes/*-eye-corner2-up": .35, "eyes/*-eye-epicanthus-in": .2, "nose/nose-scale-horiz-decr": .45, "nose/nose-volume-decr": .4,
-             "nose/nose-scale-vert-incr": -.35, "nose/nose-point-up": .15, "mouth/mouth-upperlip-volume-incr": .25,
-             "mouth/mouth-lowerlip-volume-incr": .25, "mouth/mouth-scale-horiz-incr": -.15, "mouth/mouth-angles-up": .15}),
+        ({"asian": .78, "caucasian": .22}, {"head/head-oval": .4, "head/head-round": .18, "head/head-invertedtriangular": .25,
+             "cheek/*-cheek-volume-incr": .38, "chin/chin-width-decr": .65, "eyes/*-eye-scale-incr": .55, "eyes/*-eye-height2-incr": .5,
+             "eyes/*-eye-corner2-up": .5, "eyes/*-eye-epicanthus-in": .25, "nose/nose-scale-horiz-decr": .65, "nose/nose-volume-decr": .65,
+             "nose/nose-scale-vert-incr": -.3, "mouth/mouth-upperlip-volume-incr": .35,
+             "mouth/mouth-lowerlip-volume-incr": .35, "mouth/mouth-scale-horiz-incr": -.3, "mouth/mouth-angles-up": .18}),
     ],
 }
 # The face with make-up, by sex: its place in FACES. It is drawn slimmer than the targets reach and does not smile.
 MADE_UP = {"f": 6}
+# Its resting look, in expression units: the upper lids low, the lower a little raised, the lips closed.
+MADE_UP_LOOK = {"eye-left-slit": .12, "eye-right-slit": .12, "mouth-compression": .2}
 
 
 def _both(*names):

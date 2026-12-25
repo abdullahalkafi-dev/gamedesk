@@ -101,7 +101,14 @@ def slim(v, jaw, nose, short):
     middle = step(.10, .30, down) * step(.62, .48, down) * step(.26, .14, np.abs(x)) * step(.15, -.05, back)
     out = v.copy()
     out[:, 0] *= 1 - jaw * low - nose * middle
-    out[:, 1] += short * np.clip(down - .25, 0, .8) * step(1.8, 1.15, down) * step(1.0, .6, back)
+    out[:, 2] -= .11 * middle * step(.25, .45, down)                # a smaller tip
+    out[:, 1] += short * np.clip(down - .15, 0, .8) * step(1.8, 1.15, down) * step(1.0, .6, back)
+    for points in (v[14598:14670], v[14670:14742]):                  # the eyes are drawn longer and narrower
+        middle_ = points.mean(0)
+        off = v - middle_
+        near = step(.34, .17, np.hypot(off[:, 0], off[:, 1] * 1.4)) * step(.5, .25, np.abs(off[:, 2]))
+        out[:, 0] += .07 * off[:, 0] * near
+        out[:, 1] -= .05 * off[:, 1] * near
     return out
 
 

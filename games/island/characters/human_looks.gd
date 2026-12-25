@@ -19,7 +19,7 @@ const TOP_COLORS := [Color(0.19, 0.36, 0.52), Color(0.65, 0.16, 0.14), Color(0.1
 const REWARD_COLORS := {"colour_indigo": Color(0.10, 0.11, 0.38), "colour_jamdani": Color(0.55, 0.03, 0.09), "colour_sakura": Color(0.95, 0.66, 0.74)}
 const HATS := ["hat_straw", "hat_fox_mask"]
 ## The ready-made tactical woman of the character screen.
-const TACTICAL_WOMAN := {"body": "f", "face": MADE_UP_FACE, "hair": 4, "skin": 0, "hair_color": Color(0.07, 0.055, 0.05), "outfit": "tactical", "hat": ""}
+const TACTICAL_WOMAN := {"body": "f", "face": MADE_UP_FACE, "hair": 4, "skin": 0, "hair_color": Color(0.070, 0.050, 0.042), "outfit": "tactical", "hat": ""}
 const BOTTOM_COLORS := [Color(0.16, 0.18, 0.24), Color(0.30, 0.27, 0.22), Color(0.10, 0.10, 0.11), Color(0.20, 0.30, 0.45), Color(0.80, 0.76, 0.68)]
 
 ## Height of the lowest ends of the hanging hair styles at rest.
@@ -136,7 +136,7 @@ static func _cloth(part: String) -> ShaderMaterial:
 static func _make(name: String) -> Material:
 	if name.begins_with("HAIR_"):
 		var strands := name.to_lower()
-		return _shader("hair", {"strands": _texture(strands), "tip": HAIR_TIPS.get(strands, -9.0)})
+		return _shader("hair", {"strands": _texture(strands), "tip": HAIR_TIPS.get(strands, -9.0), "warm": float(strands == "hair_high_pony")})
 	if name.begins_with("SKIN_"):
 		return _shader("skin", {"face": _texture(name.to_lower()), "mottle": _texture("skin_mottle"), "pores": _texture("skin_normal"),
 				"lip_colour": 1.0 if name == "SKIN_f" else 0.45})
@@ -145,9 +145,9 @@ static func _make(name: String) -> Material:
 		"EYE":
 			m.albedo_texture = _texture("eye")
 			m.roughness = 0.04
-			m.metallic_specular = 0.6
+			m.metallic_specular = 0.3
 			m.clearcoat_enabled = true    # the wet film that catches the light
-			m.clearcoat = 1.0
+			m.clearcoat = 0.45
 			m.clearcoat_roughness = 0.03
 		"BROW_m", "BROW_f", "LASH_m", "LASH_f":
 			m.albedo_texture = _texture(FACE_HAIR[name])

@@ -27,6 +27,10 @@ float oval(vec2 at, vec2 middle, vec2 size) {
 	return 1.0 - smoothstep(0.35, 1.0, length((at - middle) / size));
 }
 
+// the made-up face's mouth: the height of the line between the lips and half their width
+const float MOUTH = -0.0570;
+const float LIP_HALF = 0.0195;
+
 // 1 near the line through a, b and c, fading over width
 float stroke(vec2 p, vec2 a, vec2 b, vec2 c, float width) {
 	vec2 from = p.x < b.x ? a : b;
@@ -37,28 +41,31 @@ float stroke(vec2 p, vec2 a, vec2 b, vec2 c, float width) {
 
 vec3 made_up(vec3 tone, vec2 p) {
 	// soft shading beside the nose, under its tip and under the lip, light on the bridge and chin
-	tone *= mix(vec3(1.0), vec3(0.87, 0.77, 0.73), 0.7 * oval(p, vec2(0.0095, -0.020), vec2(0.0065, 0.024)));
+	tone *= mix(vec3(1.0), vec3(0.87, 0.77, 0.73), 0.3 * oval(p, vec2(0.0095, -0.018), vec2(0.0065, 0.024)));
 	tone *= mix(vec3(1.0), vec3(0.82, 0.68, 0.64), 0.7 * oval(p, vec2(0.0, -0.0445), vec2(0.011, 0.005)));
 	tone *= mix(vec3(1.0), vec3(0.84, 0.74, 0.70), 0.8 * oval(p, vec2(0.0, -0.0775), vec2(0.015, 0.0055)));
 	tone *= 1.0 + 0.10 * oval(p, vec2(0.0, -0.022), vec2(0.006, 0.022)) + 0.08 * oval(p, vec2(0.0, -0.087), vec2(0.011, 0.008));
 	// blush high on the cheeks
-	tone *= mix(vec3(1.0), vec3(1.04, 0.82, 0.80), 0.55 * oval(p, vec2(0.043, -0.033), vec2(0.026, 0.018)));
+	tone *= mix(vec3(1.0), vec3(1.06, 0.84, 0.77), 0.5 * oval(p, vec2(0.046, -0.024), vec2(0.026, 0.015)));
 	// warm lids, brows and the upper lid line with its wing
-	tone *= mix(vec3(1.0), vec3(0.82, 0.60, 0.52), 0.7 * oval(p, vec2(0.036, 0.0045), vec2(0.022, 0.010)));
-	float brow = stroke(p, vec2(0.012, 0.0085), vec2(0.037, 0.0122), vec2(0.056, 0.0078), mix(0.0034, 0.0016, smoothstep(0.012, 0.056, p.x)));
-	tone = mix(tone, vec3(0.045, 0.026, 0.020), 0.7 * brow);
-	float liner = stroke(p, vec2(0.018, 0.0010), vec2(0.032, 0.0058), vec2(0.045, 0.0026), 0.0022);
-	liner = max(liner, stroke(p, vec2(0.040, 0.0030), vec2(0.046, 0.0028), vec2(0.0525, 0.0058), 0.0016));
-	tone = mix(tone, vec3(0.030, 0.014, 0.012), 0.9 * liner);
-	// rose red lips: a bow above, a full curve below, darker where they meet
-	float wide = clamp(1.0 - pow(p.x / 0.0215, 2.0), 0.0, 1.0);
-	float mouth = -0.0612 + 0.0012 * smoothstep(0.008, 0.021, p.x);
-	float above = 0.0078 * pow(wide, 0.8) - 0.0016 * exp(-pow(p.x / 0.0035, 2.0));
-	float below = 0.0108 * pow(wide, 0.7);
-	float lips = smoothstep(-0.0010, 0.0010, mouth + above - p.y) * smoothstep(-0.0012, 0.0012, p.y - mouth + below) * step(0.001, wide);
-	vec3 rose = mix(vec3(0.55, 0.055, 0.060), vec3(0.72, 0.120, 0.105), oval(p, vec2(0.0, -0.0675), vec2(0.012, 0.005)));
-	rose *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.0022, abs(p.y - mouth))) * wide;
-	return mix(tone, rose, 0.88 * lips);
+	tone *= mix(vec3(1.0), vec3(0.86, 0.66, 0.55), 0.6 * oval(p, vec2(0.036, 0.0045), vec2(0.022, 0.010)));
+	float brow = stroke(p, vec2(0.012, 0.0062), vec2(0.035, 0.0090), vec2(0.053, 0.0064), mix(0.0028, 0.0010, smoothstep(0.012, 0.053, p.x)));
+	tone = mix(tone, vec3(0.09, 0.045, 0.028), 0.6 * brow);
+	float liner = stroke(p, vec2(0.018, 0.0004), vec2(0.032, 0.0040), vec2(0.045, 0.0022), 0.0018);
+	liner = max(liner, stroke(p, vec2(0.040, 0.0028), vec2(0.046, 0.0028), vec2(0.0520, 0.0052), 0.0013));
+	return mix(tone, vec3(0.035, 0.016, 0.012), 0.8 * liner);
+}
+
+// rose red lips: a bow above, a full curve below, darker where they meet
+vec3 lipstick(vec3 colour, vec2 p) {
+	float wide = clamp(1.0 - pow(p.x / LIP_HALF, 2.0), 0.0, 1.0);
+	float mouth = MOUTH + 0.0006 * smoothstep(0.008, LIP_HALF, p.x);
+	float above = 0.0076 * pow(wide, 0.8) - 0.0015 * exp(-pow(p.x / 0.0032, 2.0));
+	float below = 0.0100 * pow(wide, 0.7);
+	float lips = smoothstep(-0.0014, 0.0012, mouth + above - p.y) * smoothstep(-0.0016, 0.0016, p.y - mouth + below) * step(0.001, wide);
+	vec3 rose = mix(vec3(0.46, 0.062, 0.050), vec3(0.58, 0.100, 0.075), oval(p, vec2(0.0, MOUTH - 0.0055), vec2(0.011, 0.0045)));
+	rose *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.0018, abs(p.y - mouth))) * wide;
+	return mix(colour, rose, 0.92 * lips);
 }
 
 void fragment() {
@@ -74,11 +81,14 @@ void fragment() {
 	tone *= 1.0 - 0.12 * oval(pair, vec2(0.893, 0.447), vec2(0.022, 0.026));
 	vec2 place = vec2(abs(UV2.x), 1.0 - UV2.y);
 	if (makeup > 0.5) {
-		tone = made_up(tone * vec3(1.06, 1.01, 0.95), place);
+		tone = made_up(mix(tone, skin * COLOR.rgb * dot(painted, vec3(0.3, 0.6, 0.1)), 0.35), place) * vec3(1.02, 0.96, 0.89);
 	}
 	// pale tones are taken down and warmed, or full sun turns them white
 	float pale = smoothstep(0.12, 0.45, dot(tone, vec3(0.3, 0.6, 0.1)));
 	ALBEDO = clamp(tone * 0.86 * mix(vec3(1.0), vec3(0.75, 0.62, 0.55), pale), 0.0, 1.0);
+	if (makeup > 0.5) {
+		ALBEDO = lipstick(ALBEDO, place);
+	}
 	ROUGHNESS = 0.52 + 0.1 * pale + (soft.g - 0.5) * 0.18;
 	SPECULAR = 0.35 - 0.12 * pale;
 	NORMAL_MAP = texture(pores, UV * 9.0).rgb;
@@ -86,7 +96,10 @@ void fragment() {
 	SSS_STRENGTH = 0.25;
 	if (makeup > 0.5) {
 		// smoother skin, and a gloss on the lips
-		NORMAL_MAP_DEPTH = 0.16;
-		ROUGHNESS -= 0.24 * oval(place, vec2(0.0, -0.066), vec2(0.024, 0.014));
+		NORMAL_MAP_DEPTH = 0.12;
+		SPECULAR *= 0.6;
+		SSS_STRENGTH = 0.45;
+		BACKLIGHT = vec3(0.15, 0.085, 0.06);     // a warm glow when the sun is behind
+		ROUGHNESS -= 0.06 * oval(place, vec2(0.0, MOUTH - 0.006), vec2(0.018, 0.006));
 	}
 }

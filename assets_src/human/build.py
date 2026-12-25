@@ -32,7 +32,8 @@ from sdf import A, axis, step
 FEMALE = SEX == "f"
 CHARS = [mh.character(FEMALE, race, {**people.NEUTRAL, **features}) for race, features in people.FACES[SEX]]
 MADE_UP = people.MADE_UP.get(SEX)
-CHARS = [mh.slim(v, .06, .08, .085) if k == MADE_UP else v + mh.expression(FEMALE, people.SMILE) for k, v in enumerate(CHARS)]
+CHARS = [mh.slim(v + mh.expression(FEMALE, people.MADE_UP_LOOK), .07, .12, .15) if k == MADE_UP else v + mh.expression(FEMALE, people.SMILE)
+         for k, v in enumerate(CHARS)]
 # the skeleton takes its finger bones from the first character, so they are measured before it is imported
 B.FINGERS.update({name: (points, None) for name, points in mh.Body(CHARS[0]).fingers().items()})
 
@@ -568,7 +569,8 @@ def made_up_shape(folder, at):
         x = at[mine, 0] * side
         if folder.startswith("eyebrows"):
             curve = np.polyval(np.polyfit(x, at[mine, 2], 2), x)
-            d[mine, 2] = (curve.mean() - curve) * .45
+            thinner = .2 + .4 * step(.022, .052, x)                               # towards the outer ends
+            d[mine, 2] = (curve.mean() - curve) * .45 + (curve - at[mine, 2]) * thinner - .0024
         else:
             wing = step(eye[0] + .002, eye[0] + .016, x) * step(eye[2] - .004, eye[2] + .001, at[mine, 2])
             d[mine, 0] = .0022 * wing * side
@@ -634,7 +636,7 @@ def head_object(rig):
         tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 900)
         keys = {f"id_{k}": np.tile(FITTED[k][jaw_points].mean(0) - start.mean(0), (len(tv), 1)) for k in range(1, len(CHARS))}
         if MADE_UP is not None:
-            keys[f"id_{MADE_UP}"] = keys[f"id_{MADE_UP}"] - [0, .0025, 0]      # its unsmiling lips need the teeth further in
+            keys[f"id_{MADE_UP}"] = keys[f"id_{MADE_UP}"] - [0, .0065, 0]      # its unsmiling lips need the teeth further in
         if low:
             keys.update({n: tv @ rot.T + off - tv for n, (rot, off) in turns.items()})
         pieces.add(tv, tf, "TEETH", tu, R.one_bone(len(tv), "Head"), keys)
@@ -668,7 +670,7 @@ def high_pony_object(rig):
     top = skin_v[:, 2].max()
     crown = skin_v[skin_v[:, 2] > top - .10]
     centre = A([0, (crown[:, 1].max() + crown[:, 1].min()) / 2, top - .095])
-    (v, f, uv), (ring, ring_f) = T.high_pony(skin_v, faces, n, centre, top)
+    (v, f, uv), (ring, ring_f) = T.high_pony(skin_v, faces, n, centre, top, FITTED[0][EYE_POINTS["Left"]].mean(0)[2])
     # where the hair hangs behind, it stays outside the back of the clothes
     hang = (v[:, 2] < 1.50) & (v[:, 1] < -.04)
     v[hang, 1] = np.minimum(v[hang, 1], -.120 - .02 * step(1.30, 1.45, v[hang, 2]))
