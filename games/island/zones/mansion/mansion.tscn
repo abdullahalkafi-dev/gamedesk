@@ -10625,14 +10625,22 @@ position = Vector3(13.00000, 4.27000, -2.00000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Flame_24" type="Marker3D" parent="Markers"]
-position = Vector3(2.00000, 0.48000, -8.30000)
+position = Vector3(-7.35000, 0.58000, 1.30000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Flame_25" type="Marker3D" parent="Markers"]
-position = Vector3(-4.40000, 1.62000, 6.65000)
+position = Vector3(-7.45000, 0.44000, -1.70000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
 [node name="Flame_26" type="Marker3D" parent="Markers"]
+position = Vector3(2.00000, 0.48000, -8.30000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Flame_27" type="Marker3D" parent="Markers"]
+position = Vector3(-4.40000, 1.62000, 6.65000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Flame_28" type="Marker3D" parent="Markers"]
 position = Vector3(20.00000, 0.40000, 1.25000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 
