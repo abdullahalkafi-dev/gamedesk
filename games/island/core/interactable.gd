@@ -18,7 +18,7 @@ func _ready() -> void:
 	collision_layer = Layers.INTERACT
 	collision_mask = 0
 	monitoring = false
-	add_to_group("interactable")
+	add_to_group("shared_state")
 
 
 ## Called on the player's own PC when they press F.
