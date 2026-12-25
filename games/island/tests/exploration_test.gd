@@ -215,7 +215,7 @@ func _join() -> void:
 	await _seconds(0.3)
 	var report := ProjectSettings.globalize_path("user://exploration_friend.txt")
 	DirAccess.remove_absolute(report)
-	var friend := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--log-file", ProjectSettings.globalize_path("user://exploration_friend.log"), "-s", "tests/exploration_test.gd", "--", "friend"])
+	var friend := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tests/exploration_test.gd", "--", "friend"])
 	for i in 80:
 		if net.people.size() == 2:
 			break
@@ -262,8 +262,11 @@ func _friend() -> void:
 	file.store_string("\n".join(lines))
 	file.close()
 	_me = _main.get_node("Players/%d" % net.my_id())
-	await _take("betel_box")
-	await _seconds(3.0)
+	for i in 10:                              # the host needs a moment to hear where we stand
+		await _take("betel_box")
+		await _seconds(1.0)
+		if _search.found.has("betel_box"):
+			break
 	quit()
 
 
