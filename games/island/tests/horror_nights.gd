@@ -4,9 +4,12 @@ extends SceneTree
 ## must not get stuck, walk through shut doors, stand in doorways, camp a hiding place or know what she cannot.
 ##
 ## godot --headless --path games/island -s tests/horror_nights.gd -- house=school part=house   (also friend, haunt)
+## Three copies over the local network, side by side; the friends act from their own copies:
+## godot --headless --path games/island -s tests/horror_nights.gd -- part=host     (and part=first, part=second)
 
 const COUNTS: Array[int] = [1, 2, 4, 6]
 const HAUNT := 300.0                 # seconds of her walking about
+const PORT := 24633
 const PATROL := 0                    # GhostMind moods
 const HUSH := 3
 const CHASE := 4
@@ -32,6 +35,10 @@ func _run() -> void:
 	var args := {"house": "school", "part": "house"}
 	for a in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	if args.part in ["host", "first", "second"]:
+		await _three_copies(args.part)
+		_finish()
+		return
 	Engine.physics_ticks_per_second = 240          # the same steps of 1/60 s, four times as fast
 	Engine.time_scale = 4.0
 	Engine.max_physics_steps_per_frame = 8
@@ -58,8 +65,161 @@ func _run() -> void:
 				await _friend_night(count, true)
 		"haunt":
 			await _haunt()
+	_finish()
+
+
+func _finish() -> void:
 	print("ALL PASSED" if _failed == 0 else "%d FAILED" % _failed)
 	quit(_failed)
+
+
+# ---------------------------------------------------------------- three copies over the local network
+func _three_copies(role: String) -> void:
+	_main = load("res://core/main.tscn").instantiate()
+	root.add_child(_main)
+	current_scene = _main
+	root.get_node("Controls").without_mouse = true
+	_net = root.get_node("Net")
+	_net.port = PORT
+	_all = load("res://player/player.gd").all
+	_house = _main.get_node("Island/Places").find_child("Mansion", false, false)
+	_night = _house.get_node("Night")
+	var lan := "127.0.0.1"
+	for address: String in IP.get_local_addresses():
+		if address.begins_with("192.168.") or address.begins_with("10."):
+			lan = address
+			break
+	if role == "host":
+		_check(_net.host() == OK, "hosting on %s" % lan)
+	else:
+		if role == "second":
+			await create_timer(3.0).timeout
+		_net.join(lan)
+	_check(await _until(func() -> bool: return load("res://player/player.gd").mine != null and _net.people.size() == 3, 60.0), "three copies are in the game")
+	_me = load("res://player/player.gd").mine
+	await _seconds(1.0)
+	await _first_net_night(role)
+	await _second_net_night(role)
+	await _seconds(2.0 if role == "host" else 0.0)
+
+
+func _until(done: Callable, seconds: float) -> bool:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while not done.call():
+		if Time.get_ticks_msec() > end:
+			return false
+		await physics_frame
+	return true
+
+
+func _press(pad: String) -> void:
+	_me.teleport(_night.global_transform * Vector3(0, 0.1, 1.4))
+	await _seconds(0.5)
+	_night.get_node(pad).use()
+
+
+## Stands by a thing on this copy, waits until the host knows it, and uses it.
+func _use_own(thing: String) -> void:
+	await _beside(_me.peer, _night.get_node(thing))
+	await _seconds(0.6)
+	_night.get_node(thing).use()
+
+
+func _mine() -> Dictionary:
+	return _night.members.get(_me.peer, {})
+
+
+func _who(what: String, value: Variant) -> Array:
+	return _night.members.keys().filter(func(id: int) -> bool: return _night.members[id][what] == value)
+
+
+## The house hunts three: one takes iron nails, one hides, the first is caught and called back.
+func _first_net_night(role: String) -> void:
+	await _press("Pad_hunt")
+	_check(await _until(func() -> bool: return _night.members.size() == 3, 20.0), "all three joined")
+	if role == "host":
+		_night.left = 0.05
+	_check(await _until(func() -> bool: return _night.phase == &"running" and _night.board.items.size() == 5, 20.0), "the night runs here")
+	if role == "host":
+		_quiet()
+	_check(await _until(func() -> bool: return _night.ghost_at != Vector3.ZERO, 10.0), "sees where she is")
+	match role:
+		"first":
+			await _use_own("Salt0")
+			_check(await _until(func() -> bool: return _mine().salt == 1 and not _night.board.salt[0].there, 10.0), "took iron nails from my own copy")
+			_check(await _until(func() -> bool: return _mine().state == "spirit", 40.0), "she caught me: a spirit")
+			_check(await _until(func() -> bool: return _mine().state == "free", 40.0), "a friend called me back")
+		"second":
+			await _use_own("Hide0")
+			_check(await _until(func() -> bool: return _mine().state == "hidden", 10.0), "hid from my own copy")
+			_night.gasp()
+			_check(await _until(func() -> bool: return _mine().gasped, 10.0), "my gasp reached the host")
+			await _seconds(1.0)
+			_night.get_node("Hide0").use()
+			_check(await _until(func() -> bool: return _mine().state == "free", 10.0), "came out")
+			_check(await _until(func() -> bool: return not _who("state", "spirit").is_empty(), 40.0), "sees a friend as a spirit")
+			await _use_own("Altar")
+			_check(await _until(func() -> bool: return _who("state", "spirit").is_empty(), 20.0), "incense brought them back")
+		"host":
+			_check(await _until(func() -> bool: return not _who("gasped", true).is_empty(), 20.0), "a friend gasps in hiding")
+			_check(await _until(func() -> bool: return not _who("salt", 1).is_empty(), 20.0), "a friend took iron nails")
+			var caught: int = _who("salt", 1)[0]
+			_check(await _until(func() -> bool: return _who("state", "hidden").is_empty(), 20.0), "nobody left hidden")
+			_night.catch(caught)
+			_check(await _until(func() -> bool: return _night.members[caught].freed and _night.members[caught].state == "free", 40.0), "freed by the other friend")
+			await _seconds(2.0)
+			_night.left = 0.05
+	_check(await _until(func() -> bool: return _night.phase == &"results" and _night.board.winner == "ghost", 60.0), "dawn: results here too")
+	if role == "host":
+		await _seconds(1.0)
+		_night.left = 0.05
+	_check(await _until(func() -> bool: return _night.phase == &"open" and _night.members.is_empty(), 30.0), "back to the board")
+
+
+## The first friend asks to be the ghost and catches with their own hand.
+func _second_net_night(role: String) -> void:
+	await _seconds(1.0 if role == "first" else 3.0)
+	await _press("Pad_ghost" if role == "first" else "Pad_hunt")
+	_check(await _until(func() -> bool: return _night.members.size() == 3, 20.0), "all three joined again")
+	if role == "host":
+		_night.left = 0.05
+	_check(await _until(func() -> bool: return _night.phase == &"running" and _night.ghost_player() > 0, 20.0), "a friend is the ghost")
+	if role == "host":
+		_night._go(&"running", _night.left - 26.0)
+	if role == "first":
+		_check(_night.is_ghost(_me.peer), "it is the one who asked")
+		_check(await _until(func() -> bool: return _night.blind_left() == 0.0, 20.0), "can see after the wait")
+		await _seconds(1.0)
+		var victim: int = _night.seekers().filter(func(id: int) -> bool: return id != 1)[0]
+		var at: Vector3 = _all[victim].global_position
+		var map: RID = _night.get_world_3d().navigation_map
+		for turn in 8:
+			var beside := NavigationServer3D.map_get_closest_point(map, at + Vector3(1.0, 0, 0).rotated(Vector3.UP, turn * TAU / 8.0))
+			if _night.sees(beside, at):
+				_me.teleport(beside + Vector3.UP * 0.05, _yaw_to(beside, at))
+				break
+		await _seconds(0.8)
+		_button(true)
+		await _seconds(1.5)
+		_button(false)
+	elif role == "second":
+		_me.teleport(_house.patrols()[2].global_position + Vector3.UP * 0.05)
+	_check(await _until(func() -> bool: return _night.members.values().any(func(m: Dictionary) -> bool: return m.role == "seeker" and (m.state == "spirit" or m.day > 1)), 40.0), "the friend's hand caught somebody")
+	if role == "host":
+		await _seconds(2.0)
+		_night.left = 0.05
+	_check(await _until(func() -> bool: return _night.phase == &"results", 30.0), "the second night ends")
+	if role == "host":
+		await _seconds(1.0)
+		_night.left = 0.05
+	_check(await _until(func() -> bool: return _night.phase == &"open", 30.0), "and the board is free")
+
+
+func _button(down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	Input.parse_input_event(event)
 
 
 # ---------------------------------------------------------------- the house itself
@@ -266,6 +426,12 @@ func _hide_and_breathe(id: int) -> void:
 				break
 		_check(found, "F comes out whichever way one looks")
 	var front: Vector3 = _night.front_of(0)
+	if id == 1:
+		_night.use_hide(id, 0)
+		await _seconds(0.3)
+		_check(_me.view.first_person, "out of hiding, the night stays in first person")
+		_night.use_hide(id, 0)
+		await _seconds(0.3)
 	mind.at = front
 	mind._goal = front
 	mind._wait = 0.0

@@ -220,7 +220,7 @@ static func _cloth(red_edge: bool, loose: bool) -> ShaderMaterial:
 		material.set_shader_parameter("noise_tex", load("res://textures/fx/noise.png"))
 		material.set_shader_parameter("loose", 1.0 if loose else 0.0)
 		if red_edge:
-			material.set_shader_parameter("colour", Color(0.66, 0.64, 0.58))
+			material.set_shader_parameter("colour", Color(0.48, 0.46, 0.41))
 			material.set_shader_parameter("stain", Color(0.24, 0.045, 0.035))
 		_made[id] = material
 	return _made[id]

@@ -71,6 +71,7 @@ func _ready() -> void:
 	add_child(_hud)
 	phase_changed.connect(_on_phase)
 	members_changed.connect(_refresh)
+	_refresh.call_deferred()             # before the first night, nothing of it may show
 	house.creak.connect(func(at: Vector3) -> void:
 		if multiplayer.is_server() and not _quiet_door:
 			noise(at, 14.0))
@@ -153,6 +154,7 @@ func _build_gate() -> void:
 		var label := _words(Vector3(choice[1], 1.22, 0.075), choice[2], 24, Color(0.1, 0.05, 0.03))
 		if choice[0] == "Pad_level":
 			_level_label = label
+			label.text = "Difficulty\n%s" % level().name
 		var pad := thing(choice[0], choice[3], Vector3(0.85, 1.0, 0.5))
 		pad.position = Vector3(choice[1], 1.2, 0.3)
 		pad.enabled = true
@@ -325,7 +327,7 @@ func _start() -> void:
 		if is_ghost(id):
 			_place.rpc(id, _far_spawn().global_transform)
 		else:
-			_place.rpc(id, starts[i % starts.size()].global_transform)
+			_place.rpc(id, _facing_house(starts[i % starts.size()]))
 			i += 1
 	_mind = null if board.mode == "friend" else GhostMind.new(self)
 
@@ -348,6 +350,12 @@ func _far_spawn() -> Marker3D:
 		if spawn.global_position.distance_to(from) > best.global_position.distance_to(from):
 			best = spawn
 	return best
+
+
+## A start, turned so that one looks at the house and not away into the night.
+func _facing_house(start: Marker3D) -> Transform3D:
+	var to := house.altar().global_position - start.global_position
+	return Transform3D(Basis(Vector3.UP, atan2(-to.x, -to.z)), start.global_position)
 
 
 ## Host only: where everything lies tonight.
@@ -1047,7 +1055,7 @@ func catch(peer: int) -> void:
 			_mind.faster += HorrorRules.FASTER_EACH_LIFE
 		members[peer].day += 1
 		_caught.rpc_id(peer, members[peer].lives + 1, members[peer].day)
-		_place.rpc(peer, house.starts().pick_random().global_transform)
+		_place.rpc(peer, _facing_house(house.starts().pick_random()))
 		_withdraw()
 		share()
 		return
@@ -1441,4 +1449,4 @@ func _leave_hiding() -> void:
 	_hidden_here = false
 	Player.mine.motion.set_physics_process(true)
 	Player.mine.stance = &"ground"
-	Player.mine.view.set_first_person(false)
+	Player.mine.view.set_first_person(_mood.active and phase == &"running")     # the night stays in first person

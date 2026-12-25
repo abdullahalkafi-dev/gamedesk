@@ -148,7 +148,7 @@ func _ready() -> void:
 	IslandUI.fill(page_root)
 	page_root.add_child(_help_page)
 	_help_text = IslandUI.label(IslandUI.padded(_help_page, 26), "", 20)
-	_state = _centred(24, 90)
+	_state = _centred(24, 118)
 	_big = _centred(40, 250)
 	_message = _centred(30, 620)
 	_meter = Control.new()
@@ -208,7 +208,7 @@ func _feel(delta: float, playing: bool) -> void:
 			and (night.ghost_flags & GhostMind.SEEN or night.board.mode == "friend"):
 		close = clampf(1.0 - mine.global_position.distance_to(night.ghost_at) / HorrorRules.HEART_REACH, 0.0, 1.0)
 	_beat = fmod(_beat + delta * (1.1 + close), 1.0)
-	_near.modulate.a = move_toward(_near.modulate.a, close * (0.55 + 0.45 * pow(1.0 - _beat, 3.0)), delta * 2.0)
+	_near.modulate.a = move_toward(_near.modulate.a, close * close * (0.6 + 0.4 * pow(1.0 - _beat, 3.0)), delta * 2.0)
 
 
 func _process(delta: float) -> void:

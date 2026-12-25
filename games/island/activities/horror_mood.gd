@@ -27,6 +27,7 @@ var _torches := {}                   # peer -> SpotLight3D
 var _wisps := {}                     # peer -> Node3D
 var _holding := {}                   # peer -> whether their hand holds the torch
 var _arms: GunArms                   # the own hand with the torch, in first person
+var _bodiless := false               # the own body is only a shadow
 var _loops := {}                     # name -> AudioStreamPlayer
 var _hum: AudioStreamPlayer3D
 var _hum_in := 6.0
@@ -247,6 +248,11 @@ func _show_others() -> void:
 func _hold_torch(peer: int, player: Player, lit: bool) -> void:
 	if player.is_mine():
 		var shown := lit and player.view.first_person
+		# Looking down at a chest, the own shoulders would be all one sees.
+		var bare: bool = active and player.view.first_person
+		if bare != _bodiless:
+			_bodiless = bare
+			player.show_body(not bare)
 		if shown and not is_instance_valid(_arms):
 			_arms = GunArms.new()
 			player.view.camera.add_child(_arms)
