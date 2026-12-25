@@ -5,6 +5,10 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 ## Unreleased
 
 - 2026-12-25: Smooth driving and running: the stop once a second is gone, far places are light, loading takes 16 s instead of 22. [Details](docs/changelog/2026-12-25-smoother.md)
+- 2026-12-25: Horror night made clear for a first player, more hiding places in the mansion, she no longer gets caught on stairs. [Details](docs/changelog/2026-12-25-horror-today.md)
+- 2026-12-25: The river port is finished: full yard, furnished office, Bangla signs, lamps, bots on three lanes. [Details](docs/changelog/2026-12-25-port-today.md)
+- 2026-12-25: Nobody stays stuck: hold P to get free, F picks what you look at and says why when it cannot. [Details](docs/changelog/2026-12-25-stuck.md)
+- 2026-12-25: Clear in-game texts, key caps and frame rate; one tip at a time on the first evening. [Details](docs/changelog/2026-12-25-in-game-texts.md)
 - 2026-12-25: 63 parked cars, four new kinds, drift and boost, call a car, and nobody stays stuck. [Details](docs/changelog/2026-12-25-cars.md)
 - 2026-12-25: Third round of the day in one place. [Details](docs/changelog/2026-12-25-third-round.md)
 - 2026-12-25: Two new ghosts with gaunt faces, strand hair and torn cloth; real chests, tools, chains and locks; a bare screen in horror nights. [Notes](docs/handover/horror.md)

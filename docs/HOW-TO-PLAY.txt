@@ -1,0 +1,30 @@
+GAMEDESK ISLAND: how to play
+
+START
+1. Copy the whole folder "GameDesk-Island" to your PC (both files, about 1.5 GB).
+2. Start GameDesk-Island.exe. Windows may warn about an unknown program: More info, Run anyway.
+3. If Windows asks about the network, allow it.
+4. Slow PC, or no graphics card? Settings, Graphics, Low.
+
+PLAY TOGETHER
+- One of you clicks "Host for friends", then "Start hosting". In the game press Esc, "Invite friends":
+  copy the address there and send it to the others.
+- The others put that address into the start page and click "Join". You may join at any time.
+- Nobody can join? The host's router has to let UDP port 24545 through to the host's PC.
+- Everybody needs the same version of the game.
+
+WHAT TO DO FIRST
+- HORROR NIGHT: read the paper at the gate of the old school, or of the mansion. Find 5 lost things and bring them
+  to the altar, or open the back gate with tools. She hears you run and sees your torch. Crouch, hide, wait.
+- PORT MATCH: join the red or the blue team at the boards by the river port. Bots fill the teams.
+- CAR RACE: the start board stands by the bridge east of the bazaar.
+- Or just take a car: four stand where you start, and more than 60 all over the island.
+
+KEYS
+  W A S D  walk, drive        F      use, get in, get out
+  Shift    run, car boost     Space  jump, handbrake and drift
+  C        crouch             L      torch, headlights
+  M        map                Tab    friends
+  Hold P   call a car. In a car: back on the road. Stuck on foot: get free
+  Hold Y   talk               Enter  write
+  F1       all keys           Esc    menu, leave a game

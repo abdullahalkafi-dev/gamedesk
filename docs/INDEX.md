@@ -7,6 +7,7 @@
 | [handover/](handover/) | One note for each unfinished part |
 | [handover/cars.md](handover/cars.md) | Vehicles: where they stand, keys, cost and checks |
 | [handover/stuck.md](handover/stuck.md) | Traps, the Get free key, what F promises, and their checks |
+| [HOW-TO-PLAY.txt](HOW-TO-PLAY.txt) | One page for friends; the export copies it beside the game |
 | [01-feature-audit.md](01-feature-audit.md) | What we build now, later, or never |
 | [02-tech-stack.md](02-tech-stack.md) | Which tools, and why |
 | [03-architecture.md](03-architecture.md) | Folders, joining, latency, voice |

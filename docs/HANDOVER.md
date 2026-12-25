@@ -6,7 +6,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
 - `main` runs as a real Windows exe. Last check on 25 December, early afternoon: 20 s without script errors, 110 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.14 GB.
-- Seven parts are being worked on at the same time, each on its own branch (see "Work in progress").
+- For friends tonight: horror night, port match, car race. The one-page guide is [HOW-TO-PLAY.txt](HOW-TO-PLAY.txt), and the export puts it beside the game.
 
 ## Done and on `main`
 
@@ -17,11 +17,11 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Day and night clock, showers, area sounds | done, same for everybody | `world/clock.gd`, `world/daylight.gd` |
 | Bazaar, Bangladeshi village | done | `zones/bazaar`, `zones/bangla` |
 | Japanese village, shrine, pagoda, hot spring | done | `zones/japan`, `shrine`, `pagoda`, `onsen` |
-| River port and team deathmatch with bots | playable | `zones/port`, `activities/port_match.gd`, `activities/bot.gd` |
+| River port and team deathmatch with bots | done: full yard, office, three lanes for the bots | `zones/port`, `activities/port_match.gd`, `activities/bot.gd` |
 | Island Hunt (everybody against everybody, ghosts) | playable | `activities/hunt/` |
-| Mansion | first version | `zones/mansion` |
+| Mansion | done | `zones/mansion` |
 | Guns, sights, grenades, barrels, shooting range | done | `weapons/`, `gear/` |
-| Cars, truck, boats, rickshaw | done | `vehicles/` |
+| Cars, boats, rickshaws: 63 parked cars in 7 kinds, drift, boost, one key to call a car or get free | done | `vehicles/`, [cars.md](handover/cars.md), [stuck.md](handover/stuck.md) |
 | Walking, running, swimming, climbing steps, two cameras | done | `player/` |
 | People, gestures, clothes | done: six faces and four hair styles for each sex. Weak: about 33k triangles each, pale skin too bright in full sun | `characters/` |
 | Network for 8, voice, chat, map, compass, menus | done; voice to be tried with real microphones | `core/net.gd`, `audio/voice.gd`, `ui/` |
@@ -35,20 +35,16 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Horror night in the mansion and the old school | playable, all parts of `horror_test` pass; three difficulties, two own ghost models, real chests and tools | `activities/horror_*.gd`, `ghost*.gd`, [horror.md](handover/horror.md) |
 | Helicopter with parachutes and helipads | flies, tested | `vehicles/helicopter.gd` |
 | Menus in one style, network checks with lag | done | `ui/`, `tests/router_test.gd` |
-| Speed, first round | done: driving no longer stalls, worst village view from 5,387 to 2,438 draws | `world/zone_merge.gd`, [12-speed.md](12-speed.md) |
+| Speed | done: no hitch while driving, far places are one light mesh for each 128 m | `world/zone_merge.gd`, `world/far_look.gd`, [12-speed.md](12-speed.md) |
 | Server without a screen | works on the real server with 6 test players | `tools/server.py`, [04-server.md](04-server.md) |
 
 ## Work in progress
 
-Stopped on 25 December at 14:00. Nobody is working now. Everything finished is merged into `main`: camp raid, gunfight and port, small games with hide and seek, living island, horror houses, horror night with the new ghosts, shared rules, and the fix for the freeze when the graphics quality changes.
-
-**Start here: [handover/open-jobs.md](handover/open-jobs.md).** It says for each unfinished job what is begun, what is left and how to check it.
+Nobody is working on a branch now; everything finished is on `main`. **Next jobs: [handover/open-jobs.md](handover/open-jobs.md).**
 
 | Unfinished part | Folder in `.claude/worktrees/` | State |
 |---|---|---|
-| Port arena, third look | `agent-aa8b8a20dc930bef8` | begun, saved, not looked at |
-| Bazaar and villages close up | `agent-aa4aaf30064c7b871` | begun (road edges), saved |
-| Processor work, second round | `cpu-work` | about half, saved, not tested |
+| Bazaar and villages close up | `agent-aa4aaf30064c7b871` | begun (road edges), saved, older than `main` |
 | Second review of the rules | `codex-port` | only reading done |
 
 The other worktrees are merged; `codex-ui` holds 25 uncommitted files of an old job and was left alone.
