@@ -23,6 +23,8 @@ const SPRINT_SPEED := 3.5
 @export var hip_fov := 78.0
 ## Bodies the shots must pass through, for example the shooter's own.
 var exclude: Array[RID] = []
+## With a silencer: a soft shot and no flash of light.
+var silenced := false
 var index := -1
 var aim_amount := 0.0
 var breath := BREATH_TIME
@@ -374,8 +376,9 @@ func _show_shot(hits: Array) -> void:
 	var effects := Effects.of(self)
 	var muzzle := muzzle_position()
 	_rig.fire_flash()
-	effects.flash_light(muzzle, 2.2, 0.05)
-	_play("shot_%s" % data.sound_set, 0.0, data.sound_pitch)
+	if not silenced:
+		effects.flash_light(muzzle, 2.2, 0.05)
+	_play("shot_%s" % data.sound_set, -18.0 if silenced else 0.0, data.sound_pitch)
 	effects.wisp(muzzle, -camera.global_basis.z)
 	var tracer := data.action != &"auto" or _shot_count % 2 == 0
 	for hit: Dictionary in hits:

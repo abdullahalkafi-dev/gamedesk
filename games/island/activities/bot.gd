@@ -29,7 +29,7 @@ var health := FULL_HEALTH
 var yaw := 0.0
 var pitch := 0.0
 var stance := &"ground"
-var match_: PortMatch
+var match_: BotMatch
 var human: Node3D
 var gun: GunData
 
@@ -73,10 +73,10 @@ func _ready() -> void:
 	human.top_level = true
 	add_child(human)
 	var look: Dictionary = Human.random_look(peer)
-	look["team_color"] = PortMatch.COLORS[match_.team_of(peer)]
+	look.merge(match_.look_of(peer), true)
 	human.set_look(look)
 	_boxes = HitBoxes.attach(self)
-	gun = load("res://weapons/%s.tres" % GUNS[absi(peer) % GUNS.size()])
+	gun = load("res://weapons/%s.tres" % _gun_id())
 	_ammo = gun.magazine
 	human.set_weapon(gun.kind)
 	_view = GunView.new()
@@ -90,6 +90,11 @@ func _ready() -> void:
 	else:
 		set_physics_process(false)
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+## Which gun it carries.
+func _gun_id() -> StringName:
+	return GUNS[absi(peer) % GUNS.size()]
 
 
 func _exit_tree() -> void:
@@ -242,7 +247,7 @@ func _choose_way() -> void:
 		_agent.target_position = _last_seen
 	elif _agent.is_navigation_finished() or _stuck > 1.5:
 		_stuck = 0.0
-		_agent.target_position = match_.roam_point()
+		_agent.target_position = match_.roam_point(self)
 
 
 func _walk(delta: float) -> Vector3:
