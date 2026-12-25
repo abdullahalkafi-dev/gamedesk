@@ -43,6 +43,7 @@ Started again on 25 December at 08:15, nine parts at the same time. Each has its
 | Speed: draw calls, stutters | `agent-ab48f20e7c165fb7d` | `worktree-agent-a47472d867906c070` | [speed.md](handover/speed.md) |
 | Port, villages, sitting, notice board | `agent-a7e0633d17fddcb6b` | `main` | "Known faults" below |
 | Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
+| Character voices, sounds for each situation, music | `agent-a4b7f5d9a2c0458ec` | `main` | `assets_src/sounds/list.json` |
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
