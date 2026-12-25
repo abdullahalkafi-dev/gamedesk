@@ -38,24 +38,36 @@ def overgrow(m, a, b, c, d, count):
 
 
 def bank(m, x0, x1, z0, z1, top, run_w, run_e, run_n, run_s, mat="turf", holes=()):
-    """An earth mound: a flat top over x0..x1, z0..z1 and slopes of the given widths."""
-    lo = [(x0 - run_w, 0, z1 + run_s), (x1 + run_e, 0, z1 + run_s), (x1 + run_e, 0, z0 - run_n), (x0 - run_w, 0, z0 - run_n)]
-    hi = [(x0, top, z1), (x1, top, z1), (x1, top, z0), (x0, top, z0)]
-    for i in range(4):
-        j = (i + 1) % 4
-        a, b, c, d = map(Vector, (lo[i], lo[j], hi[j], hi[i]))
-        n = max(1, int((b - a).length / 1.0))
-        rows = []
-        for v in range(5):
-            left, right = a.lerp(d, v / 4), b.lerp(c, v / 4)
-            row = []
-            for u in range(n + 1):
-                p = left.lerp(right, u / n)
-                lump = 0.0 if v in (0, 4) or u in (0, n) else noise.noise(p * 0.8) * 0.16
-                row.append((p.x, p.y + lump, p.z))
-            rows.append(row)
-        m.grid(rows, mat, smooth=True, flip=True)
-        overgrow(m, a, b, c, d, int((b - a).length * (d - a).length * 1.2))
+    """An earth mound: a flat top over x0..x1, z0..z1, round corners and soft shoulders and feet."""
+    corners = [((x1, z1), (run_e, run_s), 0), ((x0, z1), (run_w, run_s), 90), ((x0, z0), (run_w, run_n), 180), ((x1, z0), (run_e, run_n), 270)]
+    rim = []                                      # round the mound: (top point, its foot)
+    for i, ((cx, cz), (rx, rz), start) in enumerate(corners):
+        for k in range(8):                        # the quarter circle of this corner
+            a = math.radians(start + 90 * k / 7)
+            rim.append(((cx, cz), (cx + math.cos(a) * rx, cz + math.sin(a) * rz)))
+        (nx, nz), (nrx, nrz), nstart = corners[(i + 1) % 4]
+        a = math.radians(nstart)
+        length = math.hypot(nx - cx, nz - cz)
+        steps = max(1, int(length))
+        for k in range(1, steps):                 # and the straight side to the next one
+            x, z = cx + (nx - cx) * k / steps, cz + (nz - cz) * k / steps
+            rim.append(((x, z), (x + math.cos(a) * nrx, z + math.sin(a) * nrz)))
+    rim.append(rim[0])
+    levels = 7
+    rows = []
+    for v in range(levels):
+        t = v / (levels - 1)
+        rise = t * 0.55 + t * t * (3 - 2 * t) * 0.45          # a soft foot and a soft shoulder
+        row = []
+        for u, ((tx, tz), (fx, fz)) in enumerate(rim):
+            x, z = fx + (tx - fx) * t, fz + (tz - fz) * t
+            lump = 0.0 if v in (0, levels - 1) else noise.noise(Vector((x * 0.7, v * 0.9, z * 0.7))) * 0.2
+            row.append((x, top * rise + lump, z))
+        row[-1] = row[0]
+        rows.append(row)
+    m.grid(rows, mat, smooth=True)
+    for (ta, fa), (tb, fb) in zip(rim, rim[1:]):
+        overgrow(m, (fa[0], 0, fa[1]), (fb[0], 0, fb[1]), (tb[0], top, tb[1]), (ta[0], top, ta[1]), max(3, int(math.dist(fa, fb) * top * 3)))
     m.slab(x0, x1, z0, z1, top, mat, 0.12, "concrete", holes, solid=False)
 
 
@@ -67,10 +79,12 @@ def bunker(m):
     bank(m, x0 - 0.5, x1 + 0.5, z0 - 0.5, z1 + 0.5, top, 4.1, 4.1, 4.1, 4.1,
          holes=[(-10.2, -5.9, -0.95, 0.95), (5.9, 10.2, -0.95, 0.95)])
     # walkable slopes and top as solid shapes, with the two stair wells left open
-    for a, b in (((-15.1, 0), (-10.5, 1)), ((15.1, 0), (10.5, 1))):
-        m.hull([(a[0], 0, -9.1), (a[0], 0, 9.1), (b[0], top, -5.0), (b[0], top, 5.0), (b[0], 0, -5.0), (b[0], 0, 5.0)])
+    near, far = 2.9, 4.1                          # the round corners: along the middle of the quarter circle, and along its ends
     for s in (-1, 1):
-        m.hull([(-15.1, 0, s * 9.1), (15.1, 0, s * 9.1), (-10.5, top, s * 5.0), (10.5, top, s * 5.0), (-10.5, 0, s * 5.0), (10.5, 0, s * 5.0)])
+        m.hull([(s * (10.5 + x), 0, e * (5.0 + z)) for x, z in ((far, 0), (near, near)) for e in (-1, 1)]
+               + [(s * 10.5, y, e * 5.0) for y in (0, top) for e in (-1, 1)])
+        m.hull([(e * (10.5 + x), 0, s * (5.0 + z)) for x, z in ((0, far), (near, near)) for e in (-1, 1)]
+               + [(e * 10.5, y, s * 5.0) for y in (0, top) for e in (-1, 1)])
     for a0, a1, b0, b1 in ((-10.5, 10.5, -5.0, -0.95), (-10.5, 10.5, 0.95, 5.0), (-5.9, 5.9, -0.95, 0.95), (-10.5, -10.2, -0.95, 0.95), (10.2, 10.5, -0.95, 0.95)):
         m.solid(((a0 + a1) / 2, (ceil + top) / 2, (b0 + b1) / 2), (a1 - a0, top - ceil, b1 - b0))
     m.box((0, 0.05, 0), (20.6, 0.1, 9.6), "floor", solid=True)
@@ -100,7 +114,9 @@ def bunker(m):
         plate(m, "bunker", (s * 10.6, top + 2.42, 0), 90 * s, 1.4)
         m.wall_lamp((s * 10.6, top + 2.05, 1.0), 90 * s, light=False)
         m.marker("Post_bunker_%s" % ("west" if s < 0 else "east"), (s * 11.6, 2.7, 0))
-        sandbags(m, (s * 11.3, -3.6), (s * 11.3, -1.9), 0, False)
+        with m.at((0, top - 0.05, 0)):            # sacks either side of the way in
+            for e in (-1, 1):
+                sandbags(m, (s * 10.3, e * 1.75), (s * 10.3, e * 3.5), 4)
     for x in (-3.0, 3.5):
         m.cyl((x, top, 2.5), 0.22, 0.8, "rust", 12)
         m.cyl((x, top + 0.8, 2.5), 0.36, 0.12, "metal_dark", 12)

@@ -3,7 +3,7 @@ extends Vehicle
 ## Drives an exported vehicle. The model faces +Z, its left is +X.
 
 const PAINTS: Array[Color] = [Color(0.29, 0.009, 0.013), Color(0.018, 0.14, 0.095), Color(0.012, 0.06, 0.30),
-	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014)]
+	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04)]
 const DOOR_ANGLE := deg_to_rad(62.0)
 
 var spec := {}
@@ -56,6 +56,10 @@ func _build() -> void:
 	if kind == "truck":
 		for x: float in [0.62, -0.62]:
 			add_seat(Vector3(x, 1.9, -1.8), Vector3(signf(x) * 1.7, 1.5, -1.8), 1.0, Vector3(x, 2.3, -1.8))
+	elif kind == "army_truck":                    # the two benches under the canvas
+		for z: float in [-1.0, -2.3]:
+			for x: float in [0.82, -0.82]:
+				add_seat(Vector3(x, 1.32, z), Vector3(signf(x) * 1.75, 1.0, z), 1.0, Vector3(x, 1.74, z))
 	set_paint(spec.paint)
 	set_kit(true)
 	set_wing(false)
@@ -304,7 +308,7 @@ func _wheel_height(key: String) -> float:
 
 
 func exit_width() -> float:
-	return 2.2 if kind == "truck" else 1.45
+	return 1.45 if kind == "coupe" else 2.2
 
 
 func camera_view(place_: VehicleSeat) -> Dictionary:

@@ -14,7 +14,7 @@ const SPOTS := [
 	["BazaarRickshaw", "rickshaw", -86.0, 79.0, 30.0],
 	["BazaarRickshaw2", "rickshaw", -83.0, 79.0, 30.0],
 	["BanglaRickshaw", "rickshaw", -310.0, 485.0, 90.0],
-	["CampTruck", "truck", 645.0, -386.0, 90.0],     # the two ways out of the camp raid
+	["CampTruck", "army_truck", 645.0, -386.0, 90.0],     # the two ways out of the camp raid
 	["CampMotor", "motor_boat", 748.2, -270.0, 0.0],
 	["BazaarHeli", "heli", -8.0, -9.0, 90.0],
 	["PortHeli", "heli", 590.0, 50.0, -90.0]
@@ -26,7 +26,7 @@ func _ready() -> void:
 	for spot: Array in SPOTS:
 		var vehicle: Vehicle
 		match spot[1]:
-			"coupe", "truck": vehicle = Car.new()
+			"coupe", "truck", "army_truck": vehicle = Car.new()
 			"rickshaw": vehicle = Rickshaw.new()
 			"heli": vehicle = Helicopter.new()
 			_: vehicle = Boat.new()

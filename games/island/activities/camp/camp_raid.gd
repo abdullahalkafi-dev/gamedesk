@@ -234,9 +234,10 @@ func look_of(id: int) -> Dictionary:
 	return look_of_raider()
 
 
+## Shirt, cargo trousers, boots, cap and the duty belt with its radio; two shades of cloth.
 func _uniform(number: int) -> Dictionary:
 	var olive := Color(0.22, 0.27, 0.13) if number % 3 else Color(0.27, 0.25, 0.14)
-	return {"outfit": "port", "top_color": olive, "bottom_color": olive.darkened(0.25), "team_color": COLORS[GUARDS]}
+	return {"outfit": "guard", "top_color": olive, "bottom_color": olive.darkened(0.3), "team_color": olive.darkened(0.45)}
 
 
 func start_bot(bot: Bot) -> void:

@@ -68,10 +68,12 @@ func _ready() -> void:
 	_build_pieces()
 	_build_fences()
 	_build_rocks()
+	_build_bushes()
 	_build_gates()
 	_build_cameras()
 	_build_searchlights()
 	_build_sirens()
+	_build_dish()
 	_build_markers()
 	_find_daylight.call_deferred()
 
@@ -79,7 +81,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_clock += delta
-	if radar and _dish:
+	if radar:
 		_dish.rotate_y(delta * 0.7)
 	for i in _search.size():
 		if power and _search[i].visible:
@@ -141,8 +143,13 @@ func cameras() -> Array[Node3D]:
 	return _cameras
 
 
+## Blown: the dish topples on its deck.
 func set_radar(on: bool) -> void:
+	if on == radar:
+		return
 	radar = on
+	var lie := Vector3(0, _dish.rotation.y, 0 if on else 1.15)
+	create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_dish, "rotation", lie, 0.1 if on else 1.1)
 
 
 ## Off: every lamp, search light and camera dies and the red emergency lamps come on.
@@ -526,6 +533,18 @@ func _build_rocks() -> void:
 		_many(meshes[key.get_slice("|", 0)], self, batches[key])
 
 
+## Bushes to look at only: nothing to bump into.
+func _build_bushes() -> void:
+	var batches := {}
+	for bush: Array in _data.bushes:
+		if not batches.has(bush[0]):
+			batches[bush[0]] = []
+		var at := _turned(Vector3(bush[1], bush[2], bush[3]), bush[4])
+		batches[bush[0]].append(Transform3D(at.basis.scaled(Vector3.ONE * float(bush[5])), at.origin))
+	for id: String in batches:
+		_many(load("res://nature/meshes/%s_1.res" % id), self, batches[id], SMALL_RANGE)
+
+
 # ---------------------------------------------------------------- lamps, cameras, sirens
 func _lamp(spec: Dictionary, at: Vector3) -> void:
 	var lamp := OmniLight3D.new()
@@ -650,6 +669,14 @@ func _build_sirens() -> void:
 			siren.add_child(voice)
 		add_child(siren)
 		_sirens.append(siren)
+
+
+func _build_dish() -> void:
+	_dish = Node3D.new()
+	_dish.name = "Dish"
+	_dish.position = _vector(_data.dish)
+	_instance(_model("radar_dish").body, _dish, Transform3D.IDENTITY)
+	add_child(_dish)
 
 
 # ---------------------------------------------------------------- places

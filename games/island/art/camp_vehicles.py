@@ -29,14 +29,14 @@ def panel(m, points, mat):
 
 
 # ---------------------------------------------------------------- truck
-def truck(m):
-    """A six wheeled cargo truck with a canvas roof, 7.4 m long."""
+def truck(m, axles=(2.35, -1.35, -2.65), wheels=True):
+    """A cargo truck with a canvas roof, 7.4 m long; `wheels` off leaves them to whoever makes them turn."""
     for x in (-1.04, 1.04):
-        for z in (2.35, -1.35, -2.65):
+        for z in axles if wheels else ():
             wheel(m, (x, 0.56, z), 0.56, 0.38, "rubber", "paint_olive")
     for x in (-0.5, 0.5):
         m.box((x, 0.82, -0.2), (0.14, 0.24, 6.8), "metal_dark", 0.02)
-    for z in (2.35, -1.35, -2.65):
+    for z in axles:
         m.tube([(-0.9, 0.56, z), (0.9, 0.56, z)], 0.09, "metal_dark", 8)
     # bonnet with its grille, mudguards and bumper
     loft(m, [(2.0, 0.78, 0.95, 1.85), (3.2, 0.7, 0.95, 1.72), (3.45, 0.66, 1.0, 1.66)], "paint_olive", 24, 0.3)

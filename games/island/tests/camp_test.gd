@@ -233,7 +233,7 @@ func _mission() -> void:
 	await _seconds(0.3)
 	clothes.use()
 	await _seconds(0.2)
-	_check(_me.peer in state.disguised and _me.human.look.outfit == "port", "a uniform disguises")
+	_check(_me.peer in state.disguised and _me.human.look.outfit == "guard", "a uniform disguises")
 	_me.arms.shot.emit(PackedVector3Array([Vector3.ZERO]))
 	await _seconds(0.2)
 	_check(not _me.peer in state.disguised, "shooting gives the wearer away")
