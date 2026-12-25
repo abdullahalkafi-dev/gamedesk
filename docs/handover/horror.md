@@ -17,20 +17,29 @@ The rules and the ghost. The two houses are described in [horror-houses.md](horr
   shut doors (heard), never locked ones, and never waits in a doorway. After a catch she is far from the start.
 - Two frights a night out of six (`horror_moments.gd`): lamps out, knocking, steps above, a figure far ahead, a door
   falling shut, the music box. None hurts or blocks.
+- Look: each ghost has her own body on the player skeleton (`art/ghost.py` to `activities/horror_models/`): sunken
+  black eyes, veins and cracked skin, long fingers, thousands of hair strands, torn cloth. Onryo in a long white robe,
+  Nishi in an old white sari with a red border over her head. Her head hangs and jerks, and slowly she walks in stops
+  and starts. In a capture the mouth opens far too wide and the hair flies off the face.
+- Chests, cabinets, crowbar, bolt cutter, ring of keys, fuse, planks, chains, padlock and fuse box are models
+  (`art/horror_things.py`).
 - Capture: her face for a moment, black, waking by the gate facing the house. No blood.
 - HUD: what to do next, things home, time, battery, back gate, hands, salt, chances; a red edge that beats when she is near.
+  Messages stand low and go after 7 s at most; no compass, key bar or health bar in a night (`Hud.bare`).
+- Things hidden from a ghost's own screen (`Interactable.offered`) stay usable for the friends, whoever hosts.
 - Difficulty (`HorrorRules.LEVELS`): her pace, hearing, quiet start, how long she hunts, extra chances, breath, battery.
 - Own view: the arm with the torch (`GunArms.hold_thing`), own body as shadow only. Others hold the torch in their hand.
 
 ## Files
 `activities/horror_night.gd` (host rules), `horror_rules.gd` (all numbers and the layout of a night), `horror_things.gd`,
-`horror_mood.gd` (own screen: dark, lights, sounds, capture), `horror_moments.gd`, `ghost_mind.gd`, `ghost.gd`,
-`ghost_weakness.gd`, `ui/horror_hud.gd`.
+`horror_mood.gd` (own screen: dark, lights, sounds, capture), `horror_moments.gd`, `ghost_mind.gd`, `ghost.gd` with
+`ghost_skin|hair|cloth.gdshader`, `ghost_weakness.gd`, `ui/horror_hud.gd`, `art/ghost.py`, `art/horror_things.py`.
+After changing a model script, run it with Blender (`-b --factory-startup -P`) and import again.
 
 ## Checks
 G = the Godot console exe. Each command takes about a minute or less; different parts may run side by side.
 
-    G --headless --path games/island -s tests/horror_test.gd -- part=front|back|hide|ghost|weak|friend [house=school]
+    G --headless --path games/island -s tests/horror_test.gd -- part=front|back|hide|ghost|weak|friend|review [house=school]
     G ... -s tests/horror_test.gd -- part=host   beside part=join      (port 24631)
     G ... -s tests/horror_test.gd -- part=server beside part=guest     (port 24632)
     G ... -s tests/horror_nights.gd -- house=school|mansion part=house|friend|haunt
@@ -46,6 +55,8 @@ The model covers a friend as the ghost only. The computer ghost's numbers were n
 ## Weak or open
 - No real friends have played it; the sounds have not been judged by ear.
 - The mansion has few hiding places, far apart, so she seldom has one to search there.
-- The chests, tools and locks are simple box shapes.
-- The torch in the own hand is dark and easy to miss; her face in the capture is mostly hair.
+- The torch in the own hand is dark and easy to miss.
+- Each ghost is about 110 000 triangles with no lighter level for far away; the hair is solid thin strips, so it
+  shimmers a little at a distance. Cloth and hair only sway, they are not simulated, and robe and sari pass through the
+  legs in a wide stride. The Nishi's veil is smooth from behind.
 - Not measured: GPU time in the house during a night.

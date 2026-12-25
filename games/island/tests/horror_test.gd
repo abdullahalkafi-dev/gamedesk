@@ -734,6 +734,7 @@ func _start_night() -> void:
 
 func _join_at(pad: String) -> void:
 	_check(await _reach(_night.get_node(pad)), "%s can be used" % pad)
+	await _seconds(0.5)          # the host must hear where one stands
 	_night.get_node(pad).use()
 	await _seconds(0.3)
 
