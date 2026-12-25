@@ -479,6 +479,10 @@ func screen() -> Dictionary:
 	return {}
 
 
+func won(peer: int) -> bool:
+	return members.has(peer) and members.values().all(func(m: Dictionary) -> bool: return m.points <= members[peer].points)
+
+
 func _scores() -> String:
 	var order := _humans()
 	order.sort_custom(func(a: int, b: int) -> bool: return members[a].get("points", 0) > members[b].get("points", 0))

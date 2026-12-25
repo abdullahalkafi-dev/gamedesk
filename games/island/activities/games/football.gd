@@ -198,7 +198,7 @@ func _judge(delta: float) -> void:
 			sync()
 		return
 	for side: float in [-1.0, 1.0]:
-		if before.x * side <= HALF_LONG and at.x * side > HALF_LONG and absf(at.z) < GOAL_HALF and at.y < GOAL_HIGH:
+		if not members.is_empty() and before.x * side <= HALF_LONG and at.x * side > HALF_LONG and absf(at.z) < GOAL_HALF and at.y < GOAL_HIGH:
 			_goal(0 if side > 0.0 else 1)
 			return
 	if absf(at.x) > HALF_LONG + 1.0 or absf(at.z) > HALF_WIDE + 0.6 or at.y < -1.0:
@@ -426,6 +426,10 @@ func _process(delta: float) -> void:
 	else:
 		_charge = -1.0
 	super(delta)
+
+
+func won(peer: int) -> bool:
+	return members.has(peer) and data.score[members[peer].team] >= WIN
 
 
 func _show_teams() -> void:

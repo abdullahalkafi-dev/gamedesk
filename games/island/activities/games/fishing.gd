@@ -17,6 +17,7 @@ const BITE_WINDOW := 1.4
 const LAG_GRACE := 0.4
 const SHOW_TIME := 4.5
 const SHORTEST_FIGHT := 2.0
+const LONGEST_FIGHT := 60.0
 const SLACK := 2.5                      # seconds a slack line holds
 
 var _spots: Array[Vector3] = []
@@ -95,6 +96,9 @@ func _physics_process(delta: float) -> void:
 		var state: Dictionary = members[peer]
 		if state.stage == "reel":
 			_timers[peer] = _timers.get(peer, 0.0) + delta
+			if _timers[peer] > LONGEST_FIGHT:
+				_tell.rpc_id(peer, "The fish got away.")
+				_to(peer, "ready")
 		elif state.stage != "ready":
 			_timers[peer] = _timers.get(peer, 0.0) - delta
 			if _timers[peer] > 0.0:
@@ -193,7 +197,7 @@ func _process(delta: float) -> void:
 		_anglers[peer].charge = _charge if peer == multiplayer.get_unique_id() else -1.0
 		_anglers[peer].update(members[peer], delta)
 	for thing in _stands:
-		thing.enabled = not playing()
+		thing.collision_layer = 0 if playing() else Layers.INTERACT   # not `enabled`: the host answers friends
 	_play(delta)
 	super(delta)
 

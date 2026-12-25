@@ -54,6 +54,10 @@ func _fishing() -> void:
 	game.ask_join()
 	await _seconds(0.5)
 	_check(game.playing() and not _me.arms.drawn, "takes a rod and the gun goes away")
+	game._to(_me.peer, "reel")
+	game._timers[_me.peer] = game.LONGEST_FIGHT - 0.1
+	await _seconds(0.4)
+	_check(_state(game).stage == "ready", "an endless fight ends by itself")
 	_me.yaw = deg_to_rad(game.STANDS[0][2])
 	game._cast.rpc_id(1, 0.4, _me.yaw)
 	await _seconds(0.3)
@@ -66,6 +70,7 @@ func _fishing() -> void:
 	game._reeled.rpc_id(1, true)
 	await _seconds(0.5)
 	_check(_state(game).stage == "show" and not game.records.is_empty(), "the fish is shown and recorded: %s" % str(game.records))
+	_check(game._stands.all(func(s: Area3D) -> bool: return s.enabled and s.collision_layer == 0), "the host's rod leaves the stands open to friends")
 	_check(await _until(func() -> bool: return _state(game).stage == "ready", 7.0), "ready for the next cast")
 	game.stop()
 	await _seconds(0.3)
@@ -185,12 +190,16 @@ func _drive(game: Node) -> void:
 	Input.action_release("forward")
 	_check(car.global_position.distance_to(at) > 2.0, "it drives (%.1f m)" % car.global_position.distance_to(at))
 	for i in range(1, game._gates.size()):
-		car.place(Transform3D(game._gates[i].basis, game._gates[i].origin + Vector3.UP * 0.8))
+		car.place(Transform3D(game._gates[i].basis, game._gates[i] * Vector3(0, 0.8, 1.0)))
 		await _seconds(0.4)
 		if i == 2:
 			game._ask_back.rpc_id(1)
 			await _seconds(0.3)
 			_check(car.global_position.distance_to(game._gates[2].origin) < 3.0, "goes back to the last gate")
+	_check(game.members[_me.peer].time > 0.0, "the last gate finishes the own race")
+	game._ask_back.rpc_id(1)
+	await _seconds(0.3)
+	_check(game.phase != &"open", "going back after the finish is refused")
 	_check(await _until(func() -> bool: return game.phase == &"results", 30.0), "finishes")
 	_check(game.records.get("best", []).size() == 1, "keeps the best time: %s" % str(game.records))
 	_check(await _until(func() -> bool: return game.phase == &"open", 18.0), "opens again")
@@ -242,6 +251,13 @@ func _football() -> void:
 	await _to(centre + Vector3(0, 0, 40))
 	await _seconds(0.5)
 	_check(game.members.is_empty() and game.data.score == [0, 0], "walking away ends it and clears the score")
+	await _to(centre + Vector3(-1.0, 0, 0))
+	game.ask_join()
+	await _seconds(0.3)
+	game.data.score = [4, 0]
+	game.stop()
+	await _seconds(0.3)
+	_check(game.members.is_empty() and game.data.score == [0, 0], "the last one stopping clears the score")
 
 
 func _hide() -> void:
@@ -307,6 +323,17 @@ func _ludo() -> void:
 	game._seats[0].use()
 	await _seconds(0.6)
 	_check(game.playing() and game.phase == &"open" and game._camera.current, "sitting down joins and looks from above")
+	var chosen: bool = _me.view.first_person
+	var press := InputEventAction.new()
+	press.action = &"view"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _seconds(0.2)
+	_check(not game._overhead and _me.view.first_person == chosen, "the view key turns only the board's view")
+	game.members = {998: {"side": 0}, 999: {"side": 1}}
+	game.phase = &"running"
+	await _seconds(0.2)
+	_check(game.phase == &"results" and not game.won(_me.peer), "a newcomer does not take over a game")
 	game.stop()
 	await _seconds(0.6)
 	_check(not _me.seat and not game.playing() and _me.view.camera.current, "standing up leaves")
@@ -382,7 +409,12 @@ func _network(role: String) -> void:
 		await create_timer(4.0).timeout
 	elif role == "join":
 		await _to(ludo._seats[1].global_position + Vector3(1.0, 0, 0))
-		ludo._seats[1].use()
+		for attempt in 10:                   # the host may not have heard yet that this copy walked up
+			ludo._seats[1].use()
+			await create_timer(1.0).timeout
+			if _me.seat:
+				break
+		print("  seated: %s" % _me.seat)
 		_check(await _until(func() -> bool: return ludo.data.turn == 1, 40.0), "the guest gets the turn")
 		_check(ludo.data.tokens[0][0] == 2, "the guest sees the host's token")
 		ludo._roll.rpc_id(1)

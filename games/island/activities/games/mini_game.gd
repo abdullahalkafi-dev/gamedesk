@@ -17,9 +17,7 @@ var _bars: Array[ProgressBar] = []
 
 
 func _ready() -> void:
-	var file := ConfigFile.new()
-	file.load(records_file)
-	records = file.get_value("records", title, {})
+	_load_records()
 	data = fresh()
 	members_changed.connect(_follow_me)
 	members_changed.connect(_applied)
@@ -30,9 +28,16 @@ func _ready() -> void:
 		members = {}
 		data = fresh()
 		phase = &"open"
+		_load_records()                      # not the ones of the friend who was host
 		_follow_me()
 		_applied())
 	_build_ui()
+
+
+func _load_records() -> void:
+	var file := ConfigFile.new()
+	file.load(records_file)
+	records = file.get_value("records", title, {})
 
 
 ## The shared data of a game nobody has touched.
@@ -66,6 +71,16 @@ func _applied() -> void:
 func drop(peer: int) -> void:
 	if members.erase(peer):
 		sync()
+
+
+## Host only: a friend who gives up leaves the same way as one who walks off.
+func quit_member(peer: int) -> void:
+	drop(peer)
+
+
+## Whether this one won the game that just ended; the music asks.
+func won(_peer: int) -> bool:
+	return false
 
 
 ## Host only: true when a member can no longer play, for example because they walked away.

@@ -19,6 +19,7 @@ const RESULTS := 14.0
 const OUT_OF_VEHICLE := 6.0
 const STUCK := 5.0
 const BEST := 5
+const GATE_HEIGHT := 5.0
 const RIVALS := {-1: ["Rahim", 0.86], -2: ["Yuki", 0.92], -3: ["Kumar", 0.8]}    # name and how fast each one drives
 const WITH_RIVALS := 4                 # rivals fill up to this many racers when fewer than three friends play
 const BEHIND := 0.12                   # the most extra engine for those behind
@@ -39,6 +40,7 @@ var _places := {}                      # peer -> where on the course the racer i
 var _minds := {}                       # rival -> what its driver remembers
 var _drivers := {}                     # rival -> the person seen at the wheel
 var _wrong := 0.0
+var _was := {}                         # host: peer -> where the vehicle was a tick ago
 
 
 func _init(kind_ := &"car") -> void:
@@ -239,10 +241,13 @@ func _fill_grid() -> void:
 	data.boost = {}
 	_places.clear()
 	_minds.clear()
+	_was.clear()
 	sync()
 	await get_tree().create_timer(0.8).timeout
 	for peer: int in members:
 		if peer > 0 and _cars.has(peer):
+			if Player.all[peer].has_method(&"release_seat"):
+				Player.all[peer].release_seat()       # off a bench or out of another car first
 			_cars[peer].put_driver(peer)
 
 
@@ -266,8 +271,9 @@ func _run(delta: float) -> void:
 		_stuck[peer] = _stuck.get(peer, 0.0) + delta if still else 0.0
 		if _stuck[peer] > STUCK:
 			_put_back(peer)
-		var next: Vector3 = _gates[racer.gate + 1].origin
-		if Vector2(car.global_position.x - next.x, car.global_position.z - next.z).length() < _spec.reach:
+		var from: Vector3 = _was.get(peer, car.global_position)
+		_was[peer] = car.global_position
+		if seated and _passed(_gates[racer.gate + 1], from, car.global_position):
 			racer.gate += 1
 			changed = true
 			if racer.gate == _gates.size() - 1:
@@ -286,6 +292,12 @@ func _run(delta: float) -> void:
 	if racing == 0 or data.left <= 0.0:
 		data.left = RESULTS
 		_go(&"results")
+
+
+## Whether the way from one spot to the next goes forward through a gate.
+func _passed(gate: Transform3D, from: Vector3, to: Vector3) -> bool:
+	var at := gate.affine_inverse() * to
+	return (gate.affine_inverse() * from).z < 0.0 and at.z >= 0.0 and absf(at.x) < _spec.reach and absf(at.y) < GATE_HEIGHT
 
 
 ## Metres along the course, followed from one moment to the next.
@@ -350,7 +362,10 @@ func _ask_back() -> void:
 
 ## Host only: back on the last gate, looking at the next one.
 func _put_back(peer: int) -> void:
+	if members[peer].time > 0.0:            # home already: there is no next gate
+		return
 	_stuck[peer] = 0.0
+	_was.erase(peer)
 	var gate: int = members[peer].get("gate", 0)
 	var at := _gates[gate].origin if gate > 0 else _grid[members[peer].slot].origin
 	var way := _gates[gate + 1].origin - at
@@ -385,6 +400,7 @@ func _add_car(peer: int, name_: String) -> void:
 	car.kind = _spec.vehicle
 	car.transform = _grid[members[peer].slot]
 	car.held = true
+	car.set(&"reserved_for", peer)                   # nobody else takes this wheel
 	add_child(car)
 	if car is Car:
 		car.set_paint(members[peer].slot)             # every racer in another colour
@@ -465,6 +481,11 @@ func _watch_way(delta: float) -> void:
 	_way_done(me)
 	var against := car.current_velocity().dot(_course.way_at(_places[me].at)) < -3.0
 	_wrong = _wrong + delta if against else 0.0
+
+
+func won(peer: int) -> bool:
+	var racer: Dictionary = members.get(peer, {})
+	return racer.get("place", 0) == 1 and racer.get("time", 0.0) > 0.0
 
 
 func _clock(seconds: float) -> String:
