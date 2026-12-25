@@ -43,6 +43,7 @@ Started again on 25 December at 08:15, nine parts at the same time. Each has its
 | Speed: draw calls, stutters | `agent-ab48f20e7c165fb7d` | `worktree-agent-a47472d867906c070` | [speed.md](handover/speed.md) |
 | Port, villages, sitting, notice board | `agent-a7e0633d17fddcb6b` | `main` | "Known faults" below |
 | Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
+| Character voices, sounds for each situation, music | `agent-a4b7f5d9a2c0458ec` | `main` | `assets_src/sounds/list.json` |
 
 To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
@@ -85,7 +86,7 @@ A good test in the editor program is not enough: the release engine is stricter.
 
 - Private and non-commercial, for 5 to 8 friends. Graphics come first, but it must stay fast. High quality for strong cards, a Low level for a PC without a card.
 - Commits stay local. Nothing is pushed or published. The server is not touched without a clear yes.
-- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 10,000 credits, 1,701 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
+- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 9,500 of 10,000 credits, about 6,800 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
 - Only CC0 assets from outside. Exceptions and open questions: [../assets_src/SOURCES.md](../assets_src/SOURCES.md).
 - No names of tools, assistants or co-authors in code, docs or commits.
 - Simple English on screen and in docs. Clean code, no unused files.
