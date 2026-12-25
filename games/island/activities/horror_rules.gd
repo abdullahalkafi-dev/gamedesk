@@ -31,6 +31,16 @@ const HOLY_LEAVE := 15.0
 const HOLY_PACE := 0.6
 const EXTRA_LIVES := {1: 2, 2: 1}    # by number of seekers: times a caught one wakes at the start again
 const FASTER_EACH_LIFE := 0.08       # alone: the ghost becomes so much faster after each catch
+## The difficulty chosen at the board, for the computer ghost and, more gently, for a friend who is the ghost.
+## pace: her speed; hearing: how far sounds reach her; grace: the quiet start; lose: seconds until she gives up a
+## hunt; lives: extra chances added; breath: how fast a hider's breath runs out; battery: how long a torch lasts.
+const LEVELS := {
+	"calm": {"name": "Calm", "pace": 0.88, "hearing": 0.75, "grace": 40.0, "lose": 3.0, "lives": 1, "breath": 0.65, "battery": 1.35},
+	"normal": {"name": "Normal", "pace": 1.0, "hearing": 1.0, "grace": 25.0, "lose": 4.5, "lives": 0, "breath": 1.0, "battery": 1.0},
+	"nightmare": {"name": "Nightmare", "pace": 1.1, "hearing": 1.3, "grace": 15.0, "lose": 6.0, "lives": -1, "breath": 1.35, "battery": 0.75},
+}
+## What a level does to the pace of a friend who is the ghost.
+const FRIEND_LEVEL_PACE := {"calm": 0.93, "normal": 1.0, "nightmare": 1.06}
 const BLIND := 25.0                  # a friend who is the ghost waits so long
 const GRAB_HOLD := 0.6
 const GRAB_MISS := 2.0
@@ -45,7 +55,7 @@ const COMPUTER_PACE := {1: 0.90, 2: 0.95, 3: 1.0, 4: 1.04, 5: 1.08}
 ## A friend who is the ghost, by house (its ghost) and number of seekers, tuned with tests/horror_balance.gd:
 ## [her pace, seconds she rests after a catch, scale of the power pauses, minutes until dawn, extra chances of a seeker]
 const FRIEND := {
-	"onryo": {1: [0.66, 45.0, 1.4, 20, 4], 2: [0.74, 60.0, 1.2, 20, 1], 3: [0.66, 45.0, 1.0, 15, 0],
+	"onryo": {1: [0.66, 45.0, 1.4, 20, 4], 2: [0.72, 60.0, 1.2, 20, 1], 3: [0.66, 45.0, 1.0, 15, 0],
 			4: [0.70, 28.0, 0.9, 13, 0], 5: [0.74, 14.0, 0.8, 12, 0]},
 	"nishi": {1: [0.66, 24.0, 1.4, 15, 2], 2: [0.74, 14.0, 1.2, 9, 1], 3: [0.82, 8.0, 1.0, 8, 0],
 			4: [0.84, 7.0, 0.9, 7, 0], 5: [0.86, 6.0, 0.8, 6, 0]},
@@ -57,8 +67,15 @@ const LOCKS := {"crowbar": "planks", "pliers": "chain", "key": "lock"}
 const BACK_WAY: Array[String] = ["fuse", "pliers", "key"]
 
 
-static func friend(ghost_kind: String, seekers: int) -> Array:
-	return FRIEND[ghost_kind][clampi(seekers, 1, 5)]
+static func friend(ghost_kind: String, seekers: int, level := "normal") -> Array:
+	var rules: Array = FRIEND[ghost_kind][clampi(seekers, 1, 5)].duplicate()
+	rules[0] *= FRIEND_LEVEL_PACE[level]
+	rules[4] = maxi(rules[4] + LEVELS[level].lives, 0)
+	return rules
+
+
+static func extra_lives(seekers: int, level: String) -> int:
+	return maxi(EXTRA_LIVES.get(seekers, 0) + LEVELS[level].lives, 0)
 
 
 # ---------------------------------------------------------------- one night
