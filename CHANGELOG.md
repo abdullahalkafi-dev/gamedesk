@@ -4,6 +4,7 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Third round merged so far: horror night in two houses, helicopter, menus in one style; nights and dusk are bright enough to play in the open country.
 - 2026-12-25: The game runs on a real server without a screen, tested over the internet with six test players; friends' moves are seen after 93 ms instead of 147. [Numbers](docs/04-server.md)
 - 2026-12-25: Camp raid: friends against guard bots, or raiders against guards with changed sides; alarm, uniforms, noise makers, map computer.
 - 2026-12-25: Speed: driving no longer stalls, still parts are joined, trees that were wrongly hidden are back. [Details](docs/12-speed.md)
