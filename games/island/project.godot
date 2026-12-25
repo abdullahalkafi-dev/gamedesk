@@ -22,6 +22,7 @@ boot_splash/show_image=false
 Controls="*res://core/controls.gd"
 Graphics="*res://core/graphics.gd"
 Net="*res://core/net.gd"
+Settings="*res://core/settings.gd"
 
 [display]
 
