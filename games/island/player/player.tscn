@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://characters/human.tscn" id="4"]
 [ext_resource type="Script" path="res://audio/voice.gd" id="5"]
 [ext_resource type="Script" path="res://player/arms.gd" id="6"]
+[ext_resource type="Script" path="res://player/unstuck.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.33
@@ -47,3 +48,6 @@ script = ExtResource("5")
 
 [node name="Arms" type="Node" parent="."]
 script = ExtResource("6")
+
+[node name="Unstuck" type="Node" parent="."]
+script = ExtResource("7")

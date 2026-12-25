@@ -20,6 +20,10 @@ func _ready() -> void:
 		_invite_address(invite)
 	invite.hide()
 	_activity(box)
+	IslandUI.button(box, "Get free (when stuck)", func() -> void:
+		close_panel.emit()
+		if Player.mine:
+			Player.mine.unstuck.ask())
 	IslandUI.button(box, "Keys and help", func() -> void: open_panel.emit("help"))
 	IslandUI.button(box, "Character", func() -> void: open_panel.emit("character"))
 	IslandUI.button(box, "Settings", func() -> void: open_panel.emit("settings"))

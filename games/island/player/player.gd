@@ -45,6 +45,7 @@ var _track := RemoteTrack.new()
 @onready var view: PlayerView = $View
 @onready var human: Node3D = $Human
 @onready var arms: PlayerArms = $Arms
+@onready var unstuck: Unstuck = $Unstuck
 @onready var tag: Label3D = $Human/Tag
 
 
@@ -122,6 +123,7 @@ func teleport(at: Vector3, look_yaw := yaw) -> void:
 	facing = look_yaw
 	reset_physics_interpolation()
 	view.snap()
+	unstuck.forget()
 
 
 # ---------------------------------------------------------------- every frame
