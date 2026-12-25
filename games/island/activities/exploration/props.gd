@@ -50,7 +50,7 @@ static func _puzzle(owner: Exploration, puzzle: String) -> void:
 			"order", "both":
 				thing.prompt = {"bell": "Ring the bell", "pot": "Tap the pot", "gong": "Strike the gong"}[rule.prop]
 				thing.used.connect(func(_peer: int) -> void:
-					ExplorationSounds.play(owner, ExplorationSounds.struck(rule.prop, i), thing.global_position)
+					ExplorationSounds.strike(owner, rule.prop, i, thing.global_position)
 					owner.prop_used(puzzle, i))
 			"lamps":
 				thing.states = 4
@@ -108,6 +108,8 @@ static func _bell(thing: Node3D, colour: Color) -> void:
 
 static func _pot(thing: Node3D, size: float) -> void:
 	var clay := _material(Color(0.62, 0.28, 0.14), 0.75)
+	_cylinder(thing, 0.46, 0.5, 0.06, Vector3(0, 0.03, 0), _material(Color(0.86, 0.82, 0.72), 0.9))        # white plinth marks the three
+	_cylinder(thing, 0.175 * size, 0.165 * size, 0.06 * size, Vector3(0, 0.65 * size, 0), _material(COLOURS[0], 0.6))
 	_ball(thing, 0.34 * size, Vector3(0, 0.31 * size, 0), clay)
 	_cylinder(thing, 0.16 * size, 0.12 * size, 0.18 * size, Vector3(0, 0.68 * size, 0), clay)
 	_cylinder(thing, 0.19 * size, 0.19 * size, 0.04, Vector3(0, 0.78 * size, 0), clay)
@@ -127,7 +129,7 @@ static func _gong(thing: Node3D) -> void:
 
 
 static func _lamp(thing: Node3D) -> void:
-	var stone := _material(Color(0.45, 0.44, 0.4), 0.95)
+	var stone := _material(Color(0.27, 0.27, 0.24), 0.95)
 	_box(thing, Vector3(0.45, 0.12, 0.45), Vector3(0, 0.06, 0), stone)
 	_cylinder(thing, 0.09, 0.13, 0.7, Vector3(0, 0.47, 0), stone)
 	_box(thing, Vector3(0.42, 0.08, 0.42), Vector3(0, 0.86, 0), stone)
@@ -138,7 +140,7 @@ static func _lamp(thing: Node3D) -> void:
 	glow.emission = Color(1.0, 0.55, 0.15)
 	glow.emission_energy_multiplier = 2.0
 	for i in 4:
-		var light := _ball(thing, 0.055, Vector3((i - 1.5) * 0.14, 1.45, 0), glow)
+		var light := _ball(thing, 0.033, Vector3((i - 1.5) * 0.068, 1.03, 0.155), glow)
 		light.name = "Light%d" % i
 
 

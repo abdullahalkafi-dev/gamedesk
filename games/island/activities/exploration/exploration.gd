@@ -99,7 +99,7 @@ func _take(peer: int, id: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func _announce(id: String, peer: int) -> void:
 	Hud.say("%s found: %s" % [found.get(id, "Somebody"), Relics.ITEMS[id].name])
-	ExplorationSounds.play(self, ExplorationSounds.find(), ExplorationSpots.SPOTS[id].at)
+	ExplorationSounds.play(self, ExplorationSounds.stream("relic_found"), ExplorationSpots.SPOTS[id].at)
 	found_new.emit(id, peer)
 	if peer == Net.my_id() and Hud.current:
 		Hud.current.open_relic(id)
@@ -151,7 +151,7 @@ func _solve(puzzle: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func _revealed(id: String) -> void:
 	Hud.say("Something appears…")
-	ExplorationSounds.play(self, ExplorationSounds.find(), ExplorationSpots.SPOTS[id].at)
+	ExplorationSounds.play(self, ExplorationSounds.stream("relic_found"), ExplorationSpots.SPOTS[id].at)
 
 
 ## Anybody may ask; the host moves the clock for everybody.

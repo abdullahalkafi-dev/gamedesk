@@ -22,7 +22,7 @@ const SPOTS: Dictionary = {
 	"koinobori": {"at": Vector3(-215, 17.6, -205), "area": "Japanese village", "clue": "Carp love to swim up. Look on the rice terraces below the village."},
 
 	"bell": {"at": Vector3(-420, 84.3, -619), "area": "Shrine and north", "puzzle": "bells", "clue": "Before the shrine hall ring gold first, then green, then red."},
-	"omamori": {"at": Vector3(-412, 84.3, -618), "area": "Shrine and north", "clue": "Wishes hang on wooden boards at the shrine. A charm is near them."},
+	"omamori": {"at": Vector3(-427, 84.3, -619), "area": "Shrine and north", "clue": "Wishes hang on wooden boards at the shrine. A charm is near them."},
 	"kitsune_mask": {"at": Vector3(-413, 81.14, -567), "area": "Shrine and north", "night": true, "clue": "The fox comes to the red gate below the shrine only at night."},
 	"tetsubin": {"at": Vector3(380, 62.9, -566), "area": "Shrine and north", "clue": "After a hot bath there is tea. Search the hot spring."},
 	"incense_burner": {"at": Vector3(270, 48.0, -292), "area": "Shrine and north", "clue": "Sweet smoke rises at the foot of the tall pagoda."},

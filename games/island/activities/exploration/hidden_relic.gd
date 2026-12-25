@@ -56,7 +56,7 @@ func _ready() -> void:
 	interactable.add_child(shape)
 	add_child(interactable)
 
-	_chime.stream = ExplorationSounds.chime()
+	_chime.stream = ExplorationSounds.stream("relic_near")
 	_chime.volume_db = -8.0
 	_chime.unit_size = 4.0
 	_chime.max_distance = HEAR * 2.0
