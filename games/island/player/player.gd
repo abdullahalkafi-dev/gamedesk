@@ -11,7 +11,7 @@ const SEND_RATE := 30.0
 const FULL_HEALTH := 100
 const REACH := 2.3
 const IN_VIEW := 0.35                  # how far from the middle of the view F still finds something
-const NEARER := 0.01                   # what one metre closer is worth against being in the middle
+const NEARER := 0.02                   # what one metre closer is worth against being in the middle
 const GHOST_LOOK := preload("res://player/ghost.tres")
 const STANCES: Array[StringName] = [&"ground", &"crouch", &"prone", &"air", &"swim", &"sit", &"drive", &"dead"]
 const PACKET := 31                     # bytes of one movement packet
@@ -189,7 +189,8 @@ func _look_around(delta: float) -> void:
 		if thing and thing.enabled and thing.offered:
 			var point := thing.aim_point(from, forward)
 			var middle := forward.dot(from.direction_to(point))
-			var score := middle - eye.distance_to(point) * NEARER       # middle of the view first, then the nearest
+			# middle of the view first, then the nearest; a big thing around a small one loses by its own centre
+			var score := middle + forward.dot(from.direction_to(thing.centre())) - eye.distance_to(point) * NEARER
 			if middle > IN_VIEW and score > best and thing.in_sight(eye, point):
 				best = score
 				nearest = thing

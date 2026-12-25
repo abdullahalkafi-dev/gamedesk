@@ -13,6 +13,7 @@ signal state_changed(state: int, instant: bool)
 
 const LAG_REACH := 2.0                 # metres a friend may have moved before the host hears them
 const SKIN := 0.3                      # something solid this close to the thing does not hide it
+const LEAF_PASSES := 0.9                 # seconds a moving door leaf goes past the own player instead of shoving
 
 var offered: bool = true               # false hides it from the own player only; friends can still use it
 var state := 0
@@ -30,9 +31,29 @@ func _ready() -> void:
 
 ## A door calls this while it is still closed: the host will not close it on somebody.
 func keep_clear(leaf: Array) -> void:
+	state_changed.connect(_let_pass)
 	for solid: CollisionShape3D in leaf:
 		_doorway.append([solid.shape, solid.global_transform])
 		_leaves.append((solid.get_parent() as CollisionObject3D).get_rid())
+
+
+## The middle of what F reaches for.
+func centre() -> Vector3:
+	var shape := _reach_shape()
+	return global_position if shape == null else shape.global_position
+
+
+## A swinging leaf does not push the player about.
+func _let_pass(_state_: int, instant: bool) -> void:
+	var me := Player.mine
+	if instant or me == null:
+		return
+	for leaf in _leaves:
+		PhysicsServer3D.body_add_collision_exception(me.get_rid(), leaf)
+	get_tree().create_timer(LEAF_PASSES).timeout.connect(func() -> void:
+		if is_instance_valid(me):
+			for leaf in _leaves:
+				PhysicsServer3D.body_remove_collision_exception(me.get_rid(), leaf))
 
 
 ## Where one aims at on this thing from `from`, looking along `forward`.
@@ -40,8 +61,7 @@ func aim_point(from: Vector3, forward: Vector3) -> Vector3:
 	var shape := _reach_shape()
 	if shape == null:
 		return global_position
-	var centre := shape.global_position
-	return _closest(shape, from + forward * maxf((centre - from).dot(forward), 0.0))
+	return _closest(shape, from + forward * maxf((shape.global_position - from).dot(forward), 0.0))
 
 
 ## Nothing solid stands between the eyes and the thing: no prompt through walls and closed doors.
