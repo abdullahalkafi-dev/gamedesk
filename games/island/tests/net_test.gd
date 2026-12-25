@@ -234,7 +234,7 @@ func _play_guest() -> void:
 	await _meet("here", ["a", "b"])
 	var game := _activity("Match")
 	if _role == "a":
-		game.get_node("../Team_red").use()
+		await _walk_up_and_use(game.get_node("../Team_red"))
 	await _until(func() -> bool: return game.phase != &"open" and game.members.size() == 8)
 	_check(game.members.size() == 8 and _bots.size() == 7, "a friend starts a match on the server")
 	await _meet("match", ["a", "b"])
@@ -330,6 +330,13 @@ func _walk_talk_and_write(roles: Array) -> void:
 	await _meet("chatted", roles)
 
 
+## The host refuses hands from far away.
+func _walk_up_and_use(thing: Node3D) -> void:
+	_me().teleport(thing.global_position + Vector3(0, -1.0, 0.5))
+	await _seconds(1.0)
+	thing.use()
+
+
 func _doors_barrels_and_car() -> void:
 	var roles := ["host", "a", "b"]
 	var door := _door()
@@ -411,10 +418,10 @@ func _port_match() -> void:
 	var roles := ["host", "a", "b"]
 	var game := _activity("Match")
 	if _role == "a":
-		game.get_node("../Team_red").use()
+		await _walk_up_and_use(game.get_node("../Team_red"))
 	if _role == "b":
 		await _until(func() -> bool: return game.members.size() > 0)
-		game.get_node("../Team_blue").use()
+		await _walk_up_and_use(game.get_node("../Team_blue"))
 	if _role == "host":
 		await _until(func() -> bool: return game.people().size() == 2)
 		game.left = 0.1
