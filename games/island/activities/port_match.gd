@@ -16,6 +16,12 @@ const RESULTS := 12.0
 const RESPAWN := 3.0
 const SAFE := 2.0                    # seconds nobody can hurt a fresh spawn
 const CALL_REACH := 35.0
+## The three lanes run from one team's end to the other's: where each lies across the yard (z), how far to
+## each side of that still counts, and the middle between the two ends (x).
+const LANES: Array[float] = [-34.5, 12.0, 54.0]
+const LANE_WIDTH := 16.0
+const MIDDLE := 2.0
+const PUSH := 0.7                    # how often a bot with nothing to do heads for the other team's end
 
 var scores: Array[int] = [0, 0]
 var left := 0.0                      # seconds in this phase
@@ -381,14 +387,18 @@ func cover_points() -> Array:
 	return _covers
 
 
-## Each bot keeps to one side of the yard or the middle, so they do not all run the same way.
+## Each bot keeps to one of the lanes, so they do not all run the same way, and mostly pushes forward.
 func roam_point(bot: Bot) -> Vector3:
-	var points := cover_points().duplicate()
-	points.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _port.to_local(a).x < _port.to_local(b).x)
-	var third := points.size() / 3
-	var lane := points.slice(third * posmod(bot.peer, 3), third * (posmod(bot.peer, 3) + 1))
-	var far := lane.filter(func(at: Vector3) -> bool: return at.distance_to(bot.global_position) > 15.0)
-	return (far if not far.is_empty() else points).pick_random()
+	var lane := LANES[posmod(bot.peer, LANES.size())]
+	var ahead := 1.0 if team_of(bot.peer) == RED else -1.0
+	var points := cover_points().filter(func(at: Vector3) -> bool:
+		var local: Vector3 = _port.to_local(at)
+		return absf(local.z - lane) < LANE_WIDTH and at.distance_to(bot.global_position) > 15.0)
+	if randf() < PUSH:
+		var forward := points.filter(func(at: Vector3) -> bool: return (_port.to_local(at).x - MIDDLE) * ahead > 0.0)
+		if not forward.is_empty():
+			return forward.pick_random()
+	return (points if not points.is_empty() else cover_points()).pick_random()
 
 
 # ---------------------------------------------------------------- what bots share
