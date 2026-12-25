@@ -135,11 +135,6 @@ func _forget_all() -> void:
 
 # ---------------------------------------------------------------- phases
 func _go(to: StringName, seconds: float) -> void:
-	left = seconds
-	phase_changed_by_host(to, seconds)
-
-
-func phase_changed_by_host(to: StringName, seconds: float) -> void:
 	_phase.rpc(to, seconds, scores)
 
 

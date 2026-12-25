@@ -14,7 +14,8 @@ func add(at: Vector3, turn: Vector3, speed: Vector3) -> void:
 		_spots.pop_front()
 
 
-func sample(player: Player) -> void:
+## `person` is a Player or a Bot.
+func sample(person: Node3D) -> void:
 	if _spots.is_empty():
 		return
 	var now := Time.get_ticks_msec() * 0.001 - DELAY
@@ -27,8 +28,8 @@ func sample(player: Player) -> void:
 	var t := clampf((now - a[0]) / span, 0.0, 1.0) if span > 0.001 else 1.0
 	if a[1].distance_to(b[1]) > 8.0:   # a teleport is not a walk
 		t = 1.0
-	player.global_position = a[1].lerp(b[1], t)
-	player.velocity = a[3].lerp(b[3], t)
-	player.yaw = lerp_angle(a[2].x, b[2].x, t)
-	player.pitch = lerpf(a[2].y, b[2].y, t)
-	player.facing = lerp_angle(a[2].z, b[2].z, t)
+	person.global_position = a[1].lerp(b[1], t)
+	person.velocity = a[3].lerp(b[3], t)
+	person.yaw = lerp_angle(a[2].x, b[2].x, t)
+	person.pitch = lerpf(a[2].y, b[2].y, t)
+	person.facing = lerp_angle(a[2].z, b[2].z, t)
