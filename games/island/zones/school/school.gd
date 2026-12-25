@@ -14,6 +14,12 @@ const PLAIN := {
 	"glass_dirty": [Color(0.40, 0.47, 0.42, 0.20), 0.08, 0.2],
 }
 
+## Materials of the model with moonlight, curtains and writing.
+const OVERLAY := {
+	"shaft": preload("res://zones/mansion/materials/shaft.tres"), "curtain": preload("res://zones/mansion/materials/curtain.tres"),
+	"writing": preload("res://zones/school/writing.tres"), "signs": preload("res://zones/school/signs.tres"),
+}
+
 static var _materials := {}
 
 
@@ -23,6 +29,11 @@ func _ready() -> void:
 		for mesh: Node in piece.get_children():
 			if mesh is MeshInstance3D:
 				_dress(mesh.mesh)
+	for mesh: MeshInstance3D in $Fx.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mesh.visibility_range_end = 70.0
+		for i in mesh.mesh.get_surface_count():
+			mesh.set_surface_override_material(i, OVERLAY[mesh.mesh.surface_get_material(i).resource_name])
 	for body: Node in $House.find_children("*", "StaticBody3D", false, false) + $Hall.find_children("*", "StaticBody3D", false, false):
 		body.set_meta("surface", &"wood")
 	for door: Interactable in doors():

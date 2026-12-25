@@ -16,6 +16,8 @@ TEXTS = {
     "school": [("帰れ", (110, 16, 10)), ("見ないで", (44, 30, 24)), ("後ろにいる", (110, 16, 10)), ("放課後は早く帰ること", (214, 214, 204))],
 }
 ROW, STAIN = 192, 256
+# The names over the school's doors: sick room, staff, science, music, toilets, caretaker.
+SIGNS = ["保健室", "職員室", "理科室", "音楽室", "便所", "用務員室"]
 
 
 def writing(rng, text, colour):
@@ -57,6 +59,21 @@ def stain(rng):
     return image
 
 
+def signs(rng):
+    """Six old name plates, two across and three down."""
+    image = Image.new("RGBA", (1024, 432), (150, 132, 98, 255))
+    draw = ImageDraw.Draw(image)
+    for i, text in enumerate(SIGNS):
+        x, y = i % 2 * 512, i // 2 * 144
+        draw.rectangle((x + 6, y + 6, x + 505, y + 137), outline=(48, 34, 22), width=12)
+        mask = text_mask(text, 100)
+        image.paste(Image.new("RGB", mask.size, (28, 20, 14)), (x + (512 - mask.width) // 2, y + (144 - mask.height) // 2), mask)
+    for _ in range(900):
+        x, y = rng.randrange(1024), rng.randrange(432)
+        draw.ellipse((x, y, x + rng.randrange(2, 9), y + rng.randrange(2, 6)), fill=(112, 94, 66))
+    return image
+
+
 def main():
     for house, texts in TEXTS.items():
         rng = random.Random(house)
@@ -66,6 +83,7 @@ def main():
         for i in range(4):
             atlas.paste(stain(rng), (i * STAIN, 4 * ROW))
         atlas.save(ISLAND / "zones" / house / "writing.png", optimize=True)
+    signs(random.Random("signs")).save(ISLAND / "zones" / "school" / "signs.png", optimize=True)
 
 
 main()
