@@ -1,50 +1,65 @@
-"""Builds the reusable character human_01: meshes, skeleton, shape keys, clips, controls and game files.
-Run: blender --background --factory-startup --python characters/human_01/build.py [-- quick]"""
-import math, os, sys, time
+"""Builds the man or the woman: meshes, skeleton, face shapes, clips, the game file and its textures.
+Run: blender -b --factory-startup --python build.py -- sex=m|f [blend=C:/folder/file.blend]"""
+import os
+import sys
+import time
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+ARGS = dict(a.split("=", 1) for a in sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else {}
+SEX = ARGS.get("sex", "m")
+
+import spec
+spec.use(SEX)
+
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+
 import body as B
+import clips
+import clothes as C
 import face_parts as F
+import hair as HR
 import head as H
+import identity
+import moves
 import rig as R
 import sdf
 from sdf import A, axis, step
 
+GAME = os.path.normpath(os.path.join(HERE, "..", "..", "games", "island", "characters"))
 T0 = time.time()
-ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SCENE = bpy.context.scene
 SCENE.render.fps = 30
-CHAR = bpy.data.collections.new("CHAR_human_01")
+CHAR = bpy.data.collections.new("CHAR")
 SCENE.collection.children.link(CHAR)
-
-COLORS = {"skin_color": (.56, .300, .190), "hair_color": (.040, .023, .014), "shirt_color": (.030, .115, .190),
-          "trouser_color": (.030, .034, .048), "shoe_color": (.62, .61, .58), "suit_color": (.40, .012, .014), "suit_accent": (.72, .71, .68)}
+MATS = {}
 
 
 def log(*a):
-    print("BUILD", f"{time.time() - T0:5.1f}s", *a)
+    print("BUILD", f"{time.time() - T0:5.1f}s", *a, flush=True)
 
 
-# ------------------------------------------------------------------ pictures for the materials
-def picture(name, arr, data=False):
-    h, w = arr.shape[:2]
-    im = bpy.data.images.new(name, w, h, is_data=data)              # the color space must be set before the pixels
-    im.pixels.foreach_set(np.dstack([arr, np.ones((h, w))]).astype(np.float32).ravel())
-    im.update()
-    im.pack()
-    return im
+# ------------------------------------------------------------------ textures the game materials use
+def save_picture(name, rgb, alpha=None):
+    h, w = rgb.shape[:2]
+    im = bpy.data.images.new(name, w, h, alpha=alpha is not None, is_data=True)
+    a = np.ones((h, w)) if alpha is None else alpha
+    im.pixels.foreach_set(np.dstack([rgb, a]).astype(np.float32).ravel())
+    im.filepath_raw = os.path.join(GAME, "textures", name + ".png")
+    im.file_format = "PNG"
+    im.save()
 
 
 def normal_picture(name, height, strength):
     dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
     dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
     n = np.dstack([-dx, -dy, np.ones_like(dx)])
-    return picture(name, n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5, True)
+    save_picture(name, n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5)
 
 
 def smooth_noise(n, cells, seed):
@@ -59,76 +74,34 @@ def smooth_noise(n, cells, seed):
 
 
 def pictures():
-    n = 256
+    os.makedirs(os.path.join(GAME, "textures"), exist_ok=True)
+    n = 512
     y, x = np.mgrid[0:n, 0:n] / n
-    P = {}
-    pores = smooth_noise(n, 64, 1) * .5 + smooth_noise(n, 32, 2) * .5 - .5 * (smooth_noise(n, 85, 3) > .80)
-    P["pores"] = normal_picture("human_skin_normal", pores, .55)
-    knit = np.abs(np.sin(np.pi * 32 * x)) ** .7 * (.7 + .3 * np.abs(np.sin(np.pi * 32 * y + np.pi * 1.0 * np.abs(np.sin(np.pi * 32 * x)))))
-    P["knit"] = normal_picture("human_knit_normal", knit + .3 * smooth_noise(n, 16, 4), .8)
-    twill = (np.sin(2 * np.pi * (32 * x + 32 * y)) * .5 + .5) ** 1.5 * (.75 + .25 * smooth_noise(n, 64, 5))
-    P["twill"] = normal_picture("human_twill_normal", twill + .35 * smooth_noise(n, 16, 6), .8)
-    P["hair"] = normal_picture("human_hair_normal", F.hair_picture(n), 3.2)
-    P["eye"] = picture("human_eye", np.clip(F.eye_picture(512), 0, 1) ** (1 / 2.2))
-    return P
+    pores = smooth_noise(n, 128, 1) * .5 + smooth_noise(n, 64, 2) * .5 - .5 * (smooth_noise(n, 170, 3) > .80)
+    normal_picture("skin_normal", pores, .9)
+    mottle = np.dstack([smooth_noise(n, 9, 11) * .6 + smooth_noise(n, 37, 12) * .4, smooth_noise(n, 23, 13), smooth_noise(n, 150, 14)])
+    save_picture("skin_mottle", mottle)
+    knit = np.abs(np.sin(np.pi * 64 * x)) ** .7 * (.7 + .3 * np.abs(np.sin(np.pi * 64 * y + np.pi * np.abs(np.sin(np.pi * 64 * x)))))
+    normal_picture("knit_normal", knit + .3 * smooth_noise(n, 32, 4), .8)
+    twill = (np.sin(2 * np.pi * (64 * x + 64 * y)) * .5 + .5) ** 1.5 * (.75 + .25 * smooth_noise(n, 128, 5))
+    normal_picture("twill_normal", twill + .35 * smooth_noise(n, 32, 6), .8)
+    lum, cover = F.hair_picture(512)
+    save_picture("hair", np.dstack([lum] * 3), cover)
+    save_picture("eye", np.clip(F.eye_picture(512), 0, 1) ** (1 / 2.2))
 
 
-PICS = pictures()
-MATS = {}
-
-
-def material(name, color=(1, 1, 1), rough=.6, normal=None, strength=1.0, image=None, prop=None, painted=False, metal=0, coat=0):
+def material(name, painted=True):
+    if name in MATS:
+        return MATS[name]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
-    m.diffuse_color = (*color, 1)
-    nt = m.node_tree
-    b = nt.nodes["Principled BSDF"]
-    b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value = rough, metal
-    b.inputs["Coat Weight"].default_value = coat
-    b.inputs["Base Color"].default_value = (*color, 1)
     if painted:
+        nt = m.node_tree
         va = nt.nodes.new("ShaderNodeVertexColor")
         va.layer_name = "Paint"
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
-        mix.inputs[0].default_value = 1
-        mix.inputs[6].default_value = (*color, 1)
-        mix.name = "COLOR"
-        nt.links.new(va.outputs[0], mix.inputs[7])
-        nt.links.new(mix.outputs[2], b.inputs["Base Color"])
-    if image:
-        t = nt.nodes.new("ShaderNodeTexImage")
-        t.image = image
-        nt.links.new(t.outputs[0], b.inputs["Base Color"])
-    if normal:
-        t = nt.nodes.new("ShaderNodeTexImage")
-        t.image = normal
-        k = nt.nodes.new("ShaderNodeNormalMap")
-        k.inputs[0].default_value = strength
-        nt.links.new(t.outputs[0], k.inputs[1])
-        nt.links.new(k.outputs[0], b.inputs["Normal"])
+        nt.links.new(va.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
     MATS[name] = m
-    if prop:
-        MATS[name]["color_control"] = prop
     return m
-
-
-material("SKIN", COLORS["skin_color"], .52, PICS["pores"], .35, prop="skin_color", painted=True)
-material("NAIL", (.70, .45, .37), .32)
-material("HAIR", COLORS["hair_color"], .76, PICS["hair"], .55, prop="hair_color", painted=True)
-material("EYE", (1, 1, 1), .07, image=PICS["eye"])
-material("MOUTH", (1, 1, 1), .28, painted=True)
-material("SHIRT", COLORS["shirt_color"], .92, PICS["knit"], .6, prop="shirt_color")
-material("TROUSERS", COLORS["trouser_color"], .88, PICS["twill"], .7, prop="trouser_color")
-material("SHOE", COLORS["shoe_color"], .62, prop="shoe_color")
-material("SOLE", (.78, .77, .73), .7)
-material("LACE", (.80, .79, .76), .85)
-material("SUIT", COLORS["suit_color"], .74, PICS["twill"], .4, prop="suit_color")
-material("SUIT_ACCENT", COLORS["suit_accent"], .74, PICS["twill"], .4, prop="suit_accent")
-material("GLOVE", (.030, .030, .034), .58, PICS["pores"], .8)
-material("HELMET", (.74, .74, .73), .20, coat=.6)
-material("HELMET_TRIM", (.020, .020, .022), .55)
-material("VISOR", (.012, .014, .018), .05, coat=1.0)
 
 
 # ------------------------------------------------------------------ mesh helpers
@@ -287,31 +260,36 @@ def open_end(bm, co, no, wanted, depth=.022, inset=.004, inward=None):
     return loops
 
 
-def make(name, geo, weights, rig, uv=None, paint=None, keys=None):
+def make(name, geo, weights, rig, uv=None, paint=None, keys=None, uv2=None, normals=None):
+    """geo in body metres. uv2 carries the rest position (x, z) that cloth patterns are drawn with."""
     v = geo.v * A([1, -1, 1])
     me = bpy.data.meshes.new(name)
     me.from_pydata(v.tolist(), [], geo.f)
     for m in geo.mats:
-        me.materials.append(MATS[m])
+        me.materials.append(material(m))
     me.polygons.foreach_set("material_index", geo.slot)
     me.polygons.foreach_set("use_smooth", [True] * len(geo.f))
     corner = np.array([i for q in geo.f for i in q])
     layer = me.uv_layers.new(name="UVMap")
-    if uv is None:                                            # flat maps from the nearest side, 1 unit = 12 cm
+    if uv is None:                                            # flat maps from the nearest side, 1 unit = 24 cm
         me.update()
         out = []
         for p in me.polygons:
             n = [abs(c) for c in p.normal]
             ax = (1, 2) if n[0] == max(n) else ((0, 2) if n[1] == max(n) else (0, 1))
-            out += [(v[i][ax[0]] / .12, v[i][ax[1]] / .12) for i in p.vertices]
+            out += [(v[i][ax[0]] / .24, v[i][ax[1]] / .24) for i in p.vertices]
         uv = np.array(out)
     else:
         uv = np.asarray(uv)[corner]
     layer.data.foreach_set("uv", uv.astype(np.float32).ravel())
-    if paint is not None:
-        a = me.color_attributes.new("Paint", "FLOAT_COLOR", "POINT")
-        a.data.foreach_set("color", np.c_[np.clip(paint, 0, 1), np.ones(len(v))].astype(np.float32).ravel())
-        me.color_attributes.active_color = a
+    if uv2 is not None:
+        me.uv_layers.new(name="UV2").data.foreach_set("uv", np.asarray(uv2)[corner].astype(np.float32).ravel())
+    a = me.color_attributes.new("Paint", "FLOAT_COLOR", "POINT")
+    paint = np.ones((len(v), 3)) if paint is None else paint
+    a.data.foreach_set("color", np.c_[np.clip(paint, 0, 1), np.ones(len(v))].astype(np.float32).ravel())
+    me.color_attributes.active_color = a
+    if normals is not None:
+        me.normals_split_custom_set_from_vertices((np.asarray(normals) * A([1, -1, 1])).tolist())
     ob = bpy.data.objects.new(name, me)
     CHAR.objects.link(ob)
     weights = np.round(weights, 4)
@@ -332,11 +310,10 @@ def make(name, geo, weights, rig, uv=None, paint=None, keys=None):
     mod = ob.modifiers.new("Skeleton", "ARMATURE")
     mod.object = rig
     tris = sum(len(q) - 2 for q in geo.f)
-    log(f"{name}: {len(v)} points, {tris} triangles")
+    log(f"{name}: {tris} triangles")
     return ob
 
 
-# ------------------------------------------------------------------ the parts
 def merge(*geos):
     v, f, mats, slot, n = [], [], [], [], 0
     for g in geos:
@@ -360,6 +337,28 @@ def outward(v, f):
     return out
 
 
+def pair(v, f, slots=None):
+    """Left part plus its mirror image."""
+    m = v * A([-1, 1, 1])
+    return np.concatenate([v, m]), list(f) + [tuple(i + len(v) for i in q[::-1]) for q in f], None if slots is None else list(slots) * 2
+
+
+def normals_of(v, f):
+    n = np.zeros_like(v)
+    for q in f:
+        p = v[list(q)]
+        c = np.cross(p[2] - p[0], p[-1] - p[1]) if len(q) == 4 else np.cross(p[1] - p[0], p[2] - p[0])
+        n[list(q)] += c
+    return -n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]           # the meshes are wound mirrored here
+
+
+def occlusion(fn, v, n, reach):
+    """How open the surface is: 1 in the free, lower in creases and corners. Returned as N x 3 shades."""
+    open_ = .5 * np.clip(fn(v + n * reach) / reach, 0, 1) + .5 * np.clip(fn(v + n * reach * 3) / (reach * 3), 0, 1)
+    return (.45 + .55 * np.clip(open_ * 1.15, 0, 1))[:, None] * np.ones((1, 3))
+
+
+# ------------------------------------------------------------------ head
 def head_object(rig):
     v, f = H.mesh()
     bm = heal(to_bm(v / 1000, f), "head")
@@ -370,33 +369,40 @@ def head_object(rig):
         mouth = step(40, 22, sdf.length((q - A([0, 84, -68])) * A([.62, .8, 1.25])))
         nose = step(34, 18, sdf.length(q - A([0, 98, -34])))
         ear = step(42, 26, sdf.length(q - A([76, -12, -8])))
-        return np.clip(np.maximum.reduce([eye, mouth, nose * .85, ear * .55, .40 * step(5, 45, q[:, 1]) * step(-138, -120, q[:, 2])]), .02, 1)
-    bm = heal(reduce(bm, 20500, keep, True), "head")
+        return np.clip(np.maximum.reduce([eye, mouth, nose * .85, ear * .45, .40 * step(5, 45, q[:, 1]) * step(-138, -120, q[:, 2])]), .02, 1)
+    bm = heal(reduce(bm, 11500, keep, True), "head")
     v, f, _ = from_bm(bm)
     bm.free()
     mm = v * 1000
     n = len(mm)
     geo = [Geo(mm, f, ["SKIN"])]
     blotch = 1 + B.noise(mm, 1 / 11.0, 7)[:, None] * A([.012, .040, .040])          # skin is never one flat color
-    paint, uv = [H.tint(mm) * F.scalp_shade(mm) * blotch], [np.stack([np.arctan2(mm[:, 0], mm[:, 1] + 10) * 90 / 60, mm[:, 2] / 60], 1)]
+    shade = occlusion(H.shape, mm, normals_of(mm, f), 7.0)
+    paint = [H.tint(mm) * HR.scalp_shade(mm) * blotch * (.35 + .65 * shade)]
+    uv = [np.stack([np.arctan2(mm[:, 0], mm[:, 1] + 10) * 90 / 60, mm[:, 2] / 60], 1)]
     weight = [R.head_weights(mm)]
     keys = {k: [fn(mm)] for k, fn in H.SHAPES.items()}
+    keys.update({"id_" + k: [fn(mm)] for k, fn in identity.FEATURES.items()})
 
-    def more(v, f, mat, w, c=None, t=None, move=None):
-        geo.append(Geo(v, outward(v, f), [mat]))
+    def more(v, f, mat, w, c=None, t=None, move=None, anchor=None):
+        geo.append(Geo(v, f, [mat]))
         paint.append(np.ones((len(v), 3)) if c is None else np.broadcast_to(c, (len(v), 3)))
         uv.append(np.zeros((len(v), 2)) if t is None else t)
         weight.append(w)
         for k in keys:
-            keys[k].append(0 * v if move is None else move(k, v))
+            if k.startswith("id_"):                                     # lashes and brows ride on the skin, the eyes stay
+                at = v if anchor is None else anchor
+                keys[k].append(0 * v if mat == "EYE" else identity.FEATURES[k[3:]](at))
+            else:
+                keys[k].append(0 * v if move is None else move(k, v))
     for s, nm in ((1, "LeftEye"), (-1, "RightEye")):
-        ev, ef, eu = F.eyeball(s, 24, 15)
-        more(ev, ef, "EYE", R.one_bone(len(ev), nm), t=eu)
+        ev, ef, eu = F.eyeball(s, 20, 13)
+        more(ev, outward(ev, ef), "EYE", R.one_bone(len(ev), nm), t=eu)
     tv, tf, tc = F.teeth(True)
-    more(tv, tf, "MOUTH", R.one_bone(len(tv), "Head"), tc)
+    more(tv, outward(tv, tf), "MOUTH", R.one_bone(len(tv), "Head"), tc)
     down = lambda k, v: H.turn(v, H.JAW_PIVOT, H.JAW_DEG.get(k, 0)) - v
     tv, tf, tc = F.teeth(False)
-    more(tv, tf, "MOUTH", R.one_bone(len(tv), "Jaw"), tc, move=down)
+    more(tv, outward(tv, tf), "MOUTH", R.one_bone(len(tv), "Jaw"), tc, move=down)
     tv, tf = F.tongue()
 
     def lick(k, v):
@@ -404,17 +410,12 @@ def head_object(rig):
         if k == "viseme_L":
             d = d + H.vec(0 * v[:, 0], 3.0 * step(50, 74, v[:, 1]), 9.5 * step(44, 74, v[:, 1]))
         return d
-    more(tv, tf, "MOUTH", R.one_bone(len(tv), "Jaw"), A([.56, .19, .18]), move=lick)
-    br, la, ha = F.Part(), F.Part(), F.Part()
+    more(tv, outward(tv, tf), "MOUTH", R.one_bone(len(tv), "Jaw"), A([.56, .19, .18]), move=lick)
+    br, la = F.Part(), F.Part()
     F.brows(br)
     F.lashes(la)
-    bm = heal(reduce(heal(to_bm(*F.hair_cap()), "hair"), 3500), "hair")
-    cv, cf, _ = from_bm(bm)
-    bm.free()
-    ha.add(cv, cf, (.76,) * 3, F.hair_uv(cv))
-    F.locks(ha)
-    br, la, ha = br.done(), la.done(), ha.done()
-    more(br["v"], br["f"], "HAIR", R.one_bone(len(br["v"]), "Head"), br["c"], br["uv"], lambda k, v: H.SHAPES[k](br["anchor"]))
+    br, la = br.done(), la.done()
+    more(br["v"], br["f"], "BROW", R.one_bone(len(br["v"]), "Head"), br["c"], br["uv"], lambda k, v: H.SHAPES[k](br["anchor"]), br["anchor"])
 
     def swing(k, v):
         d = 0 * v
@@ -427,35 +428,67 @@ def head_object(rig):
                 r = np.stack([q[:, 0], q[:, 1] * np.cos(t) - q[:, 2] * np.sin(t), q[:, 1] * np.sin(t) + q[:, 2] * np.cos(t)], 1) - q
                 d[on] = r[on]
         return d
-    more(la["v"], la["f"], "HAIR", R.one_bone(len(la["v"]), "Head"), la["c"], la["uv"], swing)
+    more(la["v"], la["f"], "LASH", R.one_bone(len(la["v"]), "Head"), la["c"], la["uv"], swing, la["anchor"])
     g = merge(*geo)
     g.v = g.v / 1000 + B.HEAD_AT
-    head = make("BODY_head", g, np.concatenate(weight), rig, np.concatenate(uv), np.concatenate(paint), {k: np.concatenate(d) / 1000 for k, d in keys.items()})
-    hv = ha["v"] / 1000 + B.HEAD_AT
-    hair = make("HAIR_short", Geo(hv, outward(hv, ha["f"]), ["HAIR"]), R.one_bone(len(hv), "Head"), rig, ha["uv"], ha["c"])
-    return head, hair
+    make("BODY_head", g, np.concatenate(weight), rig, np.concatenate(uv), np.concatenate(paint), {k: np.concatenate(d) / 1000 for k, d in keys.items()})
 
 
-def pair(v, f, slots=None):
-    """Left part plus its mirror image."""
-    m = v * A([-1, 1, 1])
-    return np.concatenate([v, m]), list(f) + [tuple(i + len(v) for i in q[::-1]) for q in f], None if slots is None else list(slots) * 2
+def hair_weights(mm):
+    """Hair rides on the head; what hangs below the chin goes with the upper body."""
+    W = R.Weights(len(mm))
+    hd = step(-190, -80, mm[:, 2])
+    W.add("Head", hd)
+    W.add("UpperChest", 1 - hd)
+    return W.done()
 
 
-def arm_object(name, mesh, target, mat, rig, extra=None, paint=None):
-    v, f = mesh()
+def hair_object(rig, name, style):
+    cv, cf = style.cap()
+    bm = heal(reduce(heal(to_bm(cv, cf), name), 2600), name)
+    cv, cf, _ = from_bm(bm)
+    bm.free()
+    geos = [Geo(cv, cf, ["HAIRCAP"])]
+    paint = [np.full((len(cv), 3), .62)]
+    uvs = [np.stack([np.arctan2(cv[:, 0], cv[:, 1] + 20) / (2 * np.pi) * 6, sdf.length(cv - A([0, -40, 130])) / 80], 1)]
+    normals = [normals_of(cv, cf)]
+    if hasattr(style, "knot"):
+        centre, radius = style.knot
+        kv, kf = sdf.surface(lambda p: sdf.ellipsoid(p, centre, radius), *(axis(c - r - 8, c + r + 8, lambda x: 9.0) for c, r in zip(centre, radius)), 3)
+        geos.append(Geo(kv, kf, ["HAIRCAP"]))
+        paint.append(np.full((len(kv), 3), .6))
+        uvs.append(np.stack([kv[:, 0] / 90, kv[:, 2] / 80], 1))
+        normals.append(normals_of(kv, kf))
+    v, f, c, uv, nv = style.done()
+    geos.append(Geo(v, f, ["HAIR"]))
+    paint.append(c)
+    uvs.append(uv)
+    normals.append(nv)
+    g = merge(*geos)
+    w = hair_weights(g.v)
+    g.v = g.v / 1000 + B.HEAD_AT
+    make(name, g, w, rig, np.concatenate(uvs), np.concatenate(paint), normals=np.concatenate(normals))
+
+
+# ------------------------------------------------------------------ skin below the head
+def arm_object(name, target, rig, start):
+    """Bare arms with hands from start millimetres below the shoulder."""
+    v, f = sdf.surface(lambda p: sdf.smax(B.arm_hand(p), start - p[..., 0], 4),
+                       axis(start - 23, 742, sdf.fine([(550, 740, 3.3)], 12, .09)), axis(-64, 92, sdf.fine([(-46, 74, 2.7)], 6, .3)),
+                       axis(-66, 66, sdf.fine([(-32, 14, 2.8)], 6, .22)), 4)
     bm = heal(to_bm(v / 1000, f), name)
     bm = heal(reduce(bm, target, lambda p: np.clip(step(B.WRIST - 130, B.WRIST - 10, p[:, 0] * 1000), .06, .72)), name)
     v, f, _ = from_bm(bm)
     bm.free()
     mm = v * 1000
-    geos, cols = [Geo(mm, f, [mat])], [paint(mm) if paint else np.ones((len(mm), 3))]
+    shade = occlusion(B.arm_hand, mm, normals_of(mm, f), 6.0)
+    geos, cols = [Geo(mm, f, ["SKIN"])], [B.arm_tint(mm) * (.4 + .6 * shade)]
     w = {}
     for n in ("Left", "Right"):
         W = R.Weights(len(mm))
         R.arm_weights(W, mm[:, 0], np.ones(len(mm)), n, mm - A([B.WRIST, 0, 0]))
         w[n] = [W.done()]
-    for nv, nf, finger in (extra or []):
+    for nv, nf, finger in B.nails():
         q = nv + A([B.WRIST, 0, 0])
         geos.append(Geo(q, outward(q, nf), ["NAIL"]))
         cols.append(np.ones((len(q), 3)))
@@ -465,145 +498,200 @@ def arm_object(name, mesh, target, mat, rig, extra=None, paint=None):
     left = B.from_arm(g.v)
     lf = outward(left, g.f)
     v2, f2, s2 = pair(left, lf, g.slot)
-    return make(name, Geo(v2, f2, g.mats, s2), np.concatenate(w["Left"] + w["Right"]), rig, paint=np.concatenate(cols * 2))
+    make(name, Geo(v2, f2, g.mats, s2), np.concatenate(w["Left"] + w["Right"]), rig, paint=np.concatenate(cols * 2))
 
 
+def leg_weights(v):
+    w = R.body_weights(v)
+    foot = step(.115, .06, v[:, 2])
+    for n, s in (("Left", 1), ("Right", -1)):
+        on = v[:, 0] * s > 0
+        w[on] = w[on] * (1 - foot[on])[:, None] + R.shoe_weights(v[on], n) * foot[on][:, None]
+    return w
+
+
+def leg_object(name, top, target, rig):
+    v, f = sdf.surface(B.bare_leg, axis(0, .25, lambda x: .0065, True), axis(-.13, .23, lambda x: .0060), axis(-.015, .66, lambda z: .0045 if z < .09 else .012), 3)
+    bm = heal(to_bm(v, f), name)
+    open_end(bm, A([0, 0, top]), A([0, 0, 1]), lambda c: True, depth=.02)
+    bm = heal(reduce(bm, target, lambda p: np.clip(step(.11, .05, p[:, 2]), .1, .8)), name)
+    v, f, _ = from_bm(bm)
+    bm.free()
+    paint = occlusion(B.bare_leg, v, normals_of(v, f), .008)
+    make(name, Geo(v, f, ["SKIN"]), leg_weights(v), rig, paint=paint)
+
+
+# ------------------------------------------------------------------ clothes
 def smooth_shoulders(bm):
     near = [v for v in bm.verts if abs(v.co.x) > .085 and 1.27 < v.co.z < 1.52]
     for _ in range(6):
         bmesh.ops.smooth_vert(bm, verts=near, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
 
-def cloth_object(name, fn, box, h, target, mat, rig, cuts, loose=False, keep=None, decorate=None, mats=None):
-    v, f = B.cloth_mesh(fn, h, *box)
+def cloth_uv2(v):
+    return np.stack([v[:, 0] + np.where(v[:, 1] > -.015, 0.0, 10.0), v[:, 2]], 1)
+
+
+def long_weights(v):
+    """A long tunic hangs from the hips and is carried along by the thighs without tearing apart in the middle."""
+    w = R.body_weights(v)
+    low = step(1.04, .90, v[:, 2]) * step(.30, .24, np.abs(v[:, 0]))
+    W = R.Weights(len(v))
+    thigh = step(1.0, .74, v[:, 2])
+    left = step(-.11, .11, v[:, 0])
+    W.add("Hips", 1 - thigh)
+    W.add("LeftUpperLeg", thigh * left)
+    W.add("RightUpperLeg", thigh * (1 - left))
+    return w * (1 - low)[:, None] + W.w * low[:, None]
+
+
+def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, weights=None, smooth=True):
+    v, f = sdf.surface(fn, axis(0, box[0], lambda x: h, True), axis(box[1], box[2], lambda x: h), axis(box[3], box[4], lambda x: h), 3)
     bm = heal(to_bm(v, f), name)
     for c in cuts:
-        k = open_end(bm, *c[:3], **(c[3] if len(c) > 3 else {}))
-        assert k >= 1, (name, "no opening")
+        assert open_end(bm, *c[:3], **(c[3] if len(c) > 3 else {})) >= 1, (name, "no opening")
     bm = heal(reduce(bm, target, keep, False), name)
     iron(bm)
-    if name != "OUTFIT_trousers":
+    if smooth:
         smooth_shoulders(bm)
-    if decorate:
-        decorate(bm)
-    v, f, s = from_bm(bm)
+    v, f, _ = from_bm(bm)
     bm.free()
-    return make(name, Geo(v, f, mats or [mat], s), R.body_weights(v, loose), rig)
+    w = weights(v) if weights else R.body_weights(v)
+    make(name, Geo(v, f, [mat]), w, rig, paint=occlusion(fn, v, normals_of(v, f), .012), uv2=cloth_uv2(v))
 
 
-def suit_stripes(bm):
-    """White side panels on legs and body, and a stripe down each sleeve; cut with clean straight edges."""
-    def cut(co, no, faces):
-        geom = faces + list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts})
-        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=1e-6)
-    arm = lambda c, s: B.to_arm(A([[c.x * s, -c.y, c.z]]))[0]
+def garments(rig):
+    near_neck = lambda c: abs(c.x) < .115 and c.z > 1.45
+    neck = (*C.NECK_CUT, near_neck, {"inset": .0035, "depth": .020, "inward": (0, -.12, -1)})
+    by_neck = lambda v: .02 + .9 * step(.030, .012, np.abs((v - C.NECK_CUT[0]) @ C.NECK_CUT[1])) * step(.13, .10, np.abs(v[:, 0])) * (v[:, 2] > 1.45)
 
-    def in_arm(c, s):
-        a = arm(c, s)
-        return c.x * s > 0 and a[0] > 40 and a[2] > -90
-    for y in (-.028, .022):
-        cut(Vector((0, y, 0)), Vector((0, 1, 0)), [f for f in bm.faces if abs(f.calc_center_median().x) > .10 and not in_arm(f.calc_center_median(), 1) and not in_arm(f.calc_center_median(), -1)])
-    for z in (1.0125, 1.0575):
-        cut(Vector((0, 0, z)), Vector((0, 0, 1)), [f for f in bm.faces if abs(f.calc_center_median().x) < .20 and abs(f.calc_center_median().z - z) < .05])
-    for s in (1, -1):
-        for w in (-14, 14):
-            c0 = B.from_arm(A([[0, w, 0]]))[0]
-            cut(Vector((c0[0] * s, -c0[1], c0[2])), Vector((0, 1, 0)), [f for f in bm.faces if in_arm(f.calc_center_median(), s)])
-        c0 = B.from_arm(A([[70, 0, 0]]))[0]
-        cut(Vector((c0[0] * s, -c0[1], c0[2])), Vector((B.ARM[0] * s, -B.ARM[1], B.ARM[2])), [f for f in bm.faces if in_arm(f.calc_center_median(), s) and arm(f.calc_center_median(), s)[0] < 110])
-    for f in bm.faces:
-        c = f.calc_center_median()
-        for s in (1, -1):
-            if in_arm(c, s):
-                a = arm(c, s)
-                if a[2] > 0 and abs(a[1]) < 14 and a[0] > 70:
-                    f.material_index = 1
-                break
-        else:
-            if -.028 < c.y < .022 and abs(c.x) > .10 and c.z < 1.36 and f.normal.x * c.x > 0 and abs(f.normal.x) > .3:
-                f.material_index = 1
-        if abs(c.z - 1.035) < .0225 and not in_arm(c, 1) and not in_arm(c, -1):
-            f.material_index = 1
+    def sleeves(a):
+        p = B.from_arm(A([[a, 0, 0]]))[0]
+        near = lambda s: lambda c: (Vector((p[0] * s, -p[1], p[2])) - c).length < .14
+        return [(p, B.ARM, near(1)), (p * A([-1, 1, 1]), B.ARM * A([-1, 1, 1]), near(-1))]
+
+    def bottom(z, depth=.03):
+        return (A([0, 0, z]), A([0, 0, -1]), lambda c: abs(c.x) < .30 and c.z < z + .12, {"depth": depth})
+    loose = lambda v: R.body_weights(v, True)
+    arms = (.66, -.21, .21)
+    cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 5200, "TOP", rig, [neck, bottom(.885)] + sleeves(188), keep=by_neck, weights=loose)
+    cloth_object("TOP_rashguard", C.rashguard, (*arms, .82, 1.70), 6000, "TOP", rig, [neck, bottom(.915)] + sleeves(492), keep=by_neck)
+    if SEX == "m":
+        cloth_object("TOP_panjabi", C.panjabi, (*arms, .42, 1.70), 7800, "TOP", rig, [neck, bottom(.505)] + sleeves(500), keep=by_neck, weights=long_weights)
+    else:
+        cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 7800, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights)
+    cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 6800, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights)
+    cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 3600, "VEST", rig, smooth=False)
+    ankle = lambda z: [(A([0, 0, z]), A([0, 0, -1]), lambda c: c.z < z + .12)]
+    legs = (.27, -.21, .20)
+    cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 4600, "BOTTOM", rig, ankle(.047), smooth=False)
+    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 4800, "BOTTOM", rig, ankle(.135), smooth=False)
+    cloth_object("BOTTOM_swim", C.swim_shorts, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.445), smooth=False)
+    if SEX == "f":
+        cloth_object("BOTTOM_salwar", C.salwar, (.30, -.23, .22, .0, 1.07), 4600, "BOTTOM", rig, ankle(.082), smooth=False)
 
 
-def shoes(rig):
-    xs = axis(.050, .182, lambda x: .0055)
+def footwear(rig, name, pieces, extra=()):
+    """pieces: (form, lowest, highest, material, triangles, opening height or None) for the left foot."""
+    xs = axis(.045, .19, lambda x: .0055)
     parts = []
-    for fn, z1, mat, target in ((B.shoe_sole, .055, "SOLE", 1200), (B.shoe_upper, .140, "SHOE", 1900)):
-        v, f = sdf.surface(fn, xs, axis(-.105, .235, lambda x: .0055), axis(-.012, z1, lambda x: .0045), 3)
-        bm = heal(to_bm(v, f), mat)
-        if mat == "SHOE":
-            open_end(bm, A([0, -.026, .098]), A([0, .16, 1]), lambda c: True, depth=.020, inset=.006)
-        bm = heal(reduce(bm, target), mat)
+    for fn, z0, z1, mat, target, hole in pieces:
+        v, f = sdf.surface(fn, xs, axis(-.11, .235, lambda x: .0055), axis(z0, z1, lambda x: .0045), 3)
+        bm = heal(to_bm(v, f), name)
+        if hole:
+            open_end(bm, A([0, -.022, hole]), A([0, .12, 1]), lambda c: c.z > hole - .03, depth=.02, inset=.006)
+        bm = heal(reduce(bm, target), name)
         v, f, _ = from_bm(bm)
+        bm.free()
         parts.append(Geo(v, f, [mat]))
-    for v, f in B.shoe_laces():
+    for v, f in extra:
         parts.append(Geo(v, outward(v, f), ["LACE"]))
     g = merge(*parts)
     v, f, s = pair(g.v, g.f, g.slot)
-    return make("OUTFIT_shoes", Geo(v, f, g.mats, s), np.concatenate([R.shoe_weights(g.v, "Left"), R.shoe_weights(g.v, "Right")]), rig)
+    make(name, Geo(v, f, g.mats, s), np.concatenate([R.shoe_weights(g.v, "Left"), R.shoe_weights(g.v, "Right")]), rig)
 
 
-def helmet(rig):
-    v, f = B.helmet_mesh()
-    bm = heal(reduce(heal(to_bm(v / 1000, f), "helmet"), 8000), "helmet")
+def cap(rig):
+    v, f = sdf.surface(C.cap_form, axis(0, 100, lambda x: 4.4, True), axis(-128, 172, lambda x: 4.4), axis(28, 148, lambda x: 3.0), 4)
+    bm = heal(reduce(heal(to_bm(v / 1000, f), "cap"), 2400), "cap")
     v, f, _ = from_bm(bm)
     bm.free()
-    mid = np.array([v[list(q)].mean(0) for q in f]) * 1000
-    dark = B._helmet_outer(H.side(mid)) < -4
-    vv, vf = B.visor_mesh()
-    g = merge(Geo(v, f, ["HELMET", "HELMET_TRIM"], dark.astype(int)), Geo(vv / 1000, outward(vv, vf), ["VISOR"]))
-    g.v = g.v + B.HEAD_AT
-    return make("OPTION_helmet", g, R.one_bone(len(g.v), "Head"), rig)
+    paint = occlusion(C.cap_form, v * 1000, normals_of(v, f), 6.0)
+    v = v + B.HEAD_AT
+    make("CAP", Geo(v, f, ["CAP"]), R.one_bone(len(v), "Head"), rig, paint=paint, uv2=cloth_uv2(v))
 
 
-def skeleton_body(rig):
-    v, f = B.cloth_mesh(B.base_body, .0105, .38, -.21, .25, -.02, 1.62)
-    bm = heal(reduce(heal(to_bm(v, f), "body"), 13000, symmetric=True), "body")
-    v, f, _ = from_bm(bm)
-    q = B.sided(v)
-    shorts = step(1.012, 1.006, q[:, 2]) * step(.70, .706, q[:, 2])
-    paint = np.ones((len(v), 3)) * (1 - shorts)[:, None] + A([.07, .09, .13]) * shorts[:, None]
-    w = R.body_weights(v)
-    foot = step(.115, .06, v[:, 2])
-    for n, s in (("Left", 1), ("Right", -1)):
-        on = v[:, 0] * s > 0
-        w[on] = w[on] * (1 - foot[on])[:, None] + R.shoe_weights(v[on], n) * foot[on][:, None]
-    return make("BODY_base", Geo(v, f, ["SKIN"]), w, rig, paint=paint)
+def orna(rig):
+    """A long scarf laid over the kameez: each point of its path is pushed out onto the cloth."""
+    pts, wide = C.orna_path()
+    t = np.linspace(0, len(pts) - 1, 70)
+    i = np.minimum(t.astype(int), len(pts) - 2)
+    u = (t - i)[:, None]
+    p0, p1, p2, p3 = (pts[np.clip(i + k, 0, len(pts) - 1)] for k in (-1, 0, 1, 2))
+    path = .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+    w = np.interp(t, np.arange(len(pts)), wide)
+    fn = C.kameez
+
+    def normal(p):
+        g = np.stack([fn(p + d) - fn(p - d) for d in np.eye(3) * .004], 1)
+        return g / np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
+
+    def project(p, off):
+        for _ in range(14):
+            p = p - normal(p) * np.clip(fn(p) - off, -.03, .03)[:, None]
+        return p
+    path = project(path, .016)
+    tangent = np.gradient(path, axis=0)
+    across = np.cross(tangent, normal(path))
+    across /= np.maximum(np.linalg.norm(across, axis=1), 1e-9)[:, None]
+    for _ in range(3):
+        across[1:-1] = (across[:-2] + across[1:-1] * 2 + across[2:]) / 4
+    m = 9
+    rows = []
+    for k in range(m):
+        s = k / (m - 1) - .5
+        q = path + across * (w * s)[:, None]
+        rows.append(project(q, .014 + .007 * np.sin(k * 2.4 + t * 1.3) ** 2))
+    v = np.stack(rows, 1).reshape(-1, 3)
+    f = [(a * m + b, a * m + b + 1, (a + 1) * m + b + 1, (a + 1) * m + b) for a in range(len(t) - 1) for b in range(m - 1)]
+    uv2 = np.stack([np.tile(np.linspace(0, 1, m), len(t)), np.repeat(t / (len(pts) - 1), m)], 1)
+    make("ORNA", Geo(v, f, ["ORNA"]), R.body_weights(v), rig, uv=uv2 * A([1.0, 8.0]), uv2=uv2)
+
+
+def export(rig):
+    os.makedirs(os.path.join(GAME, "models"), exist_ok=True)
+    path = os.path.join(GAME, "models", f"human_{SEX}.glb")
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=False, export_animations=True,
+                              export_animation_mode="ACTIONS", export_force_sampling=True, export_frame_range=False, export_optimize_animation_size=True,
+                              export_anim_slide_to_zero=True, export_skins=True, export_def_bones=True, export_influence_nb=4, export_morph=True,
+                              export_morph_normal=True, export_morph_tangent=False, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_image_format="NONE",
+                              export_extras=False, export_cameras=False, export_lights=False, export_morph_animation=False, export_texcoords=True)
+    log(f"game file {path}: {os.path.getsize(path) / 1e6:.1f} MB")
 
 
 def main():
+    pictures()
     rig = R.build()
     SCENE.collection.objects.unlink(rig)
     CHAR.objects.link(rig)
-    log("skeleton", len(R.NAMES), "bones")
-    parts = {}
-    parts["head"], parts["hair"] = head_object(rig)
-    parts["arms"] = arm_object("BODY_arms", B.arm_mesh, 5700, "SKIN", rig, B.nails(), B.arm_tint)
-    both = lambda c: True
-    by_neck = lambda cut: lambda v: .02 + .6 * step(.030, .012, np.abs((v - cut[0]) @ cut[1])) * step(.13, .10, np.abs(v[:, 0])) * (v[:, 2] > 1.45)
-
-    def sleeve(a):
-        p = B.from_arm(A([[a, 0, 0]]))[0]
-        near = lambda s: lambda c: (Vector((p[0] * s, -p[1], p[2])) - c).length < .125
-        return [(p, B.ARM, near(1)), (p * A([-1, 1, 1]), B.ARM * A([-1, 1, 1]), near(-1))]
-    near_neck = lambda c: abs(c.x) < .115 and c.z > 1.45
-    neck_hem = {"inset": .0035, "depth": .020, "inward": (0, -.12, -1)}
-    parts["shirt"] = cloth_object("OUTFIT_shirt", B.shirt, (.42, -.21, .21, .74, 1.70), .0105, 8400, "SHIRT", rig,
-                                  [(*B.NECK_CUT, near_neck, neck_hem), (A([0, 0, .885]), A([0, 0, -1]), lambda c: abs(c.x) < .26 and c.z < 1.0, {"depth": .03})] + sleeve(188), loose=True, keep=by_neck(B.NECK_CUT))
-    parts["trousers"] = cloth_object("OUTFIT_trousers", B.trousers, (.27, -.21, .20, .0, 1.07), .0105, 8200, "TROUSERS", rig,
-                                     [(A([0, 0, .047]), A([0, 0, -1]), both)])
-    parts["shoes"] = shoes(rig)
-    if "quick" not in ARGS:
-        parts["suit"] = cloth_object("OPTION_racing_suit", B.suit, (.64, -.21, .21, .0, 1.72), .0105, 15000, "SUIT", rig,
-                                     [(*B.SUIT_NECK_CUT, near_neck, neck_hem), (A([0, 0, .060]), A([0, 0, -1]), lambda c: c.z < .3)] + sleeve(518),
-                                     keep=by_neck(B.SUIT_NECK_CUT), decorate=suit_stripes, mats=["SUIT", "SUIT_ACCENT"])
-        parts["gloves"] = arm_object("OPTION_gloves", B.glove_mesh, 4200, "GLOVE", rig)
-        parts["helmet"] = helmet(rig)
-        parts["base"] = skeleton_body(rig)
-    return rig, parts
+    head_object(rig)
+    for name, style in HR.STYLES[SEX].items():
+        hair_object(rig, "HAIR_" + name, style())
+    arm_object("BODY_arms", 2500, rig, 118)
+    arm_object("BODY_hands", 1600, rig, 400)
+    leg_object("BODY_legs", .57, 2400, rig)
+    leg_object("BODY_feet", .13, 1800, rig)
+    garments(rig)
+    footwear(rig, "SHOES_sneaker", [(C.shoe_sole, -.012, .055, "SOLE", 700, None), (C.shoe_upper, -.012, .140, "SHOE", 1200, .098)], C.shoe_laces())
+    footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 900, None), (C.boot, .0, .215, "BOOT", 1600, .172)])
+    footwear(rig, "SHOES_sandal", [(C.sandal_sole, -.016, .032, "SOLE", 600, None), (C.sandal_straps, -.005, .11, "STRAP", 1100, None)])
+    cap(rig)
+    if SEX == "f":
+        orna(rig)
+    clips.build(rig, moves.CLIPS, log)
+    if "blend" in ARGS:
+        bpy.ops.wm.save_as_mainfile(filepath=ARGS["blend"], compress=True)
+    export(rig)
 
 
-RIG, PARTS = main()
-import finish
-finish.run(RIG, PARTS, CHAR, COLORS, MATS, ARGS, log)
+main()

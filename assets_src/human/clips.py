@@ -11,8 +11,6 @@ import rig as R
 FPS = 30
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 SIDES = (("Left", 1), ("Right", -1))
-WALK_SPEED, WALK_FRAMES = 1.10, 32
-RUN_SPEED, RUN_FRAMES = 3.00, 20
 # driving position measured in retro_coupe, for a driver scaled by DRIVER_SCALE
 DRIVER_SCALE = .80
 COUPE_HIPS = Vector((.315, .155, .553))
@@ -178,57 +176,6 @@ def _step(u, speed, period, stance, front, strike, off, lift, back=0.0, clear=.0
     return fwd, up, pitch, bend
 
 
-def walk(t):
-    p, T = Pose(), WALK_FRAMES / FPS
-    c = t / T
-    for side, s, ph in (("Left", 1, 0.0), ("Right", -1, .5)):
-        u = (c + ph) % 1
-        f, z, pitch, toe = _step(u, WALK_SPEED, T, .62, .335, 17, 40, .035)
-        foot_goal(p, side, s, Vector((s * .083, -f - .000, z)), pitch, toe, 4)
-        arm_down(p, side, s, 3 - 20 * math.cos(2 * math.pi * (u - .02)), 6, 20 - 9 * math.cos(2 * math.pi * (u - .06)))
-        rest_hand(p, side, s, 1.15)
-    w = 2 * math.pi * c
-    p.hips = Vector((.017 * math.sin(w - .25), 0, -.030 + .015 * -math.cos(2 * w - .55)))
-    yaw, roll = 5.0 * -math.cos(w), 2.6 * math.sin(w)
-    p.turn("Hips", Z, yaw)
-    p.turn("Hips", Y, roll)
-    p.lean(2.0, "Hips")
-    p.turn("Spine", Y, -roll * .6)
-    p.turn("Spine", Z, -yaw * .6)
-    p.turn("Chest", Z, -yaw * .7)
-    p.turn("UpperChest", Z, -yaw * .5)
-    p.turn("Neck", Z, yaw * .4)
-    p.turn("Head", Z, yaw * .4)
-    p.lean(-1.5 + .8 * math.cos(2 * w), "Head")
-    p.blink(t, .55)
-    return p
-
-
-def run(t):
-    p, T = Pose(), RUN_FRAMES / FPS
-    c = t / T
-    for side, s, ph in (("Left", 1, 0.0), ("Right", -1, .5)):
-        u = (c + ph) % 1
-        f, z, pitch, toe = _step(u, RUN_SPEED, T, .33, .24, 6, 52, .10, .27)
-        foot_goal(p, side, s, Vector((s * .065, -f, z)), pitch, toe, 2)
-        arm_down(p, side, s, 6 - 36 * math.cos(2 * math.pi * (u - .02)), 21, 88 - 14 * math.cos(2 * math.pi * (u - .05)))
-        p.turn(side + "LowerArm", Z, s * (-3 + 9 * math.cos(2 * math.pi * (u - .02))))
-        curl(p, side, s, 40, 55, 30, (12, 18, 20))
-    w = 2 * math.pi * c
-    p.hips = Vector((.008 * math.sin(w - .6), 0, -.058 - .036 * math.cos(2 * (w - 2 * math.pi * .165))))
-    yaw = 8.0 * -math.cos(w)
-    p.turn("Hips", Z, yaw)
-    p.lean(8, "Hips")
-    p.lean(4, "Spine", "Chest")
-    p.turn("Spine", Z, -yaw * .8)
-    p.turn("Chest", Z, -yaw * .9)
-    p.turn("UpperChest", Z, -yaw * .5)
-    p.turn("Head", Z, yaw * .9)
-    p.lean(-10, "Neck", "Head")
-    p.face["jawOpen"] = .12
-    return p
-
-
 SPEECH = [(.20, "viseme_E"), (.34, "viseme_L"), (.50, "viseme_O"), (.72, "viseme_rest"), (.95, "viseme_MBP"), (1.10, "viseme_A"), (1.26, "viseme_I"),
           (1.42, "viseme_FV"), (1.58, "viseme_E"), (1.72, "viseme_MBP"), (1.88, "viseme_I"), (2.08, "viseme_rest"), (2.40, "viseme_L"), (2.54, "viseme_A"),
           (2.70, "viseme_U"), (2.86, "viseme_MBP"), (3.00, "viseme_O"), (3.18, "viseme_I"), (3.34, "viseme_A"), (3.52, "viseme_FV"), (3.66, "viseme_U"),
@@ -382,7 +329,7 @@ def stand_up(t):
 
 
 CLIPS = {  # name: (function, frames, loops)
-    "idle": (idle, 240, True), "walk": (walk, WALK_FRAMES, True), "run": (run, RUN_FRAMES, True), "talk": (talk, 150, True),
+    "idle": (idle, 240, True), "talk": (talk, 150, True),
     "wave": (wave_hand, 90, False), "sit_drive": (sit_drive, 240, True), "turn_wheel": (turn_wheel, TURN_FRAMES, True), "stand_up": (stand_up, 66, False)}
 
 
@@ -451,10 +398,10 @@ class Solver:
                 continue
             mats[n], _ = self.world(n, pose, mats)
             for side, s in SIDES:
-                if pose.feet and n == side + "UpperLeg":
+                if pose.feet and n == side + "UpperLeg" and side + "Foot" in pose.goals:
                     pole = pose.poles.get(side + "Knee", (mats[n].translation + pose.goals[side + "Foot"].translation) / 2 + Vector((s * .05, -1.0, 0)))
                     miss = max(miss, self.limb(mats, None, side + "UpperLeg", side + "LowerLeg", side + "Foot", pose.goals[side + "Foot"], pole))
-                if pose.hands and n == side + "UpperArm":
+                if pose.hands and n == side + "UpperArm" and side + "Hand" in pose.goals:
                     miss = max(miss, self.limb(mats, None, side + "UpperArm", side + "LowerArm", side + "Hand", pose.goals[side + "Hand"], pose.poles[side + "Elbow"]))
         for side, s in SIDES:                                   # the forearm shares the turn of the hand
             low, hand, tw = side + "LowerArm", side + "Hand", side + "LowerArmTwist"
@@ -481,23 +428,12 @@ def store(action, block, path, index, times, values):
     fc.update()
 
 
-def build(rig, parts, log):
+def build(rig, clips, log):
     solver = Solver(rig)
-    head = parts["head"]
-    keys = head.data.shape_keys
     rig.animation_data_create()
-    keys.animation_data_create()
-    names = [k.name for k in keys.key_blocks[1:]]
-    for clip in CLIPS:                                          # start clean when the clips are made again
-        if clip in bpy.data.actions:
-            bpy.data.actions.remove(bpy.data.actions[clip])
-    for block in (rig, keys):
-        for tr in list(block.animation_data.nla_tracks):
-            block.animation_data.nla_tracks.remove(tr)
-    for clip, (fn, frames, loops) in CLIPS.items():
+    for clip, (fn, frames, loops) in {**CLIPS, **clips}.items():
         rot = {n: np.empty((frames + 1, 4)) for n in solver.order}
         loc = np.empty((frames + 1, 3))
-        face = {k: np.zeros(frames + 1) for k in names}
         worst = 0
         for i in range(frames + 1):
             pose = fn((0 if loops and i == frames else i) / FPS)
@@ -509,11 +445,9 @@ def build(rig, parts, log):
                 if i and np.dot(rot[n][i], rot[n][i - 1]) < 0:
                     rot[n][i] *= -1
             loc[i] = basis["Hips"].translation
-            for k, v in pose.face.items():
-                face[k][i] = v
         act = bpy.data.actions.new(clip)
         act.use_fake_user = True
-        rig.animation_data.action = keys.animation_data.action = act
+        rig.animation_data.action = act
         times = np.arange(frames + 1) + 1
         for n in solver.order:
             r = rot[n]
@@ -526,33 +460,12 @@ def build(rig, parts, log):
                 store(act, rig, f'pose.bones["{n}"].rotation_quaternion', c, tt, r[:, c])
         for c in range(3):
             store(act, rig, 'pose.bones["Hips"].location', c, times, loc[:, c])
-        for k in names:
-            v = face[k]
-            still = np.abs(v).max() < 1e-4
-            store(act, keys, f'key_blocks["{k}"].value', None or 0, times[[0, -1]] if still else times, v[[0, -1]] if still else v)
         act.use_frame_range, act.frame_start, act.frame_end = True, 1, frames + 1
         act.use_cyclic = loops
-        rig.animation_data.action = keys.animation_data.action = None
-        for block in (rig, keys):
-            tr = block.animation_data.nla_tracks.new()
-            tr.name = clip
-            st = tr.strips.new(clip, 1, act)
-            st.name = clip
-            slot = next(s for s in act.slots if s.target_id_type == block.id_type)
-            st.action_slot = slot
-            tr.mute = True
+        slot = rig.animation_data.action_slot
+        rig.animation_data.action = None
+        track = rig.animation_data.nla_tracks.new()
+        track.name = clip
+        track.strips.new(clip, 1, act).action_slot = slot
+        track.mute = True
         log(f"clip {clip}: {frames} frames, farthest miss of a hand or foot {worst * 1000:.1f} mm")
-    show(rig, head, "idle")
-
-
-def seat(rig):
-    """Location and scale that put the character on the coupe's driver seat."""
-    return COUPE_HIPS - DRIVER_SCALE * R.to_blender(R.BONES["Hips"][0]), DRIVER_SCALE
-
-
-def show(rig, head, clip):
-    act = bpy.data.actions[clip]
-    for block in (rig, head.data.shape_keys):
-        block.animation_data.action = act
-        block.animation_data.action_slot = next(s for s in act.slots if s.target_id_type == block.id_type)
-    bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, int(act.frame_end)

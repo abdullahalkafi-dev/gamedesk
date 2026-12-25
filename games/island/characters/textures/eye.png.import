@@ -2,20 +2,17 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdefdnfl2v128"
-path.s3tc="res://.godot/imported/human_01_human_eye.png-4715a61085f05ec749bc88bc5261af5b.s3tc.ctex"
+uid="uid://dvr0hf3m57sx2"
+path.s3tc="res://.godot/imported/eye.png-a6e142f4b73e948283b061a87ea6b6e8.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
-generator_parameters={
-"md5": "37a2b88fd9c6aa6e04afd501be0fbb23"
-}
 
 [deps]
 
-source_file="res://characters/models/human_01_human_eye.png"
-dest_files=["res://.godot/imported/human_01_human_eye.png-4715a61085f05ec749bc88bc5261af5b.s3tc.ctex"]
+source_file="res://characters/textures/eye.png"
+dest_files=["res://.godot/imported/eye.png-a6e142f4b73e948283b061a87ea6b6e8.s3tc.ctex"]
 
 [params]
 
@@ -44,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
