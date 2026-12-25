@@ -66,7 +66,7 @@ func _marker(at: Vector2, label: String, player: Player, tint: Color, taken: Arr
 	if absf(offset) > HALF_VIEW:
 		return
 	var x := size.x / 2.0 * (1.0 + offset / HALF_VIEW)
-	draw_circle(Vector2(x, 52), 4.0, tint)
+	draw_circle(Vector2(x, 50), 4.0, tint)
 	_name(x, label.left(20), tint, taken)
 
 
@@ -79,7 +79,7 @@ func _name(x: float, text: String, tint: Color, taken: Array[Vector2]) -> void:
 		if left < used.y + SPACE and left + width > used.x - SPACE:
 			return
 	taken.append(Vector2(left, left + width))
-	draw_string(font, Vector2(left, 77), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT, tint)
+	draw_string(font, Vector2(left, 74), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT, tint)
 
 
 ## Degrees to the right of where the player looks.
@@ -92,6 +92,6 @@ func _guide(player: Player, guide: Dictionary, taken: Array[Vector2]) -> void:
 	var relative: Vector2 = guide.at - Vector2(player.global_position.x, player.global_position.z)
 	var offset := _offset(relative, player)
 	var x := clampf(size.x / 2.0 * (1.0 + offset / HALF_VIEW), EDGE, size.x - EDGE)
-	draw_colored_polygon(PackedVector2Array([Vector2(x, 43), Vector2(x + 9, 52), Vector2(x, 61), Vector2(x - 9, 52)]), IslandUI.GOLD)
+	draw_colored_polygon(PackedVector2Array([Vector2(x, 41), Vector2(x + 9, 50), Vector2(x, 59), Vector2(x - 9, 50)]), IslandUI.GOLD)
 	var text := "%s%s  %d m%s" % ["‹ " if offset < -HALF_VIEW else "", guide.label, roundi(relative.length()), " ›" if offset > HALF_VIEW else ""]
 	_name(x, text, IslandUI.GOLD, taken)
