@@ -1,39 +1,22 @@
-# Handover: exploration part (unfinished)
+# Handover: exploration
 
-## Built
-- Part 1, relic models: all 42 rebuilt by script. `art/relics_atlas.py` (tile layout), `relics_tex.py` (69 tiles, 2K colour, normal, ORM), `relics_lib.py`, `relics_parts.py`, `relics_japan.py`, `relics_bangla.py`, `relics_island.py`, `relics.py` (driver).
-- `activities/relics/`: `models/*.glb`, `textures/atlas_*`, `relic.gdshader`, `relic_glass.gdshader`. `relics.gd` now has `Relics.make(id)` (shared materials) and no "scale" field.
-- Triangles: last full build had all 42 inside 1.5k to 8k; ghungroo 7.8k; conch 6.7k.
+## Works
+- 42 relic models (`art/relics*.py`), one shared atlas; `Relics.make(id)`.
+- `activities/exploration/`: one `Exploration` node in `world/island.tscn`. The host decides finds, puzzles and lookouts, saves them in `user://island_save.json` and shares them, late joiners too.
+- 42 hiding places (`spots.gd`): clue trails, shrine bells, water pots, teahouse lamps, two gongs, two spyglasses, three dives, four night relics (night stones move the shared clock), two locks (diary opens letter, key opens chest).
+- Lookouts clear the map: shrine hill, two summits, three wooden watch towers.
+- Journal (J): finds, clues, progress, rewards, a relic to turn in the hand. Map: fog and find marks.
+- Shared house: relic number n of `Relics.ITEMS` stands on `Shelves/Shelf_n` of any place, scaled to 0.34 m.
+- Rewards: `Exploration.current.unlocked(id)` and `.rewards`; names in `ExplorationSpots.REWARD_NAMES`.
 
-## Checked
-- Contact sheets of all 42 looked at once: most read well and look good.
-- Second round of fixes applied and rebuilt, but NOT looked at: conch (rebuilt as a coiled shell), plate (was inside out), compass dial, chest lid, boat hood, photo and plate easel legs, omamori lettering, koinobori base, tea bowl stand, torch flame colour.
-- Not run: `gallery.tscn`, the game tests, night view of the models, GPU times, texture import settings of the normal map.
+## Weak or missing
+- Rewards are only listed: hats, clothes colours and gun skins do not use them yet.
+- The shelves were tested with made-up markers, not with the real house.
+- Night relics at the mansion and the forest are very dark without the torch.
+- No hiding place is inside the camp, school, lighthouse or home zones. After those are merged, or after `place_plants`, run the test again and look for plants over the relics.
+- Puzzle props and towers are simple shapes. Draw calls and GPU time were not measured.
+- Puzzle progress of a half-done order and lamp positions are not saved.
 
-## Still weak or unsure
-- Conch and the items in the list above need pictures. Torch flame may still look like a solid cone. Lantern looks pale.
-
-## Missing
-- `activities/exploration/` (Exploration class, host decides, `user://island_save.json`, late joiners, 30 hiding spots, 10 puzzles, clues, chime, inspect view, lookouts, rewards `unlocked(id)`).
-- Map reveal and finds, journal panel (J is free: add "journal" to KEYS in `core/controls.gd`, open it from `ui/hud.gd`).
-- `zones/lighthouse/`, `zones/home/`, `tests/exploration_test.gd`, pictures by day and night.
-
-## Design notes and findings
-- The clock is stopped and not synced (`Daylight.minutes_per_day` = 0, hour 15.5): night puzzles need a host-decided "wait until night/day" (home beds and bonfire, each telescope).
-- Add one Exploration node to `world/island.tscn` (always on).
-- Lighthouse and home: reuse `art/japan_lib.py` (Model), `japan_kit.py`, `japan_furniture.py`, `zones/japan/piece.gd` and `mats.gd`.
-- Home place proposal (terrain heights checked, not built): `"home": {"pos": [66, -170], "y": 3.0, "radius": 26, "blend": 40},` West bank of the main river, water at about x = 97, so the jetty goes east. Optional dirt road from about (30,-50) to (55,-143).
-- Camp ridge mast: the "camp" zone (672,-452, radius 92) belongs to other work; put the mast outside its radius.
-- Water relics: diving works (crouch or look down), breath 45 s.
-
-## Rebuild (from games/island)
-- `C:/Users/kafik/Desktop/games/gamedesk/.venv/Scripts/python.exe art/relics_tex.py`
-- `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P art/relics.py [-- name ...]`
-- `python ../../tools/gpu.py -- <godot> --path . --import`
-- Sheet script (scratch, may be gone): `expl/sheet.gd` in the temp folder, args `out=<folder> ids=a,b`; pictures `sheet_0..4.png` and `fix_0.png` beside it.
-
-## Next steps, in order
-1. Look at `fix_0.png`, fix the conch and anything still wrong, check `gallery.tscn`.
-2. Exploration class, spots and save/sync with its headless test.
-3. Puzzles, finding view, journal, map, lookouts, rewards.
-4. Lighthouse, then the shared house; screenshots by day and night.
+## Commands (from games/island)
+- Test (starts a second copy as a friend, uses port 24733): `<godot> --headless --path . -s tests/exploration_test.gd`
+- Models: `python art/relics_tex.py`, then `blender -b --factory-startup -P art/relics.py [-- name ...]`, then import.
