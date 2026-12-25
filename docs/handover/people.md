@@ -2,7 +2,8 @@
 
 ## Works
 - Man and woman from the MakeHuman base mesh (CC0, `assets_src/human/makehuman/`, see `SOURCES.md`), own skeleton and clips.
-- Six faces a body, four hair styles (short, side, messy, undercut; long, pony, bun, bob), 5 skin tones, 5 outfits.
+- Six faces a body and a seventh, made-up one for the woman; four hair styles (short, side, messy, undercut; long, pony, bun, bob)
+  and "high_pony" for the woman; 5 skin tones, 6 outfits. Random people draw from the first six faces and five outfits.
 - Eight people cost about 2.5-3 ms GPU at 1920x1080, High. A dressed person is about 33-35k triangles near.
 - First person: `characters/arms.gd` (`GunArms`, with `hand.gd`, `hand_pose.gd`), `models/arms_m/f.glb` (5.2k triangles an
   arm, sleeves 1.9-5.1k). All ten guns: hip, every sight, reload, bolt, pump, sprint, inspect, grenade; view angles 65 and
@@ -14,6 +15,9 @@
   screen sets all of it with "Tactical woman" (`HumanLooks.TACTICAL_WOMAN`). The man with this outfit wears a dark T-shirt
   and cargo trousers. A straw hat swaps the high tail for the low one. Made in `assets_src/human/tactical.py`; the top is a
   layer on the skin whose outline `cloth.gdshader` cuts (pattern 10); `BODY_torso` and `BODY_bare_arms` are the bare skin.
+- Her face is number 6 (`HumanLooks.MADE_UP_FACE`): shape in `mh.py` and `people.py`, brows, lid line, blush, lips and nose
+  shade painted by `skin.gdshader` at fixed places in metres, so they must move when the shape changes. It speaks with voice `f3`.
+  The curtain fringe is made in `tactical.py`.
 - Exploration rewards: straw hat and fox mask (`hats.gd`, look key `hat`), three clothes colours, three gun skins
   (`weapons/finishes.gd`); offered once unlocked (`Settings.values.rewards`).
 - Hair under caps and hats is cut per pixel by `hair.gdshader` (`cover`; the hair's UV2 holds its rest place). Long tops
@@ -40,6 +44,8 @@
 - The T-shirt design is pattern 9 of `cloth.gdshader` (raglan, piping, collar, sleeve ends in the trim colour).
 
 ## Weak or unfinished
+- Tactical woman, face: looks angry, only roughly like the reference sheet. Thin zigzag lines in the skin of the shoulders.
+  The colour choices for top and bottom do nothing for this outfit.
 - Tactical woman: about 43k triangles near (the limit asked was 40k); GPU time with eight of them not measured. The
   ponytail does not swing and reads flat and straight from some sides. The glove edges and the jacket are coarse close up.
 - Face shapes and hair meshes are unchanged: long hair still hangs as one sheet, and faces look alike.

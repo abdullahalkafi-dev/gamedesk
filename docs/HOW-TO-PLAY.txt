@@ -8,6 +8,7 @@ START
 
 PLAY TOGETHER
 - Our server: its address is already filled in on the start page. Just click "Join".
+  It waits until the island is loaded. The first time may take up to 20 seconds.
 - Without the server, one of you can host:
 - One of you clicks "Host for friends", then "Start hosting". In the game press Esc, "Invite friends":
   copy the address there and send it to the others.

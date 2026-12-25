@@ -4,7 +4,9 @@
 |---|---|
 | **[HANDOVER.md](HANDOVER.md)** | **Start here: what is done, what is half done, what comes next** |
 | **[handover/open-jobs.md](handover/open-jobs.md)** | **What is begun and not finished, with steps and checks** |
-| [handover/](handover/) | One note for each unfinished part |
+| [handover/](handover/) | One note for each part: how it works, what is weak, its checks |
+| [handover/people.md](handover/people.md) | Characters, clothes, hair, faces, how to rebuild them |
+| [handover/horror.md](handover/horror.md) | The horror night: rules, ghost, checks |
 | [handover/cars.md](handover/cars.md) | Vehicles: where they stand, keys, cost and checks |
 | [handover/stuck.md](handover/stuck.md) | Traps, the Get free key, what F promises, and their checks |
 | [HOW-TO-PLAY.txt](HOW-TO-PLAY.txt) | One page for friends; the export copies it beside the game |

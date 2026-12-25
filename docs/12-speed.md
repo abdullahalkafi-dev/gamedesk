@@ -17,6 +17,8 @@ Whole route on 25 December at 14:00, 1080p, High, GTX 1660 Ti, other jobs runnin
 | Port | 8.3 | 7.9 | 1097 | 1.72 |
 | Mansion, outside | 9.9 | 9.4 | 676 | 3.40 |
 
+Later that afternoon, after the sun was no longer searched for: on a drive over every road the average frame took 9.5 to 11.8 ms and the worst 14.7 to 19.1 ms. The evening version's exe ran at 78 to 91 frames a second at 1600x900 in the start view on a busy PC. **Still open:** a clean run of `tests/bench.gd` on the evening version, and Low on a PC without a graphics card.
+
 1080p, High, GTX 1660 Ti. Draw calls, triangles and memory do not depend on what else the PC is doing; times do, and were taken on a busy PC.
 
 | View | Draw calls before | after | M triangles before | after |
