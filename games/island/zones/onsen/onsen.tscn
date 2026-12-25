@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://zones/seats.gd" id="seats"]
 [ext_resource type="Script" path="res://zones/zone.gd" id="zone"]
 [ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]
 [ext_resource type="Script" path="res://zones/onsen/steam.gd" id="steam"]
@@ -220,3 +221,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.2429, 0, 19.5119)
 
 [node name="Tree_bamboo_24" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.7847, 0, 18.2293)
+
+[node name="Seats" type="Node3D" parent="."]
+script = ExtResource("seats")

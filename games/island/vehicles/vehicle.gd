@@ -14,7 +14,6 @@ const STILL_TURN := 0.02
 const ENGINES := {"coupe": "engine", "truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
 const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
 const CRASH_WITHIN := 0.1
-const STROKE := 1.7                    # seconds between two strokes of an oar
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -40,7 +39,6 @@ var _heard_owners: Array[int] = []
 var _heard_velocity := Vector3.ZERO
 var _heard_wait := 0.0
 var _rang := false
-var _stroke := 0.0
 var _horn_down := false
 var _observed_velocity := Vector3.ZERO
 var _observed_spin := Vector3.ZERO
@@ -58,6 +56,7 @@ func _ready() -> void:
 	Net.people_changed.connect(_people_changed)
 	Net.closed.connect(_forget)
 	_build()
+	_limit_parts()
 	_add_audio()
 	_needs_seats = true
 
@@ -66,7 +65,15 @@ func _build() -> void:
 	pass
 
 
-func add_seat(at: Vector3, boarding: Vector3, eye_height: float = 1.1) -> void:
+## A part is no longer drawn once it is only a few pixels: parked vehicles far away cost hundreds of draws.
+func _limit_parts() -> void:
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if part.visibility_range_end == 0.0:
+			var size := (part.global_transform.basis.get_scale() * part.get_aabb().size).abs()
+			part.visibility_range_end = clampf(maxf(size.x, maxf(size.y, size.z)) * 200.0, 60.0, 600.0)
+
+
+func add_seat(at: Vector3, boarding: Vector3, eye_height: float, hips: Vector3, size := 1.0) -> void:
 	var place := VehicleSeat.new()
 	place.name = "Seat%d" % seats.size()
 	place.vehicle = self
@@ -74,6 +81,8 @@ func add_seat(at: Vector3, boarding: Vector3, eye_height: float = 1.1) -> void:
 	place.position = at
 	place.entry = boarding
 	place.eye.y = eye_height
+	place.hips = hips
+	place.size = size
 	var shape := CollisionShape3D.new()
 	var ball := SphereShape3D.new()
 	ball.radius = 0.38
@@ -96,8 +105,14 @@ func camera_view(seated: VehicleSeat) -> Dictionary:
 		"speed": speed, "eye": eye, "yaw": atan2(-rendered.basis.z.x, -rendered.basis.z.z)}
 
 
-func drive_targets(_place: VehicleSeat) -> Dictionary:
+## Places for the hands and feet of whoever sits there, in the seat's space.
+func limb_targets(_place: VehicleSeat) -> Dictionary:
 	return {}
+
+
+## How far the driver's wheel or bar is turned, -1 right to 1 left.
+func steer_amount() -> float:
+	return 0.0
 
 
 func ask_board(index: int) -> void:
@@ -454,19 +469,15 @@ func _hear_crash(delta: float) -> void:
 	_heard_velocity = now
 
 
-## A rickshaw has a bell for a horn, and a nouka is rowed.
-func _hear_hand_work(delta: float) -> void:
+## A rickshaw has a bell for a horn.
+func _hear_bell() -> void:
 	if kind == "rickshaw" and _horn_down and not _rang:
 		play_once("things/rickshaw_bell", -4.0)
 	_rang = _horn_down
-	_stroke -= delta
-	if kind == "nouka" and _stroke <= 0.0 and absf(speed) > 0.4:
-		_stroke = STROKE
-		play_once("things/oar", -8.0)
 
 
 func _process(delta: float) -> void:
-	_hear_hand_work(delta)
+	_hear_bell()
 	_hear_seats()
 	var manned := not _owners.is_empty() and _owners[0] != 0
 	if kind == "rickshaw":

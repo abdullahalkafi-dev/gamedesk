@@ -13,7 +13,7 @@ const NO_ANSWER := "No answer. Check the address, that your friend is hosting wi
 
 var people := {}
 var me := {"name": "Player", "look": {}}
-var port := PORT
+var port := PORT                       # where to host and to join
 var router := Router.new()
 
 

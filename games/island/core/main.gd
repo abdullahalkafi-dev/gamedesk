@@ -1,8 +1,8 @@
 extends Node3D
 ## Start scene: the island is always loaded. Before you play, the camera drifts over it behind the menu.
 ##
-## Command line after "--": --alone, --host, --server, --join=<address>, --name=<name>, --at=<x,z>, --hour=<0-24>,
-## --port=<number>, --quit=<seconds> (ends by itself and reports the frame rate)
+## Command line after "--": --alone, --host, --server, --port=<port>, --join=<address>, --name=<name>, --at=<x,z>, --hour=<0-24>,
+## --quit=<seconds> (ends by itself and reports the frame rate)
 
 const PLAYER := preload("res://player/player.tscn")
 const TOUR: Array[Array] = [   # menu camera: from, to, look at

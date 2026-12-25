@@ -8,7 +8,7 @@ const BUS_NAMES: Array[String] = ["Master", "Effects", "Ambience", "Music", "Voi
 const FPS_NAMES: Array[String] = ["Off", "60", "100", "144", "Monitor"]
 const WINDOW_NAMES: Array[String] = ["Windowed", "Borderless", "Fullscreen"]
 const DEFAULTS := {
-	"preset": "", "render_scale": 1.0, "fps": "Off", "vsync": false,
+	"preset": "", "render_scale": 1.0, "fps": "Off", "keep_fps": "Off", "vsync": false,
 	"window": "Borderless", "fov": 74.0, "sensitivity": 1.0, "show_fps": false,
 	"Master": 1.0, "Effects": 0.8, "Ambience": 0.8, "Music": 0.7, "Voice": 1.0, "Voices": 0.9,
 	"microphone": "Default", "voice_mode": "Push to talk", "name": "Player",
@@ -37,6 +37,8 @@ func _ready() -> void:
 		values.preset = Graphics.suggested()
 	if values.fps not in FPS_NAMES:
 		values.fps = "Off"
+	if values.keep_fps not in Graphics.KEEP_FPS:
+		values.keep_fps = "Off"
 	if values.window not in WINDOW_NAMES:
 		values.window = "Borderless"
 	for bus: String in BUS_NAMES:
@@ -110,6 +112,10 @@ func _apply(key: String) -> void:
 			Graphics.apply(values.preset)
 			_apply("render_scale")
 		"render_scale": get_viewport().scaling_3d_scale = clampf(values.render_scale, 0.5, 1.0)
+		"keep_fps":
+			Graphics.target_fps = String(values.keep_fps).to_int()
+			if Graphics.target_fps == 0:
+				_apply("render_scale")
 		"fps":
 			var refresh := DisplayServer.screen_get_refresh_rate()
 			Engine.max_fps = (roundi(refresh) if refresh > 0 else 60) if values.fps == "Monitor" else String(values.fps).to_int()

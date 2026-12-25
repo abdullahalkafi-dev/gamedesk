@@ -1,0 +1,56 @@
+extends Control
+## Lists what friends can do on the island: where, how many are in it and what is happening, with a map pin.
+
+signal close_panel
+
+const SHEET := Vector2(1100, 720)
+const WIDTHS := [260.0, 250.0, 130.0, 200.0]
+const NOTICES := [
+	{"name": "Port arena", "zone": "port", "where": "River port"},
+	{"name": "Island Hunt", "zone": "", "where": "The whole island"},
+	{"name": "Camp raid", "zone": "camp", "where": "Army camp"},
+	{"name": "Horror night", "zone": "school", "where": "Old school and mansion"},
+	{"name": "Exploration", "zone": "lighthouse", "where": "Lighthouse and beyond"},
+]
+const STATES := {&"open": "Open to join", &"countdown": "Starting", &"running": "Running", &"results": "Just finished"}
+
+
+func _ready() -> void:
+	var box := IslandUI.sheet(self, SHEET.x, SHEET.y)
+	IslandUI.title(box, "Notice board", "Things to do on the island")
+	for notice: Dictionary in entries():
+		var row := IslandUI.row(box)
+		row.add_theme_constant_override("separation", 16)
+		var cells := [notice.name, notice.where, notice.players, notice.state]
+		for i in cells.size():
+			var label := IslandUI.label(row, cells[i], 23, Color.WHITE if i == 0 else IslandUI.MUTED)
+			label.custom_minimum_size = Vector2(WIDTHS[i], IslandUI.ROW)
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if notice.zone == "":
+			IslandUI.spacer(row)
+		else:
+			IslandUI.button(row, "Pin on map", _pin.bind(notice.zone, notice.name))
+	IslandUI.spacer(box)
+	IslandUI.button(box, "Close", func() -> void: close_panel.emit(), true)
+	IslandUI.appear(self)
+
+
+## One line per activity; those that are not running on this island yet say so.
+static func entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for notice: Dictionary in NOTICES:
+		var entry := notice.duplicate()
+		entry.players = "-"
+		entry.state = "Coming soon"
+		for activity: Activity in Activity.all:
+			if activity.title.nocasecmp_to(notice.name) == 0:
+				entry.players = "%d of %d" % [activity.members.size(), activity.most_members]
+				entry.state = STATES.get(activity.phase, "Open to join")
+		out.append(entry)
+	return out
+
+
+func _pin(zone: String, place: String) -> void:
+	var at := Places.position_of(zone)
+	Hud.current.social.place_marker(Vector2(at.x, at.z))
+	Hud.say("%s is pinned on your map" % place)
