@@ -72,17 +72,23 @@ func _shot(name: String, from: Vector3, to: Vector3, fov: float, frames := 30) -
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 
 
+## Every face from the front, three quarters and the side at one metre, lit from two sides, and in full at three.
 func _faces() -> void:
 	var views := {"front": 0.0, "quarter": -0.7, "side": -PI / 2}
 	for body: String in _args.body.split(","):
-		for face in 3:
-			var person := _person(_look(body, face, face, [1, 2, 3][face], "casual", face, 0, face % 3), Vector3.ZERO)
+		for face in HumanLooks.FACES:
+			var person := _person(_look(body, face, face % 4, [1, 2, 2, 0, 3, 1][face], "casual", face, face % 3, face % 2), Vector3.ZERO)
 			await process_frame
 			await process_frame
 			var eyes := person.eye_position()
-			for view: String in views:
-				person.rotation.y = views[view]
-				await _shot("face_%s%d_%s" % [body, face, view], eyes + Vector3(0, 0.0, 0.95), eyes + Vector3(0, -0.035, 0), 24.0)
+			for light: Array in [["a", 0.0], ["b", PI]]:
+				var turn := Basis(Vector3.UP, light[1])
+				for view: String in views:
+					person.rotation.y = light[1] + views[view]
+					await _shot("face_%s%d_%s_%s" % [body, face, light[0], view], turn * Vector3(0, eyes.y, 0.95),
+							Vector3(0, eyes.y - 0.04, 0), 22.0, 14)
+			person.rotation.y = -0.35
+			await _shot("full_%s%d" % [body, face], Vector3(0, 1.4, 3.0), Vector3(0, 0.9, 0), 36.0, 14)
 			_clear()
 
 
@@ -96,7 +102,7 @@ func _line() -> void:
 func _outfits() -> void:
 	for body: String in _args.body.split(","):
 		for i in HumanLooks.OUTFITS.size():
-			_person(_look(body, i % 3, i % 3, i % 5, HumanLooks.OUTFITS[i], [0, 1, 6, 0, 2][i], 0), Vector3((i - 2) * 0.82, 0, 0))
+			_person(_look(body, i, i % 4, i % 5, HumanLooks.OUTFITS[i], [0, 1, 6, 0, 2][i], 0), Vector3((i - 2) * 0.82, 0, 0))
 		await _shot("outfits_%s_front" % body, Vector3(0, 1.35, 4.4), Vector3(0, 0.9, 0), 36.0, 40)
 		for person in _people:
 			person.rotation.y = PI * 0.8

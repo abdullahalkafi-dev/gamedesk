@@ -1,9 +1,9 @@
-"""Arms with hands, torso, legs and feet, plus the joint positions.
-Units: metres in (x to the left, f forward, z up). Arms and hands are shaped in millimetres in their own frame:
+"""The joint positions and the simple body forms that clothes and shoes are shaped around.
+Units: metres in (x to the left, f forward, z up). Arms are measured in millimetres in their own frame:
 a along the arm, w towards the thumb, t towards the back of the hand."""
 import numpy as np
 from spec import V
-from sdf import (A, axis, bump, box, capsule, chain, cut, ellipsoid, fine, length, rot, smax, smin, sphere, step, surface)
+from sdf import A, capsule, chain, ellipsoid, length, smax, smin, step
 
 HEAD_AT = A([0, 0, 1.660])                 # where the head's own origin sits
 # ------------------------------------------------------------------ joints
@@ -16,140 +16,8 @@ HIP, KNEE, ANKLE = A([V["hip"], .000, .925]), A([.103, .012, .495]), A([.110, -.
 BALL, TOE = A([.118, .110, .022]), A([.120, .200, .020])
 WRIST = UPPER + FORE
 
+# finger joints in the arm frame, millimetres from the wrist; mh.py measures them on the mesh
 FINGERS = {}
-
-
-def _fingers():
-    def run(start, splay, curls, lens):
-        p, pts, down = A(start, float), [A(start, float)], 0
-        for c, n in zip(curls, lens):
-            down += np.radians(c)
-            d = A([np.cos(down) * np.cos(splay), np.cos(down) * np.sin(splay), -np.sin(down)])
-            p = p + d * n
-            pts.append(p)
-        return np.array(pts)
-    FINGERS["Index"] = (run((90, 29.0, 1), .115, (5, 9, 7), (43, 26, 18)), (10.0, 9.0, 8.3, 7.3))
-    FINGERS["Middle"] = (run((95, 9.0, 2), .025, (6, 9, 7), (47, 30, 19)), (10.2, 9.3, 8.5, 7.4))
-    FINGERS["Ring"] = (run((90, -11.5, 1), -.065, (7, 10, 8), (44, 28, 19)), (9.7, 8.8, 8.0, 7.0))
-    FINGERS["Little"] = (run((81, -30.0, -2), -.170, (8, 10, 8), (34, 20, 16)), (8.6, 7.7, 7.0, 6.1))
-    FINGERS["Thumb"] = (A([(14, 22, -7), (51, 47, -16), (82, 62, -19), (103, 70, -18)], float), (13.5, 10.8, 9.9, 8.0))
-
-
-_fingers()
-
-
-def hand(p):
-    """p relative to the wrist."""
-    a, w, t = p[..., 0], p[..., 1], p[..., 2]
-    squash = p * A([1, 1, 1.0])
-    d = None
-    for i, (name, foot, r) in enumerate((("Index", (-14, 11, 0), 13.5), ("Middle", (-14, 4, 0), 14), ("Ring", (-14, -5, 0), 14), ("Little", (-12, -11, 0), 13))):
-        pts, rad = FINGERS[name]
-        bone = capsule(squash, foot, pts[0], r, rad[0] + 1.4)
-        d = bone if d is None else smin(d, bone, 13)
-    d = smin(d, ellipsoid(p, (36, 27, -9), (33, 14, 13.5), rot(0, 0, 32)), 12)            # thumb muscle
-    d = smin(d, ellipsoid(p, (38, -25, -6), (36, 12, 13)), 12)                            # little finger edge
-    d = smin(d, ellipsoid(p, (78, 0, -7), (15, 34, 9)), 10)                              # pads under the fingers
-    d = cut(d, ellipsoid(p, (52, -1, -21), (24, 15, 8)), 12)                             # hollow of the palm
-    tips = None
-    for name, (pts, rad) in FINGERS.items():
-        f = chain(p, pts, rad, 3)
-        for k in (1, 2):                                                                # knuckles and joint folds
-            if name == "Thumb" and k == 2:
-                continue
-            f = smin(f, ellipsoid(p, pts[k] + A([0, 0, rad[k] * .38]), (6.5, rad[k] * .88, rad[k] * .68)), 5)
-        pad = pts[3] * .72 + pts[2] * .28 - A([0, 0, rad[3] * .22])
-        f = smin(f, ellipsoid(p, pad, (10, rad[3] * 1.02, rad[3] * .86), rot(0, 0, np.degrees(np.arctan2(*(pts[3] - pts[2])[1::-1])))), 4)
-        if name == "Thumb":
-            thumb = f
-        else:
-            tips = f if tips is None else smin(tips, f, 3.0)
-    d = smin(d, tips, 7)
-    d = smin(d, thumb, 9)
-    for name in ("Index", "Middle", "Ring", "Little"):                                   # knuckles on the back
-        q = FINGERS[name][0][0]
-        d = smin(d, ellipsoid(p, q + A([-3, 0, 7.0]), (9, 7, 5.5)), 7)
-    return d
-
-
-def arm_only(p):
-    a, w, t = p[..., 0], p[..., 1], p[..., 2]
-    r = np.interp(a, [-60, 0, 60, 130, 200, 262, 300, 345, 420, 490, 530, 560, 600], [54, 55, 51, 46.5, 42.5, 38, 40, 42.5, 36, 28.5, 26.0, 26, 27])
-    kw = np.interp(a, [0, 240, 300, 440, 520, 640], [1.0, 1.0, 1.08, 1.06, 1.17, 1.17])
-    kt = np.interp(a, [0, 240, 300, 440, 520, 545, 600], [1.0, 1.0, .95, .94, .80, .74, .42])
-    r = r + 5.5 * bump(a, 150, 62) * step(5, -30, t) + 4.0 * bump(a, 120, 60) * step(-5, 30, t)      # biceps, triceps
-    r = r + 4.0 * bump(a, 345, 50) * step(0, 30, w) + 2.2 * bump(a, 284, 15) * step(12, 30, t)        # forearm, elbow
-    r = r + 2.6 * bump(a, 522, 11) * step(8, 24, t) * step(-4, -20, w)                               # wrist bone
-    r = r * np.interp(a, [440, 520, 600], [V["arm"], .5 + .5 * V["arm"], .5 + .5 * V["arm"]])
-    d = np.sqrt((w / kw) ** 2 + (t / kt) ** 2) - r
-    return d * .86
-
-
-def arm_hand(p):
-    """Bare arm: a runs from the shoulder joint."""
-    d = smax(arm_only(p), p[..., 0] - (WRIST + 48), 14)
-    d = smin(d, hand(p - A([WRIST, 0, 0])), 24)
-    return smax(d, 118 - p[..., 0], 4)                       # the rest is always under a sleeve
-
-
-def arm_mesh():
-    """The whole bare arm with its hand."""
-    a = axis(95, 742, fine([(550, 740, 3.1)], 12, .09))
-    w = axis(-64, 92, fine([(-46, 74, 2.5)], 6, .3))
-    t = axis(-66, 66, fine([(-32, 14, 2.6)], 6, .22))
-    return surface(arm_hand, a, w, t, 4)
-
-
-def nails():
-    out = []
-    for name, (pts, rad) in FINGERS.items():
-        d = pts[3] - pts[2]
-        d = d / length(d)
-        up = A([0, 0, 1.0]) if name != "Thumb" else A([-.10, .42, .90])
-        up = up - d * (up @ d)
-        up /= length(up)
-        sd = np.cross(d, up)
-        n, m, r = 7, 7, rad[3]
-        c = pts[3] - d * r * .22
-        L, W = r * .88, .92
-        top, low = [], []
-        for i in range(n):
-            u = -1 + 2 * i / (n - 1)
-            for j in range(m):
-                s = -1 + 2 * j / (m - 1)
-                uu = L * u * np.sqrt(1 - .30 * s * s) + (L * .10 * (1 - s * s) if u > 0 else 0)
-                ang = s * W * np.sqrt(1 - .18 * u * u)
-                ray = up * np.cos(ang) + sd * np.sin(ang)
-                base = c + d * uu
-                k = np.full(1, r + 4.0)
-                for _ in range(40):
-                    k = np.maximum(k - hand((base + ray * k[0])[None]) * .8, r * .55)
-                q = base + ray * k[0]
-                top.append(q + ray * (.55 + .25 * (u > .8)))
-                low.append(q - ray * 1.2)
-        idx = lambda i, j, o=0: i * m + j + o * n * m
-        f = [(idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)) for i in range(n - 1) for j in range(m - 1)]
-        f += [tuple(x + n * m for x in q[::-1]) for q in f]
-        ring = [idx(0, j) for j in range(m)] + [idx(i, m - 1) for i in range(1, n)] + [idx(n - 1, j) for j in range(m - 2, -1, -1)] + [idx(i, 0) for i in range(n - 2, 0, -1)]
-        f += [(ring[k], ring[(k + 1) % len(ring)], ring[(k + 1) % len(ring)] + n * m, ring[k] + n * m) for k in range(len(ring))]
-        out.append((np.array(top + low), f, name))
-    return out
-
-
-def arm_tint(p):
-    a, w, t = p[..., 0] - WRIST, p[..., 1], p[..., 2]
-    c = np.ones((len(p), 3))
-
-    def mix(col, k):
-        nonlocal c
-        k = np.clip(k, 0, 1)[:, None]
-        c = c * (1 - k) + c * A(col) * k
-    mix((1.05, .90, .87), .8 * step(2, -10, t) * step(-10, 25, a))                          # palm
-    for name, (pts, rad) in FINGERS.items():
-        for k in (0, 1, 2):
-            mix((1.0, .78, .73), .42 * np.exp(-length((p - A([WRIST, 0, 0]) - pts[k]) / (rad[k] * 1.25)) ** 2))
-        mix((1.0, .80, .76), .5 * np.exp(-length((p - A([WRIST, 0, 0]) - pts[3]) / 11) ** 2))
-    return c
 
 
 def from_arm(p):
@@ -219,13 +87,14 @@ def noise(p, scale, seed=0):
     return out * 2 - 1
 
 
-def fold(x, sharp=2.0):
-    """Turns a running value into soft cloth ridges, 0..1."""
-    return (.5 + .5 * np.sin(x)) ** sharp
-
-
-def bare_leg(p):
-    q = sided(p)
-    return smax(smin(leg(q), foot(q), .02), q[..., 2] - .60, .01)
-
-
+def neck_form(q):
+    """Neck, shoulder slope and upper chest; clothes use the same shape so that collars follow it."""
+    n, wide = V["neck"], .86 if V["female"] else 1.0
+    neck = smin(capsule(q, (0, -24, -55), (0, -32, -178), 46.0 * n, 52 * n), capsule(q, (12, -8, -80), (6, -10, -165), 35 * n, 38 * n), 24)
+    neck = smin(neck, capsule(q, (54 * n, -30, -42), (10, 13, -184), 5.5 * n, 6), 34)        # neck muscle
+    if not V["female"]:
+        neck = smin(neck, ellipsoid(q, (0, 16, -128), (5, 7, 11)), 20)
+    neck = smin(neck, capsule(q, (20, -55, -122), (118 * wide, -40, -212), 27 * n, 27), 46)   # shoulder slope
+    neck = smin(neck, ellipsoid(q, (0, -25, -238), (150 * wide, 62 * wide, 52)), 40)
+    neck = smin(neck, capsule(q, (18, 17, -192), (112 * wide, -4, -184), 7, 8), 30)           # collar bone
+    return neck

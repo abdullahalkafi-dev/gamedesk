@@ -17,18 +17,25 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 import body as B
-import clips
 import clothes as C
-import face_parts as F
-import hair as HR
-import head as H
-import identity
-import moves
-import rig as R
+import eyes as E
+import mh
+import people
 import sdf
 from sdf import A, axis, step
+
+FEMALE = SEX == "f"
+CHARS = [mh.character(FEMALE, race, {**people.NEUTRAL, **features}) + mh.expression(FEMALE, people.SMILE) for race, features in people.FACES[SEX]]
+# the skeleton takes its finger bones from the first character, so they are measured before it is imported
+B.FINGERS.update({name: (points, None) for name, points in mh.Body(CHARS[0]).fingers().items()})
+
+import clips
+import moves
+import rig as R
 
 GAME = os.path.normpath(os.path.join(HERE, "..", "..", "games", "island", "characters"))
 T0 = time.time()
@@ -73,6 +80,16 @@ def smooth_noise(n, cells, seed):
     return a * (1 - f)[:, None] + b * f[:, None]
 
 
+def load_picture(name):
+    """A picture of makehuman/ as rows x columns x RGBA, 0..1."""
+    im = bpy.data.images.load(mh.path(name))
+    w, h = im.size
+    px = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(px)
+    bpy.data.images.remove(im)
+    return px.reshape(h, w, 4)
+
+
 def pictures():
     os.makedirs(os.path.join(GAME, "textures"), exist_ok=True)
     n = 512
@@ -85,9 +102,22 @@ def pictures():
     normal_picture("knit_normal", knit + .3 * smooth_noise(n, 32, 4), .8)
     twill = (np.sin(2 * np.pi * (64 * x + 64 * y)) * .5 + .5) ** 1.5 * (.75 + .25 * smooth_noise(n, 128, 5))
     normal_picture("twill_normal", twill + .35 * smooth_noise(n, 32, 6), .8)
-    lum, cover = F.hair_picture(512)
-    save_picture("hair", np.dstack([lum] * 3), cover)
-    save_picture("eye", np.clip(F.eye_picture(512), 0, 1) ** (1 / 2.2))
+    save_picture("eye", np.clip(E.eye_picture(512), 0, 1) ** (1 / 2.2))
+    # skin as its difference from the middle tone (0.72 means "the tone itself"), so one picture serves every tone
+    skin = load_picture(f"skin_{SEX}.jpg")[..., :3]
+    save_picture("skin_" + SEX, np.clip(skin / np.median(skin.reshape(-1, 3), axis=0) * .72, 0, 1))
+    for name in [f"eyebrows/{people.BROWS[SEX]}", f"eyelashes/{people.LASHES[SEX]}"]:
+        px = load_picture(f"{name}/{name.split('/')[1]}.png")
+        thicker = 2.2 if name.startswith("eyebrows") else 1.3              # fine strands fade away at a distance
+        save_picture(name.split("/")[1], px[..., :3], np.clip(px[..., 3] * thicker, 0, 1))
+    for style, name in people.HAIR[SEX].items():
+        px = load_picture(f"hair/{name}/{name}.png")
+        light = px[..., :3] @ A([.3, .6, .1])
+        solid = px[..., 3] > .5
+        light = np.where(px[..., 3] > .1, light / light[solid].mean() * .45, .45)          # one brightness for every dye
+        save_picture("hair_" + style, np.dstack([np.clip(light, 0, 1)] * 3), px[..., 3])
+    teeth = load_picture("teeth/teeth_base/teeth_base.png")
+    save_picture("teeth", teeth[..., :3])
 
 
 def material(name, painted=True):
@@ -279,7 +309,7 @@ def make(name, geo, weights, rig, uv=None, paint=None, keys=None, uv2=None, norm
             ax = (1, 2) if n[0] == max(n) else ((0, 2) if n[1] == max(n) else (0, 1))
             out += [(v[i][ax[0]] / .24, v[i][ax[1]] / .24) for i in p.vertices]
         uv = np.array(out)
-    else:
+    elif len(uv) != len(corner):                              # one place per point; otherwise one per face corner
         uv = np.asarray(uv)[corner]
     layer.data.foreach_set("uv", uv.astype(np.float32).ravel())
     if uv2 is not None:
@@ -358,167 +388,245 @@ def occlusion(fn, v, n, reach):
     return (.45 + .55 * np.clip(open_ * 1.15, 0, 1))[:, None] * np.ones((1, 3))
 
 
+# ------------------------------------------------------------------ the fitted characters
+W = mh.weights(R.NAMES)
+BODIES = [mh.Body(v) for v in CHARS]
+FITS = [mh.Fit(b, R.BONES, R.NAMES) for b in BODIES]
+FITTED = [fit(v, W) for fit, v in zip(FITS, CHARS)]
+OBJ_UV, GROUPS = mh.base()[1], mh.base()[2]
+SKIN_FACES = [f for f, _ in GROUPS["body"]]
+SKIN_UV = [t for _, t in GROUPS["body"]]
+BONE_OF = np.array(R.NAMES)[W.argmax(1)]
+ARM_BONES = ("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little")
+LEG_BONES = ("Leg", "Foot", "Toes")
+EYE_POINTS = {"Left": slice(14598, 14670), "Right": slice(14670, 14742)}
+for side_, ids in EYE_POINTS.items():
+    centre = FITTED[0][ids].mean(0)
+    R.BONES[side_ + "Eye"] = (centre, centre + A([0, .03, 0]), "Head")
+
+
+class Surface:
+    """A closed or open skin that cloth and hair must stay outside of."""
+
+    def __init__(self, v, f):
+        self.tree = BVHTree.FromPolygons([Vector(p) for p in v], [list(q) for q in f])
+
+    def push(self, v, faces, ease, only=None, reach=.05):
+        """Points of a mesh nearer to the skin than ease (or under it) move out, with their neighbours."""
+        shift = np.zeros_like(v)
+        for i, p in enumerate(v):
+            if only is not None and not only[i]:
+                continue
+            at, normal, _, distance = self.tree.find_nearest(Vector(p), reach)
+            if at is None:
+                continue
+            out = -A(normal)                          # body positions are mirrored, so face normals point inwards
+            height = (p - A(at)) @ out
+            if height < ease:
+                shift[i] = out * (ease - height)
+        pairs = np.array([(q[i], q[(i + 1) % len(q)]) for q in faces for i in range(len(q))])
+        pairs = np.concatenate([pairs, pairs[:, ::-1]])
+        count = np.maximum(np.bincount(pairs[:, 0], minlength=len(v)), 1)[:, None]
+        for _ in range(4):
+            near = np.stack([np.bincount(pairs[:, 0], shift[pairs[:, 1], k], len(v)) for k in range(3)], 1) / count
+            stronger = (sdf.length(shift) >= sdf.length(near))[:, None]
+            shift = np.where(stronger, shift, near)
+        return v + shift
+
+    def hug(self, v, ease, near, keep=.35):
+        """Draws the points marked near that stand off the skin closer to it, so collars lie on the neck."""
+        v = v.copy()
+        for i in np.nonzero(near)[0]:
+            at, normal, _, _ = self.tree.find_nearest(Vector(v[i]), .06)
+            if at is None:
+                continue
+            height = (v[i] - A(at)) @ -A(normal)
+            if height > ease:
+                v[i] += A(normal) * (height - ease) * (1 - keep) * step(1.455, 1.49, v[i, 2])
+        return v
+
+
+SKIN = Surface(FITTED[0], SKIN_FACES)
+
+
+def part(wanted):
+    """The skin faces that wanted(points of the face) accepts: point ids, faces and one map position per corner."""
+    picked = [k for k, f in enumerate(SKIN_FACES) if wanted(list(f))]
+    ids = np.unique([i for k in picked for i in SKIN_FACES[k]])
+    at = {int(i): n for n, i in enumerate(ids)}
+    faces = [tuple(at[i] for i in SKIN_FACES[k]) for k in picked]
+    uv = np.concatenate([OBJ_UV[list(SKIN_UV[k])] for k in picked])
+    return ids, faces, uv
+
+
+def has_bone(f, names):
+    return sum(any(n in BONE_OF[i] for n in names) for i in f) * 2 > len(f)
+
+
+def blend(a, b, t):
+    return a * (1 - t)[:, None] + b * t[:, None]
+
+
 # ------------------------------------------------------------------ head
+def shapes():
+    """Offsets on the whole MakeHuman mesh (its own space) for every face shape of the game."""
+    x = CHARS[0][:, 0]
+    out = {}
+    for name, (units, half) in people.EXPRESSIONS.items():
+        d = mh.expression(FEMALE, units) if units else np.zeros_like(CHARS[0])
+        if half:
+            d = d * (step(-.12, .12, x) if half == "l" else step(.12, -.12, x))[:, None]
+        out[name] = d
+    return out
+
+
+def turn_of(a, b):
+    """The rigid move (rotation, offset) that takes points a closest to points b."""
+    ca, cb = a.mean(0), b.mean(0)
+    u, _, vt = np.linalg.svd((a - ca).T @ (b - cb))
+    u[:, -1] *= np.sign(np.linalg.det(u @ vt))
+    rot = (u @ vt).T
+    return rot, cb - rot @ ca
+
+
+def thin(v, f, uv, target):
+    """Fewer triangles for a mesh with map positions per corner."""
+    me = bpy.data.meshes.new("tmp")
+    me.from_pydata(v.tolist(), [], f)
+    me.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.astype(np.float32).ravel())
+    ob = bpy.data.objects.new("tmp", me)
+    SCENE.collection.objects.link(ob)
+    mod = ob.modifiers.new("d", "DECIMATE")
+    mod.ratio = min(target / sum(len(q) - 2 for q in f), 1)
+    mod.use_collapse_triangulate = True
+    out = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    v2 = np.array([p.co for p in out.vertices])
+    f2 = [tuple(p.vertices) for p in out.polygons]
+    uv2 = np.array([out.uv_layers[0].data[i].uv for p in out.polygons for i in p.loop_indices])
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    bpy.data.meshes.remove(out)
+    return v2, f2, uv2
+
+
+class Pieces:
+    """Gathers the pieces of one mesh with their shapes."""
+
+    def __init__(self, names):
+        self.geo, self.uv, self.weights = [], [], []
+        self.keys = {n: [] for n in names}
+
+    def add(self, v, f, mat, uv, weights, keys):
+        self.geo.append(Geo(v, f, [mat]))
+        self.uv.append(uv)
+        self.weights.append(weights)
+        for name, list_ in self.keys.items():
+            list_.append(keys.get(name, np.zeros_like(v)))
+
+    def make(self, name, rig, normals=None):
+        make(name, merge(*self.geo), np.concatenate(self.weights), rig, np.concatenate(self.uv), keys={k: np.concatenate(d) for k, d in self.keys.items()})
+
+
+def accessory_keys(acc, rest, moves_):
+    """Expression shapes and the other faces for a mesh that rides on the skin."""
+    w = acc.carried(W)
+    base_points = acc.points(CHARS[0])
+    keys = {n: FITS[0].offset(acc.points(CHARS[0] + d) - base_points, w) for n, d in moves_.items()}
+    keys.update({f"id_{k}": FITS[k](acc.points(CHARS[k]), w) - rest for k in range(1, len(CHARS))})
+    return keys
+
+
 def head_object(rig):
-    v, f = H.mesh()
-    bm = heal(to_bm(v / 1000, f), "head")
+    moves_ = shapes()
+    ident = [f"id_{k}" for k in range(1, len(CHARS))]
+    pieces = Pieces(list(moves_) + ident)
+    v0 = FITTED[0]
 
-    def keep(p):
-        q = H.side(p * 1000)
-        eye = step(30, 17, sdf.length((q - H.EYE) * A([1, .8, 1.15])))
-        mouth = step(40, 22, sdf.length((q - A([0, 84, -68])) * A([.62, .8, 1.25])))
-        nose = step(34, 18, sdf.length(q - A([0, 98, -34])))
-        ear = step(42, 26, sdf.length(q - A([76, -12, -8])))
-        return np.clip(np.maximum.reduce([eye, mouth, nose * .85, ear * .45, .40 * step(5, 45, q[:, 1]) * step(-138, -120, q[:, 2])]), .02, 1)
-    bm = heal(reduce(bm, 11500, keep, True), "head")
-    v, f, _ = from_bm(bm)
-    bm.free()
-    mm = v * 1000
-    n = len(mm)
-    geo = [Geo(mm, f, ["SKIN"])]
-    blotch = 1 + B.noise(mm, 1 / 11.0, 7)[:, None] * A([.012, .040, .040])          # skin is never one flat color
-    shade = occlusion(H.shape, mm, normals_of(mm, f), 7.0)
-    paint = [H.tint(mm) * HR.scalp_shade(mm) * blotch * (.65 + .35 * shade)]
-    uv = [np.stack([np.arctan2(mm[:, 0], mm[:, 1] + 10) * 90 / 60, mm[:, 2] / 60], 1)]
-    weight = [R.head_weights(mm)]
-    keys = {k: [fn(mm)] for k, fn in H.SHAPES.items()}
-    keys.update({"id_" + k: [fn(mm)] for k, fn in identity.FEATURES.items()})
+    def wanted(f):
+        x, _, z = v0[f].mean(0)
+        return not has_bone(f, ARM_BONES + LEG_BONES) and (z > 1.50 or (z > 1.33 and abs(x) < .125))
+    ids, faces, uv = part(wanted)
+    v = v0[ids]
+    weights = blend(R.body_weights(v), W[ids], step(1.45, 1.53, v[:, 2]))
+    keys = {n: FITS[0].offset(d[ids], W[ids]) for n, d in moves_.items()}
+    keys.update({f"id_{k}": FITTED[k][ids] - v for k in range(1, len(CHARS))})
+    pieces.add(v, faces, "SKIN", uv, weights, keys)
 
-    def more(v, f, mat, w, c=None, t=None, move=None, anchor=None):
-        geo.append(Geo(v, f, [mat]))
-        paint.append(np.ones((len(v), 3)) if c is None else np.broadcast_to(c, (len(v), 3)))
-        uv.append(np.zeros((len(v), 2)) if t is None else t)
-        weight.append(w)
-        for k in keys:
-            if k.startswith("id_"):                                     # lashes and brows ride on the skin, the eyes stay
-                at = v if anchor is None else anchor
-                keys[k].append(0 * v if mat == "EYE" else identity.FEATURES[k[3:]](at))
-            else:
-                keys[k].append(0 * v if move is None else move(k, v))
-    for s, nm in ((1, "LeftEye"), (-1, "RightEye")):
-        ev, ef, eu = F.eyeball(s, 20, 13)
-        more(ev, outward(ev, ef), "EYE", R.one_bone(len(ev), nm), t=eu)
-    tv, tf, tc = F.teeth(True)
-    more(tv, outward(tv, tf), "MOUTH", R.one_bone(len(tv), "Head"), tc)
-    down = lambda k, v: H.turn(v, H.JAW_PIVOT, H.JAW_DEG.get(k, 0)) - v
-    tv, tf, tc = F.teeth(False)
-    more(tv, outward(tv, tf), "MOUTH", R.one_bone(len(tv), "Jaw"), tc, move=down)
-    tv, tf = F.tongue()
+    for name, ids_ in EYE_POINTS.items():
+        centres = [f[ids_].mean(0) for f in FITTED]
+        radius = np.ptp(v0[ids_], axis=0).max() / 2
+        ev, ef, eu = E.eyeball()
+        ev = centres[0] + ev * (radius / E.R)
+        corner = np.concatenate([eu[list(q)] for q in ef])
+        pieces.add(ev, outward(ev, ef), "EYE", corner, R.one_bone(len(ev), name + "Eye"), {f"id_{k}": np.tile(centres[k] - centres[0], (len(ev), 1)) for k in range(1, len(CHARS))})
 
-    def lick(k, v):
-        d = down(k, v)
-        if k == "viseme_L":
-            d = d + H.vec(0 * v[:, 0], 3.0 * step(50, 74, v[:, 1]), 9.5 * step(44, 74, v[:, 1]))
-        return d
-    more(tv, outward(tv, tf), "MOUTH", R.one_bone(len(tv), "Jaw"), A([.56, .19, .18]), move=lick)
-    br, la = F.Part(), F.Part()
-    F.brows(br)
-    F.lashes(la)
-    br, la = br.done(), la.done()
-    more(br["v"], br["f"], "BROW", R.one_bone(len(br["v"]), "Head"), br["c"], br["uv"], lambda k, v: H.SHAPES[k](br["anchor"]), br["anchor"])
+    for folder, mat in (("eyebrows/" + people.BROWS[SEX], "BROW"), ("eyelashes/" + people.LASHES[SEX], "LASH"), ("tongue/tongue01", "TONGUE")):
+        acc = mh.Accessory(folder, folder.split("/")[1])
+        rest = FITS[0](acc.points(CHARS[0]), acc.carried(W))
+        pieces.add(rest, [f for f, _ in acc.faces], mat, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), R.one_bone(len(rest), "Head"), accessory_keys(acc, rest, moves_))
 
-    def swing(k, v):
-        d = 0 * v
-        for s, nm in ((1, "Left"), (-1, "Right")):
-            am = {"eyeBlink" + nm: (1, 0), "eyeSquint" + nm: (.45, 1), "eyeWide" + nm: (-.22, 0)}.get(k)
-            if am:
-                on = la["anchor"][:, 0] * s > 0
-                t = H.blink(la["anchor"], s, am[0], am[1], angle_only=True)
-                q = v - H.EYE * A([s, 1, 1])
-                r = np.stack([q[:, 0], q[:, 1] * np.cos(t) - q[:, 2] * np.sin(t), q[:, 1] * np.sin(t) + q[:, 2] * np.cos(t)], 1) - q
-                d[on] = r[on]
-        return d
-    more(la["v"], la["f"], "LASH", R.one_bone(len(la["v"]), "Head"), la["c"], la["uv"], swing, la["anchor"])
-    g = merge(*geo)
-    g.v = g.v / 1000 + B.HEAD_AT
-    make("BODY_head", g, np.concatenate(weight), rig, np.concatenate(uv), np.concatenate(paint), {k: np.concatenate(d) / 1000 for k, d in keys.items()})
+    acc = mh.Accessory("teeth/teeth_base", "teeth_base")
+    rest = FITS[0](acc.points(CHARS[0]), acc.carried(W))
+    faces = [f for f, _ in acc.faces]
+    uv = np.concatenate([acc.uv[list(t)] for _, t in acc.faces])
+    lower = (acc.refs[:, 0] >= 14992) & (acc.refs[:, 0] < 15060)           # which arch each point is bound to
+    jaw_points = slice(14992, 15060)
+    start = v0[jaw_points]
+    turns = {n: turn_of(start, start + FITS[0].offset(d[jaw_points], W[jaw_points])) for n, d in moves_.items()}
+    rest = rest - A([0, .0025, 0])                        # a little deeper, so no tooth peeks through closed lips
+    for low in (False, True):
+        keep = [k for k, f in enumerate(faces) if lower[f[0]] == low]
+        used = np.unique([i for k in keep for i in faces[k]])
+        at = {int(i): n for n, i in enumerate(used)}
+        sizes = np.cumsum([0] + [len(f) for f in faces])
+        tv, tf, tu = thin(rest[used], [tuple(at[i] for i in faces[k]) for k in keep], np.concatenate([uv[sizes[k]:sizes[k + 1]] for k in keep]), 700)
+        keys = {f"id_{k}": np.tile(FITTED[k][jaw_points].mean(0) - start.mean(0), (len(tv), 1)) for k in range(1, len(CHARS))}
+        if low:
+            keys.update({n: tv @ rot.T + off - tv for n, (rot, off) in turns.items()})
+        pieces.add(tv, tf, "TEETH", tu, R.one_bone(len(tv), "Head"), keys)
+    pieces.make("BODY_head", rig)
 
 
-def hair_weights(mm):
-    """Hair rides on the head; what hangs below the chin goes with the upper body."""
-    W = R.Weights(len(mm))
-    hd = step(-190, -80, mm[:, 2])
-    W.add("Head", hd)
-    W.add("UpperChest", 1 - hd)
-    return W.done()
-
-
-def hair_object(rig, name, style):
-    cv, cf = style.cap()
-    bm = heal(reduce(heal(to_bm(cv, cf), name), 2600), name)
-    cv, cf, _ = from_bm(bm)
-    bm.free()
-    geos = [Geo(cv, cf, ["HAIRCAP"])]
-    paint = [np.full((len(cv), 3), .62)]
-    uvs = [np.stack([np.arctan2(cv[:, 0], cv[:, 1] + 20) / (2 * np.pi) * 6, sdf.length(cv - A([0, -40, 130])) / 80], 1)]
-    normals = [normals_of(cv, cf)]
-    if hasattr(style, "knot"):
-        centre, radius = style.knot
-        kv, kf = sdf.surface(lambda p: sdf.ellipsoid(p, centre, radius), *(axis(c - r - 8, c + r + 8, lambda x: 9.0) for c, r in zip(centre, radius)), 3)
-        geos.append(Geo(kv, kf, ["HAIRCAP"]))
-        paint.append(np.full((len(kv), 3), .6))
-        uvs.append(np.stack([kv[:, 0] / 90, kv[:, 2] / 80], 1))
-        normals.append(normals_of(kv, kf))
-    v, f, c, uv, nv = style.done()
-    geos.append(Geo(v, f, ["HAIR"]))
-    paint.append(c)
-    uvs.append(uv)
-    normals.append(nv)
-    g = merge(*geos)
-    w = hair_weights(g.v)
-    g.v = g.v / 1000 + B.HEAD_AT
-    make(name, g, w, rig, np.concatenate(uvs), np.concatenate(paint), normals=np.concatenate(normals))
+def hair_object(rig, style, name):
+    acc = mh.Accessory("hair/" + name, name)
+    w = acc.carried(W)
+    fitted = [fit(acc.points(v), w) for fit, v in zip(FITS, CHARS)]
+    faces = [f for f, _ in acc.faces]
+    rest = SKIN.push(fitted[0], faces, .016, only=fitted[0][:, 2] < 1.50)         # hanging hair lies on the clothes
+    brow = FITTED[0][EYE_POINTS["Left"]].mean(0)[2] + .032
+    front = step(.035, .065, rest[:, 1]) * step(.085, .060, np.abs(rest[:, 0]))
+    rest[:, 2] += front * np.maximum(brow - rest[:, 2], 0) * .9                    # no fringe over the eyes
+    keys = {f"id_{k}": fitted[k] - fitted[0] for k in range(1, len(CHARS))}
+    W_ = R.Weights(len(rest))
+    head = step(1.46, 1.57, rest[:, 2])
+    W_.add("Head", head)
+    W_.add("UpperChest", 1 - head)
+    make("HAIR_" + style, Geo(rest, faces, ["HAIR_" + style]), W_.done(), rig, np.concatenate([acc.uv[list(t)] for _, t in acc.faces]), keys=keys)
 
 
 # ------------------------------------------------------------------ skin below the head
-def arm_object(name, target, rig, start):
+def arm_object(name, rig, start):
     """Bare arms with hands from start millimetres below the shoulder."""
-    v, f = sdf.surface(lambda p: sdf.smax(B.arm_hand(p), start - p[..., 0], 4),
-                       axis(start - 23, 742, sdf.fine([(550, 740, 3.3)], 12, .09)), axis(-64, 92, sdf.fine([(-46, 74, 2.7)], 6, .3)),
-                       axis(-66, 66, sdf.fine([(-32, 14, 2.8)], 6, .22)), 4)
-    bm = heal(to_bm(v / 1000, f), name)
-    bm = heal(reduce(bm, target, lambda p: np.clip(step(B.WRIST - 130, B.WRIST - 10, p[:, 0] * 1000), .06, .72)), name)
-    v, f, _ = from_bm(bm)
-    bm.free()
-    mm = v * 1000
-    shade = occlusion(B.arm_hand, mm, normals_of(mm, f), 6.0)
-    geos, cols = [Geo(mm, f, ["SKIN"])], [B.arm_tint(mm) * (.4 + .6 * shade)]
-    w = {}
-    for n in ("Left", "Right"):
-        W = R.Weights(len(mm))
-        R.arm_weights(W, mm[:, 0], np.ones(len(mm)), n, mm - A([B.WRIST, 0, 0]))
-        w[n] = [W.done()]
-    for nv, nf, finger in B.nails():
-        q = nv + A([B.WRIST, 0, 0])
-        geos.append(Geo(q, outward(q, nf), ["NAIL"]))
-        cols.append(np.ones((len(q), 3)))
-        for n in ("Left", "Right"):
-            w[n].append(R.one_bone(len(q), n + finger + "Distal"))
-    g = merge(*geos)
-    left = B.from_arm(g.v)
-    lf = outward(left, g.f)
-    v2, f2, s2 = pair(left, lf, g.slot)
-    make(name, Geo(v2, f2, g.mats, s2), np.concatenate(w["Left"] + w["Right"]), rig, paint=np.concatenate(cols * 2))
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+    ids, faces, uv = part(lambda f: has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= start)
+    old = v0[ids]
+    weights = blend(R.body_weights(old), W[ids], step(170, 270, along(old)))      # under the sleeve it bends like the sleeve
+    v, faces, uv = thin(old, faces, uv, 5200 if start < 200 else 4200)
+    tree = KDTree(len(old))
+    for i, p in enumerate(old):
+        tree.insert(p, i)
+    tree.balance()
+    make(name, Geo(v, faces, ["SKIN"]), weights[[tree.find(p)[1] for p in v]], rig, uv)
 
 
-def leg_weights(v):
-    w = R.body_weights(v)
-    foot = step(.115, .06, v[:, 2])
-    for n, s in (("Left", 1), ("Right", -1)):
-        on = v[:, 0] * s > 0
-        w[on] = w[on] * (1 - foot[on])[:, None] + R.shoe_weights(v[on], n) * foot[on][:, None]
-    return w
-
-
-def leg_object(name, top, target, rig):
-    v, f = sdf.surface(B.bare_leg, axis(0, .25, lambda x: .0065, True), axis(-.13, .23, lambda x: .0060), axis(-.015, .66, lambda z: .0045 if z < .09 else .012), 3)
-    bm = heal(to_bm(v, f), name)
-    open_end(bm, A([0, 0, top]), A([0, 0, 1]), lambda c: True, depth=.02)
-    bm = heal(reduce(bm, target, lambda p: np.clip(step(.11, .05, p[:, 2]), .1, .8)), name)
-    v, f, _ = from_bm(bm)
-    bm.free()
-    paint = occlusion(B.bare_leg, v, normals_of(v, f), .008)
-    make(name, Geo(v, f, ["SKIN"]), leg_weights(v), rig, paint=paint)
+def leg_object(name, top, rig):
+    v0 = FITTED[0]
+    ids, faces, uv = part(lambda f: has_bone(f, LEG_BONES) and v0[f].mean(0)[2] < top)
+    v = v0[ids]
+    make(name, Geo(v, faces, ["SKIN"]), blend(W[ids], R.body_weights(v), step(.40, .50, v[:, 2])), rig, uv)
 
 
 # ------------------------------------------------------------------ clothes
@@ -545,7 +653,8 @@ def long_weights(v):
     return w * (1 - low)[:, None] + W.w * low[:, None]
 
 
-def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, weights=None, smooth=True):
+def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, weights=None, smooth=True, ease=.006, over=None):
+    """over: another surface the cloth lies on instead of the skin. Returns the surface of this garment."""
     v, f = sdf.surface(fn, axis(0, box[0], lambda x: h, True), axis(box[1], box[2], lambda x: h), axis(box[3], box[4], lambda x: h), 3)
     bm = heal(to_bm(v, f), name)
     for c in cuts:
@@ -556,8 +665,14 @@ def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, w
         smooth_shoulders(bm)
     v, f, _ = from_bm(bm)
     bm.free()
+    v = SKIN.push(v, f, ease)
+    if mat == "TOP":
+        v = SKIN.hug(v, ease, (v[:, 2] > 1.455) & (np.abs(v[:, 0]) < .12))
+    if over:
+        v = over.push(v, f, .006, reach=.035)
     w = weights(v) if weights else R.body_weights(v)
     make(name, Geo(v, f, [mat]), w, rig, paint=occlusion(fn, v, normals_of(v, f), .012), uv2=cloth_uv2(v))
+    return Surface(v, f)
 
 
 def garments(rig):
@@ -574,21 +689,23 @@ def garments(rig):
         return (A([0, 0, z]), A([0, 0, -1]), lambda c: abs(c.x) < .30 and c.z < z + .12, {"depth": depth})
     loose = lambda v: R.body_weights(v, True)
     arms = (.66, -.21, .21)
-    cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 5200, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose)
-    cloth_object("TOP_rashguard", C.rashguard, (*arms, .82, 1.70), 6000, "TOP", rig, [neck, bottom(.915)] + sleeves(492), keep=by_neck)
-    if SEX == "m":
-        cloth_object("TOP_panjabi", C.panjabi, (*arms, .42, 1.70), 7800, "TOP", rig, [neck, bottom(.505)] + sleeves(500), keep=by_neck, weights=long_weights)
-    else:
-        cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 7800, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights)
-    cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 6800, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights)
-    cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 3600, "VEST", rig, smooth=False)
     ankle = lambda z: [(A([0, 0, z]), A([0, 0, -1]), lambda c: c.z < z + .12)]
     legs = (.27, -.21, .20)
-    cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 4600, "BOTTOM", rig, ankle(.047), smooth=False)
-    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 4800, "BOTTOM", rig, ankle(.135), smooth=False)
-    cloth_object("BOTTOM_swim", C.swim_shorts, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.445), smooth=False)
-    if SEX == "f":
-        cloth_object("BOTTOM_salwar", C.salwar, (.30, -.23, .22, .0, 1.07), 4600, "BOTTOM", rig, ankle(.082), smooth=False)
+    trousers = cloth_object("BOTTOM_trousers", C.trousers, (*legs, .0, 1.07), 3600, "BOTTOM", rig, ankle(.047), smooth=False)
+    cloth_object("BOTTOM_cargo", C.cargo, (*legs, .0, 1.07), 4000, "BOTTOM", rig, ankle(.135), smooth=False)
+    swim = cloth_object("BOTTOM_swim", C.swim_shorts, (*legs, .0, 1.07), 3000, "BOTTOM", rig, ankle(.445), smooth=False)
+    if FEMALE:
+        salwar = cloth_object("BOTTOM_salwar", C.salwar, (.30, -.23, .22, .0, 1.07), 3600, "BOTTOM", rig, ankle(.082), smooth=False, ease=.004)
+    shirt = cloth_object("TOP_tshirt", C.tshirt, (.42, -.21, .21, .74, 1.70), 4000, "TOP", rig, [neck, bottom(.935)] + sleeves(188), keep=by_neck, weights=loose, ease=.008)
+    cloth_object("TOP_rashguard", C.rashguard, (*arms, .82, 1.70), 4800, "TOP", rig, [neck, bottom(.915)] + sleeves(492), keep=by_neck, over=swim)
+    kameez = None
+    if not FEMALE:
+        cloth_object("TOP_panjabi", C.panjabi, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.505)] + sleeves(500), keep=by_neck, weights=long_weights, over=trousers)
+    else:
+        kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
+    cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
+    cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
+    return kameez
 
 
 def footwear(rig, name, pieces, extra=()):
@@ -603,6 +720,8 @@ def footwear(rig, name, pieces, extra=()):
         bm = heal(reduce(bm, target), name)
         v, f, _ = from_bm(bm)
         bm.free()
+        if mat == "STRAP":
+            v = SKIN.push(v * A([1, 1, 1]), f, .003, reach=.02)
         parts.append(Geo(v, f, [mat]))
     for v, f in extra:
         parts.append(Geo(v, outward(v, f), ["LACE"]))
@@ -617,11 +736,11 @@ def cap(rig):
     v, f, _ = from_bm(bm)
     bm.free()
     paint = occlusion(C.cap_form, v * 1000, normals_of(v, f), 6.0)
-    v = v + B.HEAD_AT
+    v = SKIN.push(v + B.HEAD_AT, f, .007)
     make("CAP", Geo(v, f, ["CAP"]), R.one_bone(len(v), "Head"), rig, paint=paint, uv2=cloth_uv2(v))
 
 
-def orna(rig):
+def orna(rig, under):
     """A long scarf laid over the kameez: each point of its path is pushed out onto the cloth."""
     pts, wide = C.orna_path()
     t = np.linspace(0, len(pts) - 1, 70)
@@ -654,6 +773,7 @@ def orna(rig):
         rows.append(project(q, .014 + .007 * np.sin(k * 2.4 + t * 1.3) ** 2))
     v = np.stack(rows, 1).reshape(-1, 3)
     f = [(a * m + b, a * m + b + 1, (a + 1) * m + b + 1, (a + 1) * m + b) for a in range(len(t) - 1) for b in range(m - 1)]
+    v = under.push(SKIN.push(v, f, .012), f, .007)
     uv2 = np.stack([np.tile(np.linspace(0, 1, m), len(t)), np.repeat(t / (len(pts) - 1), m)], 1)
     make("ORNA", Geo(v, f, ["ORNA"]), R.body_weights(v), rig, uv=uv2 * A([1.0, 8.0]), uv2=uv2)
 
@@ -675,19 +795,20 @@ def main():
     SCENE.collection.objects.unlink(rig)
     CHAR.objects.link(rig)
     head_object(rig)
-    for name, style in HR.STYLES[SEX].items():
-        hair_object(rig, "HAIR_" + name, style())
-    arm_object("BODY_arms", 2500, rig, 118)
-    arm_object("BODY_hands", 1600, rig, 400)
-    leg_object("BODY_legs", .57, 2400, rig)
-    leg_object("BODY_feet", .13, 1800, rig)
-    garments(rig)
-    footwear(rig, "SHOES_sneaker", [(C.shoe_sole, -.012, .055, "SOLE", 700, None), (C.shoe_upper, -.012, .140, "SHOE", 1200, .098)], C.shoe_laces())
-    footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 900, None), (C.boot, .0, .215, "BOOT", 1600, .172)])
-    footwear(rig, "SHOES_sandal", [(C.sandal_sole, -.016, .032, "SOLE", 600, None), (C.sandal_straps, -.005, .11, "STRAP", 1100, None)])
+    for style, name in people.HAIR[SEX].items():
+        hair_object(rig, style, name)
+    arm_object("BODY_arms", rig, 118)
+    arm_object("BODY_hands", rig, 400)
+    leg_object("BODY_legs", .57, rig)
+    leg_object("BODY_feet", .13, rig)
+    under = garments(rig)
+    footwear(rig, "SHOES_sneaker", [(C.shoe_sole, -.012, .055, "SOLE", 450, None), (C.shoe_upper, -.012, .140, "SHOE", 800, .098)], C.shoe_laces())
+    footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 500, None), (C.boot, .0, .215, "BOOT", 1100, .172)])
+    footwear(rig, "SHOES_sandal", [(C.sandal_sole, -.016, .032, "SOLE", 400, None), (C.sandal_straps, -.005, .11, "STRAP", 800, None)])
     cap(rig)
-    if SEX == "f":
-        orna(rig)
+    if FEMALE:
+        orna(rig, under)
+    log("lowest point of the feet", round(float(FITTED[0][:13380, 2].min()), 4))
     clips.build(rig, moves.CLIPS, log)
     if "blend" in ARGS:
         bpy.ops.wm.save_as_mainfile(filepath=ARGS["blend"], compress=True)

@@ -1,6 +1,7 @@
 # People
 
-The man and the woman of the island, made entirely by these scripts, with no downloaded models.
+The man and the woman of the island, built by these scripts on the MakeHuman base mesh. Its files in `makehuman/` are CC0 (see
+`makehuman/SOURCES.md`); no MakeHuman program code is used. Clothes, shoes, skeleton and clips are made here.
 
 ## Build
 
@@ -16,10 +17,10 @@ One run takes about a minute and writes `games/island/characters/models/human_<s
 | Script | What it makes |
 |---|---|
 | `spec.py` | the values that differ between the man and the woman |
-| `head.py`, `face_parts.py` | head, face shapes, eyes, teeth, brows, lashes |
-| `identity.py` | the `id_*` shapes that make one face differ from another |
-| `hair.py` | three hair styles a body |
-| `body.py`, `clothes.py` | bare skin, garments, shoes, cap, scarf |
+| `people.py` | the six faces of each body, the face shapes and which MakeHuman parts they wear |
+| `mh.py` | reads the MakeHuman files and fits them to the skeleton |
+| `eyes.py` | eyeballs |
+| `body.py`, `clothes.py` | the forms clothes are shaped around, garments, shoes, cap, scarf |
 | `rig.py` | skeleton (Godot's humanoid bone names) and skin weights |
 | `clips.py`, `moves.py` | animation, 30 frames a second, all in place |
 | `build.py` | puts it together and exports |

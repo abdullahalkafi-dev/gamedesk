@@ -1,9 +1,7 @@
 """Clothes as solid forms in body metres. build.py cuts the openings with planes and folds the hems inwards."""
 import numpy as np
-import head
-from face_parts import tube_faces
 from spec import V
-from body import ARM, HEAD_AT, SHOULDER, foot, leg, noise, sided, to_arm, torso
+from body import ARM, HEAD_AT, SHOULDER, foot, leg, neck_form, noise, sided, to_arm, torso
 from sdf import A, axis, box, bump, capsule, chain, ellipsoid, length, smax, smin, step
 
 NECK_CUT = (A([0, -.040, 1.536]), A([0, .42, .907]))            # point and direction (x, f, z)
@@ -16,7 +14,7 @@ def fold(x, sharp=2.0):
 
 def collar(q):
     """The skin around the neck, in body metres."""
-    return smax(head.neck_form((q - HEAD_AT) * 1000) / 1000, q[..., 2] - 1.63, .01)
+    return smax(neck_form((q - HEAD_AT) * 1000) / 1000, q[..., 2] - 1.63, .01)
 
 
 def legs_tube(q, radii, end=0.0):
@@ -230,7 +228,8 @@ def shoe_laces():
             for j in range(6):
                 a = j * np.pi / 3
                 ring.append(c + A([0, np.cos(a) * .0042, np.sin(a) * .0021]))
-        out.append((np.array(ring), tube_faces(11, 6)))
+        sides = [(i * 6 + j, (i + 1) * 6 + j, (i + 1) * 6 + (j + 1) % 6, i * 6 + (j + 1) % 6) for i in range(10) for j in range(6)]
+        out.append((np.array(ring), sides + [tuple(range(6)), tuple(60 + j for j in reversed(range(6)))]))
     return out
 
 
