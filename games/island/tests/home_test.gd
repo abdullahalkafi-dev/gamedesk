@@ -65,6 +65,8 @@ func _run() -> void:
 		_check(not hit.is_empty() and hit.collider.get_meta("surface", &"") == floor_at[1], "%s sounds like %s" % [floor_at[2], floor_at[1]])
 	for thing_name: String in ["Bonfire", "Radio", "Lamp_1"]:
 		var thing: Node = home.get_node(thing_name)
+		_me.teleport(thing.global_position + Vector3.LEFT)       # the host refuses hands from far away
+		await _seconds(0.1)
 		thing.use()
 		await _seconds(0.2)
 		_check(thing.state == 1, "%s changes when used" % thing_name)

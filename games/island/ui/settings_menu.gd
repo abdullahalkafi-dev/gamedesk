@@ -47,6 +47,7 @@ func _display(box: VBoxContainer) -> void:
 	_toggle(box, "Vertical sync", "vsync")
 	_choice(box, "Window mode", "window", Settings.WINDOW_NAMES)
 	_slider(box, "Field of view", "fov", 55.0, 110.0, 1.0)
+	_slider(box, "Screen shake", "shake", 0.0, 1.0, 0.05)
 	_toggle(box, "Show FPS", "show_fps")
 	Settings.changed.connect(_on_changed)
 

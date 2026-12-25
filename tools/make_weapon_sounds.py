@@ -1,4 +1,4 @@
-"""Synthesises the short signals of the guns that are computed, not recorded: dry click, ringing ears, hit marks and range tones.
+"""Synthesises the short signals of the guns that are computed, not recorded: dry click, bolt lock, near miss, glass and cloth hits, ringing ears, hit marks and range tones.
 
 python tools/make_weapon_sounds.py [--report]
 """
@@ -61,7 +61,15 @@ def signals():
     tone = lambda f, length, time: (np.sin(2 * np.pi * f * seconds(length)) + .25 * np.sin(4 * np.pi * f * seconds(length))) * decay(length, time, .002)
     t = seconds(4.0)
     ringing = (np.sin(2 * np.pi * 4100 * t) + .5 * np.sin(2 * np.pi * 4127 * t) + .2 * np.sin(2 * np.pi * 8200 * t)) * np.minimum(t / .02, 1) * np.exp(-t / 1.2) * .5
+    crack = mix((0, band(noise(.004), 2500) * decay(.004, .0012, .00005)), (.002, band(noise(.12), 900, 9000) * decay(.12, .022) * .45))
+    glass = mix((0, band(noise(.05), 3000) * decay(.05, .012)), (0, ring(.3, (2900, 4700, 6800, 8100), .09) * .5),
+                *[(at, click(5200 + 900 * i, .3 - .04 * i, .004)) for i, at in enumerate((.07, .11, .17, .24))])
+    cloth = mix((0, band(noise(.09), 150, 1400) * decay(.09, .022, .002)), (.004, band(noise(.14), 900, 3500) * decay(.14, .04, .004) * .3))
     return {
+        "crack": crack,
+        "impact_glass": glass,
+        "impact_cloth": cloth,
+        "bolt_lock": mix((0, click(1500, .9, .007)), (.028, click(3900, .5, .004))),
         "dry": mix((0, click(3200, .8, .004)), (.035, click(2200, .35, .004))),
         "flash_ring": ringing,
         "hit": mix((0, tone(1850, .07, .016)), (0, click(2600, .3))),
@@ -102,7 +110,7 @@ def report(name, x):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    peaks = {"dry": .4, "hit": .45, "headshot": .55}
+    peaks = {"impact_cloth": .5, "bolt_lock": .45, "dry": .4, "hit": .45, "headshot": .55}
     sounds = signals()
     for name, x in sounds.items():
         x = finish(x, peaks.get(name, .7))

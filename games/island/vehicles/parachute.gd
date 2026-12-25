@@ -41,6 +41,7 @@ func _ready() -> void:
 		_wind.play()
 	if player.is_mine():
 		player.motion.set_physics_process(false)
+		_add_hint()
 
 
 func _exit_tree() -> void:
@@ -96,6 +97,20 @@ func _physics_process(delta: float) -> void:
 func _close() -> void:
 	name = "Closed"
 	queue_free()
+
+
+func _add_hint() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 9
+	add_child(layer)
+	var box := PanelContainer.new()
+	box.theme = IslandUI.THEME
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(box)
+	IslandUI.label(IslandUI.padded(box, 12), "Parachute: %s/%s turn   %s faster   %s slower" % [Settings.key_name("left"),
+		Settings.key_name("right"), Settings.key_name("forward"), Settings.key_name("back")], 22)
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 24)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 
 
 ## A domed cloth of coloured gores with lines down to the shoulders.

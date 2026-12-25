@@ -1,7 +1,8 @@
 class_name PortMatch
 extends BotMatch
 ## Team deathmatch in the river port. Choose a team at the gate; bots fill the empty places.
-## The host runs the clock, the scores, the spawns and the bots.
+## The host runs the clock, the scores, the spawns and the bots. A board at the gate sets how good the
+## bots are. Who is dead can watch a living friend with the view key.
 
 enum { RED, BLUE }
 
@@ -14,12 +15,18 @@ const COUNTDOWN := 6.0
 const RESULTS := 12.0
 const RESPAWN := 3.0
 const SAFE := 2.0                    # seconds nobody can hurt a fresh spawn
+const CALL_REACH := 35.0
 
 var scores: Array[int] = [0, 0]
 var left := 0.0                      # seconds in this phase
 var bots_wanted := true
+var skill := "Normal"                  # how good the bots are
+var watched := 0                     # whom this PC's dead player looks through; 0 is nobody
 
 var _port: Node3D
+var _armed := false                   # whether this PC's guns are the match's
+var _spawned := {}                    # host: number -> where it was last put
+var _covers := []
 var _back := {}                      # host: number -> seconds until it returns
 var _safe := {}                      # host: number -> seconds of protection left
 
@@ -28,7 +35,9 @@ func _ready() -> void:
 	title = "Port arena"
 	can_quit = true
 	_port = get_parent()
+	process_priority = 10                # after the player's own camera, so watching wins
 	super._ready()
+	_port.get_node("Bot_level").used.connect(_on_level_board)
 	_port.get_node("Team_red").used.connect(_on_board.bind(RED))
 	_port.get_node("Team_blue").used.connect(_on_board.bind(BLUE))
 	var hud := MatchHud.new()
@@ -39,6 +48,64 @@ func _ready() -> void:
 		if multiplayer.is_server():
 			quit_member(peer))
 	Net.closed.connect(func(_reason: String) -> void: _forget_all())
+
+
+# ---------------------------------------------------------------- the bots' level
+## Every PC hears of it; the host decides. It can change while nobody plays.
+func _on_level_board(peer: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if phase != &"open":
+		tell(peer, "The bots stay as they are until this match ends.")
+		return
+	var levels := Bot.LEVELS.keys()
+	_set_skill.rpc(levels[(levels.find(skill) + 1) % levels.size()])
+
+
+@rpc("authority", "call_local", "reliable")
+func _set_skill(value: String) -> void:
+	skill = value
+	_port.get_node("BotLevel").text = "BOTS: %s" % skill.to_upper()
+
+
+# ---------------------------------------------------------------- watching
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("view") and Controls.active() and _dead_member():
+		watch_next()
+
+
+## The next living friend of the own team, round and round.
+func watch_next() -> void:
+	var mine := Player.mine.peer
+	var friends := members.keys().filter(func(id: int) -> bool:
+		var person := Activity.person_of(id)
+		return id != mine and team_of(id) == team_of(mine) and person != null and person.health > 0)
+	if friends.is_empty():
+		return
+	friends.sort()
+	watched = friends[(friends.find(watched) + 1) % friends.size()]
+	Hud.say("Watching %s" % members[watched].name)
+
+
+func _dead_member() -> bool:
+	return Player.mine != null and members.has(Player.mine.peer) and Player.mine.health <= 0 and phase == &"running"
+
+
+## Over the friend's shoulder, pulled in front of walls.
+func _watch() -> void:
+	if watched == 0:
+		return
+	var friend := Activity.person_of(watched)
+	if not _dead_member() or friend == null or friend.health <= 0:
+		watched = 0
+		return
+	var look := Basis.from_euler(Vector3(friend.pitch, friend.yaw, 0))
+	var head := friend.get_global_transform_interpolated().origin + Vector3.UP * 1.65
+	var to := head + look * Vector3(0.5, 0.2, 2.4)
+	var wall := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(head, to, Layers.WORLD))
+	if wall:
+		to = wall.position + (head - to).normalized() * 0.2
+	Player.mine.view.camera.global_transform = Transform3D(look, to)
 
 
 # ---------------------------------------------------------------- joining
@@ -56,7 +123,14 @@ func add_player(peer: int, team: int) -> void:
 	if other != null and other != self:
 		tell(peer, "You are busy with %s. Leave it first (Esc)." % other.title)
 		return
-	if members.has(peer) and members[peer].team == team:
+	if members.has(peer):
+		if members[peer].team == team:
+			return
+		if phase in [&"running", &"results"]:
+			tell(peer, "The teams are locked until this match ends.")
+			return
+	if people().filter(func(id: int) -> bool: return team_of(id) == team).size() >= TEAM_SIZE:
+		tell(peer, "The %s team is full." % TEAMS[team].to_lower())
 		return
 	members[peer] = {"team": team, "kills": 0, "deaths": 0, "name": Net.people[peer].name}
 	var arms: PlayerArms = Player.all[peer].arms
@@ -99,13 +173,17 @@ func _fill() -> void:
 	var counts := [0, 0]
 	for id: int in members:
 		counts[members[id].team] += 1
-	var size := maxi(TEAM_SIZE, maxi(counts[0], counts[1]))
 	var number := -1
 	for team in 2:
-		for i in size - counts[team]:
+		for i in TEAM_SIZE - counts[team]:
 			var stays: bool = old.get(number, {}).get("team", -1) == team
 			members[number] = old[number] if stays else {"team": team, "kills": 0, "deaths": 0, "name": Bot.title(number)}
 			number -= 1
+	# A number that went or changed sides is another bot: the old one's times are not its own.
+	for id: int in old:
+		if id < 0 and members.get(id, {}).get("team", -1) != old[id].team:
+			_back.erase(id)
+			_safe.erase(id)
 
 
 func look_of(id: int) -> Dictionary:
@@ -139,9 +217,18 @@ func _dress() -> void:
 		elif Player.all[peer].has_meta("dressed"):
 			Player.all[peer].apply_info()
 		Player.all[peer].set_meta("dressed", members.has(peer))
+	_arm()
+
+
+## The guns come out for who plays and go away when they stop; other activities' guns are left alone.
+func _arm() -> void:
 	var mine := Player.mine
-	if mine and mine.arms.drawn != (members.has(mine.peer) and phase in [&"countdown", &"running"]):
-		mine.arms.draw(not mine.arms.drawn)
+	if mine == null:
+		return
+	var plays := members.has(mine.peer) and phase in [&"countdown", &"running"]
+	if plays or _armed:
+		mine.arms.draw(plays)
+	_armed = plays
 
 
 func _forget_all() -> void:
@@ -171,6 +258,7 @@ func _phase(to: StringName, seconds: float, scores_: Array) -> void:
 
 func send_state_to(peer: int) -> void:
 	super.send_state_to(peer)
+	_set_skill.rpc_id(peer, skill)
 	_phase.rpc_id(peer, phase, left, scores)
 	for bot: Bot in _bots.get_children():
 		if bot.health < Bot.FULL_HEALTH:
@@ -200,6 +288,7 @@ func _on_phase(to: StringName) -> void:
 
 
 func _process(delta: float) -> void:
+	_watch()
 	if phase != &"open":
 		left = maxf(left - delta, 0.0)
 	if not multiplayer.is_server() or phase == &"open":
@@ -246,6 +335,7 @@ func _run_match(delta: float) -> void:
 func _spawn(id: int) -> void:
 	_safe[id] = SAFE
 	var at := _free_spawn(id)
+	_spawned[id] = at.origin
 	if id > 0:
 		if Player.all.has(id):
 			Player.all[id].set_health(Player.FULL_HEALTH)
@@ -262,7 +352,9 @@ func _free_spawn(id: int) -> Transform3D:
 			var other := Activity.person_of(other_id)
 			if other == null or other_id == id or other.health <= 0:
 				continue
-			var distance := other.global_position.distance_to(marker.global_position)
+			# Somebody just put down may not have arrived on the host's screen yet.
+			var where: Vector3 = _spawned[other_id] if _safe.has(other_id) else other.global_position
+			var distance := where.distance_to(marker.global_position)
 			if team_of(other_id) != team_of(id):
 				value += minf(distance, 60.0) * 0.3
 			elif distance < 1.5:
@@ -287,21 +379,39 @@ func _place(id: int, at: Transform3D) -> void:
 
 
 func make_bot(_id: int) -> Bot:
-	return PortBot.new()
+	var bot := PortBot.new()
+	bot.level = skill
+	return bot
 
 
 func cover_points() -> Array:
-	return _port.covers().map(func(marker: Marker3D) -> Vector3: return marker.global_position)
+	if _covers.is_empty():
+		_covers = _port.covers().map(func(marker: Marker3D) -> Vector3: return marker.global_position)
+	return _covers
 
 
 ## Each bot keeps to one side of the yard or the middle, so they do not all run the same way.
 func roam_point(bot: Bot) -> Vector3:
-	var points := cover_points()
+	var points := cover_points().duplicate()
 	points.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _port.to_local(a).x < _port.to_local(b).x)
 	var third := points.size() / 3
 	var lane := points.slice(third * posmod(bot.peer, 3), third * (posmod(bot.peer, 3) + 1))
 	var far := lane.filter(func(at: Vector3) -> bool: return at.distance_to(bot.global_position) > 15.0)
 	return (far if not far.is_empty() else points).pick_random()
+
+
+# ---------------------------------------------------------------- what bots share
+## Host only: the team near a bot hears where it saw somebody.
+func call_out(from: PortBot, at: Vector3) -> void:
+	CharacterVoice.remark(from, &"enemy")
+	for bot: PortBot in bots():
+		if bot != from and team_of(bot.peer) == team_of(from.peer) and bot.global_position.distance_to(from.global_position) < CALL_REACH:
+			bot.told(at)
+
+
+## Whether a friend already holds or runs to that piece of cover.
+func taken(asking: PortBot, point: Vector3) -> bool:
+	return bots().any(func(bot: PortBot) -> bool: return bot != asking and bot.health > 0 and bot.holds(point))
 
 
 # ---------------------------------------------------------------- bot grenades
@@ -340,6 +450,8 @@ func shows_place(peer: int, to: int) -> bool:
 
 
 func on_death(victim: int, by: int, part: StringName) -> void:
+	if Player.mine and Player.mine.peer == victim and phase == &"running":
+		Hud.say("%s: watch a friend" % Settings.key_name("view"))
 	var weapon := ""
 	var killer := Activity.person_of(by)
 	if killer is Player and killer.arms.gun_id != &"":

@@ -11,9 +11,18 @@ const RIGHT_TIME := 3.0
 const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
 const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
 const STILL_TURN := 0.02
-const ENGINES := {"coupe": "engine", "truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
+const ENGINES := {"coupe": "engine", "truck": "engine_truck", "army_truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
 const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
 const CRASH_WITHIN := 0.1
+const BUMP := 0.8                      # up or down change in m/s within CRASH_WITHIN that shakes the view
+const LOST_AFTER := 240.0              # seconds an empty vehicle stays away from its place with nobody near
+const LOST_NEAR := 120.0
+const LOST_MOVED := 6.0
+const FALLEN := -30.0                  # below this it left the island and comes back at once
+const CATCH_UP := 0.03                  # share of the playback clock's error made up each step
+const CLOCK_DRIFT := 0.0005            # seconds a packet, so that a changed connection is learnt again
+const DARK := 0.5                      # how far into the night a driver gets the lamps on
+const ROOF_OUT := 3.0                  # where somebody comes out when every side is blocked
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -25,6 +34,9 @@ var lights_on := false
 var speed := 0.0
 var submerged := false
 var held := false                      # no throttle: a race has not started
+var boost := 1.0                       # engine strength, to help those behind in a race
+var pilot := Callable()                # drives without a player: returns (throttle, steering, handbrake)
+var reserved_for: int = 0              # the only one who may take the wheel, 0 for anybody
 
 var _owners: Array[int] = []
 var _revision := 0
@@ -45,15 +57,21 @@ var _observed_velocity := Vector3.ZERO
 var _observed_spin := Vector3.ZERO
 var _idle_send := 0.0
 var _sent := Transform3D.IDENTITY
+var _clock_offset := INF               # from the driver's clock to this one, on the fastest way
+var _play_time := 0.0
+var _lost_time := 0.0
+var _flipped := false
+var _lantern: Array[Node3D] = []
+var _daylight: Daylight
 
 
 func _ready() -> void:
 	collision_layer = Layers.VEHICLE
-	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.PLAYER
+	collision_mask = Layers.WORLD | Layers.VEHICLE     # people are pushed aside by it, never the other way
 	add_to_group("shared_state")
 	add_to_group("vehicles")
 	parking_place = global_transform
-	multiplayer.peer_disconnected.connect(_peer_left)
+	multiplayer.peer_disconnected.connect(release_peer)
 	Net.people_changed.connect(_people_changed)
 	Net.closed.connect(_forget)
 	_build()
@@ -95,6 +113,16 @@ func add_seat(at: Vector3, boarding: Vector3, eye_height: float, hips: Vector3, 
 	_owners.append(0)
 
 
+## Whether the own player sits in this vehicle.
+func aboard() -> bool:
+	return Player.mine != null and _is_own(Player.mine.seat)
+
+
+## A player may also sit on a bench, which is no seat of any vehicle.
+func _is_own(place: Node) -> bool:
+	return place is VehicleSeat and place.vehicle == self
+
+
 func driver_id() -> int:
 	return _owners[0] if not _owners.is_empty() and _owners[0] != 0 else 1
 
@@ -126,7 +154,28 @@ func ask_exit() -> void:
 
 ## Host only: seats a player as driver from anywhere, for a race grid.
 func put_driver(peer: int) -> void:
+	var player: Player = Player.all.get(peer)
+	if not multiplayer.is_server() or _owners.is_empty() or not player or player.health <= 0 or not _driver_allowed(peer):
+		return
+	player.release_seat()
+	if driver_taken():
+		release_peer(_owners[0])
 	_owners[0] = peer
+	_share_seats()
+
+
+func _driver_allowed(peer: int) -> bool:
+	return reserved_for == 0 or reserved_for == peer
+
+
+## Host only: releases ownership without the normal exit placement.
+func release_peer(peer: int) -> void:
+	if not multiplayer.is_server() or peer == 0 or not _owners.has(peer):
+		return
+	for index in _owners.size():
+		if _owners[index] == peer:
+			_owners[index] = 0
+	_exit_points.erase(peer)
 	_share_seats()
 
 
@@ -143,9 +192,11 @@ func _board(index: int) -> void:
 	var player: Player = Player.all.get(id)
 	if not is_instance_valid(player) or player.health <= 0 or player.seat or _owners[index] != 0:
 		return
+	if index == 0 and not _driver_allowed(id):
+		return
 	if player.global_position.distance_to(to_global(seats[index].entry)) > BOARD_REACH or current_velocity().length() > EXIT_SPEED:
 		return
-	if index == 0 and _upside_time >= RIGHT_TIME:
+	if _upside_time >= RIGHT_TIME and (index == 0 or _owners.count(0) == _owners.size()):
 		_right_vehicle()
 		return
 	_owners[index] = id
@@ -174,34 +225,57 @@ func _exit() -> void:
 	_exit_points.clear()
 
 
+## A free place beside the vehicle that no wall is between: dry ground first, then water, then on top.
 func _free_exit(place: VehicleSeat) -> Vector3:
-	var space := get_world_3d().direct_space_state
 	var side := signf(place.entry.x)
 	if side == 0:
 		side = 1.0
-	for offset: Vector3 in [Vector3(side, 0, 0), Vector3(-side, 0, 0), Vector3(side, 0, 2), Vector3(-side, 0, -2), Vector3(0, 0, -4)]:
-		var at := to_global(Vector3(offset.x * exit_width(), 0, offset.z))
-		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 5, at - Vector3.UP * 5, Layers.WORLD | Layers.VEHICLE, [get_rid()])
-		var hit := space.intersect_ray(ray)
-		at.y = maxf(float(hit.position.y) if hit else -2.0, Water.LEVEL - 1.35) + 0.08
-		var query := PhysicsShapeQueryParameters3D.new()
-		var capsule := CapsuleShape3D.new()
-		capsule.radius = 0.35
-		capsule.height = 1.8
-		query.shape = capsule
-		query.transform.origin = at + Vector3.UP * 0.9
-		query.collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.PLAYER
-		if space.intersect_shape(query, 1).is_empty():
-			return at
-	return Vector3.INF
+	var offsets: Array[Vector3] = [Vector3(side, 0, 0), Vector3(-side, 0, 0), Vector3(side, 0, 1.6), Vector3(-side, 0, -1.6),
+		Vector3(side, 0, -1.6), Vector3(-side, 0, 1.6), Vector3(0, 0, -2.4), Vector3(0, 0, 2.4)]
+	var space := get_world_3d().direct_space_state
+	for dry: bool in [true, false]:
+		for offset in offsets:
+			var at := to_global(Vector3(offset.x * exit_width(), 0, offset.z * exit_width() * 0.9))
+			var down := PhysicsRayQueryParameters3D.create(Vector3(at.x, global_position.y + 2.2, at.z),
+				Vector3(at.x, global_position.y - 6.0, at.z), Layers.WORLD | Layers.VEHICLE, [get_rid()])
+			var hit := space.intersect_ray(down)
+			var floor_ := float(hit.position.y) if hit else Terrain.current.height_at(at.x, at.z)
+			if dry and floor_ < Water.LEVEL - 0.45:
+				continue
+			at.y = maxf(floor_, Water.LEVEL - 1.35) + 0.08
+			var through := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.1, at + Vector3.UP * 1.1, Layers.WORLD)
+			if not space.intersect_ray(through) and _room_at(at):
+				return at
+	var top := global_position + Vector3.UP * ROOF_OUT
+	return top if _room_at(top) else Vector3.INF
+
+
+func _room_at(at: Vector3) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.8
+	query.shape = capsule
+	query.transform.origin = at + Vector3.UP * 0.92
+	query.collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.PLAYER
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func exit_width() -> float:
 	return 2.0
 
 
-func _seat_changed(_index: int) -> void:
-	pass
+## On the PC that drives, after somebody took or left a seat.
+func _seat_changed(index: int) -> void:
+	if index == 0:
+		set_lights(_owners[0] != 0 and night() > DARK)
+
+
+## 0 by day to 1 at night.
+func night() -> float:
+	if not _daylight:
+		_daylight = get_tree().root.find_child("Daylight", true, false) as Daylight
+	return _daylight.night if _daylight else 0.0
 
 
 ## This PC moves the vehicle from now on: whatever the last one was in the middle of is finished here.
@@ -234,6 +308,7 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 	_observed_spin = spin
 	if previous != driver_id() or (not is_multiplayer_authority() and _samples.is_empty()):
 		_samples.clear()
+		_clock_offset = INF
 		global_transform = at
 		linear_velocity = velocity_
 		angular_velocity = spin
@@ -249,12 +324,21 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 		place.occupant = _owners[place.index]
 		place.enabled = place.occupant == 0
 	for player: Player in Player.all.values():
-		if is_instance_valid(player) and player.seat is VehicleSeat and player.seat in seats and not _owners.has(player.peer):
+		if is_instance_valid(player) and _is_own(player.seat) and not _owners.has(player.peer):
 			player.set_vehicle_seat(null)
 			if exits.has(player.peer):
-				player.teleport(exits[player.peer])
+				_step_out(player, exits[player.peer])
 	_needs_seats = true
 	_attach_players()
+
+
+## A body moved out in one step counts as very fast to the physics, and would throw the vehicle.
+func _step_out(player: Player, at: Vector3) -> void:
+	add_collision_exception_with(player)
+	player.teleport(at)
+	get_tree().create_timer(0.2, true, true).timeout.connect(func() -> void:
+		if is_instance_valid(player):
+			remove_collision_exception_with(player))
 
 
 func _attach_players() -> void:
@@ -275,7 +359,7 @@ func _people_changed() -> void:
 	if multiplayer.is_server():
 		for id in _owners.duplicate():
 			if id != 0 and not Net.people.has(id):
-				_peer_left(id)
+				release_peer(id)
 
 
 ## After leaving a game the vehicle is parked and empty again, ready for the next one.
@@ -283,6 +367,7 @@ func _forget(_reason: String) -> void:
 	_owners.fill(0)
 	_revision = 0
 	_samples.clear()
+	_clock_offset = INF
 	_observed_velocity = Vector3.ZERO
 	_observed_spin = Vector3.ZERO
 	set_multiplayer_authority(1, false)
@@ -296,30 +381,35 @@ func _forget(_reason: String) -> void:
 	place(parking_place)
 
 
-func _peer_left(id: int) -> void:
-	if multiplayer.is_server() and id in _owners:
-		_owners[_owners.find(id)] = 0
-		_share_seats()
-
-
 func _physics_process(delta: float) -> void:
 	_hear_crash(delta)
 	if _needs_seats:
 		_attach_players()
 	speed = current_velocity().dot(global_basis.z)
 	_upside_time = _upside_time + delta if global_basis.y.y < 0.15 else 0.0
+	if _flipped != (_upside_time >= RIGHT_TIME):
+		_show_flipped(not _flipped)
+	if multiplayer.is_server():
+		_find_lost(delta)
 	if not is_multiplayer_authority():
 		if not freeze:
 			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 			freeze = true
-		_play_motion()
+		_play_motion(delta)
 		speed = current_velocity().dot(global_basis.z)
 		return
-	var driving := not _owners.is_empty() and _owners[0] != 0 and Controls.active()
+	var driver: Player = Player.all.get(driver_id()) if driver_taken() else null
+	var driving := is_instance_valid(driver) and driver.health > 0 and Controls.active()
 	throttle = Input.get_axis("back", "forward") if driving else 0.0
 	steer_input = Input.get_axis("right", "left") if driving else 0.0
 	handbrake = driving and Input.is_action_pressed("handbrake")
 	_horn_down = driving and Input.is_action_pressed("horn")
+	if pilot.is_valid():
+		var drive: Vector3 = pilot.call()
+		throttle = drive.x
+		steer_input = drive.y
+		handbrake = drive.z > 0.0
+		sleeping = false
 	if held:
 		throttle = 0.0
 		handbrake = true
@@ -336,7 +426,7 @@ func _physics_process(delta: float) -> void:
 		if not multiplayer.get_peers().is_empty() and (_has_moved() or _idle_send == 0.0):
 			_idle_send = REST_INTERVAL
 			_sent = global_transform
-			_motion.rpc(_revision, global_transform, linear_velocity, angular_velocity, _moving_parts())
+			_motion.rpc(_revision, Time.get_ticks_msec() * 0.001, global_transform, linear_velocity, angular_velocity, _moving_parts())
 
 
 ## Parked cars and boats on calm water would else fill the friends' connections.
@@ -353,8 +443,68 @@ func _simulate(_delta: float) -> void:
 	pass
 
 
+func _show_flipped(on: bool) -> void:
+	_flipped = on
+	for seated in seats:
+		seated.prompt = "Turn it back over" if on else seated.own_prompt
+
+
+## Host: an empty vehicle that was left far away, or fell out of the world, goes back to its place.
+func _find_lost(delta: float) -> void:
+	var fallen := global_position.y < FALLEN
+	if _owners.count(0) != _owners.size() or not fallen and global_position.distance_to(parking_place.origin) < LOST_MOVED:
+		_lost_time = 0.0
+		return
+	for player: Player in Player.all.values():
+		if not fallen and player.global_position.distance_to(global_position) < LOST_NEAR:
+			_lost_time = 0.0
+			return
+	_lost_time += delta
+	if fallen or _lost_time >= LOST_AFTER:
+		_lost_time = 0.0
+		_return_home()
+
+
+## Host only.
+func _return_home() -> void:
+	place(parking_place)
+	_share_seats()
+
+
 func set_lights(on: bool) -> void:
 	lights_on = on
+	for part in _lantern:
+		part.visible = on
+
+
+## A small lamp for the vehicles that have no headlamps of their own.
+func add_lantern(on: Node3D, at: Vector3) -> void:
+	var glass := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.045
+	mesh.bottom_radius = 0.06
+	mesh.height = 0.14
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.72, 0.36)
+	glow.emission_enabled = true
+	glow.emission = glow.albedo_color
+	glow.emission_energy_multiplier = 5.0
+	mesh.material = glow
+	glass.mesh = mesh
+	glass.position = at
+	glass.visibility_range_end = 250.0
+	on.add_child(glass)
+	var light := OmniLight3D.new()
+	light.position = at + Vector3.UP * 0.12
+	light.light_color = glow.albedo_color
+	light.light_energy = 2.5
+	light.omni_range = 9.0
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 70.0
+	on.add_child(light)
+	for part: Node3D in [glass, light]:
+		part.visible = false
+		_lantern.append(part)
 
 
 func _moving_parts() -> Dictionary:
@@ -371,18 +521,23 @@ func _apply_parts(parts: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func _motion(revision: int, at: Transform3D, velocity_: Vector3, spin: Vector3, parts: Dictionary) -> void:
+func _motion(revision: int, sent: float, at: Transform3D, velocity_: Vector3, spin: Vector3, parts: Dictionary) -> void:
 	if revision != _revision or multiplayer.get_remote_sender_id() != driver_id():
 		return
-	_samples.append([Time.get_ticks_msec() * 0.001, at, velocity_, spin, parts])
+	# played back by the driver's clock, so packets that come unevenly do not shake those who watch
+	_clock_offset = minf(Time.get_ticks_msec() * 0.001 - sent, _clock_offset + CLOCK_DRIFT)
+	_samples.append([sent + _clock_offset, at, velocity_, spin, parts])
 	if _samples.size() > 12:
 		_samples.pop_front()
 
 
-func _play_motion() -> void:
+## The playback clock runs with the physics steps: they come in bunches, the wall clock would stand still in one.
+func _play_motion(delta: float) -> void:
 	if _samples.is_empty():
 		return
-	var t := Time.get_ticks_msec() * 0.001 - PLAYBACK_DELAY
+	var wanted := Time.get_ticks_msec() * 0.001 - PLAYBACK_DELAY
+	_play_time = wanted if absf(wanted - _play_time) > 0.25 else lerpf(_play_time + delta, wanted, CATCH_UP)
+	var t := _play_time
 	while _samples.size() > 2 and _samples[1][0] < t:
 		_samples.pop_front()
 	var a: Array = _samples[0]
@@ -402,6 +557,18 @@ func current_velocity() -> Vector3:
 
 func _current_spin() -> Vector3:
 	return angular_velocity if is_multiplayer_authority() else _observed_spin
+
+
+## Host only: everybody out and back to where it was parked.
+func send_home() -> void:
+	for seated in seats:                  # out beside it, or their bodies throw it when it is put back
+		var point := _free_exit(seated) if _owners[seated.index] != 0 else Vector3.INF
+		if point != Vector3.INF:
+			_exit_points[_owners[seated.index]] = point
+	_owners.fill(0)
+	_share_seats()
+	_exit_points.clear()
+	_reset.rpc_id(1, parking_place)
 
 
 func _right_vehicle() -> void:
@@ -466,9 +633,9 @@ func _hear_seats() -> void:
 	if _owners == _heard_owners:
 		return
 	if not _heard_owners.is_empty():
-		if kind in ["coupe", "truck"]:
+		if self is Car:
 			play_once("vehicles/door", -6.0)
-		if kind in ["coupe", "truck", "motor_boat"] and _heard_owners[0] == 0 and _owners[0] != 0:
+		if (self is Car or kind == "motor_boat") and _heard_owners[0] == 0 and _owners[0] != 0:
 			play_once("vehicles/start", -8.0)
 	_heard_owners = _owners.duplicate()
 
@@ -481,6 +648,9 @@ func _hear_crash(delta: float) -> void:
 	var now := current_velocity()
 	if _heard_velocity.length() - now.length() > CRASH_CHANGE:
 		play_once("vehicles/crash_%d" % (randi() % 2), -2.0)
+	var jolt := absf(now.y - _heard_velocity.y)
+	if jolt > BUMP and aboard():
+		Player.mine.view.shake = maxf(Player.mine.view.shake, minf(jolt * 0.12, 0.5))
 	_heard_velocity = now
 
 
@@ -494,13 +664,13 @@ func _hear_bell() -> void:
 func _process(delta: float) -> void:
 	_hear_bell()
 	_hear_seats()
-	var manned := not _owners.is_empty() and _owners[0] != 0
+	var manned := not _owners.is_empty() and _owners[0] != 0 or pilot.is_valid()
 	if kind == "rickshaw":
 		_loop_sound("engine", manned and absf(speed) > 0.4, 0.8 + absf(speed) * 0.09, -10.0)
 	else:
-		_loop_sound("engine", manned and not submerged, (0.85 if kind == "truck" else 0.75) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
+		_loop_sound("engine", manned and not submerged, (0.75 if kind == "coupe" else 0.85) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
 	_loop_sound("horn", _horn_down, 1.0, -5.0)
-	_loop_sound("tyre", kind in ["coupe", "truck"] and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
+	_loop_sound("tyre", self is Car and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
 	_loop_sound("splash", (submerged or kind in ["nouka", "motor_boat"]) and absf(speed) > 0.7, 1.0, -15.0)
 
 

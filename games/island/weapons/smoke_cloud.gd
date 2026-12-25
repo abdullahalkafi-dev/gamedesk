@@ -13,6 +13,32 @@ var _sizes: Array[float] = []
 var _material: ShaderMaterial
 
 
+## Whether a cloud hides `to` from `from`. It hides while it is thick: not in its first moment, not while it fades.
+static func blocks(tree: SceneTree, from: Vector3, to: Vector3) -> bool:
+	for cloud: SmokeCloud in tree.get_nodes_in_group("smoke"):
+		var half := cloud._thick()
+		if half == Vector3.ZERO:
+			continue
+		var middle := cloud.global_position + Vector3.UP * 1.1
+		# In a space where the cloud is a ball of radius 1.
+		var a := (from - middle) / half
+		var b := (to - middle) / half
+		if Geometry3D.get_closest_point_to_segment(Vector3.ZERO, a, b).length() < 1.0:
+			return true
+	return false
+
+
+## Whether a point on the ground lies inside a cloud.
+static func covers(tree: SceneTree, at: Vector3) -> bool:
+	return blocks(tree, at + Vector3.UP * 0.5, at + Vector3.UP * 0.5)
+
+
+func _thick() -> Vector3:
+	if _time < 0.7 or _time > LIFE - FADE_TIME * 0.6:
+		return Vector3.ZERO
+	return SIZE * (1.0 - pow(1.0 - clampf(_time / GROW_TIME, 0.0, 1.0), 2.5)) * 1.1
+
+
 func _ready() -> void:
 	add_to_group("smoke")
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

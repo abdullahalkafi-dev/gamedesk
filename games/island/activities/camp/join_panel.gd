@@ -4,7 +4,7 @@ extends "res://activities/camp/camp_screen.gd"
 const MODES := {&"mission": "Friends against guards", &"secrets": "Raiders against guards"}
 const ABOUT := {
 	&"mission": "Switch off the alarm, steal the files, blow up the radar and get away. The guards are computer players.",
-	&"secrets": "2 against 2 up to 4 against 4. Raiders bring 3 of 5 secrets out. Two rounds, then you change sides.",
+	&"secrets": "2 against 2 up to 4 against 4. Raiders bring 3 of 5 secrets out. Two rounds: you change sides for the second.",
 }
 
 var mode := &"mission"

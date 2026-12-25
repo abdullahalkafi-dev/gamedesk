@@ -15,7 +15,7 @@ const OVER_ELBOW := Vector3(-0.5, -0.3, -0.4)
 var thrower: GrenadeThrower:
 	set(value):
 		thrower = value
-		thrower.thrown.connect(func(_kind: StringName, _from: Vector3, _velocity: Vector3) -> void: _thrown = 0.0)
+		thrower.thrown.connect(func(_kind: StringName, _from: Vector3, _velocity: Vector3, _fuse: float) -> void: _thrown = 0.0)
 
 var _look := {}
 var _body := ""
@@ -347,7 +347,7 @@ func _show_grenade(left: HandPose) -> void:
 		if _grenade:
 			_grenade.queue_free()
 		_grenade_kind = thrower.kind
-		_grenade = GunRig.prop("res://gear/grenade_%s.glb" % _grenade_kind)
+		_grenade = Grenade.paint(GunRig.prop(Grenade.model_path(_grenade_kind)), _grenade_kind)
 		add_child(_grenade)
 	if _grenade:
 		_grenade.visible = shown

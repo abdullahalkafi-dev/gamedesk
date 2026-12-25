@@ -12,17 +12,23 @@ const SIDE_VIEW := 0.25              # cosine: it sees about 75 degrees to each 
 const THINK_EVERY := 0.12
 const FORGET := 5.0                  # seconds it still searches where it last saw somebody
 const HEARING := 45.0
+const WAYPOINT := 0.6                # metres at which a point of the path counts as passed
+const FLASHED := 3.5                  # seconds a full flash blinds
+const WIDE := 0.09                   # radians a shot that goes wide on purpose misses by
 const NAMES: Array[String] = ["Kenji", "Rafi", "Hana", "Mitu", "Sora", "Jamal", "Yuki", "Nadia", "Taro", "Rumi", "Aiko", "Tuhin"]
 const GUNS: Array[StringName] = [&"m416", &"akm", &"ump", &"aug", &"p90", &"bizon", &"shotgun", &"m416"]
-## reaction in seconds, aim error in degrees, seconds until that error is gone, pause between bursts
+## reaction in seconds, aim error in degrees, seconds until that error is gone, pause between bursts,
+## and how many shots go wide on purpose when it has just found somebody
 const LEVELS := {
-	"Easy": {"reaction": 0.75, "error": 6.5, "settle": 2.6, "pause": 1.0},
-	"Normal": {"reaction": 0.45, "error": 4.2, "settle": 1.7, "pause": 0.6},
-	"Hard": {"reaction": 0.26, "error": 2.6, "settle": 1.0, "pause": 0.35},
+	"Easy": {"reaction": 0.75, "error": 6.5, "settle": 2.6, "pause": 1.0, "miss": 3},
+	"Normal": {"reaction": 0.45, "error": 4.2, "settle": 1.7, "pause": 0.6, "miss": 1},
+	"Hard": {"reaction": 0.26, "error": 2.6, "settle": 1.0, "pause": 0.35, "miss": 0},
 }
 
+## Host only: a shot left the gun at somebody.
+signal shot_at(target: Node3D)
+
 static var all := {}                 # number (negative) -> Bot
-static var level := "Normal"
 
 var peer := -1
 var health := FULL_HEALTH
@@ -32,6 +38,7 @@ var stance := &"ground"
 var match_: BotMatch
 var human: Node3D
 var gun: GunData
+var level := "Normal"                # one of LEVELS, set by the match that makes it
 
 var _view: GunView
 var _boxes: HitBoxes
@@ -48,6 +55,8 @@ var _reload := 0.0
 var _strafe := 1.0
 var _strafe_time := 0.0
 var _miss := Vector2.ZERO
+var _wide := 0                       # shots that still go wide
+var _blind := 0.0
 var _stuck := 0.0
 var _track := RemoteTrack.new()
 
@@ -59,6 +68,7 @@ static func title(number: int) -> String:
 func _ready() -> void:
 	peer = name.to_int()
 	all[peer] = self
+	add_to_group("blindable")
 	collision_layer = Layers.PLAYER
 	collision_mask = Layers.WORLD | Layers.VEHICLE
 	floor_max_angle = deg_to_rad(50.0)
@@ -86,7 +96,7 @@ func _ready() -> void:
 	_view.show_gun(gun.id, 0, &"iron")
 	if multiplayer.is_server():
 		_agent = NavigationAgent3D.new()
-		_agent.path_desired_distance = 0.6
+		_agent.path_desired_distance = WAYPOINT
 		_agent.target_desired_distance = 1.2
 		add_child(_agent)
 	else:
@@ -104,7 +114,7 @@ func _exit_tree() -> void:
 
 
 func eye() -> Vector3:
-	return global_position + Vector3.UP * 1.6
+	return global_position + Vector3.UP * (1.1 if stance == &"crouch" else 1.6)
 
 
 func place(at: Transform3D) -> void:
@@ -116,6 +126,8 @@ func place(at: Transform3D) -> void:
 	_ammo = gun.magazine
 	_target = null
 	_last_seen = Vector3.INF
+	collision_layer = Layers.PLAYER
+	_blind = 0.0
 	_boxes.set_active(true)
 	_track = RemoteTrack.new()
 	reset_physics_interpolation()
@@ -133,10 +145,12 @@ func _process(_delta: float) -> void:
 
 
 func state() -> Array:
-	return [peer, global_position, Vector3(yaw, pitch, yaw), velocity]
+	return [peer, global_position, Vector3(yaw, pitch, yaw), velocity, stance]
 
 
-func receive(at: Vector3, turn: Vector3, speed: Vector3) -> void:
+func receive(at: Vector3, turn: Vector3, speed: Vector3, pose: StringName) -> void:
+	if health > 0:
+		stance = pose
 	_track.add(at, turn, speed)
 
 
@@ -176,8 +190,14 @@ func show_health(value: int, by: int, part: StringName) -> void:
 	if value <= 0 and was > 0:
 		stance = &"dead"
 		velocity = Vector3.ZERO
+		collision_layer = 0          # nobody bumps into the fallen
 		_boxes.set_active(false)
 		match_.on_death(peer, by, part)
+	elif value > 0 and was <= 0:          # back again, on the PCs that did not place it
+		stance = &"ground"
+		collision_layer = Layers.PLAYER
+		_boxes.set_active(true)
+		_track = RemoteTrack.new()
 
 
 # ---------------------------------------------------------------- thinking, on the host
@@ -192,6 +212,7 @@ func _physics_process(delta: float) -> void:
 		_look_for_enemies()
 		_choose_way()
 	_forget -= delta
+	_blind -= delta
 	var wish := _walk(delta)
 	velocity.x = move_toward(velocity.x, wish.x, 26.0 * delta)
 	velocity.z = move_toward(velocity.z, wish.z, 26.0 * delta)
@@ -219,6 +240,7 @@ func _look_for_enemies() -> void:
 	if best != _target:
 		_seen_for = 0.0
 		_miss = Vector2.from_angle(randf() * TAU) * randf_range(0.6, 1.0)
+		_wide = LEVELS[level].miss
 		if best == null:
 			_forget = FORGET
 		else:
@@ -229,11 +251,24 @@ func _look_for_enemies() -> void:
 
 
 func _sees(other: Node3D) -> bool:
+	if _blind > 0.0:
+		return false
 	var to := other.global_position + Vector3.UP * (0.9 if other.stance in [&"crouch", &"prone"] else 1.35)
-	for smoke: Node3D in get_tree().get_nodes_in_group("smoke"):
-		if Geometry3D.get_closest_point_to_segment(smoke.global_position + Vector3.UP, eye(), to).distance_to(smoke.global_position + Vector3.UP) < 2.4:
-			return false
+	if SmokeCloud.blocks(get_tree(), eye(), to):
+		return false
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye(), to, Layers.WORLD | Layers.VEHICLE)).is_empty()
+
+
+## A flash grenade went off: the closer and the more it looked at it, the longer it sees nothing.
+func blind(at: Vector3) -> void:
+	if not multiplayer.is_server() or health <= 0:
+		return
+	var away := at.distance_to(eye())
+	if away > Grenade.FLASH_RANGE or not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.15, eye(), Layers.WORLD)).is_empty():
+		return
+	var facing_it := smoothstep(-0.2, 0.75, Vector3.FORWARD.rotated(Vector3.UP, yaw).dot(eye().direction_to(at)))
+	_blind = maxf(_blind, FLASHED * clampf((Grenade.FLASH_RANGE - away) / (Grenade.FLASH_RANGE - 4.0), 0.0, 1.0) * lerpf(0.25, 1.0, facing_it))
+	_target = null
 
 
 ## Shots are loud: bots far from a fight walk towards it.
@@ -245,7 +280,7 @@ func hear(at: Vector3) -> void:
 
 func _choose_way() -> void:
 	if _target:
-		if global_position.distance_to(_target.global_position) > (12.0 if gun.sound_set == &"shotgun" else 38.0):
+		if global_position.distance_to(_target.global_position) > _fight_range():
 			_agent.target_position = _target.global_position
 	elif _forget > 0.0 and _last_seen != Vector3.INF:
 		_agent.target_position = _last_seen
@@ -254,9 +289,23 @@ func _choose_way() -> void:
 		_agent.target_position = match_.roam_point(self)
 
 
+## Nearer than this it stays and fights; farther away it closes in.
+func _fight_range() -> float:
+	return 12.0 if gun.sound_set == &"shotgun" else 38.0
+
+
+## The way to the next point of the path. The navigation mesh can lie well above the foot of a ramp: a bot
+## standing under such a point has passed it, whatever the difference in height.
+func _next_step() -> Vector3:
+	var step := _agent.get_next_path_position() - global_position
+	var rise := absf(step.y)
+	step.y = 0.0
+	_agent.path_desired_distance = WAYPOINT if step.length() > 0.2 else maxf(rise + 0.3, WAYPOINT)
+	return step
+
+
 func _walk(delta: float) -> Vector3:
-	var goal := _agent.get_next_path_position() - global_position
-	goal.y = 0.0
+	var goal := _next_step()
 	var way := goal.normalized() if goal.length() > 0.15 and not _agent.is_navigation_finished() else Vector3.ZERO
 	var speed := RUN
 	if _target:
@@ -265,7 +314,7 @@ func _walk(delta: float) -> Vector3:
 		if _strafe_time <= 0.0:
 			_strafe_time = randf_range(0.6, 1.6)
 			_strafe = [-1.0, 0.0, 1.0].pick_random()
-		var close := to.length() < (12.0 if gun.sound_set == &"shotgun" else 38.0)
+		var close := to.length() < _fight_range()
 		if close:
 			way = to.cross(Vector3.UP).normalized() * _strafe
 			if test_move(global_transform, way * 0.5):
@@ -294,7 +343,8 @@ func _shoot(delta: float) -> void:
 		match_.show_bot_gesture(peer, &"reload")
 		CharacterVoice.remark(self, &"reload")
 		return
-	if _target == null:
+	# It looks again before every shot: it never fires at what a wall or smoke hides by now.
+	if _target == null or not _sees(_target):
 		return
 	var skill: Dictionary = LEVELS[level]
 	_seen_for += delta
@@ -314,7 +364,12 @@ func _shoot(delta: float) -> void:
 	_ammo -= 1
 	_cooldown = 60.0 / gun.shots_per_minute
 	var share := clampf(1.0 - (_seen_for - skill.reaction) / skill.settle, 0.12, 1.0)
-	_fire(to.normalized(), deg_to_rad(skill.error * share))
+	var way := to.normalized()
+	if _wide > 0:
+		_wide -= 1
+		way = way.rotated(Vector3.UP, WIDE * (1.0 if _miss.x > 0.0 else -1.0))
+	shot_at.emit(_target)
+	_fire(way, deg_to_rad(skill.error * share))
 
 
 func _fire(way: Vector3, error: float) -> void:

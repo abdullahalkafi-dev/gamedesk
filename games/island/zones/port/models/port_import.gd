@@ -10,6 +10,8 @@ const PAINT := {
 	"yellow": Color(0.93, 0.69, 0.16), "teal": Color(0.12, 0.43, 0.45),
 	"white": Color(0.90, 0.89, 0.82), "orange": Color(0.90, 0.39, 0.11),
 }
+## Cloth and rope are small enough for a flat colour.
+const PLAIN := {"sack": Color(0.55, 0.47, 0.33), "rope": Color(0.42, 0.34, 0.21)}
 var _materials: Dictionary = {}
 
 
@@ -90,7 +92,15 @@ func _create(id: String) -> Material:
 			return _shader("lamp", {})
 		"mesh":
 			return _shader("fence", {})
+		"puddle":
+			return _shader("puddle", {"noise_tex": _tex("fx/noise.png")})
+		"stain":
+			return _shader("puddle", {"noise_tex": _tex("fx/noise.png"), "standing": 0.0})
 	var simple := StandardMaterial3D.new()
+	if PLAIN.has(id):
+		simple.albedo_color = PLAIN[id]
+		simple.roughness = 0.93
+		return simple
 	simple.albedo_color = Color(0.07, 0.14, 0.19) if id == "glass" else Color(0.055, 0.058, 0.055)
 	simple.roughness = 0.13 if id == "glass" else 0.88
 	simple.metallic = 0.25 if id == "glass" else 0.0

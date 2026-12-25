@@ -70,6 +70,7 @@ func _build() -> void:
 		_oar = model.find_child("OAR", true, false)
 		if _oar:
 			_oar_home = _oar.basis
+	add_lantern(self, Vector3(0, 0.98, 2.35) if _motor else Vector3(0, 1.42, 3.75))
 	_wake = _particles(Vector3(0, -0.03, -2.5), 38, 1.7, 0.22, Vector3(0, 0.2, -1))
 	_spray = _particles(Vector3(0, 0.05, 2.5), 25, 0.6, 0.055, Vector3(0, 1, -0.5))
 
@@ -144,7 +145,7 @@ func _simulate(_delta: float) -> void:
 	var across := linear_velocity.dot(side)
 	var force: float = _spec.force
 	var drag: float = _spec.drag
-	apply_central_force(forward * (throttle * force - ahead * (70.0 + absf(ahead) * drag)))
+	apply_central_force(forward * (throttle * boost * force - ahead * (70.0 + absf(ahead) * drag)))
 	apply_central_force(-side * across * (800.0 + absf(across) * 250.0))
 	apply_torque(Vector3.UP * (steer_input * (500.0 + absf(ahead) * 360.0) - angular_velocity.y * 1000.0))
 	apply_torque(forward * -steer_input * absf(ahead) * 95.0)

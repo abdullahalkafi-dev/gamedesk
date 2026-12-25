@@ -6,7 +6,10 @@ const MARKERS := {
 	"cover": "Bot_", "gate": "Gate_", "tower": "Tower_",
 	"boat": "Boat_", "truck": "Truck_",
 }
-const COUNTS := {"red": 6, "blue": 6, "free": 16, "cover": 40, "gate": 8, "tower": 4, "boat": 3, "truck": 4}
+const COUNTS := {"red": 6, "blue": 6, "free": 16, "cover": 60, "gate": 8, "tower": 4, "boat": 3, "truck": 4}
+const Swarm := preload("res://zones/life/swarm.gd")
+## Gulls over the water: middle, how wide they circle, how many.
+const GULLS: Array[Array] = [[Vector3(4, 9, 158), 14.0, 7], [Vector3(60, 14, 168), 22.0, 6]]
 const ARENA: Array[AABB] = [
 	AABB(Vector3(-44, -0.5, -40), Vector3(120, 16, 140)),
 	AABB(Vector3(-38, -0.5, 100), Vector3(118, 36, 52)),
@@ -32,6 +35,13 @@ func _ready() -> void:
 		if child is OmniLight3D:
 			_lamps.append(child)
 	_update_lamps.call_deferred()
+	for spot: Array in GULLS:
+		var gulls := Swarm.new()
+		gulls.bird = true
+		gulls.count = spot[2]
+		gulls.radius = spot[1]
+		gulls.position = spot[0]
+		add_child(gulls)
 
 
 func _process(delta: float) -> void:

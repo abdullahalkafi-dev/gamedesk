@@ -9,6 +9,8 @@ signal phase_changed(phase: StringName)
 const HEAL_AFTER := 5.0                # quiet seconds before health comes back
 const HEAL_STEP := 5
 const HEAL_RATE := 14.0                # health a second
+const CLOCK_EVERY := 5.0              # seconds between the host's time signals
+const CLOCK_GRACE := 0.3               # a clock this close is left alone
 
 static var all: Array[Activity] = []
 
@@ -27,6 +29,11 @@ var _hurt := {}                        # host: number -> [quiet seconds, health 
 func _enter_tree() -> void:
 	all.append(self)
 	add_to_group("shared_state")
+	var clock := Timer.new()
+	clock.wait_time = CLOCK_EVERY
+	clock.autostart = true
+	clock.timeout.connect(_send_clock)
+	add_child(clock)
 
 
 func _exit_tree() -> void:
@@ -69,7 +76,7 @@ func on_death(_victim: int, _by: int, _part: StringName) -> void:
 ## Where a player or bot stands.
 static func position_of(id: int) -> Vector3:
 	var person := person_of(id)
-	return person.global_position if person else Vector3.ZERO
+	return person.global_position if person else Net.last_positions.get(id, Vector3.ZERO)
 
 
 ## Players have positive numbers, bots negative ones.
@@ -109,15 +116,25 @@ func ask_leave() -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _join() -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if of(peer) == null and members.size() < most_members:
-		members[peer] = details_for(peer)
-		share()
+	if not multiplayer.is_server() or not Net.people.has(peer) or not Player.all.has(peer):
+		return
+	if not may_join() or of(peer) != null or members.size() >= most_members:
+		return
+	if Player.all[peer].health <= 0:
+		return
+	members[peer] = details_for(peer)
+	share()
+
+
+## Host only: whether people may walk in through ask_join() now. Activities with their own way in leave it.
+func may_join() -> bool:
+	return false
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _leave() -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if members.has(peer):
+	if multiplayer.is_server() and Net.people.has(peer) and Player.all.has(peer) and members.has(peer):
 		quit_member(peer)
 
 
@@ -125,6 +142,28 @@ func _leave() -> void:
 func quit_member(peer: int) -> void:
 	members.erase(peer)
 	share()
+
+
+## Seconds left of the running phase, below 0 without a clock. Overridden where the time is kept elsewhere.
+func time_left() -> float:
+	return get("left") if "left" in self else -1.0
+
+
+func set_time_left(seconds: float) -> void:
+	set("left", seconds)
+
+
+func _send_clock() -> void:
+	if multiplayer.is_server() and phase == &"running" and not multiplayer.get_peers().is_empty():
+		var seconds := time_left()
+		if seconds >= 0.0:
+			_sync_clock.rpc(seconds)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _sync_clock(seconds: float) -> void:
+	if phase == &"running" and absf(time_left() - seconds) >= CLOCK_GRACE:
+		set_time_left(seconds)
 
 
 ## Host only: a short message for one friend.

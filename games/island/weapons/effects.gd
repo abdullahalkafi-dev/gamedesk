@@ -9,9 +9,10 @@ const MAX_CASINGS := 30
 const TRACERS := 24
 const VOICES := 32
 const LIGHTS := 6
+const SOUND_SPEED := 340.0
 const SOUND_DIR := "res://audio/weapons/"
-const SURFACES: Array[StringName] = [&"metal", &"concrete", &"wood", &"earth", &"water"]
-const HOLES := {&"metal": "hole_metal", &"concrete": "bullet_hole", &"wood": "hole_wood", &"earth": "hole_earth"}
+const SURFACES: Array[StringName] = [&"metal", &"concrete", &"wood", &"earth", &"water", &"glass", &"cloth"]
+const HOLES := {&"metal": "hole_metal", &"concrete": "bullet_hole", &"wood": "hole_wood", &"earth": "hole_earth", &"glass": "hole_glass", &"cloth": "hole_cloth"}
 ## Particles for each kind of burst: colour, count, speed, size, life, gravity, spread and glow.
 const BURSTS := {
 	&"sparks": [Color(1.0, 0.62, 0.2), 14, 6.0, 0.015, 0.35, -9.8, 55.0, true],
@@ -20,13 +21,15 @@ const BURSTS := {
 	&"splinters": [Color(0.55, 0.38, 0.2), 12, 3.2, 0.022, 0.6, -9.8, 45.0, false],
 	&"earth": [Color(0.3, 0.22, 0.13), 14, 3.2, 0.035, 0.7, -9.8, 35.0, false],
 	&"spray": [Color(0.8, 0.9, 0.95, 0.75), 22, 3.8, 0.05, 0.7, -9.8, 20.0, false],
+	&"shards": [Color(0.82, 0.92, 0.95, 0.9), 18, 3.6, 0.018, 0.6, -9.8, 55.0, false],
+	&"fluff": [Color(0.66, 0.6, 0.5, 0.7), 10, 1.1, 0.05, 0.9, -1.6, 55.0, false],
 	&"wisp": [Color(0.7, 0.7, 0.72, 0.16), 4, 0.5, 0.09, 0.8, 0.5, 12.0, false],
 	&"fire": [Color(1.0, 0.48, 0.1, 0.95), 34, 8.0, 1.8, 0.6, 1.5, 180.0, true],
 	&"blast_smoke": [Color(0.14, 0.12, 0.11, 0.85), 26, 4.5, 2.6, 3.6, 0.7, 180.0, false],
 	&"debris": [Color(0.14, 0.12, 0.1), 30, 11.0, 0.07, 1.4, -9.8, 75.0, false],
 	&"embers": [Color(1.0, 0.55, 0.15), 30, 10.0, 0.035, 0.9, -7.0, 90.0, true],
 }
-const IMPACTS := {&"metal": [&"sparks"], &"concrete": [&"dust", &"grit"], &"wood": [&"splinters", &"dust"], &"earth": [&"earth", &"dust"], &"water": [&"spray"]}
+const IMPACTS := {&"metal": [&"sparks"], &"concrete": [&"dust", &"grit"], &"wood": [&"splinters", &"dust"], &"earth": [&"earth", &"dust"], &"water": [&"spray"], &"glass": [&"shards"], &"cloth": [&"fluff"]}
 
 static var _current: Effects
 static var _off := OS.has_feature("dedicated_server")     # nobody sees or hears a server
@@ -74,15 +77,23 @@ static func surface_of(collider: Object) -> StringName:
 	return &"concrete"
 
 
+## Where a shot from `from` to `to` goes into the river or the sea; Vector3.INF when it does not.
+static func water_point(from: Vector3, to: Vector3) -> Vector3:
+	if from.y <= Water.LEVEL or to.y >= Water.LEVEL or Terrain.current == null:
+		return Vector3.INF
+	var at := from.lerp(to, (from.y - Water.LEVEL) / (from.y - to.y))
+	return at if Terrain.current.height_at(at.x, at.z) < Water.LEVEL - 0.1 else Vector3.INF
+
+
 ## Loads what the first shot and the first explosion need, so neither stutters.
 func _ready() -> void:
 	if _off:
 		set_process(false)
 		return
 	for sound_name in ["shot_rifle", "shot_smg", "shot_pistol", "shot_shotgun", "shot_sniper", "explosion", "burn", "bounce", "hit", "headshot",
-			"impact_metal", "impact_concrete", "impact_wood", "impact_earth", "impact_water", "shell_casing", "shell_shot"]:
+			"impact_metal", "impact_concrete", "impact_wood", "impact_earth", "impact_water", "impact_glass", "impact_cloth", "crack", "shell_casing", "shell_shot"]:
 		_stream(sound_name)
-	for file: String in ["puff", "scorch", "muzzle_flash", "bullet_hole", "hole_metal", "hole_wood", "hole_earth"]:
+	for file: String in ["puff", "scorch", "muzzle_flash", "bullet_hole", "hole_metal", "hole_wood", "hole_earth", "hole_glass", "hole_cloth"]:
 		_textures[file] = load("res://textures/fx/%s.png" % file)
 	_shell = load("res://gear/shell.glb")
 
@@ -108,6 +119,14 @@ func sound(sound_name: String, at: Variant = null, volume := 0.0, pitch := 1.0) 
 	voice.volume_db = volume
 	voice.pitch_scale = pitch * randf_range(0.97, 1.03)
 	voice.play()
+
+
+## A sound from far away arrives late.
+func sound_from_afar(sound_name: String, at: Vector3, volume: float, pitch: float) -> void:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if _off or camera == null:
+		return
+	get_tree().create_timer(camera.global_position.distance_to(at) / SOUND_SPEED, false).timeout.connect(sound.bind(sound_name, at, volume, pitch))
 
 
 func _stream(sound_name: String) -> AudioStream:
@@ -260,7 +279,7 @@ func impact(at: Vector3, normal: Vector3, surface: StringName, collider: Object 
 
 
 func _hole(at: Vector3, normal: Vector3, surface: StringName, collider: Object) -> void:
-	var size := 0.075 if surface != &"wood" else 0.085
+	var size: float = {&"wood": 0.085, &"glass": 0.16}.get(surface, 0.075)
 	var hole := _decal(_holes, MAX_HOLES, "res://textures/fx/%s.png" % HOLES[surface], Vector3(size, 0.1, size))
 	_stick(hole, at, normal, collider)
 
@@ -437,6 +456,6 @@ func _apply_shake(delta: float) -> void:
 	if camera == null or (_shake <= 0.0 and camera.h_offset == 0.0):
 		return
 	_shake = maxf(_shake - delta * 1.6, 0.0)
-	var size := _shake * _shake * 0.09
+	var size: float = _shake * _shake * 0.09 * Settings.values.shake
 	camera.h_offset = randf_range(-size, size)
 	camera.v_offset = randf_range(-size, size)

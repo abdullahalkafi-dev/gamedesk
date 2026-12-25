@@ -3,6 +3,7 @@ extends Node3D
 ## the places to help a friend up, noise makers, and the sounds of all of it. This node sits at the camp's origin.
 
 const Sounds := preload("res://activities/camp/raid_sounds.gd")
+const RadarFire := preload("res://activities/camp/radar_fire.gd")
 const Models := preload("res://activities/camp/raid_models.gd")
 const JoinPanel := preload("res://activities/camp/join_panel.gd")
 const MapComputer := preload("res://activities/camp/map_computer.gd")
@@ -14,7 +15,7 @@ const MEDKITS := [["Post_guardhouse", Vector3(0.7, 0, 0.3)], ["Post_hq_door", Ve
 	["Patrol_hangar_3", Vector3(0.6, 0, 0.6)], ["Patrol_radar_1", Vector3(-0.9, 0, 0.8)]]
 const UNIFORMS := [["Patrol_barracks_a_2", Vector3(-0.8, 0, 0)], ["Patrol_barracks_b_2", Vector3(-0.8, 0, 0)]]
 const COMPUTER := ["Patrol_comms_1", Vector3(1.1, 0, 0.4)]
-const RADAR_TOWER := Vector3(44, 7, -52)
+const RADAR_TOWER := Vector3(44, 8.2, -52)  # the deck under the dish
 const NOISE_TIME := 6.0
 const AUDIO := "res://audio/camp/"
 
@@ -26,6 +27,8 @@ var _generator: AudioStreamPlayer3D
 var _powered := true
 var _work := {}                      # number -> the sound of its job
 var _carried := false
+var _charge: Node3D                  # on the radar desk while its fuse burns
+var _fires: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -33,15 +36,15 @@ func _ready() -> void:
 	board.add_child(Models.board())
 	board.used.connect(_open.bind(JoinPanel))
 	var computer := _use_point("Computer", "Look at the map computer", Vector3(0.9, 1.2, 0.9), _at(COMPUTER) + Vector3.UP * 0.9)
-	computer.add_child(Models.computer())
+	computer.add_child(Models.thing("computer", -0.9))
 	computer.used.connect(_open.bind(MapComputer))
 	for i in MEDKITS.size():
 		var kit := _thing("medkit", i, "Use the medkit", Vector3(0.8, 0.8, 0.8), _at(MEDKITS[i]) + Vector3.UP * 0.35)
-		kit.add_child(Models.medkit())
+		kit.add_child(Models.thing("medkit", -0.35))
 		kit.state_changed.connect(func(state: int, _instant: bool) -> void: _show_thing(kit, state == 0))
 	for i in UNIFORMS.size():
 		var clothes := _thing("uniform", i, "Put on a guard uniform", Vector3(0.9, 0.9, 0.9), _at(UNIFORMS[i]) + Vector3.UP * 0.4)
-		clothes.add_child(Models.uniform())
+		clothes.add_child(Models.thing("uniform", -0.4))
 		clothes.state_changed.connect(func(state: int, _instant: bool) -> void: _show_thing(clothes, state == 0))
 	for i in 5:
 		var item := _thing("item", i, "Take it", Vector3(1.0, 0.9, 1.0), Vector3.ZERO)
@@ -51,6 +54,16 @@ func _ready() -> void:
 	(_generator.stream as AudioStreamOggVorbis).loop = true
 	_generator.position = to_local((raid.camp.jobs()[0] as Node3D).global_position)
 	_generator.play()
+	var desk: Node3D = raid.camp.jobs()[1]
+	_charge = Models.thing("charge")
+	add_child(_charge)
+	_charge.global_transform = desk.global_transform.translated_local(Vector3(0.6, -0.22, 0.1))
+	for spot: Array in [[radar_spot(), 2.4], [desk.global_position + Vector3.DOWN, 0.7]]:
+		var fire := RadarFire.new()
+		fire.size = spot[1]
+		add_child(fire)
+		fire.global_position = spot[0]
+		_fires.append(fire)
 	for cut: Node in get_tree().get_nodes_in_group("fence_cut"):
 		cut.opened.connect(func() -> void: sound_at("fence_cut", cut.get_node("Use").global_position, 30.0))
 	refresh()
@@ -134,6 +147,9 @@ func refresh() -> void:
 		if not _powered:
 			sound_at("generator_off", _generator.global_position, 90.0)
 			sound_here("power_down")
+	_charge.visible = raid.state.charge > 0.0
+	for fire: Node3D in _fires:
+		fire.visible = not raid.state.radar
 	var items: Array = raid.state.items
 	for i in _items.size():
 		var there: bool = raid.phase != &"results" and raid.my_side() == CampRaid.RAIDERS and i < items.size() and items[i].carrier == 0 and not items[i].out
@@ -175,6 +191,11 @@ func _process(delta: float) -> void:
 func _stream(name: String) -> AudioStream:
 	var folder := "res://audio/ui/" if name == "count" else AUDIO
 	return load(folder + name + ".ogg")
+
+
+func stop_work() -> void:
+	for id: int in _work.keys():
+		working(id, Vector3.INF)
 
 
 ## The sound of a job where somebody works; `at` INF ends it.
@@ -219,7 +240,7 @@ func sound_here(name: String) -> void:
 
 ## A small box that beeps where it was thrown.
 func noise_maker(at: Vector3) -> void:
-	var device := Models.noise_maker()
+	var device := Models.thing("noise")
 	add_child(device)
 	device.global_position = at
 	var tween := device.create_tween().set_loops(int(NOISE_TIME))
@@ -241,3 +262,6 @@ func _blow() -> void:
 	var effects := Effects.of(self)
 	effects.explosion(radar_spot())
 	effects.explosion((raid.camp.jobs()[1] as Node3D).global_position)
+	for i in 3:                                  # and the tower's own cables and fuel, one after another
+		await get_tree().create_timer(0.25).timeout
+		effects.explosion(radar_spot() + Vector3(1.4, 0.8, 0).rotated(Vector3.UP, i * TAU / 3.0))

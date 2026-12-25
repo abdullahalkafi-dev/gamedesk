@@ -343,7 +343,7 @@ func lights() -> Array[Vector2]:
 
 
 func can_return(id: int) -> bool:
-	return phase == &"running" and left > NO_RETURN and members[id].lives > 0
+	return phase == &"running" and left > NO_RETURN and members[id].lives > 0 and not lights().is_empty()
 
 
 func points(id: int) -> int:
@@ -530,7 +530,7 @@ func _ask_spot(who: int) -> void:
 func spot(by: int, who: int) -> void:
 	if phase != &"running" or state_of(by) != &"ghost" or state_of(who) != &"alive" or _timers[by].spot > 0.0:
 		return
-	if Activity.position_of(by).distance_to(Activity.position_of(who)) > SPOT_RANGE + 10.0:
+	if Activity.position_of(by).distance_to(Activity.position_of(who)) > SPOT_RANGE + 10.0 or not _in_sight(by, who):
 		return
 	_timers[by].spot = SPOT_WAIT
 	members[by].spots += 1
@@ -538,6 +538,14 @@ func spot(by: int, who: int) -> void:
 	share()
 	_spotted.rpc(_flat(Activity.position_of(who)))
 	_say.rpc("The ghost of %s found %s near %s!" % [members[by].name, members[who].name, place_name(Activity.position_of(who))])
+
+
+## Host only: no wall between the ghost's eyes and the hider's head or chest.
+func _in_sight(by: int, who: int) -> bool:
+	var eye := Activity.position_of(by) + Vector3.UP * 1.6
+	return [1.6, 1.0].any(func(height: float) -> bool:
+		var ask := PhysicsRayQueryParameters3D.create(eye, Activity.position_of(who) + Vector3.UP * height, Layers.WORLD)
+		return get_world_3d().direct_space_state.intersect_ray(ask).is_empty())
 
 
 @rpc("authority", "call_local", "reliable")

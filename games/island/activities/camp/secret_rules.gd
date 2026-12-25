@@ -5,7 +5,7 @@ const LENGTH := 480.0
 const HIDDEN := 5
 const NEEDED := 3
 const EXIT_REACH := 7.0
-const BOT_REACH := 1.5               # a bot takes a secret this near
+const BOT_REACH := 2.2               # a bot takes a secret this near: some lie on tables and in safes
 const CAMP_DISTANCE := 15.0
 const CAMP_TIME := 20.0
 const AGAIN := 10.0                  # seconds between crackles while the guard stays
@@ -35,6 +35,7 @@ func setup() -> void:
 
 
 func think(delta: float) -> void:
+	raid.keep_carried()
 	var items: Array = raid.state.items
 	for i in items.size():
 		var item: Dictionary = items[i]
@@ -42,6 +43,8 @@ func think(delta: float) -> void:
 			continue
 		if item.carrier != 0:
 			_carry(item)
+			if not raid.running():
+				return                   # that delivery ended the round: nothing more counts
 		else:
 			_watch(i, item, delta)
 			for id: int in raid.side_members(CampRaid.RAIDERS):
@@ -90,11 +93,8 @@ func take_item(number: int, peer: int) -> void:
 
 
 func drop(id: int) -> void:
-	for item: Dictionary in raid.state.items:
-		if item.carrier == id:
-			item.carrier = 0
-			item.at = Activity.position_of(id) + Vector3.UP * 0.25
-			raid.say("A secret was dropped", CampRaid.RAIDERS)
+	if raid.drop_carried(id):
+		raid.say("A secret was dropped", CampRaid.RAIDERS)
 
 
 func fell(victim: int) -> void:

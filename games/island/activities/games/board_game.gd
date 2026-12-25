@@ -153,10 +153,6 @@ func _physics_process(delta: float) -> void:
 				phase = &"running"
 				sync()
 		&"running":
-			if members.size() < 2:
-				var stayed := "Nobody" if members.is_empty() else player_name(members.keys()[0])
-				_end("%s wins: the other player left." % stayed)
-				return
 			data.left -= delta
 			if data.left <= 0.0:
 				_act_alone()
@@ -174,9 +170,18 @@ func _seat_players() -> void:
 		var peer: int = _seats[side].state
 		if peer > 0 and Player.all.has(peer) and Activity.of(peer) in [null, self]:
 			seated[peer] = {"side": side}
-	if seated != members:
-		members = seated
+	if seated == members:
+		return
+	# whoever takes over a seat in the middle of a game does not get its tokens: that game ends first
+	var left := phase == &"running" and members.keys().any(func(id: int) -> bool: return not seated.has(id))
+	var stayed := members.keys().filter(func(id: int) -> bool: return seated.has(id))
+	members = seated
+	if not left:
 		sync()
+	elif stayed.is_empty():
+		_end("Nobody wins: the other player left.")
+	else:
+		_end("%s wins: the other player left." % player_name(stayed[0]), stayed[0])
 
 
 func _side_peer() -> int:
@@ -217,7 +222,7 @@ func _play(token: int) -> void:
 	if Ludo.won(data.tokens, side):
 		records[player_name(_side_peer())] = records.get(player_name(_side_peer()), 0) + 1
 		save_records()
-		_end("%s wins the game!" % player_name(_side_peer()))
+		_end("%s wins the game!" % player_name(_side_peer()), _side_peer())
 		return
 	if caught:
 		data.news = "%s sends a token home and rolls again." % NAMES[side]
@@ -243,12 +248,17 @@ func _act_alone() -> void:
 			_next(data.die == 6)
 
 
-func _end(news: String) -> void:
+func _end(news: String, winner := 0) -> void:
+	data.winner = winner
 	data.news = news
 	data.stage = "over"
 	data.left = RESULTS
 	phase = &"results"
 	sync()
+
+
+func won(peer: int) -> bool:
+	return data.get("winner", 0) == peer
 
 
 func record_lines() -> PackedStringArray:
@@ -275,15 +285,18 @@ func _can() -> Array[int]:
 	return Ludo.movable(data.tokens, mine, data.die)
 
 
+## At the table the view key belongs to the board; taken here, before the player's own camera hears it.
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("view") and _seated() >= 0 and Controls.active():
+		_overhead = not _overhead
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var mine := _seated()
 	if mine < 0 or not Controls.active():
 		return
 	super(event)
-	if event.is_action_pressed("view"):
-		_overhead = not _overhead
-		get_viewport().set_input_as_handled()
-		return
 	var can := _can()
 	for i in 4:
 		if event.is_action_pressed("slot_%d" % (i + 1)) and i in can:
@@ -299,6 +312,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if not multiplayer.is_server() and phase != &"open":   # the clock runs on between the host's updates
+		data.left = maxf(data.left - delta, 0.0)
 	var can := _can()
 	if not can.is_empty() and not _chosen in can:
 		_chosen = can[0]

@@ -18,6 +18,11 @@ const RAISE_TIME := 0.3
 const INSPECT_TIME := 3.6
 const BREATH_TIME := 4.0
 const SPRINT_SPEED := 3.5
+const SPREAD_AIR := 4.0               # degrees added while off the ground
+const SPREAD_LAND := 1.6              # degrees added on landing, gone in half a second
+const PATTERN_RESET := 0.22           # seconds after the next shot was possible until the recoil pattern starts again
+const MAG_IN := 0.62                  # share of a reload at which the new magazine counts
+const HOT := 7                        # shots in a row after which the muzzle keeps smoking
 
 @export var guns: Array[GunData] = []
 @export var hip_fov := 78.0
@@ -63,6 +68,8 @@ var _crouched := false
 var _clock := 0.0
 var _breathing := Vector2.ZERO
 var _slide := 0.0
+var _smoke := 0.0
+var _puff := 0.0
 var _marks := {}
 
 ## The player's arms on the gun.
@@ -147,12 +154,12 @@ func reload_progress() -> float:
 
 ## Cone of fire in degrees, for the crosshair.
 func spread() -> float:
-	var move := clampf(_speed / 5.0, 0.0, 1.5) * data.spread_move + (0.0 if _grounded else 3.0)
+	var move := clampf(_speed / 5.0, 0.0, 1.5) * data.spread_move + (0.0 if _grounded else SPREAD_AIR)
 	var hip := (data.spread_hip + move) * (0.75 if _crouched else 1.0) + _bloom
 	var aimed := data.spread_aim + (move * 0.25 if data.pellets == 1 else 0.0) + _bloom * 0.25
 	if data.pellets > 1:
 		aimed = data.spread_aim
-		hip = data.spread_hip + _bloom
+		hip = data.spread_hip + _bloom + move * 0.5
 	return lerpf(hip, aimed, aim_amount)
 
 
@@ -227,6 +234,7 @@ func update(delta: float, input: Dictionary) -> void:
 	_breathe(delta, input.get("hold_breath", input.get("sprint", false)))
 	_pose(delta)
 	_animate_parts(delta)
+	_smoulder(delta)
 	arms.pose(delta, self)
 
 
@@ -234,6 +242,7 @@ func _read(delta: float, input: Dictionary) -> void:
 	var grounded: bool = input.get("grounded", true)
 	if grounded and not _grounded:
 		_dip = 1.0
+		_bloom = minf(_bloom + SPREAD_LAND, 3.0)
 	_grounded = grounded
 	_speed = input.get("speed", 0.0)
 	_crouched = input.get("crouched", false)
@@ -263,8 +272,6 @@ func _handle_actions(input: Dictionary) -> void:
 			_play("dry", -2.0)
 			_start_reload()
 	_trigger_held = trigger
-	if not trigger:
-		_burst = 0
 	var reload: bool = input.get("reload", false)
 	if reload and not _reload_held:
 		_start_reload()
@@ -274,6 +281,8 @@ func _handle_actions(input: Dictionary) -> void:
 func _advance(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, -delta)
 	_since_shot += delta
+	if _since_shot > 60.0 / data.shots_per_minute + PATTERN_RESET:
+		_burst = 0
 	_bloom = maxf(_bloom - delta * (2.0 + _bloom * 4.0), 0.0)
 	_time += delta
 	match _state:
@@ -315,6 +324,7 @@ func _equip(to: int) -> void:
 	_cooldown = 0.0
 	_bloom = 0.0
 	_slide = 0.0
+	_smoke = 0.0
 	aim_amount = 0.0
 	_enter(&"raise")
 	_play("switch", -6.0)
@@ -328,6 +338,9 @@ func _fire() -> void:
 	_mags[index] -= 1
 	_since_shot = 0.0
 	_shot_count += 1
+	if mag_ammo == 0:
+		_play("bolt_lock", -4.0)
+	_smoke = 1.6 if _burst >= HOT - 1 else _smoke
 	var direction := -camera.global_basis.z
 	var from := camera.global_position
 	var hits := _cast(from, direction)
@@ -355,7 +368,11 @@ func _cast(from: Vector3, forward: Vector3) -> Array:
 		var query := PhysicsRayQueryParameters3D.create(from, from + direction * RANGE, HIT_MASK, exclude)
 		query.collide_with_areas = true
 		var hit := space.intersect_ray(query)
-		if hit:
+		var end: Vector3 = hit.position if hit else from + direction * RANGE
+		var splash := Effects.water_point(from, end)
+		if splash != Vector3.INF:
+			hits.append({"position": splash, "normal": Vector3.UP, "collider": null, "surface": &"water", "part": &"", "damage": 0.0})
+		elif hit:
 			var part := _part_of(hit.collider, hit.shape)
 			hits.append({"position": hit.position, "normal": hit.normal, "collider": hit.collider,
 				"surface": Effects.surface_of(hit.collider), "part": part,
@@ -402,7 +419,7 @@ func _show_shot(hits: Array) -> void:
 	for hit: Dictionary in hits:
 		if tracer and (data.pellets == 1 or randf() < 0.4):
 			effects.tracer(muzzle, hit.position)
-		if hit.collider:
+		if hit.surface != &"":
 			effects.impact(hit.position, hit.normal, hit.surface, hit.collider)
 
 
@@ -426,7 +443,8 @@ func _eject(shotgun: bool) -> void:
 
 func _recoil() -> void:
 	var pattern := data.recoil_pattern
-	var i := _burst if _burst < pattern.size() else pattern.size() - 5 + (_burst - pattern.size()) % 5
+	var tail := mini(pattern.size(), 5)                 # a long burst repeats the end
+	var i := _burst if _burst < pattern.size() else pattern.size() - tail + (_burst - pattern.size()) % tail
 	_burst += 1
 	var steady := (0.75 if _crouched else 1.0) * lerpf(1.0, 0.8, aim_amount)
 	var kick := Vector2(pattern[i].x * data.recoil_yaw + randf_range(-0.04, 0.04), pattern[i].y * data.recoil_pitch)
@@ -488,14 +506,20 @@ func _advance_reload() -> void:
 		_cue(t, 0.8, "bolt_close")
 	else:
 		_cue(t, 0.2, "mag_out")
-		_cue(t, 0.62, "mag_in")
+		_cue(t, MAG_IN, "mag_in")
 		if _was_empty:
 			_cue(t, 0.76, "bolt")
+	if t >= MAG_IN and data.action != &"bolt":
+		_load()
 	if t >= 1.0:
-		var take := mini(data.magazine - mag_ammo, reserve_ammo)
-		_mags[index] += take
-		_reserves[index] -= take
+		_load()
 		_enter(&"ready")
+
+
+func _load() -> void:
+	var take := mini(data.magazine - mag_ammo, reserve_ammo)
+	_mags[index] += take
+	_reserves[index] -= take
 
 
 func _cue(t: float, at: float, sound_name: String) -> void:
@@ -552,7 +576,7 @@ func _pose(delta: float) -> void:
 	if GunData.SCOPE_POWER.has(String(sight)):
 		target_fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(hip_fov) / 2.0) / magnification()))
 	zoomed = lerpf(hip_fov, target_fov, aim)
-	camera.fov = zoomed * (1.0 + _kick * 0.012)
+	camera.fov = zoomed * (1.0 + _kick * 0.012 * Settings.values.shake)
 	if _rig:
 		_rig.visible = not scoped() and _state != &"holstered"
 
@@ -608,7 +632,9 @@ func _animate_parts(delta: float) -> void:
 		var open := smoothstep(0.08, 0.2, t) * (1.0 - smoothstep(0.78, 0.9, t)) if _state == &"reload" else 0.0
 		_set_bolt(maxf(open, smoothstep(0.1, 0.45, _cycle) * (1.0 - smoothstep(0.55, 0.9, _cycle))))
 	elif _rig.parts.has(&"bolt"):
-		var pull := _bump(t, 0.72, 0.84) if _state == &"reload" and _was_empty else 0.0
+		var pull := float(mag_ammo == 0)
+		if _state == &"reload" and _was_empty:        # held back, pulled once more and let go
+			pull = 1.0 + _bump(t, 0.68, 0.76) * 0.25 if t < 0.76 else 1.0 - smoothstep(0.76, 0.8, t)
 		_rig.parts[&"bolt"].position.z = pull * 0.07
 	if _rig.parts.has(&"pump"):
 		_rig.parts[&"pump"].position.z = _bump(_cycle, 0.1, 0.9) * 0.09
@@ -647,6 +673,17 @@ func _animate_magazine(t: float) -> void:
 	var away := smoothstep(0.18, 0.36, t) * (1.0 - smoothstep(0.44, 0.63, t))
 	mag.position = data.magazine_exit * away
 	mag.visible = not (t > 0.36 and t < 0.44)
+
+
+## After a long burst the barrel smokes for a moment.
+func _smoulder(delta: float) -> void:
+	if _smoke <= 0.0 or _since_shot < 0.25:
+		return
+	_smoke -= delta
+	_puff -= delta
+	if _puff <= 0.0:
+		_puff = 0.12
+		Effects.of(self).wisp(muzzle_position(), Vector3.UP)
 
 
 func _play(sound_name: String, volume := 0.0, pitch := 1.0) -> void:

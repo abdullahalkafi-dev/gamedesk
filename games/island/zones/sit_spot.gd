@@ -26,12 +26,26 @@ func _ready() -> void:
 
 
 func use() -> void:
-	if enabled:
+	if enabled and offered:
 		_take.rpc_id(1)
 
 
 func leave() -> void:
 	_give_up.rpc_id(1)
+
+
+## Host only: the next placement must not be replaced by the old standing point.
+func release_peer(peer: int) -> void:
+	if multiplayer.is_server() and peer != 0 and state == peer:
+		_release.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func _release() -> void:
+	if is_instance_valid(_sitter) and _sitter.seat == self:
+		_sitter.set_vehicle_seat(null)
+	_sitter = null
+	_set_state(0, true)
 
 
 func pose(human: Human) -> void:
@@ -51,7 +65,7 @@ func camera_view() -> Dictionary:
 
 @rpc("any_peer", "call_local", "reliable")
 func _take() -> void:
-	if not multiplayer.is_server() or state != 0:
+	if not multiplayer.is_server() or not enabled or state != 0:
 		return
 	var player: Player = Player.all.get(multiplayer.get_remote_sender_id())
 	if player and player.health > 0 and not player.seat and not player.ghost and player.global_position.distance_to(global_position) < REACH:
@@ -75,7 +89,7 @@ func _physics_process(_delta: float) -> void:
 	if state != 0 and multiplayer.is_server():
 		var player: Player = Player.all.get(state)
 		if not player or player.health <= 0 or player.ghost:
-			set_shared_state(0)
+			release_peer(state)
 			return
 	if _sitter and _sitter.is_mine() and Controls.active():
 		for action: StringName in MOVES:
