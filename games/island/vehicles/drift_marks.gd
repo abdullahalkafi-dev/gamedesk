@@ -53,6 +53,13 @@ func add_smoke(car: Node3D, at: Vector3, puff: Mesh) -> void:
 		_smoke.append(smoke)
 
 
+## Takes the lines and the smoke away, once the car stands.
+func remove() -> void:
+	for smoke in _smoke:
+		smoke.queue_free()
+	queue_free()
+
+
 ## `at` holds where the two rear tyres touch, or nothing when they do not slide.
 func slide(at: Array) -> void:
 	for smoke in _smoke:

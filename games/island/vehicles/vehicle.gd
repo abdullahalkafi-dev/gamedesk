@@ -27,7 +27,8 @@ const CLOCK_DRIFT := 0.0005            # seconds a packet, so that a changed con
 const DARK := 0.5                      # how far into the night a driver gets the lamps on
 const ROOF_OUT := 3.0                  # where somebody comes out when every side is blocked
 const DOZE_AFTER := 1.5                # seconds parked and still before it stops costing anything
-const PARKED_SEEN := 450.0             # metres a parked vehicle is drawn
+const PARKED_SEEN := 350.0             # metres a vehicle is drawn at all
+const FAR_FROM := 60.0                 # metres from which it is the one plain mesh, parked or not
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -72,7 +73,8 @@ var _daylight: Daylight
 var _quiet := false
 var _dozing := false
 var _still_parked := 0.0
-var _parked_body: MeshInstance3D
+var _near_body: MeshInstance3D
+var _far_body: MeshInstance3D
 
 
 func _ready() -> void:
@@ -537,24 +539,53 @@ func wake() -> void:
 	set_physics_process(true)
 
 
+## Parked: the near mesh close by. Parked or not: the far mesh from FAR_FROM on, and no parts there.
 func _show_parked(on: bool) -> void:
-	var model := _visual()
-	if on and not _parked_body:
-		_parked_body = MeshInstance3D.new()
-		_parked_body.layers = Layers.RENDER_CAR
-		_parked_body.visibility_range_end = PARKED_SEEN
-		_parked_body.lod_bias = 0.35
-		add_child(_parked_body)
 	if on:
-		var made := ParkedMesh.of(model, _look(), true)
-		_parked_body.mesh = made[0]
-		_dress_parked(_parked_body, made[1])
-	_parked_body.visible = on
-	model.visible = not on
+		_add_bodies(true)
+	if _near_body:
+		_near_body.visible = on
+		_far_body.visibility_range_begin = FAR_FROM
+	_visual().visible = not on
 
 
-## Puts this vehicle's own paint on the shared mesh.
-func _dress_parked(_body: MeshInstance3D, _paint_surface: int) -> void:
+## Makes the two joined meshes once they are worked out, or at once when `wait` is set.
+func _add_bodies(wait := false) -> void:
+	if _far_body:
+		return
+	var model := _visual()
+	var made := ParkedMesh.of(model, _look(), wait)
+	if made.is_empty():
+		return
+	_near_body = MeshInstance3D.new()
+	_near_body.mesh = made.near
+	_near_body.visibility_range_end = FAR_FROM
+	_near_body.lod_bias = 0.35
+	_near_body.visible = false
+	_far_body = MeshInstance3D.new()
+	_far_body.mesh = made.far
+	_far_body.visibility_range_begin = FAR_FROM
+	_far_body.visibility_range_end = PARKED_SEEN
+	_far_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for body: MeshInstance3D in [_near_body, _far_body]:
+		body.layers = Layers.RENDER_CAR
+		_dress(body)
+		add_child(body)
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		part.visibility_range_end = minf(part.visibility_range_end if part.visibility_range_end > 0.0 else FAR_FROM, FAR_FROM)
+
+
+## The joined meshes no longer match the fittings; they are made again when next needed.
+func _drop_bodies() -> void:
+	if _far_body:
+		_near_body.queue_free()
+		_far_body.queue_free()
+		_near_body = null
+		_far_body = null
+
+
+## Gives a joined mesh this vehicle's own paint.
+func _dress(_body: MeshInstance3D) -> void:
 	pass
 
 
@@ -863,6 +894,8 @@ func _process(delta: float) -> void:
 	if quiet and _quiet:
 		return
 	_quiet = quiet
+	if not _far_body and _visual() != null:
+		_add_bodies()
 	_hear_bell()
 	_hear_seats()
 	var manned := not _owners.is_empty() and _owners[0] != 0 or pilot.is_valid()

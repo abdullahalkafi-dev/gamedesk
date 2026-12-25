@@ -37,7 +37,6 @@ var _remote_heights := {}
 var _dust: Array[CPUParticles3D] = []
 var _dust_wait := 0.0
 var _still := 0.0                      # seconds it has stood empty, dry and shut
-static var _parked_paints := {}         # one paint material per colour for all parked cars
 
 
 func _build() -> void:
@@ -61,7 +60,6 @@ func _build() -> void:
 	_node["door_home"] = {"L": _node["HINGE_door_L"].position, "R": _node["HINGE_door_R"].position}
 	_node["cabin_home"] = _node["CABIN_steering_spin"].transform
 	_find_rods()
-	_add_dust()
 
 	_collect_materials(model)
 	_add_seats()
@@ -191,6 +189,8 @@ func _update_dust(delta: float, camera: Camera3D) -> void:
 		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, Layers.WORLD, [get_rid()])
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		on = not hit.is_empty() and hit.collider.get_parent() == Terrain.current
+	if on and _dust.is_empty():          # made when first needed: most cars stand all evening
+		_add_dust()
 	for dust in _dust:
 		dust.emitting = on
 
@@ -236,6 +236,8 @@ func _collect_materials(n: Node) -> void:
 				if not _materials.has(m.resource_name):
 					_materials[m.resource_name] = m.duplicate()
 				n.set_surface_override_material(i, _materials[m.resource_name])
+		if n.get_aabb().get_longest_axis_size() < 0.45:
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if 'CABIN' in String(n.name) or 'PEDAL' in String(n.name):
 			n.visibility_range_end = 45.0
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -258,28 +260,32 @@ func _may_doze() -> bool:
 func _show_parked(on: bool) -> void:
 	if on:
 		for dust in _dust:
-			dust.emitting = false
+			dust.queue_free()
+		_dust.clear()
 		if _marks:
-			_marks.slide([])
+			_marks.remove()
+			_marks = null
 		_glow("LAMP_RED", 0.12)
 	super._show_parked(on)
 
 
-func _dress_parked(body: MeshInstance3D, paint_surface: int) -> void:
-	var key := "%s %d" % [kind, paint_index]
-	if not _parked_paints.has(key):
-		_parked_paints[key] = _materials["PAINT"].duplicate()
-	body.set_surface_override_material(paint_surface, _parked_paints[key])
+func _dress(body: MeshInstance3D) -> void:
+	body.set_instance_shader_parameter("paint", PAINTS[paint_index].linear_to_srgb())
 
 
 func set_paint(i: int) -> void:
 	wake()
 	paint_index = posmod(i, PAINTS.size())
 	_materials["PAINT"].albedo_color = PAINTS[paint_index].linear_to_srgb()
+	if _far_body:
+		_dress(_near_body)
+		_dress(_far_body)
 
 
 func set_kit(on: bool) -> void:
 	wake()
+	if on != _kit:
+		_drop_bodies()
 	_kit = on
 	for n: String in spec.kit[0]:
 		_node[n].visible = on
@@ -289,6 +295,8 @@ func set_kit(on: bool) -> void:
 
 func set_wing(on: bool) -> void:
 	wake()
+	if (on and spec.wing.size() > 0) != _wing:
+		_drop_bodies()
 	_wing = on and spec.wing.size() > 0
 	for n: String in spec.wing:
 		_node[n].visible = on
@@ -413,7 +421,7 @@ func _keep_upright() -> void:
 
 func _show_slide() -> void:
 	var on := sliding() and not submerged
-	if on and not _marks:
+	if on and not _marks and not _dust.is_empty():
 		_marks = DriftMarks.new()
 		add_child(_marks)
 		_marks.add_smoke(self, spec.dust[0], _dust[0].mesh)

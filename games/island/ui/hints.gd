@@ -4,7 +4,7 @@ extends PanelContainer
 
 const WALKED := 8.0                    # metres that show somebody can walk
 ## In the order they are shown. "use" jumps the queue when something can be used.
-const ORDER: Array[String] = ["move", "car", "map", "board", "help"]
+const ORDER: Array[String] = ["move", "map", "board", "help"]
 
 var _text: Label
 var _from := Vector3.INF
@@ -55,7 +55,6 @@ func _words(id: String) -> String:
 	var keys := func(actions: Array) -> String: return HelpKeys.keys(actions)
 	match id:
 		"move": return "%s walk   ·   %s run   ·   %s jump   ·   move the mouse to look" % [keys.call(["forward", "left", "back", "right"]), keys.call(["sprint"]), keys.call(["jump"])]
-		"car": return "Cars are everywhere: %s gets in. Hold %s to call one to the road beside you." % [keys.call(["use"]), keys.call(["car"])]
 		"map": return "%s opens the map. Right click there to put a pin for your friends." % keys.call(["map"])
 		"board": return "The notice board in the bazaar shows what you can do together."
 		"use": return "Press %s to do what the words in the middle say." % keys.call(["use"])

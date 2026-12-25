@@ -80,6 +80,11 @@ def pipe(name, points, radius, mat, sides=10, closed=False):
     return tube(name, [V(p) for p in points], radius, M[mat], sides, closed)
 
 
+def inside(points, radius, inset=.028):
+    """A dark strip on the cabin side of a painted post."""
+    pipe("Inner trim", [(x - inset * (x > 0) + inset * (x < 0), y - .008, z) for x, y, z in points], radius, "dash", 8)
+
+
 def ball(name, center, size, mat, segments=20, rings=10):
     return ellipsoid(name, V(center), (size[0], size[2], size[1]), M[mat], segments, rings)
 
@@ -216,6 +221,7 @@ def doors(half, z_back, z_front, y0, y1, top=None, mat="paint"):
             t_back, t_front, ty, th = top
             a, b, c, d = (s * half, y1, z_front), (s * th, ty, t_front), (s * th, ty, t_back), (s * half, y1, z_back)
             parts.append(pipe("Frame", [a, b, c, d], .026, mat, 8))
+            parts.append(pipe("Inner trim", [(x - s * .024, y, z) for x, y, z in (a, b, c, d)], .022, "dash", 8))
             parts.append(pane("Door glass", [a, b, c, d]))
         node("HINGE_door_" + side, (s * half, y0, z_front), parts)
 
@@ -249,6 +255,9 @@ def sedan():
     pane("Rear window", [(-.71, .98, -1.38), (.71, .98, -1.38), (.64, 1.49, -.97), (-.64, 1.49, -.97)])
     for s in (-1, 1):
         pipe("A pillar", [(s * .77, .93, .81), (s * .66, 1.51, .35)], .04, "paint")
+        inside([(s * .77, .93, .81), (s * .66, 1.51, .35)], .034)
+        inside([(s * .665, 1.50, .35), (s * .665, 1.50, -.97)], .026)
+        inside([(s * .77, .96, -1.38), (s * .65, 1.49, -.97)], .056, .032)
         pipe("B pillar", [(s * .815, .93, -.50), (s * .665, 1.50, -.47)], .038, "trim")
         pipe("C pillar", [(s * .77, .96, -1.38), (s * .65, 1.49, -.97)], .065, "paint")
         pipe("Roof edge", [(s * .665, 1.50, .35), (s * .665, 1.50, -.97)], .03, "paint")
@@ -345,6 +354,8 @@ def kei():
         prism("Cab front", [(1.42, .52)] + [(1.56, .62), (1.70, .46), (1.70, 1.18), (1.42, 1.18)], x0, x1, "paint", .035)
         fender(*sorted((s * .62, s * .755)), 1.22, .36, .29, "black", .04)
         pipe("A pillar", [(s * .70, 1.17, 1.70), (s * .66, 1.86, 1.50)], .038, "paint")
+        inside([(s * .70, 1.17, 1.70), (s * .66, 1.86, 1.50)], .032)
+        inside([(s * .70, 1.17, .46), (s * .66, 1.86, .48)], .034)
         pipe("B pillar", [(s * .70, 1.17, .46), (s * .66, 1.86, .48)], .042, "paint")
         pipe("Roof edge", [(s * .66, 1.86, 1.50), (s * .66, 1.86, .48)], .032, "paint")
         mirror(s * .73, 1.30, 1.58)

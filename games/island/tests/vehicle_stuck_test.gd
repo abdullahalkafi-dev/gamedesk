@@ -1,7 +1,7 @@
 extends SceneTree
 ## Nobody stays stuck: every kind is put into ten tight places. The driver must get out into open air,
 ## get back in from any side, and put the car back on the road. Then a car is called.
-## godot --headless --path games/island -s tests/stuck_test.gd [-- kinds=coupe,cng]
+## godot --headless --path games/island -s tests/vehicle_stuck_test.gd [-- kinds=coupe,cng]
 
 const KINDS := ["coupe", "cng", "kei", "jeep", "sedan", "truck", "army_truck"]
 const FIELD := Vector3(-60, 0, 130)           # open flat ground south of the bazaar
