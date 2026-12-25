@@ -25,8 +25,7 @@ SLEEVES = {
     "panjabi": (505, 5.0, [(45, 57), (120, 52), (260, 46), (330, 43), (450, 37), (505, 33)], 2.6),
     "kameez": (425, 4.0, [(45, 55), (120, 50), (260, 43), (330, 41), (425, 35)], 2.2),
     "happi": (335, 7.0, [(45, 58), (150, 62), (335, 68)], 2.6),
-    "jacket": (325, 13.0, [(45, 60), (125, 56), (190, 50), (260, 50), (295, 56), (325, 45)], 4.0),
-    "tactical": (315, 3.0, [(45, 50), (120, 45), (230, 37), (315, 33)], .7),
+    "jacket": (395, 13.0, [(170, 50), (205, 56), (260, 50), (330, 48), (370, 56), (395, 42)], 4.0, 170.0),
     "rashguard": (505, 2.2, [(45, 52), (120, 46), (260, 36), (330, 36), (505, 26)], .7),
 }
 
@@ -129,9 +128,10 @@ class Cross:
 
 
 def sleeve(rig, name, cross, make, geo):
-    end, ease, profile, deep = SLEEVES[name]
+    end, ease, profile, deep, *start = SLEEVES[name]
+    top = start[0] if start else TOP
     angles = np.arange(AROUND) * 2 * np.pi / AROUND
-    along = np.linspace(TOP, end, int((end - TOP) / RINGS) + 1)
+    along = np.linspace(top, end, int((end - top) / RINGS) + 1)
     rings = [cross.ring(a, angles) for a in along]
     centres = np.array([c for c, _ in rings])
     radii = np.array([r for _, r in rings])

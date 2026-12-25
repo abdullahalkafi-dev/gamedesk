@@ -35,8 +35,8 @@ const CLOTH := {
 	"BOTTOM_cargo": ["twill", 7, 0.135, 9.0, 0.90, 0.10], "BOTTOM_swim": ["knit", 0, 0.445, 9.0, 0.80, 0.25],
 	"BOTTOM_salwar": ["plain", 0, 0.082, 9.0, 0.85, 0.30], "CAP": ["twill", 0, -9.0, 9.0, 0.90, 0.10],
 	"ORNA": ["plain", 5, -9.0, 9.0, 0.80, 0.45],
-	"TOP_tactical": ["knit", 10, 0.925, 0.30, 0.82, 0.10], "TOP_jacket": ["plain", 11, 1.075, 9.0, 0.62, 0.20],
-	"BOTTOM_shorts": ["twill", 12, 0.745, 9.0, 0.85, 0.10], "BOTTOM_tights": ["knit", 13, 0.135, 9.0, 0.80, 0.08],
+	"TOP_tactical": ["knit", 10, 1.175, 9.0, 0.82, 0.10], "TOP_jacket": ["plain", 11, 1.085, 9.0, 0.62, 0.20],
+	"BOTTOM_shorts": ["twill", 12, 0.745, 9.0, 0.85, 0.10], "BOTTOM_socks": ["knit", 13, 0.135, 9.0, 0.80, 0.08],
 }
 
 static var _materials := {}
@@ -85,11 +85,14 @@ static func wardrobe(look: Dictionary) -> Dictionary:
 					"SHOES_boot": [], "CAP": [look.team_color, bottom]})
 		"swim":
 			parts.merge({"BODY_hands": [], "TOP_rashguard": [top, top.lightened(0.55)], "BOTTOM_swim": [bottom, top], "BODY_legs": []})
+		"tactical" when not female:     # the halter and shorts are the woman's; the man gets the same colours
+			var dark := Color(0.03, 0.03, 0.035)
+			parts.merge({"BODY_arms": [], "TOP_tshirt": [dark, Color(0.45, 0.02, 0.03)], "BOTTOM_cargo": [dark, dark], "BELT": [], "SHOES_boot": []})
 		"tactical":
 			var black := Color(0.022, 0.022, 0.026)
 			var red := Color(0.55, 0.015, 0.03)
-			parts.merge({"BODY_forearms": [], "TOP_tactical": [black, red], "TOP_jacket": [black.lightened(0.012), red], "BELT": [],
-					"BOTTOM_tights": [Color(0.033, 0.033, 0.038), black], "BOTTOM_shorts": [black, red], "GEAR": [], "GLOVES": [], "SHOES_combat": []})
+			parts.merge({"BODY_bare_arms": [], "BODY_torso": [], "TOP_tactical": [black, red], "TOP_jacket": [black.lightened(0.012), red],
+					"BOTTOM_shorts": [black, red], "BOTTOM_socks": [black, red], "BELT_tactical": [], "BUCKLE": [], "GEAR": [], "GLOVES": [], "SHOES_combat": []})
 		_:
 			parts.merge({"BODY_arms": [], "TOP_tshirt": [top, cream], "BOTTOM_trousers": [bottom, cream], "SHOES_sneaker": []})
 	var style: String = HAIR[look.body][int(look.hair) % HAIR[look.body].size()]
@@ -176,9 +179,15 @@ static func _make(name: String) -> Material:
 		"SOLE_RED":
 			_surface(m, Color(0.42, 0.012, 0.022), 0.6, "knit_normal", 3.0)
 		"GEAR":
-			_surface(m, Color(0.016, 0.016, 0.019), 0.6, "twill_normal", 5.0)
+			_surface(m, Color(0.012, 0.012, 0.015), 0.8, "twill_normal", 5.0)
+			m.metallic_specular = 0.2
 		"GLOVE":
-			_surface(m, Color(0.02, 0.02, 0.022), 0.55, "skin_normal", 5.0)
+			_surface(m, Color(0.016, 0.016, 0.018), 0.75, "skin_normal", 5.0)
+			m.metallic_specular = 0.25
+		"METAL":
+			m.albedo_color = Color(0.45, 0.46, 0.48)
+			m.metallic = 0.9
+			m.roughness = 0.35
 		"TIE":
 			m.albedo_color = Color(0.60, 0.015, 0.03)
 			m.roughness = 0.5
