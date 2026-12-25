@@ -512,5 +512,10 @@
   "say_f5_she_here": {"to": "people/f5/she_here", "voice": "pFZP5JQG7iQjIQuC4Bku", "say": "She is here!", "level": 0.22, "peak": 0.85},
   "say_f5_quiet": {"to": "people/f5/quiet", "voice": "pFZP5JQG7iQjIQuC4Bku", "say": "Quiet...", "level": 0.22, "peak": 0.85},
   "say_f5_found_it": {"to": "people/f5/found_it", "voice": "pFZP5JQG7iQjIQuC4Bku", "say": "I found it!", "level": 0.22, "peak": 0.85},
-  "say_f5_use_salt": {"to": "people/f5/use_salt", "voice": "pFZP5JQG7iQjIQuC4Bku", "say": "Use the salt!", "level": 0.22, "peak": 0.85}
+  "say_f5_use_salt": {"to": "people/f5/use_salt", "voice": "pFZP5JQG7iQjIQuC4Bku", "say": "Use the salt!", "level": 0.22, "peak": 0.85},
+  "heli_engine": {"to": "vehicles/engine_helicopter", "loop": true, "wav": true, "seconds": 5, "text": "helicopter in steady flight, turbine whine and rhythmic rotor chop, constant speed, steady tone, exterior", "level": 0.26, "peak": 0.6},
+  "heli_start": {"to": "vehicles/helicopter_start", "seconds": 4, "level": 0.3, "peak": 0.7, "text": "helicopter starting, turbine whines up, rotor blades begin to turn and get faster"},
+  "heli_stop": {"to": "vehicles/helicopter_stop", "seconds": 3, "level": 0.3, "peak": 0.7, "text": "helicopter shutting down, turbine winds down, rotor blades slow to a stop"},
+  "wind_fall": {"to": "vehicles/wind_fall", "loop": true, "wav": true, "seconds": 4, "text": "loud rushing air in the ears during skydiving free fall, steady wind roar", "level": 0.26, "peak": 0.6},
+  "parachute_open": {"to": "vehicles/parachute_open", "seconds": 1.5, "level": 0.35, "peak": 0.8, "text": "parachute bursts open, big cloth snaps and flaps once, close"}
 }
