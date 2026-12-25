@@ -161,8 +161,7 @@ static func lamp(parent: Node3D, at: Vector3, energy := 2.2, reach := 9.0) -> vo
 
 
 static func light_lamps(tree: SceneTree) -> void:
-	var day: Array[Node] = tree.root.find_children("*", "Daylight", true, false)
-	var dark: bool = not day.is_empty() and day[0].night > 0.3
+	var dark: bool = Daylight.current != null and Daylight.current.night > 0.3
 	for light: Light3D in tree.get_nodes_in_group("game_lamps"):
 		light.visible = dark
 

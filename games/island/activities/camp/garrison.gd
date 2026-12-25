@@ -84,8 +84,7 @@ func notice_rate(guard: Guard, id: int, distance: float, facing: float) -> float
 
 
 func _night() -> float:
-	var daylight := raid.get_tree().root.find_child("Daylight", true, false) as Daylight
-	return daylight.night if daylight else 0.0
+	return Daylight.current.night if Daylight.current else 0.0
 
 
 ## `side` made it: guards take notice only of what raiders do, and of their friends' fighting.

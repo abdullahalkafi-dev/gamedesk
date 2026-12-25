@@ -20,6 +20,18 @@ Estimate for 8: 35 kB/s walking with two talking, about 60 with four cars driven
 .venv/Scripts/python tools/gpu.py -- "$G" --path games/island -s tests/ui_test.gd -- out=<folder>
 ```
 
+## In the game
+- Every word on screen stands on the `HudPlate` of `ui/theme.tres` (`ui/hud_card.gd`), with drawn key caps and mouse buttons (`ui/hud_key.gd`).
+- F prompt (`ui/hud_prompt.gd`): key, verb, thing, a gold mark on the thing; grey with a reason for a taken seat, or
+  for any thing that has a `blocked` text. `Hud.hold(action, words, amount)` shows a filling ring for held keys.
+- Frame rate and ping (`ui/hud_perf.gd`), following the "Show FPS" setting.
+- Health, stance and breath only when they matter (`ui/hud_state.gd`).
+- Three or four keys for the situation (`ui/hud_keys.gd`, list `KEYS`: a new key is one line): the first 3 minutes,
+  15 s after a change, 30 s after the key page. Hidden in a helicopter (it lists its own) and when `Hud.bare`.
+- First evening tips (`ui/hints.gd`): one at a time, saved per player, Backspace skips, never in an activity. Tips for
+  horror night, port match and car race put a gold mark on the compass.
+- Tried only alone on one PC: the ping beside the frame rate has not been seen with a friend.
+
 ## Weak or open
 - Not tried: two real PCs, a real router, real microphones, sound of the menus by ear.
 - The walking check in `net_test.gd` can fail on a busy PC when a copy stops for a moment; run it again.

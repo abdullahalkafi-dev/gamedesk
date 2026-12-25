@@ -104,7 +104,7 @@ func _ready() -> void:
 	_engine = _voice("engine_helicopter", true)
 	_starting = _voice("helicopter_start", false)
 	_stopping = _voice("helicopter_stop", false)
-	_daylight = get_tree().root.find_child("Daylight", true, false) as Daylight
+	_daylight = Daylight.current
 
 
 ## Where a hand holds the stick or the collective, in the helicopter's space.

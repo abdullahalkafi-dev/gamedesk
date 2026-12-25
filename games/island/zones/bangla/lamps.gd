@@ -25,8 +25,7 @@ func _process(delta: float) -> void:
 		return
 	_wait = CHECK_EVERY
 	if not is_instance_valid(_daylight):
-		var found := get_tree().root.find_children("*", "Daylight", true, false)
-		_daylight = found[0] if found else null
+		_daylight = Daylight.current
 	var night: float = _daylight.night if _daylight else 0.0
 	for lamp: OmniLight3D in _energy:
 		var outdoor := lamp.name.begins_with("Street")

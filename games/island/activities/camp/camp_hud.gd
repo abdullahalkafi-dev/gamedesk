@@ -51,9 +51,10 @@ func _ready() -> void:
 	_goal_box = PanelContainer.new()
 	_goal_box.position = Vector2(28, 210)
 	_goal_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_box.theme_type_variation = &"HudPlate"
 	_root.add_child(_goal_box)
-	_goals = IslandUI.label(IslandUI.padded(_goal_box, 16), "", 20)
-	_carry = IslandUI.headline(_root, 24, 0)
+	_goals = IslandUI.label(IslandUI.padded(_goal_box, 6), "", 24)
+	_carry = IslandUI.headline(_root, 28, 0)
 	_carry.anchor_top = 1.0
 	_carry.anchor_bottom = 1.0
 	_carry.offset_top = -150.0
@@ -63,7 +64,7 @@ func _ready() -> void:
 	_job_box.offset_right = 170.0
 	_job_box.offset_top = 90.0
 	_root.add_child(_job_box)
-	_job = IslandUI.label(_job_box, "", 22)
+	_job = IslandUI.headline(_job_box, 26, 0)
 	_job.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bar = ProgressBar.new()
 	_bar.max_value = 1.0
@@ -82,7 +83,7 @@ func _ready() -> void:
 	IslandUI.fill(_sheet)
 	_outcome = IslandUI.label(_sheet, "", 62)
 	_reason = IslandUI.label(_sheet, "", 30)
-	_numbers = IslandUI.label(_sheet, "", 22, IslandUI.MUTED)
+	_numbers = IslandUI.label(_sheet, "", 26, IslandUI.CREAM)
 	for line: Label in [_outcome, _reason, _numbers]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.add_theme_constant_override("outline_size", 10)
@@ -275,8 +276,8 @@ func _mark(camera: Camera3D, view: Vector2, font: Font, at: Vector3, text: Strin
 	_draw_layer.draw_colored_polygon(diamond, color)
 	_draw_layer.draw_polyline(diamond + PackedVector2Array([diamond[0]]), Color(0, 0, 0, 0.7), 2.0, true)
 	var label := "%s  %d m" % [text, camera.global_position.distance_to(at)]
-	_draw_layer.draw_string_outline(font, on_screen + Vector2(-90, 34), label, HORIZONTAL_ALIGNMENT_CENTER, 180, 21, 8, Color(0, 0, 0, 0.75))
-	_draw_layer.draw_string(font, on_screen + Vector2(-90, 34), label, HORIZONTAL_ALIGNMENT_CENTER, 180, 21, color)
+	_draw_layer.draw_string_outline(font, on_screen + Vector2(-90, 34), label, HORIZONTAL_ALIGNMENT_CENTER, 180, 24, 10, Color(0, 0, 0, 0.85))
+	_draw_layer.draw_string(font, on_screen + Vector2(-90, 34), label, HORIZONTAL_ALIGNMENT_CENTER, 180, 24, color)
 
 
 ## A piece of a circle towards the guard: it grows and turns from yellow to red as the guard grows sure.
