@@ -35,9 +35,12 @@ var _loading := 0.0                   # how far the left hand is at the shotgun'
 var _shell: Node3D
 var _grenade: Node3D
 var _grenade_kind := &""
+var _carried: Node3D
+var _carry_kind := &""
 
 
 func _ready() -> void:
+	set_process(_carried != null)
 	if _model == null:
 		setup(_look if not _look.is_empty() else HumanLooks.random_look(1))
 
@@ -86,6 +89,34 @@ func hold(rig: GunRig) -> void:
 	_poses.knob = _hands[0].curl(_hands[0].put(data.charge + Vector3(0.03, 0.0, 0.028), Vector3(-0.55, 0.1, -0.83), Vector3(1, 0.35, 0)), 55.0, 30.0)
 	_poses.shell_left = left.curl(left.put(Vector3.ZERO, Vector3(0.7, 0.25, -0.65), Vector3(-0.35, -0.94, 0)), 28.0, 10.0)
 	_poses.shell_right = _hands[0].curl(_hands[0].put(Vector3.ZERO, Vector3(-0.7, -0.1, -0.7), Vector3(0.6, 0.8, 0)), 30.0, 12.0)
+
+
+## Carries a torch, a cup or a rod without any gun: add this node to the camera, setup() it, then hold().
+## "" puts the arms away.
+func hold_thing(kind: StringName) -> void:
+	if _carried:
+		_carried.queue_free()
+		_carried = null
+	_carry_kind = kind
+	visible = kind != &""
+	if kind != &"":
+		_carried = Held.prop(kind, GunRig.VIEW_FOV, GunRig.CLIP_SCALE)
+		add_child(_carried)
+	set_process(_carried != null)
+
+
+func _process(_delta: float) -> void:
+	var want: Dictionary = Held.KINDS[_carry_kind]
+	var hand := _hands[0]
+	# a torch points ahead, so its hand hangs from the knuckles; the others stand upright in the fist
+	var torch := _carry_kind == &"torch"
+	var way := Vector3(-0.2, -0.9, -0.38) if torch else Vector3(-0.55, 0.05, -0.82)
+	var out := Vector3(1.0, -0.2, -0.1) if torch else Vector3(0.9, 0.1, -0.35)
+	var right := hand.curl(hand.put(Vector3(0.17, -0.17, -0.40), way, out), want.curl, want.thumb)
+	_solve(0, right)
+	_solve(1, _hands[1].put(Vector3(-0.3, -0.9, 0.1), Vector3(0, 0, -1), Vector3(-1, 0, 0)))
+	var thumb := (right.turn * hand.back.cross(hand.along)).normalized()
+	_carried.transform = Transform3D(Basis(Quaternion(Vector3.UP, thumb)), _palm(right, hand))
 
 
 ## Call after the gun has moved, every frame.
