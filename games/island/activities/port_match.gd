@@ -37,6 +37,11 @@ func _ready() -> void:
 	_bots.name = "Bots"
 	add_child(_bots)
 	members_changed.connect(_match_bots)
+	_port.get_node("Team_red").used.connect(_on_board.bind(RED))
+	_port.get_node("Team_blue").used.connect(_on_board.bind(BLUE))
+	var hud := MatchHud.new()
+	hud.match_ = self
+	add_child(hud)
 	phase_changed.connect(_on_phase)
 	multiplayer.peer_disconnected.connect(func(peer: int) -> void:
 		if multiplayer.is_server() and members.erase(peer):
@@ -53,19 +58,18 @@ func people() -> Array:
 	return members.keys().filter(func(id: int) -> bool: return id > 0)
 
 
-func ask_team(team: int) -> void:
-	_choose.rpc_id(1, team)
+## Every PC hears of it; the host decides.
+func _on_board(peer: int, team: int) -> void:
+	if multiplayer.is_server():
+		add_player(peer, team)
 
 
-@rpc("any_peer", "call_local", "reliable")
-func _choose(team: int) -> void:
-	if not multiplayer.is_server():
-		return
-	var peer := multiplayer.get_remote_sender_id()
+## Host only.
+func add_player(peer: int, team: int) -> void:
 	var other := Activity.of(peer)
 	if (other != null and other != self) or not Player.all.has(peer):
 		return
-	members[peer] = {"team": clampi(team, 0, 1), "kills": 0, "deaths": 0, "name": Net.people[peer].name}
+	members[peer] = {"team": team, "kills": 0, "deaths": 0, "name": Net.people[peer].name}
 	_fill()
 	if phase == &"open":
 		_go(&"countdown", COUNTDOWN)
@@ -143,6 +147,7 @@ func _phase(to: StringName, seconds: float, scores_: Array) -> void:
 	left = seconds
 	scores.assign(scores_)
 	phase = to
+	_show_scores()
 	phase_changed.emit(to)
 
 
@@ -153,6 +158,7 @@ func send_state_to(peer: int) -> void:
 
 func _on_phase(to: StringName) -> void:
 	_dress()
+	_port.get_node("MatchStatus").text = {&"open": "WAITING FOR PLAYERS", &"countdown": "GET READY", &"running": "MATCH RUNNING", &"results": "FINISHED"}[to]
 	var mine := Player.mine
 	if mine and members.has(mine.peer) and to == &"running":
 		mine.arms.refill()
@@ -312,7 +318,11 @@ func on_death(victim: int, by: int, part: StringName) -> void:
 @rpc("authority", "call_local", "reliable")
 func _phase_scores(scores_: Array) -> void:
 	scores.assign(scores_)
-	members_changed.emit()
+	_show_scores()
+
+
+func _show_scores() -> void:
+	_port.get_node("Scoreboard").text = "RED  %02d    |    %02d  BLUE" % scores
 
 
 # ---------------------------------------------------------------- bots on the network

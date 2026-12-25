@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://activities/port_match.gd" id="match"]
 [ext_resource type="Script" path="res://zones/port/port.gd" id="port"]
 [ext_resource type="PackedScene" path="res://zones/port/yard/yard.tscn" id="yard"]
 [ext_resource type="PackedScene" path="res://zones/port/models/port.glb" id="model"]
@@ -3260,17 +3261,6 @@ outline_size = 3
 shaded = true
 double_sided = false
 
-[node name="Selectred" type="Label3D" parent="."]
-position = Vector3(-47.50000, 1.31000, -11.92000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-text = "F"
-font_size = 64
-pixel_size = 0.004
-modulate = Color(0.94, 0.91, 0.82, 1)
-outline_size = 3
-shaded = true
-double_sided = false
-
 [node name="Choosered" type="Label3D" parent="."]
 position = Vector3(-47.41000, 2.58000, -11.92000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
@@ -3288,17 +3278,6 @@ rotation = Vector3(0.00000, -1.57080, 0.00000)
 text = "JOIN TEAM"
 font_size = 64
 pixel_size = 0.0085
-modulate = Color(0.94, 0.91, 0.82, 1)
-outline_size = 3
-shaded = true
-double_sided = false
-
-[node name="Selectblue" type="Label3D" parent="."]
-position = Vector3(-47.50000, 1.31000, -8.08000)
-rotation = Vector3(0.00000, -1.57080, 0.00000)
-text = "F"
-font_size = 64
-pixel_size = 0.004
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
@@ -3729,21 +3708,8 @@ prompt = "Join blue team"
 [node name="Shape" type="CollisionShape3D" parent="Team_blue"]
 shape = SubResource("Use_Team_blue")
 
-[node name="Weapons_1" type="Area3D" parent="."]
-position = Vector3(-55.20000, 1.35000, -17.20000)
-script = ExtResource("use")
-prompt = "Choose equipment"
-
-[node name="Shape" type="CollisionShape3D" parent="Weapons_1"]
-shape = SubResource("Use_Weapons_1")
-
-[node name="Weapons_2" type="Area3D" parent="."]
-position = Vector3(-55.20000, 1.35000, -1.50000)
-script = ExtResource("use")
-prompt = "Choose equipment"
-
-[node name="Shape" type="CollisionShape3D" parent="Weapons_2"]
-shape = SubResource("Use_Weapons_2")
-
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav")
+
+[node name="Match" type="Node3D" parent="."]
+script = ExtResource("match")

@@ -322,7 +322,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("map"):
 		_open("map")
-	elif event.is_action_pressed("scores"):
+	elif event.is_action_pressed("scores") and Activity.of(Net.my_id()) == null:
 		_friends.show()
 	elif event.is_action_pressed("chat"):
 		_chat.show()
