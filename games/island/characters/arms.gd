@@ -347,7 +347,7 @@ func _show_grenade(left: HandPose) -> void:
 		if _grenade:
 			_grenade.queue_free()
 		_grenade_kind = thrower.kind
-		_grenade = Grenade.paint(GunRig.prop(Grenade.model_path(_grenade_kind)), _grenade_kind)
+		_grenade = GunRig.prop(Grenade.model_path(_grenade_kind))
 		add_child(_grenade)
 	if _grenade:
 		_grenade.visible = shown

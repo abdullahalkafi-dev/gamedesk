@@ -11,7 +11,6 @@ const COOKABLE: Array[StringName] = [&"frag", &"flash"]
 const BOUNCE := 0.35
 const FRICTION := 0.9
 const ARM_TIME := 0.25               # a fire grenade breaks on the first thing it hits after this
-const FIRE_PAINT := Color(0.62, 0.1, 0.04)
 const FRAG_RADIUS := 8.0
 const FRAG_DAMAGE := 130.0
 const FULL_DAMAGE_RADIUS := 1.5
@@ -19,7 +18,6 @@ const FLASH_RANGE := 20.0
 const RADIUS := 0.035
 
 static var _models := {}
-static var _paint: StandardMaterial3D
 
 var kind: StringName = &"frag"
 var live := true
@@ -62,27 +60,15 @@ static func prepare() -> void:
 		return
 	for grenade_kind in KINDS:
 		_models[grenade_kind] = load(model_path(grenade_kind))
-	_paint = StandardMaterial3D.new()
-	_paint.albedo_color = FIRE_PAINT
-	_paint.roughness = 0.45
 
 
 static func model_path(grenade_kind: StringName) -> String:
-	return "res://gear/grenade_%s.glb" % ("smoke" if grenade_kind == &"fire" else String(grenade_kind))
-
-
-## The fire grenade is the canister of the smoke grenade, painted red.
-static func paint(model: Node3D, grenade_kind: StringName) -> Node3D:
-	if grenade_kind == &"fire":
-		prepare()
-		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			mesh.material_override = _paint
-	return model
+	return "res://gear/grenade_%s.glb" % grenade_kind
 
 
 static func model_of(grenade_kind: StringName) -> Node3D:
 	prepare()
-	return paint((_models[grenade_kind] as PackedScene).instantiate(), grenade_kind)
+	return (_models[grenade_kind] as PackedScene).instantiate()
 
 
 func _ready() -> void:

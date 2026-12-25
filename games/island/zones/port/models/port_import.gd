@@ -1,6 +1,6 @@
 @tool
 extends EditorScenePostImport
-## Assigns worn surfaces and batches repeated port meshes.
+## Assigns worn surfaces to the port's meshes.
 
 const TEX := "res://textures/"
 const FOLDER := "res://zones/port/"
@@ -11,12 +11,14 @@ const PAINT := {
 	"white": Color(0.90, 0.89, 0.82), "orange": Color(0.90, 0.39, 0.11),
 }
 ## Cloth and rope are small enough for a flat colour.
-const PLAIN := {"sack": Color(0.55, 0.47, 0.33), "rope": Color(0.42, 0.34, 0.21)}
+const PLAIN := {
+	"sack": Color(0.55, 0.47, 0.33), "rope": Color(0.42, 0.34, 0.21), "cement": Color(0.47, 0.47, 0.44), "weed": Color(0.2, 0.31, 0.08),
+	"tarp_blue": Color(0.07, 0.2, 0.42), "tarp_green": Color(0.1, 0.27, 0.18), "tarp_orange": Color(0.62, 0.25, 0.06),
+}
 var _materials: Dictionary = {}
 
 
 func _post_import(scene: Node) -> Object:
-	var repeated: Dictionary = {}
 	var processed: Dictionary = {}
 	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		if not processed.has(node.mesh):
@@ -24,25 +26,6 @@ func _post_import(scene: Node) -> Object:
 			for i: int in node.mesh.get_surface_count():
 				var original: Material = node.mesh.surface_get_material(i)
 				node.mesh.surface_set_material(i, _material(original.resource_name))
-		if node.name.begins_with("Repeat_"):
-			var key := "%s_%d_%d" % [node.name.get_slice("_", 2), floori(node.position.x / 40.0), floori(node.position.z / 40.0)]
-			if not repeated.has(key):
-				repeated[key] = []
-			repeated[key].append(node)
-	for key: String in repeated:
-		var group: Array = repeated[key]
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = group[0].mesh
-		batch.instance_count = group.size()
-		for i: int in group.size():
-			batch.set_instance_transform(i, group[i].transform)
-			group[i].free()
-		var instance := MultiMeshInstance3D.new()
-		instance.name = "Containers_" + key
-		instance.multimesh = batch
-		scene.add_child(instance)
-		instance.owner = scene
 	return scene
 
 
@@ -74,6 +57,20 @@ func _create(id: String) -> Material:
 			poster.albedo_texture = _tex("art/poster_3.jpg")
 			poster.roughness = 0.86
 			return poster
+		"plaster":
+			return _building("concrete_wall_007", Color(1.55, 1.48, 1.22))
+		"dado":
+			return _building("concrete_wall_007", Color(0.46, 0.66, 0.56))
+		"patch":
+			return _building("concrete_floor_worn_001", Color(0.8, 0.79, 0.75))
+		"signs":
+			var signs := StandardMaterial3D.new()
+			signs.albedo_texture = _tex("port_signs.png")
+			signs.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			signs.roughness = 0.82
+			return signs
+		"window":
+			return _shader("lamp", {"strength": 0.9})
 		"road":
 			return _building("asphalt_02", Color(0.65, 0.65, 0.62))
 		"roof":
@@ -83,7 +80,7 @@ func _create(id: String) -> Material:
 		"rust":
 			return _building("rusty_metal_02", Color(0.86, 0.63, 0.45))
 		"wood":
-			return _building("wooden_military_crate", Color(1.0, 0.91, 0.76), true)
+			return _building("weathered_brown_planks", Color(1.25, 1.17, 1.05))
 		"brick":
 			var params := _pbr("concrete_wall_007")
 			params.erase("orm_tex")

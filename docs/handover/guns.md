@@ -12,7 +12,11 @@
   never fire at what a wall or smoke hides. Easy sends its first shots wide. The level is `level`, a field of each bot; the
   board at the gate sets it for the port (`PortMatch.skill`), the raid sets its own.
 - Port match: four friends a side, teams locked once it runs. Who is down watches a friend with the view key.
-- Port: `art/port_build.py` with `art/port_dressing.py`; after solid things moved, `art/port_navigation.gd`.
+- Port: `art/port_build.py` with `art/port_dressing.py`, `port_goods.py` (lorries, forklifts, stacks, screens, tea
+  corner, ground wear) and `port_signs.py` (the painted signs); after solid things moved, `art/port_navigation.gd`.
+- Three lanes run from one team's end to the other's: the fence side (z -34.5), the middle yard and the shed side
+  (z 54). Cover every 9 m along them; bots keep to one lane each and mostly push forward.
+- Lamps come on at 17:00. The walls of the middle yard are occluders, and its small things are drawn to 65 m.
 
 ## Balance (100 health, no armour; time is from the first hit to the kill, body hits)
 | Gun | Damage | Rounds/min | Full damage to / falls until (m) | Hits and time at 5 m | at 25 m | at 60 m | Head hits |
@@ -36,8 +40,8 @@
 
 ## Weak or open
 - No friends have played it: recoil, balance and the bots' levels are judged by numbers.
-- First-person frames were looked at for the AKM, M24 and shotgun only. The M24 bolt is drawn out far to the side and
-  looks a little loose from the rifle.
-- The wide apron is still plain from high up; warehouse crates look dark.
-- A fire grenade is the smoke canister painted red.
+- First-person frames were looked at for the AKM, M24 and shotgun only.
+- The warehouse racks and the low side of the lorries are dark at night.
+- Draw calls in the running island at 1080p High, dusk, 13 views: 739 to 1714. Four views across the whole yard are
+  a little over the 1500 aimed at. Longest average frame 13.5 ms on a GTX 1660 Ti.
 - Bot grenades are frag only.

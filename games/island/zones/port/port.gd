@@ -6,8 +6,12 @@ const MARKERS := {
 	"cover": "Bot_", "gate": "Gate_", "tower": "Tower_",
 	"boat": "Boat_", "truck": "Truck_",
 }
-const COUNTS := {"red": 6, "blue": 6, "free": 16, "cover": 60, "gate": 8, "tower": 4, "boat": 3, "truck": 4}
 const Swarm := preload("res://zones/life/swarm.gd")
+## How far the small things inside the yard walls and the painted words are drawn.
+const YARD_PROPS_SEEN := 65.0
+const WORDS_SEEN := 90.0
+const LAMPS_FROM := 17.0
+const LAMPS_TO := 6.5
 ## Gulls over the water: middle, how wide they circle, how many.
 const GULLS: Array[Array] = [[Vector3(4, 9, 158), 14.0, 7], [Vector3(60, 14, 168), 22.0, 6]]
 const ARENA: Array[AABB] = [
@@ -34,6 +38,15 @@ func _ready() -> void:
 	for child: Node in $Near.get_children():
 		if child is OmniLight3D:
 			_lamps.append(child)
+	for node: Node in $Yard.find_children("props*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).visibility_range_end = YARD_PROPS_SEEN
+	for node: Node in find_children("*", "Label3D", false, false):
+		var words := node as Label3D
+		words.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		words.visibility_range_end = WORDS_SEEN
+	# Flat marks on the ground and the walls throw no shadow worth drawing.
+	for flat: String in ["Puddles", "Stains", "Wear", "Markings", "Signs"]:
+		($Structures.get_node(flat) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_update_lamps.call_deferred()
 	for spot: Array in GULLS:
 		var gulls := Swarm.new()
@@ -60,7 +73,12 @@ func _set_lamps(darkness: float) -> void:
 	for light: OmniLight3D in _lamps:
 		if not light.has_meta("day_energy"):
 			light.set_meta("day_energy", light.light_energy)
-		var amount := maxf(darkness, 0.62) if light.name.begins_with("Interior") else darkness
+		# Lamps come on at dusk, before the sky is black: the low sun leaves the yard behind walls dim.
+		var amount := clampf(darkness * 2.5, 0.0, 1.0)
+		if _daylight.hour >= LAMPS_FROM or _daylight.hour < LAMPS_TO:
+			amount = maxf(amount, 0.7)
+		if light.name.begins_with("Interior"):
+			amount = maxf(amount, 0.62)
 		light.visible = amount > 0.02
 		light.light_energy = float(light.get_meta("day_energy")) * amount
 
@@ -91,6 +109,8 @@ func truck_places() -> Array[Marker3D]:
 
 func _places(kind: String) -> Array[Marker3D]:
 	var result: Array[Marker3D] = []
-	for i: int in range(1, int(COUNTS[kind]) + 1):
+	var i := 1
+	while has_node("Markers/%s%d" % [MARKERS[kind], i]):
 		result.append(get_node("Markers/%s%d" % [MARKERS[kind], i]) as Marker3D)
+		i += 1
 	return result
