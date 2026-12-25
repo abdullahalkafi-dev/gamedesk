@@ -118,7 +118,7 @@ func _run() -> void:
 	var seen := {}
 	for vehicle: Node in get_nodes_in_group("vehicles"):
 		var sounds: Dictionary = vehicle._sound
-		if vehicle.kind == "heli":       # its rotor and engine sound come from helicopter_effects.gd
+		if vehicle.kind in ["heli", "army_truck"]:       # helicopter_effects.gd makes its own; the army truck sounds like the truck
 			continue
 		if vehicle.kind == "nouka":
 			_check(not sounds.has("engine"), "a nouka has no engine")

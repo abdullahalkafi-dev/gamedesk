@@ -327,6 +327,10 @@ func state_of(id: int) -> StringName:
 	return members.get(id, {}).get("state", &"")
 
 
+func won(peer: int) -> bool:
+	return peer in alive()
+
+
 func alive() -> Array:
 	return members.keys().filter(func(id: int) -> bool: return members[id].state == &"alive")
 

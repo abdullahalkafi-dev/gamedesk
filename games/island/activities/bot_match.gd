@@ -33,6 +33,24 @@ func look_of(_id: int) -> Dictionary:
 	return {}
 
 
+## Host only: sets a member down somewhere. A seat would pull them back to where it stands.
+func put(id: int, at: Transform3D) -> void:
+	if Player.all.has(id):
+		Player.all[id].release_seat()
+	_place.rpc(id, at)
+
+
+@rpc("authority", "call_local", "reliable")
+func _place(id: int, at: Transform3D) -> void:
+	if id < 0:
+		var bot: Bot = Bot.all.get(id)
+		if bot:
+			bot.place(at)
+	elif Player.mine and Player.mine.peer == id:
+		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
+		Player.mine.arms.refill()
+
+
 ## Where a bot with nothing to do walks next.
 func roam_point(_bot: Bot) -> Vector3:
 	return Vector3.ZERO

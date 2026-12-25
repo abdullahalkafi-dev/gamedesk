@@ -87,27 +87,21 @@ func is_mine() -> bool:
 func apply_info() -> void:
 	var info: Dictionary = Net.people.get(peer, Net.me)
 	tag.text = info.name
-	var clothes := outfit
-	# Older activities dress the body directly and mark their members.
-	if clothes.is_empty():
-		var activity := Activity.of(peer)
-		if activity is PortMatch and get_meta("dressed", false):
-			clothes = activity.look_of(peer)
-	_apply_look(clothes)
+	_apply_look()
 
 
 ## Clothes of an activity, on every PC; {} takes them off.
 func wear(clothes: Dictionary) -> void:
 	outfit = clothes.duplicate(true)
-	_apply_look(outfit)
+	_apply_look()
 
 
-func _apply_look(clothes: Dictionary) -> void:
+func _apply_look() -> void:
 	var info: Dictionary = Net.people.get(peer, Net.me)
 	var look := Human.random_look(peer)
 	look["hat"] = ""
 	look.merge(info.look, true)
-	look.merge(clothes, true)
+	look.merge(outfit, true)
 	human.set_look(look)
 
 
