@@ -39,14 +39,16 @@ const HEART_REACH := 14.0
 const UNSEEN := 6.0
 const DOOR_HELD := 9.0
 const POWER_PAUSE := {"unseen": 20.0, "door": 25.0, "call": 30.0}
-## By number of seekers: the friend ghost's pace, her rest after a catch, how long her powers pause (times POWER_PAUSE),
-## and the pace of the computer ghost.
-const BALANCE := {
-	1: [0.74, 10.0, 1.4, 0.90],
-	2: [0.80, 9.0, 1.2, 0.95],
-	3: [0.86, 8.0, 1.0, 1.0],
-	4: [0.90, 7.0, 0.9, 1.04],
-	5: [0.94, 6.0, 0.8, 1.08],
+## The computer ghost: she rests after each catch, and is this much faster the more friends play (by their number).
+const REST := 8.0
+const COMPUTER_PACE := {1: 0.90, 2: 0.95, 3: 1.0, 4: 1.04, 5: 1.08}
+## A friend who is the ghost, by house (its ghost) and number of seekers, tuned with tests/horror_balance.gd:
+## [her pace, seconds she rests after a catch, scale of the power pauses, minutes until dawn, extra chances of a seeker]
+const FRIEND := {
+	"onryo": {1: [0.66, 45.0, 1.4, 20, 4], 2: [0.74, 60.0, 1.2, 20, 1], 3: [0.66, 45.0, 1.0, 15, 0],
+			4: [0.70, 28.0, 0.9, 13, 0], 5: [0.74, 14.0, 0.8, 12, 0]},
+	"nishi": {1: [0.66, 24.0, 1.4, 15, 2], 2: [0.74, 14.0, 1.2, 9, 1], 3: [0.82, 8.0, 1.0, 8, 0],
+			4: [0.84, 7.0, 0.9, 7, 0], 5: [0.86, 6.0, 0.8, 6, 0]},
 }
 
 const TOOLS: Array[String] = ["crowbar", "pliers", "key", "fuse"]
@@ -55,8 +57,8 @@ const LOCKS := {"crowbar": "planks", "pliers": "chain", "key": "lock"}
 const BACK_WAY: Array[String] = ["fuse", "pliers", "key"]
 
 
-static func balance(seekers: int) -> Array:
-	return BALANCE[clampi(seekers, 1, 5)]
+static func friend(ghost_kind: String, seekers: int) -> Array:
+	return FRIEND[ghost_kind][clampi(seekers, 1, 5)]
 
 
 # ---------------------------------------------------------------- one night

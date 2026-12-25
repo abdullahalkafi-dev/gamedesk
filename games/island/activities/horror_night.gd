@@ -74,7 +74,8 @@ func _ready() -> void:
 
 static func _empty_board() -> Dictionary:
 	return {"mode": "house", "volunteer": 0, "winner": "", "seekers": 1, "items": [], "batteries": [], "salt": [], "tools": {},
-			"boxes": [], "doors": [], "back": {}, "wards": [], "exit_open": false, "back_open": false, "score": {}}
+			"boxes": [], "doors": [], "back": {}, "wards": [], "exit_open": false, "back_open": false, "score": {},
+			"length": HorrorRules.LENGTH}
 
 
 # ---------------------------------------------------------------- what is where
@@ -121,7 +122,7 @@ func holds(peer: int, tool: String) -> bool:
 
 ## Seconds in which a friend who is the ghost still cannot see.
 func blind_left() -> float:
-	return maxf(left - (HorrorRules.LENGTH - HorrorRules.BLIND), 0.0) if phase == &"running" and board.mode == "friend" else 0.0
+	return maxf(left - (board.length - HorrorRules.BLIND), 0.0) if phase == &"running" and board.mode == "friend" else 0.0
 
 
 func _build_gate() -> void:
@@ -271,7 +272,7 @@ func _start() -> void:
 	_seeker_count = ids.size() - int(board.mode == "friend")
 	board.seekers = _seeker_count
 	for id: int in ids:
-		members[id].lives = HorrorRules.EXTRA_LIVES.get(_seeker_count, 0)
+		members[id].lives = _friend_rules()[4] if board.mode == "friend" else HorrorRules.EXTRA_LIVES.get(_seeker_count, 0)
 	_lay_out()
 	_step.clear()
 	_gasped.clear()
@@ -279,7 +280,8 @@ func _start() -> void:
 	_wards.clear()
 	_weak = GhostWeakness.new()
 	_bell = 0.0
-	_go(&"running", HorrorRules.LENGTH)
+	board.length = _friend_rules()[3] * 60.0 if board.mode == "friend" else HorrorRules.LENGTH
+	_go(&"running", board.length)
 	share()
 	var starts := house.starts()
 	var i := 0
@@ -519,7 +521,7 @@ func _physics_process(delta: float) -> void:
 	if safe_before == 0.0 and _weak.safe > 0.0:          # two torches have frozen her
 		_sound.rpc(&"ghost_stunned", ghost_at + Vector3.UP * 1.4)
 	if _mind:
-		_mind.pace = ghost_pace * HorrorRules.balance(_seeker_count)[3] * (1.0 + _mind.faster)
+		_mind.pace = ghost_pace * HorrorRules.COMPUTER_PACE[clampi(_seeker_count, 1, 5)] * (1.0 + _mind.faster)
 		if safe_before == 0.0 and _weak.safe > 0.0:
 			_mind.break_free()
 		_mind.step(delta)
@@ -891,6 +893,10 @@ func _score(who: String, what: String) -> void:
 
 
 # ---------------------------------------------------------------- caught
+func _friend_rules() -> Array:
+	return HorrorRules.friend(house.ghost_kind, board.seekers)
+
+
 ## Host only.
 func catch(peer: int) -> void:
 	if phase != &"running" or state_of(peer) not in ["free", "hidden"]:
@@ -899,7 +905,7 @@ func catch(peer: int) -> void:
 	if state_of(peer) == "hidden":
 		come_out(peer)
 		at = Player.all[peer].global_position
-	_weak.rest = HorrorRules.balance(_seeker_count)[1]
+	_weak.rest = _friend_rules()[1] if board.mode == "friend" else HorrorRules.REST
 	torches[peer] = false
 	_drop(peer, at)
 	_score(members[ghost_player()].name if ghost_player() else "The house", "caught")
@@ -1022,7 +1028,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- the friend who is the ghost
 func _own_ghost(delta: float) -> void:
 	var mine := Player.mine
-	var pace: float = HorrorRules.balance(board.seekers)[0] * ghost_pace
+	var pace: float = _friend_rules()[0] * ghost_pace
 	mine.motion.pace = 0.0 if blind_left() > 0.0 else pace
 	if warded(mine.global_position):
 		mine.teleport(_free_spot)
@@ -1069,7 +1075,7 @@ func _victim(ghost: Player) -> int:
 func use_power(power: String) -> void:
 	if pauses[power] > 0.0 or blind_left() > 0.0:
 		return
-	pauses[power] = HorrorRules.POWER_PAUSE[power] * HorrorRules.balance(board.seekers)[2]
+	pauses[power] = HorrorRules.POWER_PAUSE[power] * _friend_rules()[2]
 	_power.rpc_id(1, power)
 
 

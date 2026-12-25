@@ -15,12 +15,13 @@ const SPRINT := 5.6
 const STAMINA := 12.0                # seconds somebody keeps sprinting before they tire
 const SEARCH := 8.0                  # seconds to look round a place and open what is there
 const WORK := 5.0                    # seconds at a lock or the altar
-const NOTICE := 9.0                  # a friend sees her this far off
-const GHOST_EYES := 13.0
-const SHARP := 0.6                   # share of the chances a friend takes: throwing, shining, hiding
+const NOTICE := 11.0                 # a friend sees her this far off
+const GHOST_EYES := 11.0
+const SHARP := .6                   # share of the chances a friend takes: throwing, shining, hiding
 const FOUND_HIDDEN := 0.25           # chance that the ghost looks into the hiding place she passes
 
 var _rules: GDScript
+var _kind := ""
 var _weakness: GDScript
 var _points: Array[Vector3] = []     # places: items first, then hides, patrols, the altar, exits, starts, spawns
 var _kinds := {}                     # kind -> place numbers
@@ -48,7 +49,7 @@ func _run() -> void:
 			var length := 0.0
 			for night in NIGHTS:
 				_rng.seed = night * 977 + count * 31 + house.length()
-				var result := _play(count)
+				var result := _play(count, _rules.friend(_kind, count))
 				won += int(result[0])
 				length += result[1]
 			var share := 100.0 * won / NIGHTS
@@ -73,6 +74,7 @@ func _learn(house: String) -> void:
 				if kind == "Item":
 					_names[String(marker.name)] = _points.size()
 				_points.append(marker.position)
+	_kind = "nishi" if house == "mansion" else "onryo"
 	scene.free()
 	_rooms = JSON.parse_string(FileAccess.get_file_as_string("res://zones/%s/rooms.json" % house))
 	if _map.is_valid():
@@ -162,9 +164,8 @@ func _sees(a: Walker, b: Walker, reach: float) -> bool:
 
 
 ## One night. Returns [ghost won, seconds].
-func _play(count: int) -> Array:
+func _play(count: int, balance: Array) -> Array:
 	var night: Dictionary = _rules.plan(_names.keys(), _rooms, _kinds.Exit.size() - 1, _rng)
-	var balance: Array = _rules.balance(count)
 	var places: Array = _names.values()
 	var contents := {}                 # place -> "thing", "tool:x", "salt"
 	for name: String in night.things:
@@ -186,7 +187,7 @@ func _play(count: int) -> Array:
 		var body := Walker.new()
 		_stand_at(body, _kinds.Start[i % _kinds.Start.size()])
 		friends.append({"body": body, "tool": "", "salt": 0, "carried": 0, "busy": 0.0, "flee": 0.0, "breath": STAMINA, "hidden": 0.0,
-				"state": "free", "freed": false, "lives": _rules.EXTRA_LIVES.get(count, 0), "task": "", "torch": 60.0 * 5})
+				"state": "free", "freed": false, "lives": balance[4], "task": "", "torch": 60.0 * 5})
 	var ghost := Walker.new()
 	var far: int = _kinds.GhostSpawn[0]
 	for spawn: int in _kinds.GhostSpawn:
@@ -207,7 +208,7 @@ func _play(count: int) -> Array:
 	var grab_wait := 0.0
 	var clue := -1                     # where the ghost last heard or saw somebody
 	var time := 0.0
-	while time < _rules.LENGTH:
+	while time < balance[3] * 60.0:
 		time += TICK
 		bell -= TICK
 		unseen -= TICK
@@ -223,7 +224,7 @@ func _play(count: int) -> Array:
 			var body: Walker = f.body
 			f.busy -= TICK
 			f.flee -= TICK
-			var sees_her := time > _rules.BLIND and unseen <= 0.0 and _sees(body, ghost, NOTICE)
+			var sees_her: bool = time > _rules.BLIND and unseen <= 0.0 and _sees(body, ghost, NOTICE)
 			var felt: bool = body.at.distance_to(ghost.at) < _rules.HEART_REACH and absf(body.at.y - ghost.at.y) < 2.5
 			if f.hidden > 0.0:
 				f.hidden -= TICK
@@ -252,22 +253,30 @@ func _play(count: int) -> Array:
 					_stand_at(body, hide)
 					f.hidden = 10.0
 					continue
+			# Out of her sight again, one who has just run ducks into a hiding place close by.
+			if f.flee > 0.0 and not sees_her and not _sees(ghost, body, GHOST_EYES):
+				var near_hide := _nearest(body.near, _kinds.Hide)
+				if _points[near_hide].distance_to(body.at) < 4.0 and _rng.randf() < SHARP * 0.3:
+					_stand_at(body, near_hide)
+					f.hidden = 8.0
+					f.flee = 0.0
+					continue
 			if f.busy > 0.0:
 				continue
 			var running: bool = f.flee > 0.0 and f.breath > 0.0
 			f.breath = clampf(f.breath + (-TICK if running else TICK * 0.5), 0.0, STAMINA)
 			if not body.arrived():
 				body.move((SPRINT if running else WALK) * TICK)
-				if (running or _rng.randf() < 0.5) and body.at.distance_to(ghost.at) < (17.0 if running else 10.0):
+				if body.at.distance_to(ghost.at) < (14.0 if running else 6.0) and (running or _rng.randf() < 0.2):
 					clue = body.near
 				continue
 			# Arrived: do what was meant here, then choose the next thing to do.
 			var place := body.goal
+			if f.task != "" and contents.has(place) and (not lock_of.has(place) or opened.has(lock_of[place])):
+				known[place] = contents[place]
 			match f.task:
 				"search":
 					searched[place] = true
-					if contents.has(place):
-						known[place] = contents[place]
 				"lock":
 					if f.tool != "" and lock_at.get(f.tool, -1) == place:
 						opened[f.tool] = true
@@ -327,7 +336,7 @@ func _play(count: int) -> Array:
 		elif clue < 0 and ghost.arrived():
 			var alive := friends.filter(func(f: Dictionary) -> bool: return f.state == "free")
 			# Like a player, she goes where the friends must come: now and then close to one of them.
-			_head(ghost, alive.pick_random().body.near if not alive.is_empty() and _rng.randf() < 0.3 else _kinds.Patrol[_rng.randi() % _kinds.Patrol.size()])
+			_head(ghost, alive[_rng.randi() % alive.size()].body.near if not alive.is_empty() and _rng.randf() < 0.12 else _kinds.Patrol[_rng.randi() % _kinds.Patrol.size()])
 		if not ghost.arrived():
 			var next: Vector3 = ghost.way[0][mini(int((ghost.gone + 1.0) * 2.0), ghost.way[0].size() - 1)]
 			if wards.any(func(w: Array) -> bool: return next.distance_to(_points[w[0]]) < _rules.WARD_REACH):
@@ -349,16 +358,28 @@ func _play(count: int) -> Array:
 			if not near:
 				continue
 			# A moving friend slips out of the hand now and then.
-			if _rng.randf() < (0.35 if f.flee > 0.0 and f.breath > 0.0 else 0.15):
+			if _rng.randf() < (0.55 if f.flee > 0.0 and f.breath > 0.0 else 0.3):
 				grab_wait = _rules.GRAB_MISS
 				break
 			weak.rest = balance[1]
 			grab_wait = 0.5
 			clue = -1
+			# What was carried lies where it happened, and the others know where.
+			var lost: Array = []
+			if f.tool != "":
+				lost.append("tool:" + f.tool)
+			for i in f.carried:
+				lost.append("thing")
+			for what: String in lost:
+				var spot: int = -1
+				for p: int in places:
+					if not contents.has(p) and (not lock_of.has(p) or opened.has(lock_of[p])) \
+							and (spot < 0 or _points[p].distance_to(f.body.at) < _points[spot].distance_to(f.body.at)):
+						spot = p
+				contents[spot] = what
+				known[spot] = what
 			f.tool = ""
-			f.carried = 0              # what was carried lies here again
-			if f.carried > 0:
-				contents[f.body.near] = "thing"
+			f.carried = 0
 			f.hidden = 0.0
 			f.flee = 0.0
 			f.task = ""
@@ -370,7 +391,7 @@ func _play(count: int) -> Array:
 			break
 		if not friends.any(func(f: Dictionary) -> bool: return f.state == "free"):
 			return [true, time]
-	return [true, _rules.LENGTH]
+	return [true, balance[3] * 60.0]
 
 
 ## The next thing a friend goes to do: leave, carry home, work a lock, fetch something known, or search on.
@@ -387,6 +408,9 @@ func _choose(f: Dictionary, friends: Array[Dictionary], places: Array, searched:
 	if done.size() == _rules.BACK_WAY.size():
 		go.call(back_exit, "leave", 0.0)
 		return
+	# A tool that has done its work is put down, so that the hand is free for the next one.
+	if f.tool != "" and (not lock_at.has(f.tool) or opened.has(f.tool)) and (f.tool not in _rules.BACK_WAY or done.has(f.tool)):
+		f.tool = ""
 	var carried := 0
 	for other: Dictionary in friends:
 		carried += other.carried
@@ -425,7 +449,6 @@ func _choose(f: Dictionary, friends: Array[Dictionary], places: Array, searched:
 		return
 	left.sort_custom(func(a: int, b: int) -> bool: return body.at.distance_squared_to(_points[a]) < body.at.distance_squared_to(_points[b]))
 	var pick: int = left[_rng.randi() % mini(3, left.size())]
-	searched[pick] = true
 	f.task = "search"
 	f.busy = SEARCH
 	_head(body, pick)

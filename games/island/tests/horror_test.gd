@@ -434,6 +434,8 @@ func _friend_as_ghost() -> void:
 	_check(_night.blind_left() > 20.0 and _me.motion.pace == 0.0 and _night._hud._blind.visible, "blind and still at first")
 	_check(not load("res://activities/activity.gd").knows_place(2), "no friend on the ghost's map")
 	_night.left -= 26.0
+	var lives: int = _night.members[2].lives
+	_check(_night.board.length == _night._friend_rules()[3] * 60.0 and lives == _night._friend_rules()[4], "dawn and chances as the friend ghost's table says")
 	await _seconds(0.3)
 	_check(_me.motion.pace > 0.6 and _me.motion.pace < 0.8 and _me.view.camera.environment.ambient_light_energy > 0.5, "then slower than the friend, and sees in the dark")
 	var victim: Node3D = _all[2]
@@ -449,7 +451,7 @@ func _friend_as_ghost() -> void:
 	_check(_night.members[1].unseen and _night.pauses.unseen > 25.0, "unseen for a while, longer pause against one friend")
 	_night._grab.rpc_id(1)
 	await _seconds(0.1)
-	_check(_night.members[2].lives == 2, "cannot catch while unseen")
+	_check(_night.members[2].lives == lives, "cannot catch while unseen")
 	await _seconds(6.3)
 	_check(not _night.members[1].unseen, "seen again")
 	var door: Node3D = _house.doors().filter(func(d: Node) -> bool: return d.enabled)[0]
@@ -475,11 +477,11 @@ func _friend_as_ghost() -> void:
 	await _seconds(0.2)
 	_button(true)
 	await _seconds(0.3)
-	_check(_night.members[2].lives == 2 and _night.grab > 0.1, "the hand takes a moment")
+	_check(_night.members[2].lives == lives and _night.grab > 0.1, "the hand takes a moment")
 	await _seconds(0.6)
 	_button(false)
 	await _seconds(0.3)
-	_check(_night.members[2].lives == 1, "held long enough it catches")
+	_check(_night.members[2].lives == lives - 1, "held long enough it catches")
 	_all[2].global_position = _night.get_node("Bell").global_position + Vector3(0.8, -1.0, 0)
 	_night.ring_bell(2)
 	await _seconds(0.3)
@@ -524,10 +526,11 @@ func _as_host() -> void:
 	await _seconds(1.0)
 	_check(_night.ghost_player() == friend, "the friend is the ghost")
 	_night._go(&"running", _night.left - 26.0)
+	var lives: int = _night.members[1].lives
 	var pair := _clear_line(1.4)
 	_me.teleport(pair[1])
 	_check(await _until(func() -> bool: return _night.members.has(friend) and _night.members[friend].unseen, 20.0), "the friend goes unseen")
-	_check(await _until(func() -> bool: return _night.members[1].lives < 2, 40.0), "the friend's hand catches me")
+	_check(await _until(func() -> bool: return _night.members[1].lives < lives, 40.0), "the friend's hand catches me")
 	_night.members[1].lives = 0
 	_night._weak.rest = 0.0
 	_night.catch(1)
