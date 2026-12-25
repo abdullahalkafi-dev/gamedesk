@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://player/player_motion.gd" id="2"]
 [ext_resource type="Script" path="res://player/player_view.gd" id="3"]
 [ext_resource type="PackedScene" path="res://characters/human.tscn" id="4"]
+[ext_resource type="Script" path="res://audio/voice.gd" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.33
@@ -39,3 +40,6 @@ pixel_size = 0.0009
 font_size = 40
 outline_size = 12
 visibility_range_end = 60.0
+
+[node name="Voice" type="Node3D" parent="."]
+script = ExtResource("5")

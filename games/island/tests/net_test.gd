@@ -34,11 +34,21 @@ func _run() -> void:
 	key.physical_keycode = KEY_W
 	key.pressed = true
 	Input.parse_input_event(key)
-	await create_timer(4.0).timeout
+	var tone := PackedFloat32Array()
+	for i in 640:
+		tone.append(sin(i * 0.2) * 0.4)
+	for i in 50:                                   # two seconds of sound
+		me.get_node("Voice").send(tone)
+		await create_timer(0.04).timeout
+	var talking := 0
+	for p: Node3D in players.get_children():
+		talking += int(p.get_node("Voice").level > 0.2)
+	await create_timer(2.0).timeout
 	var moved := 0
 	for p: Node3D in players.get_children():
 		if p.global_position.distance_to(before.get(p.name, p.global_position)) > 3.0:
 			moved += 1
-	print("%s  %s sees %d of %d players, %d moving" % ["pass" if players.get_child_count() == count and moved == count else "FAIL", args[0], players.get_child_count(), count, moved])
+	var ok := players.get_child_count() == count and moved == count and talking == count
+	print("%s  %s sees %d of %d players, %d moving, %d talking" % ["pass" if ok else "FAIL", args[0], players.get_child_count(), count, moved, talking])
 	await create_timer(3.0).timeout
 	quit()
