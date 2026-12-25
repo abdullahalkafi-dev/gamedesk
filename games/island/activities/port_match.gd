@@ -42,6 +42,7 @@ func _ready() -> void:
 	phase_changed.connect(_on_phase)
 	multiplayer.peer_disconnected.connect(func(peer: int) -> void:
 		if multiplayer.is_server() and members.erase(peer):
+			_fill()
 			share())
 	Net.closed.connect(func(_reason: String) -> void: _forget_all())
 
@@ -77,6 +78,7 @@ func add_player(peer: int, team: int) -> void:
 
 ## Puts in or takes out bots so that both teams have the same size.
 func _fill() -> void:
+	var old := members.duplicate()
 	for id: int in members.keys():
 		if id < 0:
 			members.erase(id)
@@ -89,7 +91,8 @@ func _fill() -> void:
 	var number := -1
 	for team in 2:
 		for i in size - counts[team]:
-			members[number] = {"team": team, "kills": 0, "deaths": 0, "name": Bot.title(number)}
+			var stays: bool = old.get(number, {}).get("team", -1) == team
+			members[number] = old[number] if stays else {"team": team, "kills": 0, "deaths": 0, "name": Bot.title(number)}
 			number -= 1
 
 
@@ -130,8 +133,11 @@ func _dress() -> void:
 
 func _forget_all() -> void:
 	members = {}
+	scores = [0, 0]
 	phase = &"open"
 	_match_bots()
+	_show_scores()
+	_port.get_node("MatchStatus").text = "WAITING FOR PLAYERS"
 
 
 # ---------------------------------------------------------------- phases
@@ -151,6 +157,9 @@ func _phase(to: StringName, seconds: float, scores_: Array) -> void:
 func send_state_to(peer: int) -> void:
 	super.send_state_to(peer)
 	_phase.rpc_id(peer, phase, left, scores)
+	for bot: Bot in _bots.get_children():
+		if bot.health < Bot.FULL_HEALTH:
+			_bot_health.rpc_id(peer, bot.peer, bot.health, 0, &"")
 
 
 func _on_phase(to: StringName) -> void:
@@ -286,7 +295,7 @@ func on_death(victim: int, by: int, part: StringName) -> void:
 		weapon = load("res://weapons/%s.tres" % killer.arms.gun_id).display_name
 	elif killer is Bot:
 		weapon = killer.gun.display_name
-	if Player.mine and Player.mine.arms.hud:
+	if Player.mine and Player.mine.arms.hud and members.has(by):
 		Player.mine.arms.hud.kill_feed(members.get(by, {}).get("name", ""), weapon, members.get(victim, {}).get("name", ""), part == &"head")
 	if not multiplayer.is_server() or not members.has(victim):
 		return

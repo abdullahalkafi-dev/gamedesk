@@ -8,17 +8,23 @@ signal closed(reason: String)
 
 const PORT := 24545
 const MOST_PEOPLE := 8
+const LOST_AFTER := Vector2i(4000, 10000)  # milliseconds without an answer, at the least and at the most
+const NO_ANSWER := "No answer. Check the address, that your friend is hosting with the same version of the game, and that there is a free place (8 at most). Over the internet your friend's router must let the game in."
 
 var people := {}
 var me := {"name": "Player", "look": {}}
+var port := PORT
+var router := Router.new()
 
 
 func _ready() -> void:
-	multiplayer.peer_connected.connect(_send_shared_states)
+	router.name = "Router"
+	add_child(router)
+	multiplayer.peer_connected.connect(_watch)
 	multiplayer.peer_disconnected.connect(_on_peer_left)
 	multiplayer.connected_to_server.connect(func() -> void: _register.rpc_id(1, me))
-	multiplayer.connection_failed.connect(func() -> void: leave("Could not connect."))
-	multiplayer.server_disconnected.connect(func() -> void: leave("The host closed the game."))
+	multiplayer.connection_failed.connect(func() -> void: leave(NO_ANSWER))
+	multiplayer.server_disconnected.connect(func() -> void: leave("The connection to the host is gone. The host left, or one of you lost the internet."))
 
 
 func online() -> bool:
@@ -36,7 +42,7 @@ func my_id() -> int:
 ## Starts a game that friends can join. `dedicated` is for a server without its own player.
 func host(dedicated := false) -> Error:
 	var peer := ENetMultiplayerPeer.new()
-	var error := peer.create_server(PORT, MOST_PEOPLE)
+	var error := peer.create_server(port, MOST_PEOPLE - (0 if dedicated else 1))
 	if error != OK:
 		return error
 	multiplayer.multiplayer_peer = peer
@@ -56,13 +62,15 @@ func play_alone() -> void:
 
 func join(address: String) -> Error:
 	var peer := ENetMultiplayerPeer.new()
-	var error := peer.create_client(address.get_slice(":", 0), int(address.get_slice(":", 1)) if ":" in address else PORT)
+	var parts := address.strip_edges().split(":")
+	var error := peer.create_client(parts[0], int(parts[1]) if parts.size() > 1 else port)
 	if error == OK:
 		multiplayer.multiplayer_peer = peer
 	return error
 
 
 func leave(reason := "") -> void:
+	router.close()
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -86,6 +94,9 @@ func _register(info: Dictionary) -> void:
 	var is_new := not people.has(id)
 	people[id] = {"name": String(info.get("name", "Player")).left(20), "look": info.get("look", {})}
 	_set_people.rpc(people, id if is_new else 0)
+	# Only now the newcomer has a node for every player, so the states can arrive.
+	if is_new and id != 1:
+		get_tree().call_group("shared_state", "send_state_to", id)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -96,11 +107,13 @@ func _set_people(all: Dictionary, newcomer: int) -> void:
 		joined.emit()
 
 
+## A friend whose connection is gone should not stand or drive around for long.
+func _watch(id: int) -> void:
+	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer and (is_host() or id == 1):
+		peer.get_peer(id).set_timeout(0, LOST_AFTER.x, LOST_AFTER.y)
+
+
 func _on_peer_left(id: int) -> void:
 	if is_host() and people.erase(id):
 		_set_people.rpc(people, 0)
-
-
-func _send_shared_states(peer: int) -> void:
-	if is_host():
-		get_tree().call_group("shared_state", "send_state_to", peer)

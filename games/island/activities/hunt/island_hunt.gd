@@ -209,9 +209,15 @@ func _on_left(peer: int) -> void:
 		return
 	if members.erase(peer):
 		share()
+		if phase in [&"countdown", &"running"] and members.size() < least:
+			_say.rpc("Not enough friends are left, so the Island Hunt ends.")
+			_finish()
 	if not vote.is_empty():
 		vote.yes.erase(peer)
 		vote.no.erase(peer)
+		vote.of = voters().size()
+		vote.need = ceili(vote.of * SHARE - 0.001)
+		_show_vote.rpc(vote)
 
 
 ## Guns and ghosts follow the members list on every PC.

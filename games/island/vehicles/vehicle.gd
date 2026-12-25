@@ -8,6 +8,9 @@ const EXIT_SPEED := 15.0 / 3.6
 const BOARD_REACH := 3.4
 const RESET_TIME := 20.0
 const RIGHT_TIME := 3.0
+const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
+const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
+const STILL_TURN := 0.02
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -32,6 +35,7 @@ var _horn_down := false
 var _observed_velocity := Vector3.ZERO
 var _observed_spin := Vector3.ZERO
 var _idle_send := 0.0
+var _sent := Transform3D.IDENTITY
 
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _ready() -> void:
 	parking_place = global_transform
 	multiplayer.peer_disconnected.connect(_peer_left)
 	Net.people_changed.connect(_people_changed)
+	Net.closed.connect(_forget)
 	_build()
 	_add_audio()
 	_needs_seats = true
@@ -229,6 +234,24 @@ func _people_changed() -> void:
 				_peer_left(id)
 
 
+## After leaving a game the vehicle is parked and empty again, ready for the next one.
+func _forget(_reason: String) -> void:
+	_owners.fill(0)
+	_revision = 0
+	_samples.clear()
+	_observed_velocity = Vector3.ZERO
+	_observed_spin = Vector3.ZERO
+	set_multiplayer_authority(1, false)
+	freeze = false
+	for seated in seats:
+		seated.occupant = 0
+		seated.enabled = true
+	set_lights(false)
+	throttle = 0.0
+	_horn_down = false
+	place(parking_place)
+
+
 func _peer_left(id: int) -> void:
 	if multiplayer.is_server() and id in _owners:
 		_owners[_owners.find(id)] = 0
@@ -262,9 +285,20 @@ func _physics_process(delta: float) -> void:
 	_send_wait -= delta
 	if _send_wait <= 0.0:
 		_send_wait += SEND_INTERVAL
-		if not multiplayer.get_peers().is_empty() and (not sleeping or _idle_send == 0.0):
-			_idle_send = 1.0
+		if not multiplayer.get_peers().is_empty() and (_has_moved() or _idle_send == 0.0):
+			_idle_send = REST_INTERVAL
+			_sent = global_transform
 			_motion.rpc(_revision, global_transform, linear_velocity, angular_velocity, _moving_parts())
+
+
+## Parked cars and boats on calm water would else fill the friends' connections.
+func _has_moved() -> bool:
+	return driver_taken() or global_position.distance_to(_sent.origin) > STILL_MOVE \
+			or global_basis.get_rotation_quaternion().angle_to(_sent.basis.get_rotation_quaternion()) > STILL_TURN
+
+
+func driver_taken() -> bool:
+	return not _owners.is_empty() and _owners[0] != 0
 
 
 func _simulate(_delta: float) -> void:

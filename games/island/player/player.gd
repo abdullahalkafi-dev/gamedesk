@@ -11,6 +11,9 @@ const SEND_RATE := 30.0
 const FULL_HEALTH := 100
 const REACH := 2.3
 const GHOST_LOOK := preload("res://player/ghost.tres")
+const STANCES: Array[StringName] = [&"ground", &"crouch", &"prone", &"air", &"swim", &"sit", &"drive", &"dead"]
+const PACKET := 31                     # bytes of one movement packet
+const STILL_EVERY := 0.25              # seconds between packets of somebody who does not move
 
 static var mine: Player
 static var all := {}                   # peer id -> Player
@@ -30,6 +33,8 @@ var ghost := false                     # flies through walls and cannot be hurt
 
 var _send_wait := 0.0
 var _look_wait := 0.0
+var _last_sent := PackedByteArray()
+var _still := 0.0
 var _track := RemoteTrack.new()
 
 @onready var shape: CollisionShape3D = $Shape
@@ -223,21 +228,51 @@ func set_vehicle_seat(place: Node3D, driving := false) -> void:
 # ---------------------------------------------------------------- network
 func _send(delta: float) -> void:
 	_send_wait -= delta
+	_still -= delta
 	if _send_wait > 0.0:
 		return
-	_send_wait = 1.0 / SEND_RATE
+	_send_wait = maxf(_send_wait + 1.0 / SEND_RATE, 0.0)
 	if multiplayer.get_peers().is_empty():
 		return
-	_receive.rpc(global_position, Vector3(yaw, pitch, facing), velocity, stance, aiming, talking)
+	var data := pack_motion()
+	if data.slice(4) == _last_sent and _still > 0.0:
+		return
+	_last_sent = data.slice(4)
+	_still = STILL_EVERY
+	_receive.rpc(data)
+
+
+## Time, place, the three angles, speed, stance, aiming and voice level in 31 bytes.
+func pack_motion() -> PackedByteArray:
+	var data := PackedByteArray()
+	data.resize(PACKET)
+	data.encode_u32(0, Time.get_ticks_msec())
+	for i in 3:
+		data.encode_float(4 + i * 4, global_position[i])
+		data.encode_s16(22 + i * 2, clampi(roundi(velocity[i] * 100.0), -32767, 32767))
+	for i in 3:
+		data.encode_s16(16 + i * 2, roundi(wrapf([yaw, pitch, facing][i], -PI, PI) / PI * 32767.0))
+	data[28] = maxi(STANCES.find(stance), 0)
+	data[29] = int(aiming)
+	data[30] = roundi(clampf(talking, 0.0, 1.0) * 255.0)
+	return data
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _receive(at: Vector3, turn: Vector3, speed: Vector3, stance_: StringName, aiming_: bool, talking_: float) -> void:
+func _receive(data: PackedByteArray) -> void:
+	if data.size() != PACKET or data[28] >= STANCES.size():
+		return
+	var at := Vector3(data.decode_float(4), data.decode_float(8), data.decode_float(12))
+	var turn := Vector3(data.decode_s16(16), data.decode_s16(18), data.decode_s16(20)) * PI / 32767.0
+	var speed := Vector3(data.decode_s16(22), data.decode_s16(24), data.decode_s16(26)) / 100.0
+	var stance_ := STANCES[data[28]]
+	if not at.is_finite():
+		return
 	if not seat and stance_ not in [&"sit", &"drive"]:
-		_track.add(at, turn, speed)
+		_track.add(at, turn, speed, data.decode_u32(0) * 0.001)
 		stance = stance_
-	aiming = aiming_
-	talking = talking_
+	aiming = data[29] != 0
+	talking = data[30] / 255.0
 
 
 # ---------------------------------------------------------------- health, decided by the host

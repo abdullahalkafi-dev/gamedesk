@@ -19,6 +19,7 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	add_to_group("shared_state")
+	Net.closed.connect(_forget)
 
 
 ## Called on the player's own PC when they press F.
@@ -46,6 +47,12 @@ func set_shared_state(value: int, instant := false) -> void:
 func send_state_to(peer: int) -> void:
 	if state != 0:
 		_set_state.rpc_id(peer, state, true)
+
+
+## After leaving a game everything is as new, for the next one.
+func _forget(_reason: String) -> void:
+	if state != 0:
+		_set_state(0, true)
 
 
 @rpc("authority", "call_local", "reliable")
