@@ -557,6 +557,14 @@ func _review_faults() -> void:
 	_me.view.set_first_person(false)
 
 	await _start_night()
+	_night.members[1].role = "ghost"
+	_night.share()
+	await _seconds(0.3)
+	var things: Array = [_night.get_node("Box0"), _night.get_node("Altar"), _night.get_node("Bell")]
+	_check(things.all(func(t: Node) -> bool: return t.enabled and not t.offered and t.collision_layer == 0),
+			"the host as the ghost: chests and the altar are hidden from her and still open to the friends")
+	_night.members[1].role = "seeker"
+	_night.share()
 	_check(_night.board.doors.size() > 0, "a night with locked rooms")
 	_night._forget_all()
 	await _seconds(0.3)

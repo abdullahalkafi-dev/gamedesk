@@ -180,7 +180,7 @@ func _build_gate() -> void:
 func _make_reachable() -> void:
 	for child in get_children():
 		if child is Interactable:
-			child.collision_layer = Layers.INTERACT if child.enabled else 0
+			child.collision_layer = Layers.INTERACT if child.enabled and child.offered else 0
 
 
 ## A thing of the night that F uses. Its name must be the same on every PC.
@@ -270,7 +270,7 @@ func quit_member(peer: int) -> void:
 	_gasped.erase(peer)
 	if Player.all.has(peer) and Net.people.has(peer):
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_place.rpc(peer, _gate_place(at_gate))
+		_move(peer, _gate_place(at_gate))
 	if phase == &"running" and was_ghost:
 		_finish("seekers")
 	elif phase == &"running":
@@ -343,9 +343,9 @@ func _start() -> void:
 	var i := 0
 	for id: int in members:
 		if is_ghost(id):
-			_place.rpc(id, _far_spawn().global_transform)
+			_move(id, _far_spawn().global_transform)
 		else:
-			_place.rpc(id, _facing_house(starts[i % starts.size()]))
+			_move(id, _facing_house(starts[i % starts.size()]))
 			i += 1
 	_mind = null if board.mode == "friend" else GhostMind.new(self)
 
@@ -483,7 +483,7 @@ func _on_phase(to: StringName) -> void:
 	var i := 0
 	for id: int in members:
 		if Player.all.has(id):
-			_place.rpc(id, _gate_place(i))
+			_move(id, _gate_place(i))
 			i += 1
 	_unlock_all()                        # everybody may have left in the middle
 	_mind = null
@@ -517,19 +517,17 @@ func _forget_all() -> void:
 	_refresh()
 
 
+## Host only: puts somebody somewhere, out of any car or off any bench first.
+func _move(id: int, at: Transform3D) -> void:
+	if Player.all.has(id):
+		Player.all[id].release_seat()
+	_place.rpc(id, at)
+
+
 @rpc("authority", "call_local", "reliable")
 func _place(id: int, at: Transform3D) -> void:
 	if own_peer() == id:
 		_leave_hiding()
-		var seat := Player.mine.seat
-		if seat and seat.has_method("leave"):      # out of the car or off the bench first, or that would pull back
-			seat.leave()
-			for n in 60:
-				if Player.mine == null or Player.mine.seat == null:
-					break
-				await get_tree().physics_frame
-			if Player.mine == null:
-				return
 		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
 		_free_spot = Player.mine.global_position
 
@@ -1007,7 +1005,7 @@ func ring_bell(peer: int) -> void:
 	if _mind:
 		_mind.rung(spawn.global_position, Player.all[peer].global_position)
 	elif ghost_player() > 0:
-		_place.rpc(ghost_player(), spawn.global_transform)
+		_move(ghost_player(), spawn.global_transform)
 		_who_rang.rpc_id(ghost_player(), peer)
 
 
@@ -1039,7 +1037,7 @@ func use_altar(peer: int) -> void:
 			members[id].state = "free"
 			_score(members[peer].name, "freed")
 			_sound.rpc(&"incense", _things.altar.global_position)
-			_place.rpc(id, Transform3D(Basis.IDENTITY, Player.all[peer].global_position))
+			_move(id, Transform3D(Basis.IDENTITY, Player.all[peer].global_position))
 			say_to(id, "%s lit incense for you. You are back." % members[peer].name)
 			say_all("%s is back" % members[id].name)
 			share()
@@ -1076,7 +1074,7 @@ func come_out(peer: int) -> void:
 	_gasped.erase(peer)
 	members[peer].gasped = false
 	share()
-	_place.rpc(peer, Transform3D(house.hides()[spot].global_basis, front_of(spot)))
+	_move(peer, Transform3D(house.hides()[spot].global_basis, front_of(spot)))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1114,7 +1112,7 @@ func catch(peer: int) -> void:
 			_mind.faster += HorrorRules.FASTER_EACH_LIFE
 		members[peer].day += 1
 		_caught.rpc_id(peer, members[peer].lives, members[peer].day)
-		_place.rpc(peer, _facing_house(house.starts().pick_random()))
+		_move(peer, _facing_house(house.starts().pick_random()))
 		_withdraw()
 		share()
 		return

@@ -104,13 +104,14 @@ func _init(for_night: HorrorNight) -> void:
 	_box(bell, Vector3(0, 0.27, 0), Vector3(0.05, 0.1, 0.05), _wood)
 
 
-## Shows the board on this PC. `seeking` is whether the own player looks for things.
+## Shows the board on this PC. `seeking` is whether the own player looks for things: it only hides them from the
+## own player. Whether a thing can be used at all is the same on every PC, or the host would refuse the others.
 func show(board: Dictionary, running: bool, seeking: bool, own: Dictionary) -> void:
 	var house := night.house
 	for i in items.size():
 		var there: bool = running and i < board.items.size() and board.items[i].by <= 0
 		_show_item(board, i, there)
-		items[i].enabled = seeking and there and board.items[i].by == 0 and _out(board, board.items[i].box)
+		items[i].enabled = there and board.items[i].by == 0 and _out(board, board.items[i].box)
 	for i in batteries.size():
 		_place(batteries[i], running and i < board.batteries.size() and board.batteries[i].there, board.batteries, i)
 	for i in salt.size():
@@ -118,19 +119,19 @@ func show(board: Dictionary, running: bool, seeking: bool, own: Dictionary) -> v
 	for tool: String in tools:
 		var lies: bool = running and board.tools.has(tool) and board.tools[tool].by == 0
 		tools[tool].visible = lies
-		tools[tool].enabled = seeking and lies and _out(board, board.tools[tool].box)
+		tools[tool].enabled = lies and _out(board, board.tools[tool].box)
 		if lies:
 			tools[tool].global_position = board.tools[tool].at
 	for i in boxes.size():
 		var there: bool = running and i < board.boxes.size()
 		boxes[i].visible = there
-		boxes[i].enabled = seeking and there and not board.boxes[i].open
+		boxes[i].enabled = there and not board.boxes[i].open
 		if there:
 			_show_box(boxes[i], board.boxes[i])
 	for i in locks.size():
 		var there: bool = running and i < board.doors.size() and not board.doors[i].open
 		locks[i].visible = there
-		locks[i].enabled = seeking and there
+		locks[i].enabled = there
 		if there:
 			_show_lock(locks[i], board.doors[i])
 	var has_back: bool = running and board.has("back") and not board.back.is_empty()
@@ -139,7 +140,7 @@ func show(board: Dictionary, running: bool, seeking: bool, own: Dictionary) -> v
 		var part: Interactable = back[tool]
 		var done: bool = has_back and board.back.done[tool]
 		part.visible = has_back and not board.back_open
-		part.enabled = seeking and part.visible and not done
+		part.enabled = part.visible and not done
 	if has_back:
 		_show_back(board.back)
 	if _wards.get_child_count() != board.wards.size():
@@ -151,11 +152,14 @@ func show(board: Dictionary, running: bool, seeking: bool, own: Dictionary) -> v
 	var poses := house.hides()
 	for i in hides.size():
 		hides[i].global_position = poses[i].global_position + Vector3.UP * 0.7
-		hides[i].enabled = seeking
+		hides[i].enabled = running
 		hides[i].prompt = "Come out" if seeking and own.spot == i and own.state == "hidden" else "Hide"
-	altar.enabled = seeking
+	altar.enabled = running
 	altar.prompt = "Put them on the altar" if seeking and night.carried_by(night.own_peer()) > 0 else "Light incense for a friend"
-	bell.enabled = seeking
+	bell.enabled = running
+	for list: Array in [items, batteries, salt, tools.values(), boxes, locks, back.values(), hides, [altar, bell]]:
+		for thing: Interactable in list:
+			thing.offered = seeking
 
 
 func _out(board: Dictionary, box: int) -> bool:
@@ -164,7 +168,7 @@ func _out(board: Dictionary, box: int) -> bool:
 
 func _place(thing: Interactable, there: bool, list: Array, i: int) -> void:
 	thing.visible = there
-	thing.enabled = there and night.is_seeking()
+	thing.enabled = there
 	if there:
 		thing.global_position = list[i].at
 
