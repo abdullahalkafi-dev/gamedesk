@@ -36,7 +36,8 @@
 
 ## Weak or open
 - No friends have played it: recoil, balance and the bots' levels are judged by numbers.
-- The first-person poses (reload, pump, bolt) were not judged again frame by frame.
+- First-person frames were looked at for the AKM, M24 and shotgun only. The M24 bolt is drawn out far to the side and
+  looks a little loose from the rifle.
 - The wide apron is still plain from high up; warehouse crates look dark.
 - A fire grenade is the smoke canister painted red.
 - Bot grenades are frag only.

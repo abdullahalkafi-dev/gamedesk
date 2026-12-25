@@ -388,3 +388,90 @@ func _part_rules() -> void:
 	wall.global_position.x += 30.0
 	await _seconds(0.2)
 	_check(hunt._in_sight(me.peer, 3), "in the open the hider is seen")
+
+
+# ---------------------------------------------------------------- three copies over the local network
+const PORT := 25310
+
+
+func _until(condition: Callable, time := 40.0) -> bool:
+	var end := Time.get_ticks_msec() + int(time * 1000.0)
+	while not condition.call() and Time.get_ticks_msec() < end:
+		await process_frame
+	return condition.call()
+
+
+## part=net starts the other two itself.
+func _part_net() -> void:
+	var role: String = _args.get("role", "host")
+	var net: Node = root.get_node("Net")
+	net.port = PORT
+	net.me = {"name": role, "look": {}}
+	var main: Node = load("res://core/main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	var game: Node = main.get_node("Island/Places").find_child("Match", true, false)
+	if role == "host":
+		await _net_host(net, game)
+	else:
+		_check(net.join("127.0.0.1") == OK, "joining")
+		_check(await _until(func() -> bool: return game.phase == &"running" and load("res://player/player.gd").mine != null), "the match reaches this copy")
+		await call("_net_" + role, game)
+
+
+func _net_host(net: Node, game: Node) -> void:
+	_check(net.host() == OK, "hosting on port %d" % PORT)
+	var folder := OS.get_user_data_dir().path_join("gun_net_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var copies := {}
+	for role: String in ["a", "b"]:
+		copies[role] = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+				"--log-file", folder.path_join(role + ".log"), "-s", "tests/gun_test.gd", "--", "part=net", "role=" + role])
+	_check(await _until(func() -> bool: return net.people.size() == 3, 60.0), "two friends are here")
+	await _seconds(3.0)
+	var ids := {}
+	for id: int in net.people:
+		ids[net.people[id].name] = id
+	for i in 2:
+		game.get_parent().get_node("Bot_level").use()
+		await _seconds(0.3)
+	game.add_player(1, 0)
+	game.add_player(ids.a, 1)
+	game.add_player(ids.b, 0)
+	await _seconds(1.0)
+	game.left = 0.1
+	var thrown := {"a": false}
+	current_scene.child_entered_tree.connect(func(node: Node) -> void: thrown.a = thrown.a or node is RigidBody3D and node.get("kind") == &"frag")
+	_check(await _until(func() -> bool: return thrown.a), "a friend's cooked grenade flies here too")
+	await _seconds(4.0)
+	game._safe.clear()
+	load("res://player/player.gd").all[ids.b].hurt(200, ids.a, &"body")
+	await _until(func() -> bool: return not copies.values().any(func(pid: int) -> bool: return OS.is_process_running(pid)), 30.0)
+	for role: String in copies:
+		if OS.is_process_running(copies[role]):
+			OS.kill(copies[role])
+		var log := FileAccess.get_file_as_string(folder.path_join(role + ".log"))
+		for line: String in log.split("\n"):
+			if line.begins_with("pass") or line.begins_with("FAIL") or line.contains("SCRIPT ERROR"):
+				print("  %s  %s" % [role, line])
+				_failed += int(not line.begins_with("pass"))
+		_check("ALL PASSED" in log, "copy %s finished" % role)
+
+
+func _net_a(game: Node) -> void:
+	var me: Node3D = load("res://player/player.gd").mine
+	var bots: Dictionary = load("res://activities/bot.gd").all
+	_check(await _until(func() -> bool: return me.arms.drawn and bots.size() == 5), "armed, with five bots (%d)" % bots.size())
+	_check(game.skill == "Easy" and game.get_parent().get_node("BotLevel").text == "BOTS: EASY", "the board says the same here (%s)" % game.skill)
+	me.arms.thrower.thrown.emit(&"frag", me.global_position + Vector3.UP * 1.5, Vector3(0, 4, 0), 2.0)
+	_check(await _until(func() -> bool: return bots.values().any(func(b: Node3D) -> bool: return b.stance == &"crouch"), 40.0), "a crouching bot is seen crouching")
+
+
+func _net_b(game: Node) -> void:
+	var me: Node3D = load("res://player/player.gd").mine
+	_check(await _until(func() -> bool: return me.health <= 0), "the host says this player is down")
+	game.watch_next()
+	await _seconds(0.5)
+	var friend: Node3D = load("res://activities/activity.gd").person_of(game.watched)
+	_check(friend != null and me.view.camera.global_position.distance_to(friend.global_position) < 5.0, "watching a friend from here")
+	_check(await _until(func() -> bool: return me.health == 100 and game.watched == 0), "back again")
