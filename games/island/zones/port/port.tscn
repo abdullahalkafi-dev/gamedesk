@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://zones/port/models/port.glb" id="model"]
 [ext_resource type="NavigationMesh" path="res://zones/port/navigation.tres" id="nav"]
 [ext_resource type="Script" path="res://core/interactable.gd" id="use"]
+[ext_resource type="PackedScene" path="res://weapons/explosive_barrel.tscn" id="barrel"]
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
 size = Vector3(158.00000, 0.22000, 28.00000)
@@ -651,12 +652,6 @@ size = Vector3(1.10000, 2.20000, 3.60000)
 
 [sub_resource type="BoxShape3D" id="Use_Team_blue"]
 size = Vector3(1.10000, 2.20000, 3.60000)
-
-[sub_resource type="BoxShape3D" id="Use_Weapons_1"]
-size = Vector3(4.00000, 1.50000, 1.00000)
-
-[sub_resource type="BoxShape3D" id="Use_Weapons_2"]
-size = Vector3(4.00000, 1.50000, 1.00000)
 
 [node name="Port" type="Node3D"]
 script = ExtResource("port")
@@ -3211,7 +3206,7 @@ position = Vector3(-61.35000, 2.31000, -2.60000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 text = "ARENA"
 font_size = 64
-pixel_size = 0.01
+pixel_size = 0.0085
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
@@ -3222,7 +3217,7 @@ position = Vector3(-61.35000, 1.77000, -2.60000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 text = "CHECK IN  /  LOCKERS"
 font_size = 64
-pixel_size = 0.006
+pixel_size = 0.0042
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
@@ -3233,29 +3228,29 @@ position = Vector3(-61.35000, 1.33000, -2.60000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 text = "KEEP GATE CLEAR"
 font_size = 64
-pixel_size = 0.006
+pixel_size = 0.0042
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
 double_sided = false
 
 [node name="ArenaSign" type="Label3D" parent="."]
-position = Vector3(-61.40000, 3.66000, -10.00000)
+position = Vector3(-61.40000, 3.53000, -10.00000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 text = "PORT ARENA"
 font_size = 64
-pixel_size = 0.019
+pixel_size = 0.0105
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
 double_sided = false
 
 [node name="EntranceSign" type="Label3D" parent="."]
-position = Vector3(-61.40000, 3.20000, -10.00000)
+position = Vector3(-61.40000, 3.05000, -10.00000)
 rotation = Vector3(0.00000, -1.57080, 0.00000)
 text = "TEAM CHECK-IN"
 font_size = 64
-pixel_size = 0.008
+pixel_size = 0.0052
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
@@ -3306,44 +3301,44 @@ shaded = true
 double_sided = false
 
 [node name="Scoreboard" type="Label3D" parent="."]
-position = Vector3(-52.50000, 3.10000, -21.64000)
+position = Vector3(-54.30000, 3.14000, -21.64000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 text = "RED  00    |    00  BLUE"
 font_size = 64
-pixel_size = 0.013
+pixel_size = 0.0095
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
 double_sided = false
 
 [node name="MatchStatus" type="Label3D" parent="."]
-position = Vector3(-52.50000, 2.58000, -21.63000)
+position = Vector3(-54.30000, 2.62000, -21.63000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 text = "WAITING FOR PLAYERS"
 font_size = 64
-pixel_size = 0.008
+pixel_size = 0.0055
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
 double_sided = false
 
 [node name="Counter0" type="Label3D" parent="."]
-position = Vector3(-55.20000, 1.77000, -17.44000)
+position = Vector3(-55.20000, 1.62000, -17.46000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 text = "WEAPONS"
 font_size = 64
-pixel_size = 0.01
+pixel_size = 0.0042
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
 double_sided = false
 
 [node name="Counter1" type="Label3D" parent="."]
-position = Vector3(-55.20000, 1.77000, -1.74000)
+position = Vector3(-55.20000, 1.62000, -1.76000)
 rotation = Vector3(0.00000, 0.00000, 0.00000)
 text = "WEAPONS"
 font_size = 64
-pixel_size = 0.01
+pixel_size = 0.0042
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 3
 shaded = true
@@ -3493,61 +3488,61 @@ shaded = true
 double_sided = false
 
 [node name="Interior_0" type="OmniLight3D" parent="Near"]
-position = Vector3(38.00000, 6.90000, 65.00000)
+position = Vector3(38.00000, 6.60000, 65.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 3.6
-omni_range = 13
-omni_attenuation = 1.5
+light_energy = 4.8
+omni_range = 18
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Interior_1" type="OmniLight3D" parent="Near"]
-position = Vector3(38.00000, 6.90000, 83.00000)
+position = Vector3(38.00000, 6.60000, 83.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 3.6
-omni_range = 13
-omni_attenuation = 1.5
+light_energy = 4.8
+omni_range = 18
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Interior_2" type="OmniLight3D" parent="Near"]
-position = Vector3(51.00000, 6.90000, 65.00000)
+position = Vector3(51.00000, 6.60000, 65.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 3.6
-omni_range = 13
-omni_attenuation = 1.5
+light_energy = 4.8
+omni_range = 18
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Interior_3" type="OmniLight3D" parent="Near"]
-position = Vector3(51.00000, 6.90000, 83.00000)
+position = Vector3(51.00000, 6.60000, 83.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 3.6
-omni_range = 13
-omni_attenuation = 1.5
+light_energy = 4.8
+omni_range = 18
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Interior_4" type="OmniLight3D" parent="Near"]
-position = Vector3(64.00000, 6.90000, 65.00000)
+position = Vector3(64.00000, 6.60000, 65.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 3.6
-omni_range = 13
-omni_attenuation = 1.5
+light_energy = 4.8
+omni_range = 18
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Interior_5" type="OmniLight3D" parent="Near"]
-position = Vector3(64.00000, 6.90000, 83.00000)
+position = Vector3(64.00000, 6.60000, 83.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 3.6
-omni_range = 13
-omni_attenuation = 1.5
+light_energy = 4.8
+omni_range = 18
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
@@ -3557,112 +3552,162 @@ position = Vector3(64.00000, 5.40000, 90.00000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 2.4
 omni_range = 6
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+distance_fade_length = 30.0
+
+[node name="Lamp_7" type="OmniLight3D" parent="Near"]
+position = Vector3(-62.40000, 3.60000, -10.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.8
+omni_range = 11
 omni_attenuation = 1.5
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
-[node name="Interior_7" type="OmniLight3D" parent="Near"]
-position = Vector3(-56.80000, 3.55000, -10.00000)
+[node name="Lamp_8" type="OmniLight3D" parent="Near"]
+position = Vector3(-5.60000, 2.20000, 6.80000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 2.1
-omni_range = 7
+light_energy = 3
+omni_range = 13
 omni_attenuation = 1.5
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
-[node name="Interior_8" type="OmniLight3D" parent="Near"]
-position = Vector3(-53.20000, 3.55000, -10.00000)
+[node name="Lamp_9" type="OmniLight3D" parent="Near"]
+position = Vector3(7.90000, 2.20000, -3.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 2.1
-omni_range = 7
-omni_attenuation = 1.5
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 30.0
-
-[node name="Interior_9" type="OmniLight3D" parent="Near"]
-position = Vector3(-49.30000, 3.55000, -10.00000)
-light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 2.1
-omni_range = 7
+light_energy = 3
+omni_range = 13
 omni_attenuation = 1.5
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Lamp_10" type="OmniLight3D" parent="Near"]
-position = Vector3(-39.00000, 14.90000, -36.00000)
+position = Vector3(-15.20000, 9.40000, -13.90000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
+light_energy = 5
+omni_range = 31
+omni_attenuation = 0.7
 distance_fade_enabled = true
-distance_fade_begin = 60.0
+distance_fade_begin = 150.0
 distance_fade_length = 30.0
 
 [node name="Lamp_11" type="OmniLight3D" parent="Near"]
-position = Vector3(73.00000, 14.90000, -35.00000)
+position = Vector3(15.40000, 9.40000, -13.90000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
+light_energy = 5
+omni_range = 31
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 150.0
+distance_fade_length = 30.0
+
+[node name="Interior_12" type="OmniLight3D" parent="Near"]
+position = Vector3(-56.80000, 3.55000, -10.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 2.1
+omni_range = 7
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
-[node name="Lamp_12" type="OmniLight3D" parent="Near"]
-position = Vector3(-37.00000, 14.90000, 39.00000)
+[node name="Interior_13" type="OmniLight3D" parent="Near"]
+position = Vector3(-53.20000, 3.55000, -10.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
+light_energy = 2.1
+omni_range = 7
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
-[node name="Lamp_13" type="OmniLight3D" parent="Near"]
-position = Vector3(74.00000, 14.90000, 47.00000)
+[node name="Interior_14" type="OmniLight3D" parent="Near"]
+position = Vector3(-49.30000, 3.55000, -10.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
-distance_fade_enabled = true
-distance_fade_begin = 60.0
-distance_fade_length = 30.0
-
-[node name="Lamp_14" type="OmniLight3D" parent="Near"]
-position = Vector3(-34.00000, 14.90000, 109.00000)
-light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
+light_energy = 2.1
+omni_range = 7
+omni_attenuation = 0.7
 distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
 [node name="Lamp_15" type="OmniLight3D" parent="Near"]
-position = Vector3(76.00000, 14.90000, 110.00000)
+position = Vector3(-39.00000, 14.90000, -36.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
 distance_fade_enabled = true
-distance_fade_begin = 60.0
+distance_fade_begin = 150.0
 distance_fade_length = 30.0
 
 [node name="Lamp_16" type="OmniLight3D" parent="Near"]
-position = Vector3(24.00000, 14.90000, 143.00000)
+position = Vector3(73.00000, 14.90000, -35.00000)
 light_color = Color(1, 0.88, 0.72, 1)
-light_energy = 5.5
-omni_range = 32
-omni_attenuation = 1.5
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
 distance_fade_enabled = true
-distance_fade_begin = 60.0
+distance_fade_begin = 150.0
 distance_fade_length = 30.0
 
 [node name="Lamp_17" type="OmniLight3D" parent="Near"]
+position = Vector3(-37.00000, 14.90000, 39.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 150.0
+distance_fade_length = 30.0
+
+[node name="Lamp_18" type="OmniLight3D" parent="Near"]
+position = Vector3(74.00000, 14.90000, 47.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 150.0
+distance_fade_length = 30.0
+
+[node name="Lamp_19" type="OmniLight3D" parent="Near"]
+position = Vector3(-34.00000, 14.90000, 109.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 150.0
+distance_fade_length = 30.0
+
+[node name="Lamp_20" type="OmniLight3D" parent="Near"]
+position = Vector3(76.00000, 14.90000, 110.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 150.0
+distance_fade_length = 30.0
+
+[node name="Lamp_21" type="OmniLight3D" parent="Near"]
+position = Vector3(24.00000, 14.90000, 143.00000)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 9
+omni_range = 38
+omni_attenuation = 0.7
+distance_fade_enabled = true
+distance_fade_begin = 150.0
+distance_fade_length = 30.0
+
+[node name="Lamp_22" type="OmniLight3D" parent="Near"]
 position = Vector3(1.00000, 3.24000, 160.10000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.5
@@ -3672,7 +3717,7 @@ distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
-[node name="Lamp_18" type="OmniLight3D" parent="Near"]
+[node name="Lamp_23" type="OmniLight3D" parent="Near"]
 position = Vector3(17.00000, 3.24000, 160.10000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.5
@@ -3682,7 +3727,7 @@ distance_fade_enabled = true
 distance_fade_begin = 60.0
 distance_fade_length = 30.0
 
-[node name="Lamp_19" type="OmniLight3D" parent="Near"]
+[node name="Lamp_24" type="OmniLight3D" parent="Near"]
 position = Vector3(31.00000, 3.24000, 160.10000)
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.5
@@ -3707,6 +3752,48 @@ prompt = "Join blue team"
 
 [node name="Shape" type="CollisionShape3D" parent="Team_blue"]
 shape = SubResource("Use_Team_blue")
+
+[node name="Barrels" type="Node3D" parent="."]
+
+[node name="Barrel_0" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(-18.00000, 0.10000, 37.00000)
+rotation = Vector3(0.00000, 0.00000, 0.00000)
+
+[node name="Barrel_1" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(-3.00000, 0.04000, 31.00000)
+rotation = Vector3(0.00000, 2.40000, 0.00000)
+
+[node name="Barrel_2" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(16.00000, 0.04000, 29.00000)
+rotation = Vector3(0.00000, 4.80000, 0.00000)
+
+[node name="Barrel_3" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(1.00000, 0.04000, -3.00000)
+rotation = Vector3(0.00000, 7.20000, 0.00000)
+
+[node name="Barrel_4" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(13.00000, 0.04000, -12.00000)
+rotation = Vector3(0.00000, 9.60000, 0.00000)
+
+[node name="Barrel_5" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(-22.00000, 0.10000, 58.00000)
+rotation = Vector3(0.00000, 12.00000, 0.00000)
+
+[node name="Barrel_6" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(19.00000, 0.10000, 66.00000)
+rotation = Vector3(0.00000, 14.40000, 0.00000)
+
+[node name="Barrel_7" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(19.70000, 0.10000, 66.50000)
+rotation = Vector3(0.00000, 16.80000, 0.00000)
+
+[node name="Barrel_8" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(46.00000, 0.10000, 74.00000)
+rotation = Vector3(0.00000, 19.20000, 0.00000)
+
+[node name="Barrel_9" parent="Barrels" instance=ExtResource("barrel")]
+position = Vector3(31.00000, 0.10000, 99.00000)
+rotation = Vector3(0.00000, 21.60000, 0.00000)
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("nav")

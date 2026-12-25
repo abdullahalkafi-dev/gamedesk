@@ -6,7 +6,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D orm_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 global uniform float wetness;
-uniform float always_wet = 0.28;
+uniform float always_wet = 0.05;
 
 varying vec3 world;
 
@@ -29,7 +29,7 @@ void fragment() {
 	float puddle = 1.0 - smoothstep(level - 0.035, level, height);
 	float damp = 1.0 - smoothstep(level, level + 0.16, height);
 
-	ALBEDO = base * mix(0.8, 1.15, mid) * mix(1.0, 0.5, max(damp, puddle));
+	ALBEDO = base * mix(0.95, 1.3, mid) * mix(1.0, 0.68, max(damp, puddle));
 	n.xy = mix(n.xy, vec2(0.5), puddle);
 	NORMAL_MAP = n.xyz;
 	AO = mix(orm.r, 1.0, puddle) * open_sky(UV2);
