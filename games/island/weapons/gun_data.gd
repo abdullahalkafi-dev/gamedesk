@@ -75,6 +75,8 @@ const SIGHT_NAMES := {"iron": "Iron sights", "red_dot": "Red dot", "scope4": "4x
 @export var right_hand := Vector3(0, -0.02, 0.14)
 ## Degrees: how far the grip leans, how far the wrist stands out, roll of the hand.
 @export var right_turn := Vector3(20, 0, 0)
+## Where the right thumb ends; zero lays it along the other side of the grip.
+@export var thumb := Vector3.ZERO
 ## Where the trigger finger rests.
 @export var trigger := Vector3(0, 0, 0.09)
 ## "under" the handguard, round a "fore" grip, or "cup" over the right hand.
@@ -84,6 +86,9 @@ const SIGHT_NAMES := {"iron": "Iron sights", "red_dot": "Red dot", "scope4": "4x
 @export var left_turn := Vector3.ZERO
 ## Charging handle or bolt knob; for single shells the loading port.
 @export var charge := Vector3(0, 0.1, 0.08)
+
+## Extra way the gun moves while reloading, so the hand at the magazine stays in view.
+@export var reload_shift := Vector3.ZERO
 
 @export_group("Sound")
 ## Name of the shot sound set: rifle, smg, pistol, shotgun or sniper.

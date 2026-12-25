@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --path games/island --windowed --resolution 1600x900 -s weapons/tests/pictures.gd -- out=C:/folder
 ##     [only=sights,fire,reload,boom,view,hands] [hour=15.5]
 ## only=hands: every gun at the hip, aimed and in the middle of the reload; guns=m416,akm and body=m|f limit it.
+## shots=hip,aim,reload:0.5,sprint,inspect,throw,cycle picks the moments.
 
 var _args := {"only": "sights,fire,reload,boom,view", "hour": "15.5", "preset": "High", "prefix": "", "guns": "", "body": "m", "outfit": "casual", "shots": "hip,aim,reload"}
 var _range: Node3D
@@ -173,6 +174,8 @@ func _view() -> void:
 
 func _hands() -> void:
 	_stand(Vector3(0, 0, 2), Vector3(2, 1.2, -20))
+	var ground: MeshInstance3D = _range.get_node("Ground").get_child(0)
+	ground.material_override.albedo_color = Color(0.22, 0.24, 0.16)
 	_gun.arms.setup({"body": _args.body, "outfit": _args.outfit, "skin": 1, "top_color": HumanLooks.TOP_COLORS[0]})
 	var ids: PackedStringArray = _args.guns.split(",", false)
 	for id: StringName in _gun.IDS:
@@ -185,6 +188,30 @@ func _hands() -> void:
 			await _play({"aim": true}, 40)
 			await _save("%s_aim" % id)
 			await _play({}, 30)
+		if "sprint" in _args.shots:
+			await _play({"sprint": true, "speed": 6.0}, 40)
+			await _save("%s_sprint" % id)
+			await _play({}, 30)
+		if "inspect" in _args.shots:
+			_gun.inspect()
+			for moment: int in [55, 75]:
+				await _play({}, moment)
+				await _save("%s_inspect%d" % [id, moment])
+			await _play({}, 150)
+		if "throw" in _args.shots:
+			_walker.thrower.refill()
+			await _play({"throw": true}, 30)
+			await _save("%s_throw0" % id)
+			await _play({}, 9)
+			await _save("%s_throw1" % id)
+			await _play({}, 60)
+		if "cycle" in _args.shots:
+			_gun.refill()
+			await _play({"trigger": true}, 2)
+			for moment: int in [20, 14]:
+				await _play({}, moment)
+				await _save("%s_cycle%d" % [id, moment])
+			await _play({}, 90)
 		for at: String in _args.shots.split(",", false):
 			if not at.begins_with("reload"):
 				continue

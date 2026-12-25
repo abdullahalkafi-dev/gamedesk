@@ -58,5 +58,6 @@ left_pose = &"fore"
 left_hand = Vector3(0, -0.032, -0.137)
 left_turn = Vector3(0, 0, 0)
 charge = Vector3(0, 0.09, -0.02)
+reload_shift = Vector3(-0.04, 0.05, -0.2)
 sound_set = &"rifle"
 sound_pitch = 1.12

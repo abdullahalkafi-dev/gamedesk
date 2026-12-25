@@ -569,7 +569,7 @@ func _state_pose() -> Array[Vector3]:
 		var weight := into * out
 		var rifle := data.kind == &"rifle"
 		# Lift it towards the middle and roll it, so the magazine well shows.
-		move += Vector3(-0.09, 0.055 if rifle else 0.02, 0.02) * weight
+		move += (Vector3(-0.09, 0.12 if rifle else 0.08, -0.03) + data.reload_shift) * weight
 		turn += Vector3(0.2, 0.3, -0.65 if rifle else 0.45) * weight
 		if data.single_shells:
 			var push := sin(PI * clampf(_time / total, 0.0, 1.0))

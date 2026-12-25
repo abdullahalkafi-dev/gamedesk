@@ -68,7 +68,7 @@ func hold(rig: GunRig) -> void:
 		return
 	var data := rig.data
 	var gun := _solid(rig)
-	_poses = {"right": _grip(_hands[0], gun, data.right_hand, data.right_turn, data.trigger)}
+	_poses = {"right": _grip(_hands[0], gun, data.right_hand, data.right_turn, data.trigger, data.thumb)}
 	var left := _hands[1]
 	match data.left_pose:
 		&"fore":
@@ -80,7 +80,7 @@ func hold(rig: GunRig) -> void:
 	_poses.magazine = _magazine(left, gun, rig)
 	# reaching over the gun to pull the charging handle
 	_poses.charge = left.curl(left.put(data.charge + Vector3(-0.012, 0.008, 0), Vector3(0.7, -0.35, -0.6), Vector3(-0.15, 1, 0)), 40.0)
-	_poses.knob = _hands[0].curl(_hands[0].put(data.charge + Vector3(0.012, -0.004, 0), Vector3(-0.55, 0.1, -0.83), Vector3(1, 0.35, 0)), 55.0, 30.0)
+	_poses.knob = _hands[0].curl(_hands[0].put(data.charge + Vector3(0.03, 0.0, 0.028), Vector3(-0.55, 0.1, -0.83), Vector3(1, 0.35, 0)), 55.0, 30.0)
 	_poses.shell_left = left.curl(left.put(Vector3.ZERO, Vector3(0.7, 0.25, -0.65), Vector3(-0.35, -0.94, 0)), 28.0, 10.0)
 	_poses.shell_right = _hands[0].curl(_hands[0].put(Vector3.ZERO, Vector3(-0.7, -0.1, -0.7), Vector3(0.6, 0.8, 0)), 30.0, 12.0)
 
@@ -148,7 +148,7 @@ func _surface(gun: TriangleMesh, from: Vector3, to: Vector3) -> Vector3:
 
 ## A hand round an upright grip: the pistol grip, or a foregrip for the left hand.
 ## `rake` x is how far the grip leans, y how far the wrist stands out to the side, z rolls the hand; in degrees.
-func _grip(hand: Hand, gun: TriangleMesh, at: Vector3, rake: Vector3, trigger := Vector3.ZERO) -> HandPose:
+func _grip(hand: Hand, gun: TriangleMesh, at: Vector3, rake: Vector3, trigger := Vector3.ZERO, thumb := Vector3.ZERO) -> HandPose:
 	var side := 1.0 if hand.side == "Right" else -1.0
 	var lean := deg_to_rad(rake.x)
 	var up := Vector3(0, cos(lean), -sin(lean))
@@ -162,6 +162,8 @@ func _grip(hand: Hand, gun: TriangleMesh, at: Vector3, rake: Vector3, trigger :=
 	var around := hand.wrap(pose, gun, [2, 3, 4] if trigger != Vector3.ZERO else [1, 2, 3, 4])
 	if trigger != Vector3.ZERO:
 		hand.reach(around, 1, [trigger + out * 0.022 - front * 0.02, trigger + out * 0.012 + front * 0.004, trigger - out * 0.008 + front * 0.006], gun)
+		if thumb != Vector3.ZERO:
+			return hand.reach(around, 0, [at.lerp(thumb, 0.4) + up * 0.02 + out * 0.012, thumb + out * 0.012, thumb - out * 0.008])
 		# the thumb goes behind the grip and lies along its other side
 		return hand.reach(around, 0, [at + up * 0.04 - front * 0.02 + out * 0.004, at + up * 0.048 + front * 0.004 - out * (half + 0.012),
 				at + up * 0.042 + front * 0.034 - out * (half + 0.012)])
@@ -185,8 +187,8 @@ func _under(hand: Hand, gun: TriangleMesh, at: Vector3, turn: Vector3) -> HandPo
 func _cup(hand: Hand, gun: TriangleMesh, data: GunData) -> HandPose:
 	var at := data.right_hand
 	var half := clampf(absf(_surface(gun, at + Vector3(-0.08, 0, 0), at).x), 0.008, 0.028)
-	var pose := hand.put(at + Vector3(-half - 0.012, -0.024, -0.014), Vector3(0.46, -0.3, -0.84), Vector3(-0.9, -0.3, -0.32))
-	hand.curl(pose, 48.0)
+	var pose := hand.put(at + Vector3(-half - 0.012, -0.024, -0.03), Vector3(0.62, -0.2, -0.76), Vector3(-0.78, -0.3, -0.55))
+	hand.curl(pose, 58.0)
 	return hand.reach(pose, 0, [Vector3(-half - 0.02, at.y + 0.012, at.z), Vector3(-half - 0.017, at.y + 0.025, at.z - 0.035),
 			Vector3(-half - 0.015, at.y + 0.028, at.z - 0.07)])
 
@@ -200,8 +202,8 @@ func _magazine(hand: Hand, gun: TriangleMesh, rig: GunRig) -> HandPose:
 	var mesh: Mesh = (rig.parts[&"mag"] as MeshInstance3D).mesh
 	var box := mesh.get_aabb()
 	if data.magazine_exit.y > 0.0:      # on top of the gun
-		var top := Vector3(0, box.end.y, box.get_center().z + 0.03)
-		return hand.curl(hand.put(top, Vector3(0.85, -0.1, -0.5), Vector3(0, 1, 0)), 40.0)
+		var top := Vector3(0, box.end.y, box.position.z + 0.07)
+		return hand.curl(hand.put(top, Vector3(0.55, -0.12, -0.82), Vector3(0, 1, 0)), 40.0)
 	if data.kind == &"pistol":          # it comes out of the grip
 		var end := Vector3(0, box.position.y, box.get_center().z)
 		return hand.curl(hand.put(end, Vector3(0.78, 0.08, -0.62), Vector3(-0.2, -1, 0)), 26.0, 15.0)
