@@ -8,31 +8,34 @@ const PULSE := 1.5                   # seconds of one breath
 const ZONE := 0.7                    # the calm part of the breath meter starts here
 const RING_LIFE := 1.8
 const HELP_REACH := 5.0              # walking off the board closes the page
+const CAPTURE_DARK := Vector3(0.8, 2.1, 3.0)   # seconds: the screen starts to go black, starts to clear, is clear
+## {name} stands for the key of that action.
 const HELP := ["""HOW TO PLAY: THE FRIENDS
 
-Get out before 15 minutes are over. There are two ways.
+Get out before dawn. There are two ways.
   Front gate: bring 5 lost things to the altar.
   Back gate: put in the fuse, cut the chain, open the lock.
 
-Things lie in chests and drawers. Some rooms and chests are shut:
-planks need the crowbar, chains the pliers, locks the old key.
-You hold one tool. R drops it. Noise brings her.
+{use}: use things. Things lie in chests and drawers. Some rooms and chests
+are shut: planks need the crowbar, chains the pliers, locks the old key.
+You hold one tool. {reload} drops it. {torch}: torch. {crouch}: walk quietly.
+Running, doors, creaking boards and dropped tools bring her.
 
 She can be held back:
-  Torch in her face: slower. Two torches: she stands for 3 s. The battery drains fast.
+  Torch in her face: slower. Two torches: she stands for 3 s.
   Salt or iron nails: click to throw. At her: stunned. At a doorway: she cannot pass.
   Prayer bell at the altar: throws her back. She knows who rang.
-  She rests after a catch, and grows weak near the altar and the gates.
 
-Hide in cupboards: press Space when the mark is in the green.
-F: turn the page""", """HOW TO PLAY: THE GHOST
+Hide in cupboards. When she is near, press {jump} while the mark is in the green.
+If she saw you go in, get out and run.
 
-Stop the friends until the time is over.
-You are blind for the first 25 s.
+{use}: turn the page""", """HOW TO PLAY: THE GHOST
+
+Stop the friends until dawn. You are blind for the first 25 s.
 
 Hold the left mouse button for a moment with somebody near and in front of you.
 A grab at nothing costs you 2 s.
-G: unseen for a while. 1: slam a door. 2: call somebody's name.
+{grenade}: unseen for a while. {slot_1}: slam a door. {slot_2}: call somebody's name.
 Sounds show as rings. Somebody who walks crouched makes none.
 
 What holds you back:
@@ -42,7 +45,7 @@ What holds you back:
   After a catch you must rest.
   Stay away from the altar and the gates: there you grow weak.
 
-F: close"""]
+{use}: close"""]
 
 var night: HorrorNight
 var breath := 1.0
@@ -66,6 +69,11 @@ var _page := -1
 var _blind: ColorRect
 var _message_left := 0.0
 var _pulse := 0.0
+var _next_step: Label
+var _dark: ColorRect
+var _near: TextureRect
+var _capture := CAPTURE_DARK.z
+var _beat := 0.0
 
 
 func _ready() -> void:
@@ -83,6 +91,26 @@ func _ready() -> void:
 	_blind.hide()
 	add_child(_blind)
 	IslandUI.fill(_blind)
+	_near = TextureRect.new()           # a red edge that beats like the heart when she is close
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = PackedFloat32Array([0.45, 1.0])
+	fade.gradient.colors = PackedColorArray([Color(0.35, 0.0, 0.0, 0.0), Color(0.35, 0.0, 0.0, 0.75)])
+	fade.fill = GradientTexture2D.FILL_RADIAL
+	fade.fill_from = Vector2(0.5, 0.5)
+	fade.fill_to = Vector2(1.05, 0.5)
+	_near.texture = fade
+	_near.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_near.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_near.modulate.a = 0.0
+	add_child(_near)
+	IslandUI.fill(_near)
+	_dark = ColorRect.new()
+	_dark.color = Color(0, 0, 0)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark.modulate.a = 0.0
+	add_child(_dark)
+	IslandUI.fill(_dark)
 	var top := CanvasLayer.new()
 	top.layer = 11
 	add_child(top)
@@ -97,6 +125,7 @@ func _ready() -> void:
 	_root.add_child(_panel)
 	var box := IslandUI.padded(_panel, 16)
 	_found = IslandUI.label(box, "", 24)
+	_next_step = IslandUI.label(box, "", 19)
 	_battery_name = IslandUI.label(box, "Torch battery", 18, IslandUI.MUTED)
 	_battery = ProgressBar.new()
 	_battery.max_value = 1.0
@@ -157,7 +186,29 @@ func help_pressed() -> void:
 	_page = _page + 1 if _page < HELP.size() - 1 else -1
 	_help_page.visible = _page >= 0
 	if _page >= 0:
-		_help_text.text = HELP[_page]
+		var keys := {}
+		for action: String in Controls.KEYS:
+			keys[action] = Controls.key_name(action)
+		_help_text.text = HELP[_page].format(keys)
+
+
+## The capture: the screen goes black after her face, and clears where one wakes.
+func capture() -> void:
+	_capture = 0.0
+
+
+## The red edge beats faster and stronger the closer she is.
+func _feel(delta: float, playing: bool) -> void:
+	_capture = minf(_capture + delta, CAPTURE_DARK.z)
+	var dark := clampf((_capture - CAPTURE_DARK.x) / 0.4, 0.0, 1.0) * clampf((CAPTURE_DARK.z - _capture) / (CAPTURE_DARK.z - CAPTURE_DARK.y), 0.0, 1.0)
+	_dark.modulate.a = dark
+	var close := 0.0
+	var mine := Player.mine
+	if playing and not night.is_ghost(mine.peer) and night.state_of(mine.peer) != "spirit" \
+			and (night.ghost_flags & GhostMind.SEEN or night.board.mode == "friend"):
+		close = clampf(1.0 - mine.global_position.distance_to(night.ghost_at) / HorrorRules.HEART_REACH, 0.0, 1.0)
+	_beat = fmod(_beat + delta * (1.1 + close), 1.0)
+	_near.modulate.a = move_toward(_near.modulate.a, close * (0.55 + 0.45 * pow(1.0 - _beat, 3.0)), delta * 2.0)
 
 
 func _process(delta: float) -> void:
@@ -168,6 +219,7 @@ func _process(delta: float) -> void:
 	var inside := mine != null and night.members.has(mine.peer) and night.phase != &"open"
 	_root.visible = inside
 	var playing := inside and night.phase == &"running"
+	_feel(delta, playing)
 	_grain.visible = playing and night.house.holds(mine.global_position)
 	_blind.visible = playing and night.is_ghost(mine.peer) and night.blind_left() > 0.0
 	_state.text = _ghost_state(mine.peer) if playing else ""
@@ -210,6 +262,7 @@ func _fill_panel(peer: int) -> void:
 		return
 	_found.text = "Lost things home  %d / %d    %s" % [night.on_altar(), HorrorRules.WANTED, time]
 	var mine: Dictionary = night.members[peer]
+	_next_step.text = _what_next(peer, mine)
 	var lines := PackedStringArray()
 	if not night.board.back.is_empty():
 		var done: Dictionary = night.board.back.done
@@ -219,16 +272,38 @@ func _fill_panel(peer: int) -> void:
 	lines.append("%s: %d%s" % [night.house.ward_name().capitalize(), mine.salt, "  (click throws)" if mine.salt > 0 else ""])
 	if mine.lives > 0:
 		lines.append("Chances left: %d" % (mine.lives + 1))
-	var carried := night.carried_by(peer)
-	if night.state_of(peer) == "spirit":
-		lines.append("You are a spirit. %s: flicker lamps" % Controls.key_name("torch"))
-	elif night.board.exit_open or night.board.back_open:
-		lines.append("A way out is open!")
-	elif carried > 0:
-		lines.append("You carry %d. Bring %s to the altar." % [carried, "it" if carried == 1 else "them"])
-	else:
-		lines.append("%s: torch   %s: walk quietly" % [Controls.key_name("torch"), Controls.key_name("crouch")])
+	lines.append("%s: torch   %s: walk quietly" % [Controls.key_name("torch"), Controls.key_name("crouch")])
 	_help.text = "\n".join(lines)
+
+
+## One line: the most useful thing to do now.
+func _what_next(peer: int, mine: Dictionary) -> String:
+	var state := night.state_of(peer)
+	if state == "spirit":
+		return "You are a spirit. %s: flicker lamps. A friend can call you back at the altar." % Controls.key_name("torch")
+	if state == "out":
+		return "You are out. Wait for the others."
+	if state == "hidden":
+		return "Stay quiet. %s: come out" % Controls.key_name("use")
+	if night.board.exit_open:
+		return "Run to the front gate!"
+	if night.board.back_open:
+		return "Run to the back gate!"
+	var carried := night.carried_by(peer)
+	if carried > 0:
+		return "Bring %s to the altar." % ("it" if carried == 1 else "the %d things" % carried)
+	if night.members.keys().any(func(id: int) -> bool: return night.state_of(id) == "spirit" and not night.members[id].freed):
+		return "Light incense at the altar for your friend."
+	match mine.tool:
+		"crowbar":
+			return "Break planks with the crowbar."
+		"pliers":
+			return "Cut a chain: on a door, a chest or the back gate."
+		"key":
+			return "Open a lock with the old key."
+		"fuse":
+			return "Put the fuse in the box at the back gate."
+	return "Search chests and drawers for lost things and tools."
 
 
 ## What holds the ghost back right now, for those near enough to use it, and for herself.
@@ -272,7 +347,7 @@ func _breathe(delta: float, hidden: bool) -> void:
 		_pulse = 0.0
 		return
 	_pulse += delta
-	breath -= delta * 0.09
+	breath -= delta * 0.09 * night.level().breath
 	if Controls.active():
 		if Input.is_action_just_pressed("jump"):
 			breath = minf(breath + 0.22, 1.0) if _swell() >= ZONE else breath - 0.2
