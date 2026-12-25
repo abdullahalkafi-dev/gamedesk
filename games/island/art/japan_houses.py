@@ -55,7 +55,13 @@ def hanging_lantern(m, x, y, z, mat="lantern_red", size=1.0, light=False):
 
 
 def noren(m, cell, x, y, z, width, height):
-    """A split cloth curtain across a door."""
+    """A split cloth curtain across a door; `cell` is a part of the sign sheet or a painted curtain."""
+    if cell not in fur.CELLS:
+        for s, depth in ((1, z), (-1, z - 0.006)):
+            fur.art(m, cell, [(x - s * width / 2, y - height, depth), (x + s * width / 2, y - height, depth),
+                              (x + s * width / 2, y, depth), (x - s * width / 2, y, depth)])
+        m.tube([(x - width / 2 - 0.12, y + 0.02, z - 0.01), (x + width / 2 + 0.12, y + 0.02, z - 0.01)], 0.022, "bamboo", 8)
+        return
     fur.picture(m, cell, (x, y - height / 2, z), width, height, "noren")
     fur.picture(m, cell, (x, y - height / 2, z - 0.006), -width, height, "noren")
     m.tube([(x - width / 2 - 0.12, y + 0.02, z - 0.01), (x + width / 2 + 0.12, y + 0.02, z - 0.01)], 0.022, "bamboo", 8)
@@ -116,7 +122,7 @@ def machiya(name, style="mixed", shop="noren_tea"):
     kit.pent_roof(m, w + 0.5, upper + 0.28, 1.05, (0, 0, d / 2 + 0.06))
     kit.gable_roof(m, w, d, upper + 0.1 + high, 1.55, 0.65, 0.4)
     kit.step_stone(m, 0.0, d / 2 + 0.05, FLOOR, 0.0, 1.9)
-    noren(m, shop, 0.0, FLOOR + 2.32, d / 2 + 0.24, 1.7, 0.62)
+    noren(m, shop, 0.0, FLOOR + 2.32, d / 2 + 0.26, 1.35 if shop == "noren_2" else 1.7, 0.66)
     hanging_lantern(m, -1.25, FLOOR + 2.45, d / 2 + 0.62, "lantern_red", 1.1, True)
     hanging_lantern(m, 1.25, FLOOR + 2.45, d / 2 + 0.62, "lantern_red", 1.1)
     sign_board(m, "tea" if shop == "noren_tea" else "onsen", 2.25, FLOOR + 2.55, d / 2 + 0.16, 0.5, 0.5)
@@ -134,7 +140,10 @@ def machiya(name, style="mixed", shop="noren_tea"):
         fur.tansu(m, (w / 2 - 0.08, FLOOR, -1.6), -90)
         fur.seats(m, (-0.5, FLOOR, -1.6), "cloth_red")
         fur.kitchen(m, (-0.9, FLOOR, -d / 2 + 0.08))
-        fur.scroll(m, (1.8, FLOOR, -d / 2 + 0.08), 0, "scroll_b")
+        fur.scroll(m, (1.8, FLOOR, -d / 2 + 0.08), 0, "scroll_2")
+        fur.kimono_stand(m, (-2.0, FLOOR, -0.4), 70, "kimono_1")
+        with m.at((w / 2 - 0.065, FLOOR, 0.0), -90):
+            fur.framed_art(m, "poster_1", (0, 1.5, 0), 0.6, 0.9)
         fur.andon(m, (-w / 2 + 0.45, FLOOR, 0.0))
         m.lamp((0, FLOOR + 2.4, 1.8), 0.9, 5.5)
     return m
@@ -168,7 +177,9 @@ def manor(name):
         leaf(m, "fusuma", 2.0, -d / 2 + 2.7, 90, 1.0)
         ceiling(m, w, d, FLOOR + h)
         fur.seats(m, (1.4, FLOOR, 1.5), "cloth_green")
-        fur.tokonoma(m, (0.0, FLOOR, -d / 2 + 0.08), 0, 2.2, "scroll_b")
+        fur.tokonoma(m, (0.0, FLOOR, -d / 2 + 0.08), 0, 2.2, "scroll_2")
+        fur.folding_screen(m, (0.3, FLOOR, -1.7), 8)
+        fur.kimono_stand(m, (w / 2 - 0.5, FLOOR, 1.6), -90)
         fur.irori(m, (-3.5, FLOOR, 0.3))
         for a, x, z in ((0, -3.5, 1.45), (90, -4.6, 0.3), (0, -3.5, -0.85)):
             fur.cushion(m, (x, FLOOR, z), a, "cloth_red")
@@ -245,7 +256,7 @@ def cabin(name, style="yakisugi"):
         fur.futon(m, (w / 2 - 0.65, FLOOR, -1.2))
         fur.shelf(m, (-w / 2 + 0.08, FLOOR, -0.8), 90, 1.4)
         fur.tansu(m, (-0.7, FLOOR, -d / 2 + 0.08))
-        fur.scroll(m, (0.6, FLOOR, -d / 2 + 0.08))
+        fur.scroll(m, (0.6, FLOOR, -d / 2 + 0.08), 0, "scroll_3")
         fur.andon(m, (-w / 2 + 0.45, FLOOR, 1.5))
     return m
 
@@ -271,7 +282,8 @@ def teahouse(name):
     with m.inside():
         kit.tatami(m, -w / 2 + 0.07, -d / 2 + 0.07, w / 2 - 0.07, d / 2 - 0.07, FLOOR)
         ceiling(m, w, d, FLOOR + h)
-        fur.tokonoma(m, (-1.7, FLOOR, -d / 2 + 0.08))
+        fur.tokonoma(m, (-1.7, FLOOR, -d / 2 + 0.08), 0, 1.7, "scroll_3")
+        fur.folding_screen(m, (1.5, FLOOR, -d / 2 + 0.2))
         fur.irori(m, (0.9, FLOOR, -0.6))
         fur.seats(m, (0.0, FLOOR, 1.2), "cloth_green")
         fur.andon(m, (w / 2 - 0.4, FLOOR, -d / 2 + 0.5))
@@ -371,7 +383,7 @@ def kura(name):
     return m
 
 
-def long_house(name, style="yakisugi", roof_height=1.7):
+def long_house(name, style="yakisugi", roof_height=1.7, curtain="noren_2"):
     """An L-shaped closed house with a store wing."""
     m = Model(name, seed=97 + len(style))
     h = 2.7
@@ -388,7 +400,7 @@ def long_house(name, style="yakisugi", roof_height=1.7):
             kit.door_panel(m, "lattice")
         m.solid((leaf_x, FLOOR + 1.07, leaf_z), (1.2, 2.15, 0.12))
         kit.step_stone(m, leaf_x, leaf_z + 0.05, FLOOR)
-        noren(m, "noren_ramen", leaf_x, FLOOR + 2.3, leaf_z + 0.22, 1.5, 0.5)
+        noren(m, curtain, leaf_x, FLOOR + 2.3, leaf_z + 0.22, 1.25, 0.66)
         hanging_lantern(m, leaf_x + 1.1, FLOOR + 2.2, leaf_z + 0.3, "lantern_red", 0.9, True)
     return m
 
@@ -412,10 +424,10 @@ def shed(name):
 
 HOUSES = {
     "minka_a": lambda: minka("minka_a"), "minka_b": lambda: minka("minka_b", "mixed", 2.1),
-    "machiya_tea": lambda: machiya("machiya_tea"), "machiya_bath": lambda: machiya("machiya_bath", "yakisugi", "noren_ramen"),
+    "machiya_tea": lambda: machiya("machiya_tea"), "machiya_bath": lambda: machiya("machiya_bath", "yakisugi", "noren_2"),
     "manor": lambda: manor("manor"), "farmhouse": lambda: farmhouse("farmhouse"), "cabin": lambda: cabin("cabin"),
     "teahouse": lambda: teahouse("teahouse"), "dojo": lambda: dojo("dojo"), "kura": lambda: kura("kura"),
-    "long_dark": lambda: long_house("long_dark"), "long_white": lambda: long_house("long_white", "plaster", 1.9),
+    "long_dark": lambda: long_house("long_dark"), "long_white": lambda: long_house("long_white", "plaster", 1.9, "noren_1"),
     "shed": lambda: shed("shed"),
 }
 DOORS = ("shoji", "wood", "lattice", "fusuma")

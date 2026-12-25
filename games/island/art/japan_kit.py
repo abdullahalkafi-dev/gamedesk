@@ -315,7 +315,7 @@ def window(m, pos, yaw, width, height, lattice=True):
                 m.box((0, y, 0.035), (width, 0.028, 0.025), "timber", skip="xXz")
 
 
-def wall(m, p0, p1, y0, height, style="plaster", openings=(), end_post=False, post=0.14):
+def wall(m, p0, p1, y0, height, style="plaster", openings=(), end_post=False, post=0.14, frame="timber"):
     """A framed wall from p0 to p1 (x, z). The outside is on the left when walking from p1 to p0.
     openings: (centre from p0, width, sill, head, kind); kind is door, window, open or blank."""
     a, b = Vector((p0[0], 0, p0[1])), Vector((p1[0], 0, p1[1]))
@@ -340,7 +340,7 @@ def wall(m, p0, p1, y0, height, style="plaster", openings=(), end_post=False, po
                 n = max(1, math.ceil(wide / 1.85))
                 posts += [s0 + wide * i / n for i in range(1, n)]
                 if height > DOOR_H + 0.2:
-                    m.box((mid, DOOR_H + 0.06, 0.05), (wide, 0.1, 0.06), "timber", 0.008)
+                    m.box((mid, DOOR_H + 0.06, 0.05), (wide, 0.1, 0.06), frame, 0.008)
                 continue
             sill, head, kind = hole
             if sill > 0.01:
@@ -353,14 +353,14 @@ def wall(m, p0, p1, y0, height, style="plaster", openings=(), end_post=False, po
             if kind == "window":
                 window(m, (mid, sill, 0.05), 0, wide - 0.08, head - sill)
                 m.solid((mid, (sill + head) / 2, 0), (wide, head - sill, 0.08))
-                m.box((mid, sill - 0.05, 0.09), (wide + 0.16, 0.05, 0.16), "timber", 0.01)
+                m.box((mid, sill - 0.05, 0.09), (wide + 0.16, 0.05, 0.16), frame, 0.01)
             elif kind == "door":
-                m.box((mid, 0.015, 0.04), (wide, 0.03, 0.22), "timber", 0.008)
-                m.box((mid, head + 0.06, 0.06), (wide + 0.2, 0.12, 0.2), "timber", 0.01)
+                m.box((mid, 0.015, 0.04), (wide, 0.03, 0.22), frame, 0.008)
+                m.box((mid, head + 0.06, 0.06), (wide + 0.2, 0.12, 0.2), frame, 0.01)
         for s in posts:
-            m.box((s - length / 2, height / 2, 0.01), (post, height, post), "timber", 0.012, grain=1)
-        m.box((0, height - 0.08, 0.02), (length, 0.17, 0.17), "timber", 0.012)
-        m.box((0, 0.06, 0.02), (length, 0.12, 0.17), "timber", 0.012)
+            m.box((s - length / 2, height / 2, 0.01), (post, height, post), frame, 0.012, grain=1)
+        m.box((0, height - 0.08, 0.02), (length, 0.17, 0.17), frame, 0.012)
+        m.box((0, 0.06, 0.02), (length, 0.12, 0.17), frame, 0.012)
 
 
 def _panel(m, mid, wide, y0, y1, style):

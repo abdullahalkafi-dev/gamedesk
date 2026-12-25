@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zones/shrine/torii.gd" id="torii"]
+
+[node name="Torii" type="Node3D"]
+script = ExtResource("torii")
+size = "medium"

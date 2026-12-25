@@ -425,6 +425,24 @@ def lantern_string():
     return m
 
 
+def notice_board():
+    """The village board with a travel poster under a little roof."""
+    m = Model("notice_board", seed=27)
+    for x in (-0.6, 0.6):
+        m.box((x, 1.05, 0), (0.1, 2.1, 0.1), "timber", 0.012, solid=True, grain=1)
+    m.box((0, 1.35, -0.01), (1.12, 1.25, 0.05), "boards", 0.01, grain=1)
+    fur.framed_art(m, "poster_1", (-0.14, 1.35, 0.02), 0.72, 1.08)
+    fur.picture(m, "tea", (0.38, 1.62, 0.02), 0.26, 0.26)
+    fur.picture(m, "dango", (0.38, 1.2, 0.02), 0.3, 0.2)
+    cap = kit.Slope(0.85, 0.85, 0.3, 0.16, 0.0, 0.1)
+    for yaw in (0, 180):
+        with m.at((0, 2.25, 0), yaw):
+            kit.tiles(m, cap)
+            kit.under(m, cap, False)
+    m.tube([(-0.85, 2.3, 0), (0.85, 2.3, 0)], 0.06, "kawara", 8)
+    return m
+
+
 def signpost():
     m = Model("signpost", seed=22)
     m.box((0, 0.9, 0), (0.12, 1.8, 0.12), "timber", 0.015, solid=True, grain=1)
@@ -484,7 +502,8 @@ def laundry():
 
 
 PROPS = [vegetable_plot, woodpile, laundry, stone_wall, fence_wood, fence_bamboo, stone_lantern, lantern_post, well, bridge, water_wheel, wheel_stand, stepping_stones,
-         bicycle, vending_machine, cart, barrels, flower_pots, bench, stage, lantern_string, signpost]
+         bicycle, vending_machine, cart, barrels, flower_pots, bench, stage, lantern_string, signpost,
+         notice_board]
 PROP_MODELS = {f.__name__: f for f in PROPS}
 PROP_MODELS["lantern_post_lit"] = lambda: lantern_post("lantern_post_lit", True)
 PROP_MODELS["stall_ramen"] = lambda: stall("stall_ramen", "ramen", "noren_ramen")

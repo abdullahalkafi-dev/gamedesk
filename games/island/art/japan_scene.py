@@ -4,7 +4,7 @@ import pathlib
 
 ISLAND = pathlib.Path(__file__).resolve().parent.parent
 SCRIPTS = {"zone": "res://zones/zone.gd", "piece": "res://zones/japan/piece.gd", "spin": "res://zones/japan/spin.gd",
-           "koi": "res://zones/japan/koi.gd", "steam": "res://zones/onsen/steam.gd"}
+           "koi": "res://zones/japan/koi.gd", "torii": "res://zones/shrine/torii.gd", "steam": "res://zones/onsen/steam.gd"}
 
 
 def transform(x, y, z, yaw=0.0, scale=1.0):

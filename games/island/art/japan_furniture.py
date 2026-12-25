@@ -19,9 +19,57 @@ def picture(m, cell, centre, width, height, mat="sign"):
     m.face(pts, mat, [(u0, v1), (u1, v1), (u1, v0), (u0, v0)])
 
 
+def art(m, name, corners, u0=0.0, u1=1.0):
+    """One of the painted pictures on a flat sheet; corners run from bottom left, counter-clockwise."""
+    m.face(corners, "art_" + name, [(u0, 1), (u1, 1), (u1, 0), (u0, 0)])
+
+
+def framed_art(m, name, centre, width, height):
+    cx, cy, cz = centre
+    art(m, name, [(cx - width / 2, cy - height / 2, cz), (cx + width / 2, cy - height / 2, cz),
+                  (cx + width / 2, cy + height / 2, cz), (cx - width / 2, cy + height / 2, cz)])
+
+
+def folding_screen(m, pos, yaw=0.0):
+    """Six hinged panels standing in a zigzag, with the cherry tree painted across them."""
+    with m.at(pos, yaw):
+        wide, fold = 0.42, 0.09
+        for i in range(6):
+            x0, x1 = -1.26 + i * wide, -1.26 + (i + 1) * wide
+            z0, z1 = (0.0, fold) if i % 2 == 0 else (fold, 0.0)
+            art(m, "screen_1", [(x0, 0.1, z0), (x1, 0.1, z1), (x1, 1.36, z1), (x0, 1.36, z0)], i / 6, (i + 1) / 6)
+            m.face([(x1, 0.1, z1 - 0.004), (x0, 0.1, z0 - 0.004), (x0, 1.36, z0 - 0.004), (x1, 1.36, z1 - 0.004)], "fusuma")
+            for y in (0.085, 1.375):
+                m.beam((x0, y, z0), (x1, y, z1), 0.03, 0.03, "lacquer")
+            m.beam((x0, 0.02, z0), (x0, 1.39, z0), 0.028, 0.028, "lacquer")
+        m.beam((1.26, 0.02, 0.0), (1.26, 1.39, 0.0), 0.028, 0.028, "lacquer")
+        m.solid((0, 0.7, fold / 2), (2.5, 1.4, 0.16))
+
+
+def kimono_stand(m, pos, yaw=0.0, cloth="kimono_2"):
+    """A robe spread on a lacquered rack to show its pattern."""
+    with m.at(pos, yaw):
+        for x in (-0.72, 0.72):
+            m.box((x, 0.8, 0), (0.05, 1.6, 0.05), "lacquer", 0.008)
+            m.box((x, 0.03, 0), (0.09, 0.06, 0.45), "lacquer", 0.012)
+        m.box((0, 1.6, 0), (1.62, 0.05, 0.06), "lacquer", 0.012)
+        for z, flip in ((0.04, False), (-0.012, True)):
+            for outline in ([(-0.34, 0.18), (0.34, 0.18), (0.27, 1.56), (-0.27, 1.56)],
+                            [(-0.68, 0.92), (-0.28, 0.92), (-0.25, 1.56), (-0.68, 1.56)],
+                            [(0.28, 0.92), (0.68, 0.92), (0.68, 1.56), (0.25, 1.56)]):
+                pts = [(x, y, z) for x, y in (outline[::-1] if flip else outline)]
+                m.face(pts, "art_" + cloth, [(p[0] * 0.8, -p[1] * 0.8) for p in pts])
+        m.tube([(-0.09, 1.58, 0.05), (0, 1.3, 0.055), (0.09, 1.58, 0.05)], 0.022, "cloth_white", 6)
+        m.box((0, 0.93, 0.05), (0.58, 0.16, 0.012), "cloth_red")
+        m.solid((0, 0.8, 0), (1.5, 1.6, 0.2))
+
+
 def scroll(m, pos, yaw=0.0, cell="scroll_a"):
     with m.at(pos, yaw):
-        picture(m, cell, (0, 1.45, 0.02), 0.45, 1.2)
+        if cell in CELLS:
+            picture(m, cell, (0, 1.45, 0.02), 0.45, 1.2)
+        else:
+            framed_art(m, cell, (0, 1.45, 0.02), 0.56, 1.12)
         for y in (0.82, 2.07):
             m.tube([(-0.26, y, 0.035), (0.26, y, 0.035)], 0.022, "lacquer", 8)
 
@@ -36,7 +84,7 @@ def vase(m, pos, flower="flower"):
             m.rock(tip, (0.07, 0.05, 0.07), flower, 0, 0.3)
 
 
-def tokonoma(m, pos, yaw=0.0, width=1.7, cell="scroll_a"):
+def tokonoma(m, pos, yaw=0.0, width=1.7, cell="scroll_1"):
     """The alcove: a raised plank, a corner post, a scroll and flowers. Its back is at z = 0."""
     with m.at(pos, yaw):
         m.box((0, 0.07, 0.33), (width, 0.14, 0.62), "hinoki", 0.012, grain=0, solid=True)

@@ -14,7 +14,7 @@ const BUILDING := {
 	"thatch": ["thatch_roof_angled", Color(1.05, 0.94, 0.76), 0.55, 1.0],
 	"stone": ["japanese_stone_wall", Color(0.95, 0.94, 0.9), 0.55, 0.95],
 	"rock": ["rock_face_03", Color(0.78, 0.77, 0.72), 0.6, 0.95],
-	"stonecap": ["rock_face_03", Color(0.62, 0.62, 0.6), 0.8, 0.9],
+	"stonecap": ["rock_face_03", Color(0.58, 0.63, 0.68), 0.8, 0.9],
 	"kawara": ["concrete_wall_007", Color(0.29, 0.33, 0.39), 0.7, 0.62],
 	"vermilion": ["white_plaster_02", Color(0.93, 0.17, 0.05), 0.8, 0.55],
 	"tatami": ["japan_tatami", Color(1.0, 0.97, 0.9), 1.0, 1.0],
@@ -22,6 +22,8 @@ const BUILDING := {
 	"gravel": ["gravel_road", Color(0.66, 0.74, 0.76), 0.35, 1.0],
 	"soil": ["brown_mud_dry", Color(0.85, 0.75, 0.65), 0.4, 1.0],
 }
+## These have no usable roughness map: the gravel one is empty, and the mats are painted here.
+const NO_ORM: Array[String] = ["gravel", "tatami"]
 ## name: [colour, roughness, metal]
 const PLAIN := {
 	"tatami_edge": [Color(0.07, 0.11, 0.09), 0.8, 0.0], "fusuma": [Color(0.80, 0.74, 0.61), 0.85, 0.0],
@@ -62,11 +64,16 @@ static func apply(mesh: Mesh) -> void:
 
 
 static func _create(id: String) -> Material:
+	if id.begins_with("art_noren"):
+		return _shader("res://zones/japan/cloth.gdshader", {"picture": load(TEX + "art/%s.jpg" % id.trim_prefix("art_"))})
+	if id.begins_with("art_"):
+		return _shader("res://zones/japan/glow.gdshader", {"picture": load(TEX + "art/%s.jpg" % id.trim_prefix("art_")),
+			"colour": Color.WHITE, "day": 0.0, "night_glow": 0.0})
 	if BUILDING.has(id):
 		var spec: Array = BUILDING[id]
 		return _shader("res://shaders/building.gdshader", {
 			"albedo_tex": load(TEX + spec[0] + "_diffuse.jpg"), "normal_tex": load(TEX + spec[0] + "_nor_gl.jpg"),
-			"orm_tex": load(TEX + spec[0] + "_arm.jpg") if ResourceLoader.exists(TEX + spec[0] + "_arm.jpg") else null,
+			"orm_tex": null if id in NO_ORM else load(TEX + spec[0] + "_arm.jpg"),
 			"noise_tex": load(TEX + "fx/noise.png"), "tint": spec[1], "uv_scale": spec[2], "roughness_scale": spec[3],
 			"metallic_scale": 0.0, "variation": 0.07 if id in ["plaster", "vermilion"] else 0.16,
 		})
@@ -81,7 +88,7 @@ static func _create(id: String) -> Material:
 			return _shader("res://zones/japan/cloth.gdshader", {"picture": load(TEX + "japan_sign.png")})
 		"water", "onsen_water":
 			return _shader("res://zones/japan/water.gdshader", {"noise_tex": load(TEX + "fx/noise.png"),
-				"colour": Color(0.16, 0.36, 0.34) if id == "onsen_water" else Color(0.035, 0.09, 0.075),
+				"colour": Color(0.2, 0.34, 0.32) if id == "onsen_water" else Color(0.035, 0.09, 0.075),
 				"clear": 0.62 if id == "onsen_water" else 0.8})
 	var plain := StandardMaterial3D.new()
 	var spec: Array = PLAIN.get(id, [Color.MAGENTA, 0.5, 0.0])

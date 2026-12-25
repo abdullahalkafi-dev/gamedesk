@@ -162,6 +162,11 @@ transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -5.5, 0,
 script = ExtResource("piece")
 model = "japan/signpost"
 
+[node name="notice_board_1" type="Node3D" parent="."]
+transform = Transform3D(0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.766, -9.5, 0, -9)
+script = ExtResource("piece")
+model = "japan/notice_board"
+
 [node name="bench_1" type="Node3D" parent="."]
 transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, -2, 0, -11)
 script = ExtResource("piece")
@@ -532,7 +537,7 @@ model = "japan/woodpile"
 see_range = 90.0
 
 [node name="woodpile_3" type="Node3D" parent="Near"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -68, 0, 41)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.6, 0, 44)
 script = ExtResource("piece")
 model = "japan/woodpile"
 see_range = 90.0
