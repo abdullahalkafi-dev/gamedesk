@@ -99,12 +99,12 @@ func height_above_ground() -> float:
 func camera_view(seated: VehicleSeat) -> Dictionary:
 	var result := super.camera_view(seated)
 	result.distance = 12.0
-	result.height = 3.0
+	result.height = 4.4
 	var rendered := get_global_transform_interpolated().basis
 	var level := Basis(Vector3.UP, result.yaw)
 	result.frame = level
 	if Player.mine and Player.mine.view.first_person:
-		result.frame = level.slerp(rendered.orthonormalized(), 0.65)
+		result.frame = level.slerp(rendered.orthonormalized() * Basis(Vector3.UP, PI), 0.65)
 	return result
 
 

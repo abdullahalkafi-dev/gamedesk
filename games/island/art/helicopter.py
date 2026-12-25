@@ -3,7 +3,7 @@
 blender -b --factory-startup -P art/helicopter.py
 Coordinates below are the game's: x left, y up, z forward, origin on the ground in the middle.
 """
-from math import sin, cos, tau, pi
+from math import sin, cos, asin, tau, pi
 from pathlib import Path
 import bmesh
 import bpy
@@ -16,7 +16,11 @@ HULL = [(-2.35, .34, 1.42, 2.22), (-1.9, .66, 1.00, 2.36), (-1.4, .96, .72, 2.44
         (.2, 1.10, .60, 2.50), (.9, 1.09, .60, 2.46), (1.5, 1.02, .63, 2.33), (2.1, .88, .72, 2.06),
         (2.55, .62, .90, 1.72), (2.82, .28, 1.12, 1.45), (2.9, .03, 1.28, 1.32)]
 SQUARE = 2.7                       # how square the cross section is: 2 is an ellipse
-RINGS, AROUND = 88, 72
+RINGS = 76
+# height lines the mesh follows, so that paint and windows have straight edges: rows of quads below each one
+ROWS = (6, 4, 1, 3, 7, 2, 1, 12)
+AROUND = 2 * sum(ROWS)
+EDGES_Z = (-1.62, -1.08, -.95, .38, .62, 1.42, 1.5, 2.02, 2.09, 2.62)
 DOOR_Z, DOOR_Y = (-.95, .38), (.80, 2.12)
 FLOOR = .80
 
@@ -107,6 +111,23 @@ def hull_point(z, a, shrink=0.0):
     return (x, y, z)
 
 
+def stripe(z):
+    return 1.16 + .05 * z
+
+
+def angles_at(z):
+    """The angles around one station, with a mesh line on each height line."""
+    _, low, high = station(z)
+    cy, b = (low + high) / 2, (high - low) / 2
+    lines = [-pi / 2]
+    for y in (.80, stripe(z), stripe(z) + .075, 1.45, 2.02, 2.12, 2.2):
+        q = min(max((y - cy) / b, -1), 1)
+        lines.append(asin(abs(q) ** (SQUARE / 2) * (1 if q >= 0 else -1)))
+    lines.append(pi / 2)
+    half = [lerp(a, c, i / n) for a, c, n in zip(lines, lines[1:], ROWS) for i in range(n)] + [pi / 2]
+    return half + [pi - a for a in half[-2:0:-1]]
+
+
 def side_x(z, y):
     """How far out the skin is at height y."""
     w, low, high = station(z)
@@ -120,32 +141,33 @@ def kind_of(x, y, z):
     if DOOR_Z[0] < z < DOOR_Z[1] and DOOR_Y[0] < y < DOOR_Y[1] and abs(x) > .7:
         return "door"
     # nose glass: windscreen with a middle pillar and a roof bow
-    if z > 1.5 and y > 1.42 and abs(x) > .045 and not (2.02 < z < 2.09 and y > 1.9):
+    if z > 1.5 and y > 1.45 and abs(x) > .07 and not (2.02 < z < 2.09 and y > 1.9):
         return GLASS
-    if .62 < z <= 1.42 and 1.34 < y < 2.2 and abs(x) > .75:          # front side windows
+    if .62 < z < 1.42 and 1.45 < y < 2.2 and abs(x) > .75:          # front side windows
         return GLASS
-    if 2.05 < z < 2.62 and y < 1.12 and .16 < abs(x):                  # chin windows
+    if 2.02 < z < 2.62 and y < stripe(z) and .16 < abs(x):                  # chin windows
         return GLASS
     if -1.62 < z < -1.08 and 1.45 < y < 2.02 and abs(x) > .6:          # rear quarter windows
         return GLASS
-    stripe = 1.16 + .05 * z
-    if y < stripe:
+    if y < stripe(z):
         return CREAM
-    if y < stripe + .075:
+    if y < stripe(z) + .075:
         return PINK
     return TEAL
 
 
 def build_hull():
-    zs = [lerp(HULL[0][0], HULL[-1][0], i / RINGS) for i in range(RINGS + 1)]
-    angles = [j / AROUND * tau for j in range(AROUND)]
+    even = [lerp(HULL[0][0], HULL[-1][0], i / RINGS) for i in range(RINGS + 1)]
+    zs = sorted([z for z in even if all(abs(z - e) > .025 for e in EDGES_Z)] + list(EDGES_Z))
+    angles = [angles_at(z) for z in zs]
+    rings = len(zs) - 1
     kinds = {}
-    for i in range(RINGS):
+    outer = [[hull_point(z, a) for a in angles[i]] for i, z in enumerate(zs)]
+    inner = [[hull_point(z, a, .045) for a in angles[i]] for i, z in enumerate(zs)]
+    for i in range(rings):
         for j in range(AROUND):
-            c = hull_point((zs[i] + zs[i + 1]) / 2, angles[j] + tau / AROUND / 2)
-            kinds[i, j] = kind_of(*c)
-    outer = [[hull_point(z, a) for a in angles] for z in zs]
-    inner = [[hull_point(z, a, .045) for a in angles] for z in zs]
+            corners = [outer[r][c % AROUND] for r in (i, i + 1) for c in (j, j + 1)]
+            kinds[i, j] = kind_of(*(sum(c[k] for c in corners) / 4 for k in range(3)))
 
     def quad(rows, i, j):
         return [rows[i][j], rows[i][(j + 1) % AROUND], rows[i + 1][(j + 1) % AROUND], rows[i + 1][j]]
@@ -170,7 +192,7 @@ def build_hull():
                  ((outer, a), (outer, b), (inner, b), (inner, a))]
             add("BODY", p, [(3, 2, 1, 0)], RUBBER, False)
     # close the two ends
-    for i, flip in ((0, False), (RINGS, True)):
+    for i, flip in ((0, False), (rings, True)):
         ring = outer[i]
         face = list(range(AROUND))
         add("BODY", ring, [face if flip else face[::-1]], TEAL, False)
@@ -184,15 +206,21 @@ def build_door(side, name):
     def at(z, y, out):
         return (side * (side_x(z, y) + out), y, z)
 
+    def height(j, z):                       # rows bend with the stripe
+        lines = [y0, stripe(z), stripe(z) + .075, 1.48, 1.98, y1]
+        k, rows = 0, (7, 2, 5, 10, 6)
+        while j > rows[k]:
+            j -= rows[k]
+            k += 1
+        return lerp(lines[k], lines[k + 1], j / rows[k])
+
     for i in range(nz):
         for j in range(ny):
             za, zb = lerp(z0, z1, i / nz), lerp(z0, z1, (i + 1) / nz)
-            ya, yb = lerp(y0, y1, j / ny), lerp(y0, y1, (j + 1) / ny)
-            zc, yc = (za + zb) / 2, (ya + yb) / 2
-            window = abs(zc - (z0 + z1) / 2) < .52 and 1.48 < yc < 1.98
-            stripe = 1.16 + .05 * zc
-            paint = CREAM if yc < stripe else PINK if yc < stripe + .075 else TEAL
-            corners = [(za, ya), (zb, ya), (zb, yb), (za, yb)]
+            corners = [(za, height(j, za)), (zb, height(j, zb)), (zb, height(j + 1, zb)), (za, height(j + 1, za))]
+            zc, yc = (za + zb) / 2, sum(c[1] for c in corners) / 4
+            window = 2 <= i < nz - 2 and 1.48 < yc < 1.98
+            paint = CREAM if yc < stripe(zc) else PINK if yc < stripe(zc) + .075 else TEAL
             order = (0, 1, 2, 3) if side < 0 else (3, 2, 1, 0)
             if window:
                 add(name, [at(z, y, .03) for z, y in corners], [order], GLASS)
@@ -200,7 +228,8 @@ def build_door(side, name):
             add(name, [at(z, y, .035) for z, y in corners], [order], paint)
             add(name, [at(z, y, .015) for z, y in corners], [order[::-1]], TRIM)
     mid = (z0 + z1) / 2
-    frame = [at(mid - .53, 1.47, .042), at(mid + .53, 1.47, .042), at(mid + .53, 1.99, .042), at(mid - .53, 1.99, .042)]
+    left, right = lerp(z0, z1, 2 / nz), lerp(z0, z1, 1 - 2 / nz)
+    frame = [at(left, 1.47, .042), at(right, 1.47, .042), at(right, 1.99, .042), at(left, 1.99, .042)]
     tube(name, frame, .014, RUBBER, 6, True)
     edge = [at(lerp(z0, z1, i / 8), y0, .03) for i in range(9)] + [at(z1, lerp(y0, y1, i / 8), .03) for i in range(1, 9)] \
         + [at(lerp(z1, z0, i / 8), y1, .03) for i in range(1, 9)] + [at(z0, lerp(y1, y0, i / 8), .03) for i in range(1, 8)]
@@ -324,7 +353,7 @@ def build_tail():
         tube("BODY", [(x, 1.97, z) for x, z in wing], .022, TEAL, 8, True)
         fin = [(-4.5, 1.78), (-4.68, 2.28), (-4.92, 2.28), (-4.86, 1.78)]
         base = len(parts["BODY"][0])
-        plate("BODY", fin, .035, PINK)
+        plate("BODY", fin, .035, TEAL)
         for v in parts["BODY"][0][base:]:
             v.x += side * 1.21
         # flowers on both sides of the fin

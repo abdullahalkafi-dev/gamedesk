@@ -15,5 +15,5 @@ void fragment() {
 	float ring = step(0.9, r) * step(r, 0.97);
 	float disc = smoothstep(0.1, 0.18, r) * (1.0 - smoothstep(0.98, 1.0, r));
 	ALBEDO = mix(vec3(0.05), vec3(0.7, 0.5, 0.1), ring) * mix(1.0, 0.25, night);
-	ALPHA = disc * strength * (0.08 + 0.2 * streak + 0.14 * ring);
+	ALPHA = disc * strength * (0.08 + 0.2 * streak + 0.14 * ring) * mix(1.0, 0.35, night);
 }

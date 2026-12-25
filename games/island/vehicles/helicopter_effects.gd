@@ -17,6 +17,7 @@ static var _wash_owner: Node                      # the one whose wash bends the
 var _parts := {}
 var _home := {}
 var _materials := {}
+var _colours := {}                                 # of each puff, by day
 var _fresh := {}                                   # paint and cloth colours, before any fire
 var _spin := 0.0
 var _door := 1.0
@@ -87,13 +88,13 @@ func _ready() -> void:
 	_search.light_cull_mask = 0xFFFFF ^ Layers.RENDER_CAR
 	_search.visible = false
 	add_child(_search)
-	_cabin = _omni(Vector3(0, 2.2, 0.5), Color(1.0, 0.72, 0.45), 2.4)
-	_cabin.light_energy = 0.7
+	_cabin = _omni(Vector3(0, 2.25, 0.4), Color(1.0, 0.85, 0.7), 2.2)
+	_cabin.light_energy = 0.2
 	_fire = _omni(Vector3(0, 2.6, -0.5), Color(1.0, 0.45, 0.12), 14.0)
-	_dust = _wash(Color(0.55, 0.47, 0.34, 0.35), 1.4)
-	_spray = _wash(Color(0.85, 0.93, 0.95, 0.5), 0.8)
-	_smoke = _plume(Color(0.07, 0.07, 0.08, 0.6), 40, 4.0, 0.9, 3.0)
-	_flames = _plume(Color(1.0, 0.42, 0.05, 0.85), 50, 0.9, 0.8, 2.2)
+	_dust = _wash(Color(0.66, 0.57, 0.42, 0.5), 2.4)
+	_spray = _wash(Color(0.94, 0.98, 1.0, 0.75), 1.3)
+	_smoke = _plume(Color(0.06, 0.06, 0.07, 0.85), 60, 4.5, 1.7, 3.0)
+	_flames = _plume(Color(1.0, 0.42, 0.05, 0.9), 70, 0.9, 1.3, 2.2)
 	(_flames.mesh.surface_get_material(0) as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	_engine = _voice("engine_helicopter", true)
 	_starting = _voice("helicopter_start", false)
@@ -132,6 +133,9 @@ func update(delta: float) -> void:
 	_cabin.visible = night > 0.3 and rotor > 0.05 and away < 60.0
 	_update_wash(away, rotor)
 	_update_damage(away)
+	var daylit := Color.WHITE.darkened(0.8 * night)
+	for puff: CPUParticles3D in [_dust, _spray, _smoke]:
+		puff.color = Color(_colours[puff] * daylit, _colours[puff].a)
 	_update_sound(rotor)
 
 
@@ -256,13 +260,14 @@ func _puffs(colour: Color, count: int, life: float, size: float) -> CPUParticles
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	material.billboard_keep_scale = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2.ONE * size
 	mesh.material = material
 	var particles := CPUParticles3D.new()
 	particles.mesh = mesh
 	particles.color = colour
+	_colours[particles] = colour
 	var out := Gradient.new()
 	out.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
 	particles.color_ramp = out
@@ -276,7 +281,7 @@ func _puffs(colour: Color, count: int, life: float, size: float) -> CPUParticles
 
 
 func _wash(colour: Color, size: float) -> CPUParticles3D:
-	var particles := _puffs(colour, 90, 1.1, size)
+	var particles := _puffs(colour, 140, 1.3, size)
 	particles.top_level = true
 	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	particles.emission_ring_axis = Vector3.UP
