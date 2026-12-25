@@ -27,6 +27,9 @@ func _run() -> void:
 	root.get_node("Controls").without_mouse = true
 	_net = root.get_node("Net")
 	_net.me = {"name": "Tester %d" % number, "look": {}}
+	var places: Node = _main.get_node("Island/Places")
+	await _until(func() -> bool: return not places.loading, 60.0)
+	await _seconds(1.0)
 	var started := Time.get_ticks_msec()
 	if "tcp" in args:
 		_net.direct_for = 0.0                  # straight to the way for homes without UDP

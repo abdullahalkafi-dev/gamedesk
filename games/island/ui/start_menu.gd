@@ -135,16 +135,22 @@ func _join() -> void:
 		_say("Type your friend's address first. Your friend sees it under \"Host for friends\".", IslandUI.PINK)
 		return
 	_identity()
-	if Net.join(address) != OK:
-		_closed("That is not an address. It looks like 192.168.0.12, with :port behind it if your friend says so.")
-		return
-	Settings.remember_address(address)
-	_refresh_recent()
 	_waiting = true
 	_attempt += 1
 	var attempt := _attempt
 	_actions.hide()
 	_cancel.show()
+	# Connected while the game still stutters, the line would count as very slow for its first seconds.
+	while Places.current and Places.current.loading:
+		_say("One moment, the island is still loading…", IslandUI.TEAL)
+		await get_tree().process_frame
+		if not _waiting or attempt != _attempt:
+			return
+	if Net.join(address) != OK:
+		_closed("That is not an address. It looks like 192.168.0.12, with :port behind it if your friend says so.")
+		return
+	Settings.remember_address(address)
+	_refresh_recent()
 	_say("Connecting…", IslandUI.TEAL)
 	await get_tree().create_timer(CONNECT_SECONDS).timeout
 	if _waiting and attempt == _attempt:

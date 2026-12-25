@@ -9,6 +9,7 @@ static var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
 const LOOK_EVERY := 0.2
 ## Off only to compare with the plain places.
 static var merging := true
+static var current: Places
 
 var loading := false
 
@@ -19,6 +20,7 @@ var _wait := 0.0
 
 
 func _ready() -> void:
+	current = self
 	Effects.prepare()
 	for id: String in layout.zones:
 		var path := "res://zones/%s/%s.tscn" % [id, id]
