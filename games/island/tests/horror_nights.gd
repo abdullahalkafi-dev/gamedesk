@@ -520,15 +520,37 @@ func _leaving_and_coming_late() -> void:
 	await _seconds(0.3)
 	_check(_night.phase == &"results" and _night.board.winner == "ghost", "dawn: the ghost wins")
 	await _end()
-	ids = await _join(2, "Pad_hunt")
-	for id: int in ids:
-		await _leave(id)
+	await _sit_down()
+	_night.ask_leave()
+	await _seconds(0.5)
+	_check(_night.can_quit and not _night.members.has(1) and _night.phase == &"running" \
+			and _me.global_position.distance_to(_night.global_position) < 6.0, "giving up from the menu puts me at the gate")
+	_check(_me.motion.pace == 1.0 and not _me.view.first_person and _me.view.camera.environment == null and _me.human.visible, "with the day and myself back")
+	await _leave(2)
 	await _seconds(0.3)
 	_check(_night.phase == &"open" and _house.doors().all(func(d: Node) -> bool: return d.enabled), "everybody left: the board and the doors are free")
 
 
+## A night may start for somebody who sits on a bench: they are stood up before they are moved.
+func _sit_down() -> void:
+	var benches := root.find_children("*", "Area3D", true, false).filter(func(n: Node) -> bool: return n.has_method("camera_view") and n.has_method("leave"))
+	if benches.is_empty():
+		_check(false, "found a bench to sit on")
+	else:
+		var bench: Node3D = benches[0]
+		_me.teleport(bench.global_position + Vector3(0.5, -0.3, 0))
+		await _seconds(0.3)
+		bench.use()
+		await _seconds(0.5)
+		_check(_me.seat == bench, "sits on a bench")
+	await _join(2, "Pad_hunt")
+	await _seconds(0.5)
+	_check(_me.seat == null and _house.starts().any(func(s: Marker3D) -> bool: return s.global_position.distance_to(_me.global_position) < 1.5), "and is moved to the start from there")
+	_quiet()
+
+
 func _leave(id: int) -> void:
-	_night._on_left(id)
+	_night.quit_member(id)
 	if id != 1:
 		_net.people.erase(id)
 		_net.people_changed.emit()

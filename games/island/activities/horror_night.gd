@@ -43,6 +43,7 @@ var _level := "normal"               # host: the difficulty chosen at the board
 var _quiet_door := false             # a door the ghost moves is not heard by herself
 var _level_label: Label3D
 var _frozen := false                 # held still while the capture is shown
+var _shut := {}                      # host: place -> whether a lock keeps it, until a lock is opened
 var _weak := GhostWeakness.new()
 var _state_flags := 0                # the weakness flags the host last sent
 var _send := 0.0
@@ -60,6 +61,7 @@ var _free_spot := Vector3.ZERO       # friend ghost: the last place that was not
 
 func _ready() -> void:
 	title = "Horror night"
+	can_quit = true
 	_build_gate()
 	_things = HorrorThings.new(self)
 	_make_reachable()
@@ -75,7 +77,10 @@ func _ready() -> void:
 	house.creak.connect(func(at: Vector3) -> void:
 		if multiplayer.is_server() and not _quiet_door:
 			noise(at, 14.0))
-	multiplayer.peer_disconnected.connect(_on_left)
+	multiplayer.peer_disconnected.connect(func(peer: int) -> void:
+		torches.erase(peer)
+		if multiplayer.is_server():
+			quit_member(peer))
 	Net.closed.connect(func(_reason: String) -> void: _forget_all())
 
 
@@ -249,13 +254,20 @@ func _on_pad(peer: int, pad: String) -> void:
 	share()
 
 
-func _on_left(peer: int) -> void:
-	torches.erase(peer)
-	if not multiplayer.is_server() or not members.has(peer):
+## Host only: somebody gives up or is gone. What they carried stays in the house and they are back at the gate.
+func quit_member(peer: int) -> void:
+	if not members.has(peer):
 		return
 	var was_ghost := is_ghost(peer)
-	_drop(peer, Player.all[peer].global_position if Player.all.has(peer) else house.altar().global_position)
+	var at_gate := members.keys().find(peer)
+	if phase == &"running":
+		_drop(peer, Player.all[peer].global_position if Player.all.has(peer) else house.altar().global_position)
 	members.erase(peer)
+	torches.erase(peer)
+	_gasped.erase(peer)
+	if Player.all.has(peer) and Net.people.has(peer):
+		Player.all[peer].set_health(Player.FULL_HEALTH)
+		_place.rpc(peer, _gate_place(at_gate))
 	if phase == &"running" and was_ghost:
 		_finish("seekers")
 	elif phase == &"running":
@@ -345,11 +357,29 @@ func _pick_ghost(ids: Array) -> int:
 
 func _far_spawn() -> Marker3D:
 	var from: Vector3 = house.starts()[0].global_position
-	var best: Marker3D = house.ghost_spawns()[0]
+	var best: Marker3D
 	for spawn: Marker3D in house.ghost_spawns():
-		if spawn.global_position.distance_to(from) > best.global_position.distance_to(from):
+		if not shut_off(spawn.global_position) and (best == null or spawn.global_position.distance_to(from) > best.global_position.distance_to(from)):
 			best = spawn
 	return best
+
+
+## Whether a locked door stands between the start and this place tonight. She must not be shut in there, and what
+## lies there is out of her reach too.
+func shut_off(at: Vector3) -> bool:
+	if not _shut.has(at):
+		var map := get_world_3d().navigation_map
+		var way := NavigationServer3D.map_get_path(map, house.starts()[0].global_position, NavigationServer3D.map_get_closest_point(map, at), true)
+		var shut := false
+		for lock: Dictionary in board.doors:
+			if lock.open:
+				continue
+			var middle := door_middle(house.get_node(NodePath(lock.path)) as Interactable)
+			for n in way.size() - 1:
+				var near := Geometry3D.get_closest_point_to_segment(middle, way[n], way[n + 1])
+				shut = shut or (Vector2(near.x - middle.x, near.z - middle.z).length() < 0.6 and absf(near.y - middle.y) < 1.5)
+		_shut[at] = shut
+	return _shut[at]
 
 
 ## A start, turned so that one looks at the house and not away into the night.
@@ -402,6 +432,7 @@ func _lay_out() -> void:
 	board.exit_open = false
 	board.back_open = false
 	board.winner = ""
+	_shut.clear()
 
 
 ## How high a thing lies in a chest or a drawer.
@@ -479,6 +510,15 @@ func _forget_all() -> void:
 func _place(id: int, at: Transform3D) -> void:
 	if own_peer() == id:
 		_leave_hiding()
+		var seat := Player.mine.seat
+		if seat and seat.has_method("leave"):      # out of the car or off the bench first, or that would pull back
+			seat.leave()
+			for n in 60:
+				if Player.mine == null or Player.mine.seat == null:
+					break
+				await get_tree().physics_frame
+			if Player.mine == null:
+				return
 		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
 		_free_spot = Player.mine.global_position
 
@@ -730,6 +770,7 @@ func open_lock(peer: int, i: int) -> void:
 		say_to(peer, "It is shut. You need the %s." % HorrorRules.TOOL_NAMES[lock.tool])
 		return
 	lock.open = true
+	_shut.clear()
 	_hold_door.rpc(NodePath(lock.path), false)
 	var at := (house.get_node(NodePath(lock.path)) as Node3D).global_position
 	_sound.rpc(&"planks_break" if lock.tool == "crowbar" else &"camp/fence_cut" if lock.tool == "pliers" else &"lock_open", at)

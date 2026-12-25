@@ -68,7 +68,7 @@ var _still := 0.0
 
 func _init(for_night: HorrorNight) -> void:
 	night = for_night
-	at = night.house.ghost_spawns().pick_random().global_position
+	at = night.house.ghost_spawns().filter(func(s: Marker3D) -> bool: return not night.shut_off(s.global_position)).pick_random().global_position
 	_goal = at
 	_wait = night.level().grace
 
@@ -300,7 +300,7 @@ func _places_near(where: Vector3, most: int) -> Array[int]:
 	var hides := night.house.hides()
 	for i in hides.size():
 		var spot := hides[i].global_position
-		if _searched.get(i, 0.0) <= 0.0 and absf(spot.y - where.y) < 1.5 and spot.distance_to(where) < way().reach:
+		if _searched.get(i, 0.0) <= 0.0 and not night.shut_off(spot) and absf(spot.y - where.y) < 1.5 and spot.distance_to(where) < way().reach:
 			found.append(i)
 	found.shuffle()
 	return found.slice(0, most)
@@ -336,7 +336,8 @@ func _fresh_clue() -> bool:
 
 ## A new place to walk to: near the last clue while it is fresh, else a part of the house she was not in just now.
 func _next_round() -> void:
-	var points := night.house.patrols().map(func(p: Marker3D) -> Vector3: return p.global_position)
+	var points := night.house.patrols().map(func(p: Marker3D) -> Vector3: return p.global_position) \
+			.filter(func(p: Vector3) -> bool: return not night.shut_off(p))
 	var fresh := points.filter(func(p: Vector3) -> bool: return p.distance_to(at) > 3.0 and p not in _rounds)
 	if fresh.is_empty():
 		fresh = points
