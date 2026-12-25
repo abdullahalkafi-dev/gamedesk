@@ -12,7 +12,7 @@ const EXIT_REACH := 2.6
 const CATCH_REACH := 1.15
 const SEND_GHOST := 1.0 / 15.0
 const STEP_EVERY := 0.45
-const HINT := "Find a way out: 5 lost things to the altar, or the back gate with tools.\nTorch, %s and the prayer bell hold the ghost back."
+const HINT := "Get out before dawn, in %d minutes: 5 lost things to the altar, or the back gate with tools.\nTorch, %s and the prayer bell hold her back."
 
 static var _hinted := false
 
@@ -42,6 +42,9 @@ var _moments := HorrorMoments.new(self)
 var _level := "normal"               # host: the difficulty chosen at the board
 var _quiet_door := false             # a door the ghost moves is not heard by herself
 var _level_label: Label3D
+var _charge := {}                    # host: peer -> what is left in their torch, 0 to 1
+var _rested := {}                    # host: power or "hand" -> seconds before the friend who is the ghost may again
+var _reaching := -1.0                # host: how long the ghost's hand has been out, -1 when it is not
 var _frozen := false                 # held still while the capture is shown
 var _shut := {}                      # host: place -> whether a lock keeps it, until a lock is opened
 var _weak := GhostWeakness.new()
@@ -177,7 +180,7 @@ func _build_gate() -> void:
 func _make_reachable() -> void:
 	for child in get_children():
 		if child is Interactable:
-			child.collision_layer = Layers.INTERACT if child.enabled else 0
+			child.collision_layer = Layers.INTERACT if child.enabled and child.offered else 0
 
 
 ## A thing of the night that F uses. Its name must be the same on every PC.
@@ -267,7 +270,7 @@ func quit_member(peer: int) -> void:
 	_gasped.erase(peer)
 	if Player.all.has(peer) and Net.people.has(peer):
 		Player.all[peer].set_health(Player.FULL_HEALTH)
-		_place.rpc(peer, _gate_place(at_gate))
+		_move(peer, _gate_place(at_gate))
 	if phase == &"running" and was_ghost:
 		_finish("seekers")
 	elif phase == &"running":
@@ -330,6 +333,9 @@ func _start() -> void:
 	_weak = GhostWeakness.new()
 	_moments.plan()
 	_bell = 0.0
+	_charge.clear()
+	_rested.clear()
+	_reaching = -1.0
 	board.length = _friend_rules()[3] * 60.0 if board.mode == "friend" else HorrorRules.LENGTH
 	_go(&"running", board.length)
 	share()
@@ -337,9 +343,9 @@ func _start() -> void:
 	var i := 0
 	for id: int in members:
 		if is_ghost(id):
-			_place.rpc(id, _far_spawn().global_transform)
+			_move(id, _far_spawn().global_transform)
 		else:
-			_place.rpc(id, _facing_house(starts[i % starts.size()]))
+			_move(id, _facing_house(starts[i % starts.size()]))
 			i += 1
 	_mind = null if board.mode == "friend" else GhostMind.new(self)
 
@@ -468,7 +474,7 @@ func _on_phase(to: StringName) -> void:
 		pauses = {"unseen": 0.0, "door": 0.0, "call": 0.0}
 		if not _hinted and members.has(own_peer()):
 			_hinted = true
-			told.emit(HINT % house.ward_name(), 9.0)
+			told.emit(HINT % [roundi(board.length / 60.0), house.ward_name()], 8.0)
 	if to != &"running" and members.has(own_peer()):
 		_leave_hiding()
 	_refresh()
@@ -477,7 +483,7 @@ func _on_phase(to: StringName) -> void:
 	var i := 0
 	for id: int in members:
 		if Player.all.has(id):
-			_place.rpc(id, _gate_place(i))
+			_move(id, _gate_place(i))
 			i += 1
 	_unlock_all()                        # everybody may have left in the middle
 	_mind = null
@@ -496,6 +502,11 @@ func _gate_place(i: int) -> Transform3D:
 
 
 func _forget_all() -> void:
+	for door: Interactable in house.doors():
+		door.enabled = true            # no lock or slammed door may follow into the next game
+	_held.clear()
+	_wards.clear()
+	_shut.clear()
 	members = {}
 	torches = {}
 	phase = &"open"
@@ -506,19 +517,17 @@ func _forget_all() -> void:
 	_refresh()
 
 
+## Host only: puts somebody somewhere, out of any car or off any bench first.
+func _move(id: int, at: Transform3D) -> void:
+	if Player.all.has(id):
+		Player.all[id].release_seat()
+	_place.rpc(id, at)
+
+
 @rpc("authority", "call_local", "reliable")
 func _place(id: int, at: Transform3D) -> void:
 	if own_peer() == id:
 		_leave_hiding()
-		var seat := Player.mine.seat
-		if seat and seat.has_method("leave"):      # out of the car or off the bench first, or that would pull back
-			seat.leave()
-			for n in 60:
-				if Player.mine == null or Player.mine.seat == null:
-					break
-				await get_tree().physics_frame
-			if Player.mine == null:
-				return
 		Player.mine.teleport(at.origin + Vector3.UP * 0.05, at.basis.get_euler().y)
 		_free_spot = Player.mine.global_position
 
@@ -587,6 +596,11 @@ func _physics_process(delta: float) -> void:
 	if phase != &"running" or not multiplayer.is_server():
 		return
 	_release_doors(delta)
+	_drain(delta)
+	for power: String in _rested:
+		_rested[power] -= delta
+	if _reaching >= 0.0:
+		_reaching += delta
 	_bell = maxf(_bell - delta, 0.0)
 	for id: int in _gasped.keys():
 		_gasped[id] -= delta
@@ -890,6 +904,7 @@ func take_battery(peer: int, i: int) -> void:
 	if not _free_to_use(peer, _things.batteries[i]) or not board.batteries[i].there:
 		return
 	board.batteries[i].there = false
+	_charge[peer] = 1.0
 	_recharge.rpc_id(peer)
 	share()
 
@@ -958,7 +973,8 @@ func _throw() -> void:
 		say_all("The %s hit her" % house.ward_name())
 	elif door:
 		var across := door_middle(door)
-		board.wards.append(across)
+		if across not in board.wards:
+			board.wards.append(across)
 		_wards[across] = HorrorRules.WARD
 	else:
 		say_to(peer, "Throw it at her, or at a doorway.")
@@ -989,7 +1005,7 @@ func ring_bell(peer: int) -> void:
 	if _mind:
 		_mind.rung(spawn.global_position, Player.all[peer].global_position)
 	elif ghost_player() > 0:
-		_place.rpc(ghost_player(), spawn.global_transform)
+		_move(ghost_player(), spawn.global_transform)
 		_who_rang.rpc_id(ghost_player(), peer)
 
 
@@ -1021,7 +1037,7 @@ func use_altar(peer: int) -> void:
 			members[id].state = "free"
 			_score(members[peer].name, "freed")
 			_sound.rpc(&"incense", _things.altar.global_position)
-			_place.rpc(id, Transform3D(Basis.IDENTITY, Player.all[peer].global_position))
+			_move(id, Transform3D(Basis.IDENTITY, Player.all[peer].global_position))
 			say_to(id, "%s lit incense for you. You are back." % members[peer].name)
 			say_all("%s is back" % members[id].name)
 			share()
@@ -1058,7 +1074,7 @@ func come_out(peer: int) -> void:
 	_gasped.erase(peer)
 	members[peer].gasped = false
 	share()
-	_place.rpc(peer, Transform3D(house.hides()[spot].global_basis, front_of(spot)))
+	_move(peer, Transform3D(house.hides()[spot].global_basis, front_of(spot)))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1095,13 +1111,13 @@ func catch(peer: int) -> void:
 		if _mind and _seeker_count == 1:
 			_mind.faster += HorrorRules.FASTER_EACH_LIFE
 		members[peer].day += 1
-		_caught.rpc_id(peer, members[peer].lives + 1, members[peer].day)
-		_place.rpc(peer, _facing_house(house.starts().pick_random()))
+		_caught.rpc_id(peer, members[peer].lives, members[peer].day)
+		_move(peer, _facing_house(house.starts().pick_random()))
 		_withdraw()
 		share()
 		return
 	members[peer].state = "spirit"
-	_caught.rpc_id(peer, 0, members[peer].day)
+	_caught.rpc_id(peer, -1, members[peer].day)
 	_withdraw()
 	say_all("%s was caught" % members[peer].name)
 	_check_end()
@@ -1137,12 +1153,13 @@ func _drop(peer: int, at: Vector3) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _caught(chances: int, day: int) -> void:
+func _caught(spare: int, day: int) -> void:     # spare: catches still survived after this one, -1 for none
 	torch_on = false
 	_mood.capture()
 	_hud.capture()
-	if chances > 0:
-		told.emit("Day %d. You wake by the gate. %d more %s." % [day, chances, "chance" if chances == 1 else "chances"], 8.0)
+	if spare >= 0:
+		var rest: String = "This is your last life." if spare == 0 else "%d lives left." % (spare + 1)
+		told.emit("Day %d. You wake by the gate. %s" % [day, rest], 8.0)
 	else:
 		told.emit("You are a spirit now. You can whisper, and flicker lamps with %s.\nA friend can call you back with incense at the altar." % Controls.key_name("torch"), 7.0)
 
@@ -1215,9 +1232,33 @@ func _set_torch(on: bool) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _ask_torch(on: bool) -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if multiplayer.is_server() and state_of(peer) == "free":
-		torches[peer] = on
-		_board.rpc(board, torches)
+	if not multiplayer.is_server() or state_of(peer) != "free":
+		return
+	if on and _charge.get(peer, 1.0) <= 0.0:
+		_torch_died.rpc_id(peer)
+		return
+	torches[peer] = on
+	_board.rpc(board, torches)
+
+
+## Host only: every lit torch runs down here too, so that nobody shines longer than their battery.
+func _drain(delta: float) -> void:
+	for id: int in seekers(["free"]):
+		if not torches.get(id, false):
+			continue
+		var focused := bool(ghost_flags & GhostMind.SEEN) and beam_on(Player.all[id], ghost_at)
+		_charge[id] = _charge.get(id, 1.0) - delta / (HorrorRules.BATTERY_LIFE * level().battery) * (HorrorRules.FOCUS_COST if focused else 1.0)
+		if _charge[id] <= -HorrorRules.BATTERY_GRACE:
+			_charge[id] = 0.0
+			torches[id] = false
+			_torch_died.rpc_id(id)
+			_board.rpc(board, torches)
+
+
+@rpc("authority", "call_local", "reliable")
+func _torch_died() -> void:
+	torch_on = false
+	battery = 0.0
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1264,18 +1305,37 @@ func _hand(delta: float) -> void:
 			and ghost_flags & (GhostWeakness.STILL | GhostWeakness.STUNNED | GhostWeakness.RESTING | GhostWeakness.WEAK) == 0
 	if not able or not Input.is_action_pressed("fire") or not Controls.active():
 		if grab > 0.0:
-			grab_wait = HorrorRules.GRAB_MISS
-		grab = 0.0
+			_miss()
 		return
 	if _victim(Player.mine) == 0:
-		grab = 0.0
-		grab_wait = HorrorRules.GRAB_MISS
+		_miss()
 		return
+	if grab == 0.0:
+		_reach_out.rpc_id(1, true)
 	grab += delta
 	if grab >= HorrorRules.GRAB_HOLD:
 		grab = 0.0
 		grab_wait = 0.5
 		_grab.rpc_id(1)
+
+
+func _miss() -> void:
+	if grab > 0.0:
+		_reach_out.rpc_id(1, false)
+	grab = 0.0
+	grab_wait = HorrorRules.GRAB_MISS
+
+
+## The host times the hand: a grab counts only after it was held out long enough.
+@rpc("any_peer", "call_local", "reliable")
+func _reach_out(on: bool) -> void:
+	if not multiplayer.is_server() or not is_ghost(multiplayer.get_remote_sender_id()):
+		return
+	if not on:
+		_reaching = -1.0
+		_rested.hand = HorrorRules.GRAB_MISS
+	elif _rested.get("hand", 0.0) <= 0.1:
+		_reaching = 0.0
 
 
 ## Who stands within reach in front of the ghost.
@@ -1303,8 +1363,10 @@ func use_power(power: String) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _power(power: String) -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or phase != &"running" or not is_ghost(peer):
+	if not multiplayer.is_server() or phase != &"running" or not is_ghost(peer) or blind_left() > 0.0 \
+			or not power in pauses or _rested.get(power, 0.0) > 0.5:
 		return
+	_rested[power] = HorrorRules.POWER_PAUSE[power] * _friend_rules()[2]
 	var player: Player = Player.all[peer]
 	match power:
 		"unseen":
@@ -1384,8 +1446,11 @@ func _called(from: Vector3, way: Vector3) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _grab() -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or phase != &"running" or not is_ghost(peer) or members[peer].unseen or not _weak.can_catch() or blind_left() > 0.0:
+	if not multiplayer.is_server() or phase != &"running" or not is_ghost(peer) or members[peer].unseen or not _weak.can_catch() or blind_left() > 0.0 \
+			or _reaching < HorrorRules.GRAB_HOLD * 0.8:
 		return
+	_reaching = -1.0
+	_rested.hand = 0.5
 	var id := _victim(Player.all[peer])
 	if id != 0:
 		catch(id)
@@ -1422,6 +1487,11 @@ func flicker(at: Vector3) -> void:
 func _flicker(at: Vector3) -> void:
 	_mood.flicker(at)
 	house.play_at(&"flicker", at + Vector3.UP * 2.0, -4.0)
+
+
+## Whether this member's side won the night that just ended, for the music.
+func won(peer: int) -> bool:
+	return members.has(peer) and (board.winner == "ghost") == (members[peer].role == "ghost")
 
 
 # ---------------------------------------------------------------- what the own screen shows of it
@@ -1490,4 +1560,4 @@ func _leave_hiding() -> void:
 	_hidden_here = false
 	Player.mine.motion.set_physics_process(true)
 	Player.mine.stance = &"ground"
-	Player.mine.view.set_first_person(_mood.active and phase == &"running")     # the night stays in first person
+	Player.mine.view.set_first_person((_mood.active and phase == &"running") or _mood.chosen_view)

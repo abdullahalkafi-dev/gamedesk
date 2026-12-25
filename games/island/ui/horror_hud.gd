@@ -7,6 +7,7 @@ const BREATH_REACH := 7.0
 const PULSE := 1.5                   # seconds of one breath
 const ZONE := 0.7                    # the calm part of the breath meter starts here
 const RING_LIFE := 1.8
+const MESSAGE_LONGEST := 7.0
 const HELP_REACH := 5.0              # walking off the board closes the page
 const CAPTURE_DARK := Vector3(0.8, 2.1, 3.0)   # seconds: the screen starts to go black, starts to clear, is clear
 ## {name} stands for the key of that action.
@@ -17,7 +18,7 @@ Get out before dawn. There are two ways.
   Back gate: put in the fuse, cut the chain, open the lock.
 
 {use}: use things. Things lie in chests and drawers. Some rooms and chests
-are shut: planks need the crowbar, chains the pliers, locks the old key.
+are shut: planks need the crowbar, chains the bolt cutter, locks the old keys.
 You hold one tool. {reload} drops it. {torch}: torch. {crouch}: walk quietly.
 Running, doors, creaking boards and dropped tools bring her.
 
@@ -74,6 +75,7 @@ var _dark: ColorRect
 var _near: TextureRect
 var _capture := CAPTURE_DARK.z
 var _beat := 0.0
+var _bare := false
 
 
 func _ready() -> void:
@@ -150,7 +152,9 @@ func _ready() -> void:
 	_help_text = IslandUI.label(IslandUI.padded(_help_page, 26), "", 20)
 	_state = _centred(24, 118)
 	_big = _centred(40, 250)
-	_message = _centred(30, 620)
+	_message = _centred(22, 0)      # low down, so that it never stands over her face
+	_message.anchor_top = 0.74
+	_message.anchor_bottom = 0.74
 	_meter = Control.new()
 	_meter.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_meter.position = Vector2(-220, -230)
@@ -164,7 +168,7 @@ func _ready() -> void:
 	IslandUI.fill(_rings_view)
 	night.told.connect(func(text: String, seconds: float) -> void:
 		_message.text = text
-		_message_left = seconds)
+		_message_left = minf(seconds, MESSAGE_LONGEST))
 	night.ring_heard.connect(func(at: Vector3, strength: float) -> void: _rings.append([at, strength, 0.0]))
 
 
@@ -218,12 +222,17 @@ func _process(delta: float) -> void:
 		_help_page.hide()
 	var inside := mine != null and night.members.has(mine.peer) and night.phase != &"open"
 	_root.visible = inside
+	if inside != _bare and Hud.current:
+		_bare = inside
+		Hud.current.bare = inside
 	var playing := inside and night.phase == &"running"
 	_feel(delta, playing)
 	_grain.visible = playing and night.house.holds(mine.global_position)
 	_blind.visible = playing and night.is_ghost(mine.peer) and night.blind_left() > 0.0
 	_state.text = _ghost_state(mine.peer) if playing else ""
 	_message_left -= delta
+	_message.modulate.a = clampf(_message_left, 0.0, 1.0)
+	_message.visible = _capture >= CAPTURE_DARK.x      # no words over her face
 	if _message_left <= 0.0:
 		_message.text = ""
 	if not inside:
@@ -270,8 +279,8 @@ func _fill_panel(peer: int) -> void:
 	var hand: String = "empty" if mine.tool == "" else "%s (%s drops)" % [HorrorRules.TOOL_NAMES[mine.tool], Controls.key_name("reload")]
 	lines.append("Hands: %s" % hand)
 	lines.append("%s: %d%s" % [night.house.ward_name().capitalize(), mine.salt, "  (click throws)" if mine.salt > 0 else ""])
-	if mine.lives > 0:
-		lines.append("Chances left: %d" % (mine.lives + 1))
+	if mine.lives > 0 or mine.day > 1:
+		lines.append("Lives: %d" % (mine.lives + 1))
 	lines.append("%s: torch   %s: walk quietly" % [Controls.key_name("torch"), Controls.key_name("crouch")])
 	_help.text = "\n".join(lines)
 
@@ -300,7 +309,7 @@ func _what_next(peer: int, mine: Dictionary) -> String:
 		"pliers":
 			return "Cut a chain: on a door, a chest or the back gate."
 		"key":
-			return "Open a lock with the old key."
+			return "Open a lock with the old keys."
 		"fuse":
 			return "Put the fuse in the box at the back gate."
 	return "Search chests and drawers for lost things and tools."
