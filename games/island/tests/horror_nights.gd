@@ -121,7 +121,7 @@ func _press(pad: String) -> void:
 ## Stands by a thing on this copy, waits until the host knows it, and uses it.
 func _use_own(thing: String) -> void:
 	await _beside(_me.peer, _night.get_node(thing))
-	await _seconds(0.6)
+	await create_timer(2.0).timeout              # real time: the host must hear where I stand now
 	_night.get_node(thing).use()
 
 
