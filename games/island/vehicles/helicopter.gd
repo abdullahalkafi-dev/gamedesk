@@ -60,6 +60,7 @@ func _build() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, 1.3, 0)
 	continuous_cd = true
+	collision_mask = Layers.WORLD | Layers.VEHICLE     # people are pushed aside by it, never the other way
 	angular_damp = 0.8
 	set_meta("surface", &"metal")
 	for part: Array in BOXES:
@@ -169,7 +170,9 @@ func _leave_seat() -> void:
 
 
 func _door_point(index: int) -> Vector3:
-	return to_global(Vector3(signf(seats[index].entry.x) * 2.0, -0.2, seats[index].position.z))
+	var at := to_global(Vector3(signf(seats[index].entry.x) * 2.0, -0.2, seats[index].position.z))
+	at.y = maxf(at.y, Terrain.current.height_at(at.x, at.z) + 0.1)
+	return at
 
 
 ## Host: empties the seats of the people in `exits` and puts them there.
@@ -405,6 +408,7 @@ func place(at: Transform3D) -> void:
 	rotor = 0.0
 	doors_open = true
 	_last_velocity = Vector3.ZERO
+	_impact_wait = 1.0
 	_float_time = 0.0
 
 
