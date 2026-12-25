@@ -9,6 +9,11 @@
   100, crouched, 60 degrees up and down. Places: "Hands" in each `.tres`.
 - Other players and bots: the gun sits by its pistol grip in the right hand (`Human.HOLD`), long guns are moved to the
   shoulder and both hands are bent onto every gun (`GunData.support_wrist`, `human_pose.gd`). They let go during gestures.
+- Tactical woman: outfit "tactical" (halter top, shorts, belt and buckle, holster and pouches, thigh straps, high socks,
+  boots with red soles, fingerless gloves, a bomber jacket slid to the elbows) and hair "high_pony" (index 4). The character
+  screen sets all of it with "Tactical woman" (`HumanLooks.TACTICAL_WOMAN`). The man with this outfit wears a dark T-shirt
+  and cargo trousers. A straw hat swaps the high tail for the low one. Made in `assets_src/human/tactical.py`; the top is a
+  layer on the skin whose outline `cloth.gdshader` cuts (pattern 10); `BODY_torso` and `BODY_bare_arms` are the bare skin.
 - Exploration rewards: straw hat and fox mask (`hats.gd`, look key `hat`), three clothes colours, three gun skins
   (`weapons/finishes.gd`); offered once unlocked (`Settings.values.rewards`).
 - Hair under caps and hats is cut per pixel by `hair.gdshader` (`cover`; the hair's UV2 holds its rest place). Long tops
@@ -35,6 +40,8 @@
 - The T-shirt design is pattern 9 of `cloth.gdshader` (raglan, piping, collar, sleeve ends in the trim colour).
 
 ## Weak or unfinished
+- Tactical woman: about 43k triangles near (the limit asked was 40k); GPU time with eight of them not measured. The
+  ponytail does not swing and reads flat and straight from some sides. The glove edges and the jacket are coarse close up.
 - Face shapes and hair meshes are unchanged: long hair still hangs as one sheet, and faces look alike.
 - The cap throws a dotted shadow on the forehead.
 - Budget asked was 25-30k triangles; the head mesh (12.4k) is the largest part. No own LODs (only the engine's).
@@ -56,4 +63,4 @@ godot --path games/island --windowed --resolution 600x600 -s characters/test/pic
 python tools/gpu.py -- godot --path games/island --windowed -s weapons/tests/pictures.gd -- only=hands out=C:/folder
 ```
 Other picture modes: line, light, hats, covered, outfits, uniforms, clips, poses, cloth, caps, motion (add --fixed-fps 30), lods, fingers, falls, feet, held, talk, cost,
-seated, weapons, play.
+seated, weapons, play, tactical.

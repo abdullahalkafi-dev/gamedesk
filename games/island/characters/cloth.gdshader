@@ -4,7 +4,7 @@ shader_type spatial;
 
 uniform sampler2D weave : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D shades : filter_linear_mipmap, repeat_enable;
-uniform int pattern = 0; // 0 plain, 1 happi, 2 panjabi, 3 kameez, 4 vest, 5 scarf, 6 rash guard, 7 trousers, 8 uniform shirt, 9 T-shirt
+uniform int pattern = 0; // 0 plain, 1 happi, 2 panjabi, 3 kameez, 4 vest, 5 scarf, 6 rash guard, 7 trousers, 8 uniform shirt, 9 T-shirt, 10 halter top, 11 bomber, 12 shorts, 13 socks
 uniform float roughness = 0.9;
 uniform float sheen = 0.15;
 uniform float hem = -9.0;  // height of the lower edge
@@ -39,8 +39,21 @@ void vertex() {
 void fragment() {
 	float front = step(UV2.x, 5.0);
 	float across = UV2.x > 5.0 ? UV2.x - 10.0 : UV2.x;
-	float x = abs(across);
 	float z = 1.0 - UV2.y;
+	float shade = COLOR.r;
+	if (pattern == 10) {  // the halter top is cut out of a layer on the skin
+		front = step(0.47, COLOR.g);
+		shade = 1.0;
+		float side = abs(UV2.x);
+		float edge = 0.046 + clamp(1.455 - z, 0.0, 0.2) * 0.85 + smoothstep(1.36, 1.325, z) * 0.2;
+		bool collar_ring = z > 1.462 && z < 1.515 && side < 0.09;
+		bool breast = front > 0.5 && z <= 1.465 && side < edge;
+		bool band_behind = front < 0.5 && z < 1.245 + 0.075 * smoothstep(0.10, 0.125, side);
+		if (z < hem || !(collar_ring || breast || band_behind)) {
+			discard;
+		}
+	}
+	float x = abs(across);
 	if (z > covered_from) {
 		discard;
 	}
@@ -152,13 +165,55 @@ void fragment() {
 		float rib = (band(arm - cuff + 0.012, 0.01) * on_arm + step(1.502, z) * step(x, 0.09)) * whole;
 		colour = mix(colour, trim, clamp(rib, 0.0, 1.0));
 		relief += 0.001 * clamp(rib, 0.0, 1.0);
+	} else if (pattern == 10) {
+		// halter top: a hem band under the ribs, a zip, seams round where the sheet has its opening, small red marks
+		float whole = step(fwidth(UV2.x), 0.5);
+		float hem_band = band(z - hem - 0.018, 0.015);
+		relief += 0.0016 * hem_band;
+		stitch += band(z - hem - 0.035, 0.001) + band(z - hem - 0.004, 0.001);
+		vec2 drop = vec2(across, (z - 1.352) * (z > 1.352 ? 0.62 : 1.0));
+		float outline = length(drop) - 0.028;
+		relief += 0.0016 * front * band(outline, 0.003);
+		stitch += front * band(outline - 0.007, 0.001);
+		float zip = front * band(across, 0.0022) * step(z, 1.31) * step(hem, z);
+		colour = mix(colour, vec3(0.18), zip * step(0.5, fract(z * 220.0)));
+		relief += 0.0008 * zip;
+		float seam = band(x - 0.040 - (1.47 - z) * 0.55, 0.0016) * step(z, 1.47) * step(1.21, z);
+		relief += 0.001 * seam;
+		float red = front * (seam * step(1.375, z) + band(outline - 0.001, 0.0012) * step(z, 1.34));
+		red += band(z - 1.510, 0.0022) * step(x, 0.05) * front;
+		red += front * band(z - hem - 0.018, 0.004) * step(0.072, x) * step(x, 0.095);
+		colour = mix(colour, trim, clamp(red * whole, 0.0, 1.0));
+	} else if (pattern == 11) {
+		// piping round the sleeves and the lower edge, ribbed rolled ends and a patch
+		float whole = step(fwidth(UV2.x), 0.5);
+		float lines = (band(arm - 0.215, 0.0032) + band(arm - 0.345, 0.0045)) * on_arm;
+		lines += band(z - 1.108, 0.003) * step(x, 0.15) * (1.0 - front);
+		float patch_ = front * step(abs(arm - 0.280), 0.016) * step(0.2, x) * (1.0 - step(abs(arm - 0.280), 0.009));
+		colour = mix(colour, trim, clamp(lines * whole + patch_, 0.0, 1.0));
+		relief += 0.0016 * sin(arm * 900.0) * step(0.355, arm) * on_arm + 0.001 * lines;
+	} else if (pattern == 12) {
+		float waist = step(0.985, z);
+		relief += 0.0018 * waist;
+		stitch += band(z - 0.985, 0.0014) + front * band(across - 0.012, 0.0012) * step(0.86, z);
+		float mouth = front * band(z - 0.945 - (x - 0.09) * 1.1, 0.0022) * step(0.06, x) * step(x, 0.16);
+		stitch += mouth;
+		relief += 0.002 * mouth;
+		stitch += step(0.155, x) * (band(z - 0.865, 0.0016) + band(z - 0.782, 0.0016));
+		colour = mix(colour, trim, step(0.19, x) * band(z - 0.858, 0.004));
+		colour = mix(colour, trim, 0.8 * front * band(z - hem - 0.030, 0.0018) * step(0.13, x));
+	} else if (pattern == 13) {
+		// ribbed socks with a band at the top
+		float top_band = band(z - 0.450, 0.014);
+		colour = mix(colour, colour * 0.4, top_band);
+		relief += 0.0012 * top_band + 0.0004 * sin(across * 900.0);
 	}
 
 	// dye is never even, threads differ, and cloth fades where it rubs
 	vec3 rough_2 = texture(shades, UV * 2.3).rgb;
 	float wear = max(knee, elbow) * (0.4 + rough_2.g) + 0.6 * band(z - hem - 0.014, 0.013);
 	colour *= 1.0 + (rough_1.r - 0.5) * 0.14 + (rough_2.b - 0.5) * 0.16;
-	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.6, 0.1))) * 1.35 + 0.02, clamp(wear, 0.0, 1.0) * 0.14);
+	colour = mix(colour, vec3(dot(colour, vec3(0.3, 0.6, 0.1))) * 1.35 + 0.02, clamp(wear, 0.0, 1.0) * 0.14 * (pattern >= 10 ? 0.15 : 1.0));
 	if (fwidth(UV2.x) >= 0.5) {  // where front and back meet there is no true place across
 		stitch = 0.0;
 		relief = 0.0;
@@ -173,8 +228,8 @@ void fragment() {
 	float area = dot(by_x, side_x);
 	vec3 slope = sign(area) * (dFdx(relief) * side_x + dFdy(relief) * side_y);
 	NORMAL = normalize(abs(area) * NORMAL - slope);
-	ALBEDO = colour * COLOR.r * (FRONT_FACING ? 1.0 : 0.5);
-	AO = COLOR.r;
+	ALBEDO = colour * shade * (FRONT_FACING ? 1.0 : 0.5);
+	AO = shade;
 	ROUGHNESS = roughness;
 	SPECULAR = 0.15;
 	RIM = sheen;

@@ -26,6 +26,7 @@ import eyes as E
 import mh
 import people
 import sdf
+import tactical as T
 from sdf import A, axis, step
 
 FEMALE = SEX == "f"
@@ -119,6 +120,7 @@ def pictures():
         solid = px[..., 3] > .5
         light = np.where(px[..., 3] > .1, light / light[solid].mean() * .45, .45)          # one brightness for every dye
         save_picture("hair_" + style, np.dstack([np.clip(light, 0, 1)] * 3), px[..., 3])
+    save_picture("hair_high_pony", *T.hair_picture())
     teeth = load_picture("teeth/teeth_base/teeth_base.png")
     save_picture("teeth", 1.0 - (1.0 - teeth[..., :3]) * .5)      # dark gaps would make them look like a saw
 
@@ -623,6 +625,51 @@ def hair_object(rig, style, name):
          uv2=rest[:, 1:3])
 
 
+def high_pony_object(rig):
+    """Our own hair: a scalp cap, ribbons for the tail, fringe and locks, and a red tie."""
+    ids, faces, _ = part(lambda f: not has_bone(f, ARM_BONES + LEG_BONES) and FITTED[0][f].mean(0)[2] > 1.55)
+    skin_v = FITTED[0][ids]
+    n = normals_of(skin_v, faces)
+    top = skin_v[:, 2].max()
+    crown = skin_v[skin_v[:, 2] > top - .10]
+    centre = A([0, (crown[:, 1].max() + crown[:, 1].min()) / 2, top - .095])
+    (v, f, uv), (ring, ring_f) = T.high_pony(skin_v, faces, n, centre, top)
+    # where the hair hangs behind, it stays outside the back of the clothes
+    hang = (v[:, 2] < 1.50) & (v[:, 1] < -.04)
+    v[hang, 1] = np.minimum(v[hang, 1], -.120 - .02 * step(1.30, 1.45, v[hang, 2]))
+    tree = KDTree(len(skin_v))
+    for i, p in enumerate(skin_v):
+        tree.insert(p, i)
+    tree.balance()
+    near = np.array([tree.find(p)[1] for p in v])
+    keys = {f"id_{k}": (FITTED[k][ids] - skin_v)[near] * step(1.55, 1.62, v[:, 2])[:, None] for k in range(1, len(CHARS))}
+    w = R.Weights(len(v))
+    head = step(1.44, 1.60, v[:, 2])
+    w.add("Head", head)
+    w.add("UpperChest", 1 - head)
+    make("HAIR_high_pony", Geo(v, f, ["HAIR_high_pony"]), w.done(), rig, uv, keys=keys, uv2=v[:, 1:3])
+    make("TIE_high_pony", Geo(ring, outward(ring, ring_f), ["TIE"]), R.one_bone(len(ring), "Head"), rig,
+         keys={f"id_{k}": np.zeros_like(ring) for k in range(1, len(CHARS))})
+
+
+def gloves_object(rig):
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+    ids, faces, uv = part(lambda f: has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= B.WRIST - 60)
+    old = v0[ids]
+    v, faces, _ = thin(old, faces, uv, 2900)
+    tree = KDTree(len(old))
+    for i, p in enumerate(old):
+        tree.insert(p, i)
+    tree.balance()
+    near = ids[[tree.find(p)[1] for p in v]]
+    keep, faces, slot, lift = T.glove(v, faces, BONE_OF[near], along(v), B.WRIST)
+    v = v[keep] + normals_of(v[keep], faces) * lift[:, None]
+    make("GLOVES", Geo(v, faces, ["GLOVE", "GEAR"], slot), W[near][keep], rig)
+
+
 # ------------------------------------------------------------------ skin below the head
 def arm_object(name, rig, start):
     """Bare arms with hands from start millimetres below the shoulder."""
@@ -633,12 +680,51 @@ def arm_object(name, rig, start):
     ids, faces, uv = part(lambda f: has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= start)
     old = v0[ids]
     weights = blend(R.body_weights(old), W[ids], step(170, 270, along(old)))      # under the sleeve it bends like the sleeve
-    v, faces, uv = thin(old, faces, uv, 5200 if start < 200 else 4200)
+    v, faces, uv = thin(old, faces, uv, {118: 5200, 119: 3900}.get(start, 4200))
     tree = KDTree(len(old))
     for i, p in enumerate(old):
         tree.insert(p, i)
     tree.balance()
     make(name, Geo(v, faces, ["SKIN"]), weights[[tree.find(p)[1] for p in v]], rig, uv)
+
+
+def torso_object(name, rig):
+    """The skin a short top and shorts leave bare: shoulders, back, belly and thighs down into the socks."""
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+
+    def wanted(f):
+        x, _, z = v0[f].mean(0)
+        head = not has_bone(f, ARM_BONES + LEG_BONES) and (z > 1.50 or (z > 1.33 and abs(x) < .125))
+        arm = has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= 135
+        return not (head or arm or z < .43)
+    ids, faces, uv = part(wanted)
+    old = v0[ids]
+    weights = R.body_weights(old)                                     # it bends exactly like the clothes over it
+    v, faces, uv = thin(old, faces, uv, 4400)
+    tree = KDTree(len(old))
+    for i, p in enumerate(old):
+        tree.insert(p, i)
+    tree.balance()
+    make(name, Geo(v, faces, ["SKIN"]), weights[[tree.find(p)[1] for p in v]], rig, uv)
+
+
+def halter_object(name, rig):
+    """The halter top is the skin itself, lifted a few millimetres; cloth.gdshader cuts its outline out of it.
+    UV2: across and height. Paint green: how far forwards."""
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+    ids, faces, _ = part(lambda f: not has_bone(f, LEG_BONES) and 1.13 < v0[f].mean(0)[2] < 1.56
+                         and not (has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= 90))
+    old = v0[ids]
+    v = old + normals_of(old, faces) * .0055
+    paint = np.stack([np.ones(len(v)), np.clip(.5 + v[:, 1] * 2, 0, 1), np.ones(len(v))], 1)
+    make(name, Geo(v, faces, ["TOP"]), R.body_weights(old), rig, paint=paint, uv2=v[:, [0, 2]])
+    return Surface(v, faces)
 
 
 def leg_object(name, top, rig):
@@ -694,6 +780,22 @@ def cloth_object(name, fn, box, target, mat, rig, cuts=(), h=.0105, keep=None, w
     return Surface(v, f)
 
 
+def tactical(rig, legs, near_neck):
+    """The woman's tactical outfit."""
+    def ankle(z):
+        return [(A([0, 0, z]), A([0, 0, -1]), lambda c: c.z < z + .12)]
+    shorts = cloth_object("BOTTOM_shorts", T.shorts, (*legs, .66, 1.07), 2200, "BOTTOM", rig, ankle(.745), smooth=False, ease=.009)
+    cloth_object("BOTTOM_socks", T.socks, (*legs, .10, .52), 1100, "BOTTOM", rig,
+                 ankle(.135) + [(A([0, 0, .465]), A([0, 0, 1]), lambda c: c.z > .36, {"depth": .012})], smooth=False, ease=.003)
+    halter = halter_object("TOP_tactical", rig)
+    cloth_object("TOP_jacket", T.jacket, (.52, -.24, .12, .85, 1.42), 3000, "TOP", rig, smooth=False, ease=.012, over=halter, h=.0085)
+    cloth_object("BELT_tactical", T.belt, (.25, -.20, .20, .93, 1.04), 900, "GEAR", rig, h=.0065, smooth=False, ease=.012, over=shorts)
+    cloth_object("GEAR", T.gear, (.28, -.20, .20, .60, 1.02), 1200, "GEAR", rig, h=.006, smooth=False, ease=.005)
+    buckle = A([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * A([.028, .006, .019]) + A([0, .118, .985])
+    sides = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    make("BUCKLE", Geo(buckle, outward(buckle, sides), ["METAL"]), R.body_weights(buckle), rig)
+
+
 def garments(rig):
     near_neck = lambda c: abs(c.x) < .115 and c.z > 1.45
     neck = (*C.NECK_CUT, near_neck, {"inset": .0035, "depth": .020, "inward": (0, -.12, -1)})
@@ -724,11 +826,13 @@ def garments(rig):
         kameez = cloth_object("TOP_kameez", C.kameez, (*arms, .42, 1.70), 6000, "TOP", rig, [neck, bottom(.525)] + sleeves(420), keep=by_neck, weights=long_weights, over=salwar)
     cloth_object("TOP_happi", C.happi, (.62, -.22, .22, .64, 1.70), 5200, "TOP", rig, [neck, bottom(.735)] + sleeves(330), weights=long_weights, over=trousers)
     cloth_object("BELT", C.belt, (.25, -.20, .20, .90, 1.16), 1100, "BELT", rig, h=.0065, smooth=False, ease=.012, over=shirt)
+    if FEMALE:
+        tactical(rig, legs, near_neck)
     cloth_object("TOP_vest", C.vest, (.30, -.21, .21, .98, 1.56), 2800, "VEST", rig, smooth=False, ease=.014, over=shirt)
     return kameez
 
 
-def footwear(rig, name, pieces, extra=()):
+def footwear(rig, name, pieces, extra=(), tabs=()):
     """pieces: (form, lowest, highest, material, triangles, opening height or None) for the left foot."""
     xs = axis(.045, .19, lambda x: .0055)
     parts = []
@@ -745,6 +849,10 @@ def footwear(rig, name, pieces, extra=()):
         parts.append(Geo(v, f, [mat]))
     for v, f in extra:
         parts.append(Geo(v, outward(v, f), ["LACE" if name == "SHOES_sneaker" else "CORD"]))
+    for centre, half in tabs:
+        v = A([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * half + centre
+        sides = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        parts.append(Geo(v, outward(v, sides), ["SOLE_RED"]))
     g = merge(*parts)
     v, f, s = pair(g.v, g.f, g.slot)
     make(name, Geo(v, f, g.mats, s), np.concatenate([R.shoe_weights(g.v, "Left"), R.shoe_weights(g.v, "Right")]), rig)
@@ -840,6 +948,13 @@ def main():
     footwear(rig, "SHOES_sneaker", [(C.shoe_sole, -.012, .055, "SOLE", 450, None), (C.shoe_upper, -.012, .140, "SHOE", 800, .098)], C.shoe_laces())
     footwear(rig, "SHOES_boot", [(C.boot_sole, -.012, .048, "SOLE", 500, None), (C.boot, .0, .215, "BOOT", 1100, .172)], C.shoe_laces(C.boot, .040, .105))
     footwear(rig, "SHOES_sandal", [(C.sandal_sole, -.016, .032, "SOLE", 400, None), (C.sandal_straps, -.005, .11, "STRAP", 800, None)])
+    if FEMALE:
+        footwear(rig, "SHOES_combat", [(C.boot_sole, -.012, .048, "SOLE_RED", 350, None), (C.boot, .0, .215, "BOOT_BLACK", 800, .172)],
+                 C.shoe_laces(C.boot, .040, .105), T.BOOT_TABS)
+        gloves_object(rig)
+        high_pony_object(rig)
+        arm_object("BODY_bare_arms", rig, 119)
+        torso_object("BODY_torso", rig)
     cap(rig)
     if FEMALE:
         orna(rig, under)
