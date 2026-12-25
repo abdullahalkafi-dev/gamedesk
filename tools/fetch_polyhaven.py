@@ -1,11 +1,9 @@
-"""Download the CC0 Poly Haven assets listed below into assets_src/polyhaven (skips files that already match)."""
+"""Download the CC0 Poly Haven assets named in assets_src/lists/*.json into assets_src/polyhaven (skips files that already match)."""
 import concurrent.futures as cf, hashlib, json, pathlib, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "assets_src" / "polyhaven"
-MODELS = """Barrel_01 barrel_03 concrete_road_barrier concrete_road_barrier_02 flood_lights industrial_wall_lamp
-modular_industrial_pipes_01 old_military_crate old_tyre portable_generator rollershutter_door utility_box_02
-exterior_aircon_unit metal_trash_can plastic_crate_02 wooden_military_crate""".split()
-TEXTURES = "green_metal_rust rusty_metal_02 asphalt_02 concrete_floor_worn_001 corrugated_iron_02 concrete_wall_007 painted_metal_shutter".split()
+LISTS = ROOT.parent / "lists"  # one JSON file per part of the game: {"models": [], "textures": [], "hdris": []}
+RES = "green_metal_rust rusty_metal_02 asphalt_02 concrete_floor_worn_001 corrugated_iron_02 concrete_wall_007 painted_metal_shutter".split()
 HDRIS = ["industrial_sunset_02_puresky"]
 RES = "2k"
 
@@ -43,7 +41,8 @@ def save(item):
 
 
 if __name__ == "__main__":
-    jobs = [(n, "model") for n in MODELS] + [(n, "texture") for n in TEXTURES] + [(n, "hdri") for n in HDRIS]
+    lists = [json.loads(p.read_text()) for p in LISTS.glob("*.json")]
+    jobs = sorted({(n, kind) for entry in lists for kind in ("model", "texture", "hdri") for n in entry.get(kind + "s", [])})
     with cf.ThreadPoolExecutor(8) as ex:
         items = [i for r in ex.map(lambda j: list(files_for(*j)), jobs) for i in r]
         total = sum(ex.map(save, items))

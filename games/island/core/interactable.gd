@@ -1,0 +1,59 @@
+class_name Interactable
+extends Area3D
+## Anything a player can use with F: a door, a seat, a clue. Add a CollisionShape3D child and set `prompt`.
+## With `states` above 0 it also has a shared state (a door: 0 closed, 1 open) that every player sees,
+## including players who join later. The host decides, so two players cannot use it at the same moment.
+
+signal used(peer: int)
+signal state_changed(state: int, instant: bool)
+
+@export var prompt := "Use"
+@export var states := 0
+@export var enabled := true
+
+var state := 0
+
+
+func _ready() -> void:
+	collision_layer = Layers.INTERACT
+	collision_mask = 0
+	monitoring = false
+	add_to_group("interactable")
+
+
+## Called on the player's own PC when they press F.
+func use() -> void:
+	if enabled:
+		_ask.rpc_id(1)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ask() -> void:
+	if not enabled:
+		return
+	var peer := multiplayer.get_remote_sender_id()
+	if states > 0:
+		_set_state.rpc((state + 1) % states, false)
+	_was_used.rpc(peer)
+
+
+## Host only: sets the state for everyone, for example when a match resets.
+func set_shared_state(value: int, instant := false) -> void:
+	_set_state.rpc(value, instant)
+
+
+## Host only: tells a player who just joined.
+func send_state_to(peer: int) -> void:
+	if state != 0:
+		_set_state.rpc_id(peer, state, true)
+
+
+@rpc("authority", "call_local", "reliable")
+func _was_used(peer: int) -> void:
+	used.emit(peer)
+
+
+@rpc("authority", "call_local", "reliable")
+func _set_state(value: int, instant: bool) -> void:
+	state = value
+	state_changed.emit(value, instant)

@@ -1,11 +1,11 @@
-"""Prepares TDM textures: copies map textures, packs gun maps as AO/roughness/metallic, draws noise and decals."""
+"""Prepares game textures: copies map textures, packs gun maps as AO/roughness/metallic, draws noise and decals."""
 import pathlib, shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PH, GUNS = ROOT / "assets_src/polyhaven", ROOT / "assets_src/weapons"
-TEX, WEAPONS = ROOT / "games/tdm/textures", ROOT / "games/tdm/weapons"
+TEX, WEAPONS = ROOT / "games/island/textures", ROOT / "games/island/weapons"
 
 
 def load(path, mode):
@@ -26,7 +26,7 @@ def write_import(path, **params):
     target = path.with_name(path.name + ".import")
     if target.exists():  # rewriting it would force a slow re-import
         return
-    rel = path.relative_to(ROOT / "games/tdm").as_posix()
+    rel = path.relative_to(ROOT / "games/island").as_posix()
     body = "".join(f"{k.replace('__', '/')}={v}\n" for k, v in params.items())
     target.write_text(f'[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://{rel}"\n\n[params]\n\n{body}')
 
@@ -108,5 +108,5 @@ if __name__ == "__main__":
     for f in [*TEX.glob("*nor_gl*.jpg"), *WEAPONS.glob("*_normal.png")]:
         write_import(f, compress__mode=2, compress__normal_map=1, mipmaps__generate="true")
     for k in ("ground", "struct", "props"):
-        write_import(ROOT / f"games/tdm/maps/yard/lightmap_{k}.exr", compress__mode=2, mipmaps__generate="false")
+        write_import(ROOT / f"games/island/maps/yard/lightmap_{k}.exr", compress__mode=2, mipmaps__generate="false")
     print(len(list(TEX.iterdir())), "map textures")

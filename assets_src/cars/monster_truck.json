@@ -1,0 +1,182 @@
+{
+ "axes": "Y up, front is +Z, left is +X, metres",
+ "wheels": {
+  "FL": {
+   "position": [
+    1.25,
+    0.83,
+    1.75
+   ],
+   "radius": 0.83,
+   "width": 0.9
+  },
+  "FR": {
+   "position": [
+    -1.25,
+    0.83,
+    1.75
+   ],
+   "radius": 0.83,
+   "width": 0.9
+  },
+  "RL": {
+   "position": [
+    1.25,
+    0.83,
+    -1.75
+   ],
+   "radius": 0.83,
+   "width": 0.9
+  },
+  "RR": {
+   "position": [
+    -1.25,
+    0.83,
+    -1.75
+   ],
+   "radius": 0.83,
+   "width": 0.9
+  }
+ },
+ "wheelbase": 3.5,
+ "track": 2.5,
+ "travel_up": 0.28,
+ "travel_down": 0.28,
+ "axle_roll_max_deg": 8,
+ "steer_max_deg": {
+  "front": 22,
+  "rear": 22
+ },
+ "mass_guess_kg": 4600,
+ "center_of_mass_guess": [
+  0,
+  1.05,
+  0.05
+ ],
+ "door_open_deg": {
+  "L": -62,
+  "R": 62
+ },
+ "door_slide_x": 0.034,
+ "steering_wheel_per_degree": 14,
+ "triangles": 193872,
+ "clips": [
+  "door_L_open",
+  "door_R_open"
+ ],
+ "rod_rule": "AIM_x_top and AIM_x_low: turn local +Y towards the aim_at node. STRETCH_x: scale.y = (distance between pins - fixed_ends_m) / (rest_length_m - fixed_ends_m)",
+ "places": {
+  "SEAT_driver": [
+   0.42,
+   1.88,
+   -0.3
+  ],
+  "SEAT_passenger": [
+   -0.42,
+   1.88,
+   -0.3
+  ],
+  "GRIP_L": [
+   0.5938,
+   2.3071,
+   0.2827
+  ],
+  "GRIP_R": [
+   0.2462,
+   2.3071,
+   0.2827
+  ],
+  "PEDAL_L": [
+   0.52,
+   1.65,
+   0.58
+  ],
+  "PEDAL_R": [
+   0.32,
+   1.65,
+   0.58
+  ]
+ },
+ "rods": {
+  "LINK_F_low_L": {
+   "rest_length_m": 1.0080798344612705,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_F_low_R": {
+   "rest_length_m": 1.0080798344612705,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_F_up_L": {
+   "rest_length_m": 1.0738830770209449,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_F_up_R": {
+   "rest_length_m": 1.0738830770209449,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_R_low_L": {
+   "rest_length_m": 1.0080798344612705,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_R_low_R": {
+   "rest_length_m": 1.0080798344612705,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_R_up_L": {
+   "rest_length_m": 1.0738830770209449,
+   "fixed_ends_m": 0.0
+  },
+  "LINK_R_up_R": {
+   "rest_length_m": 1.0738830770209449,
+   "fixed_ends_m": 0.0
+  },
+  "SHAFT_F": {
+   "rest_length_m": 1.2116208701626616,
+   "fixed_ends_m": 0.0
+  },
+  "SHAFT_R": {
+   "rest_length_m": 1.2506098868730835,
+   "fixed_ends_m": 0.0
+  },
+  "SHOCK_FL1": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_FL2": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_FR1": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_FR2": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_RL1": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_RL2": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_RR1": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "SHOCK_RR2": {
+   "rest_length_m": 1.0963166367937556,
+   "fixed_ends_m": 0.23
+  },
+  "TIE_F": {
+   "rest_length_m": 1.5099999565478186,
+   "fixed_ends_m": 0.0
+  },
+  "TIE_R": {
+   "rest_length_m": 1.5099999565478186,
+   "fixed_ends_m": 0.0
+  }
+ }
+}

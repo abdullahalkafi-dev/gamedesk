@@ -1,0 +1,81 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="GameDesk Island"
+config/version="0.2.0"
+run/main_scene="res://core/main.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/bg_color=Color(0.07, 0.08, 0.09, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Controls="*res://core/controls.gd"
+Graphics="*res://core/graphics.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
+
+[importer_defaults]
+
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true
+}
+
+[layer_names]
+
+3d_render/layer_1="World"
+3d_render/layer_2="Car"
+3d_render/layer_3="Gun"
+3d_physics/layer_1="World"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Vehicle"
+3d_physics/layer_4="Hit"
+3d_physics/layer_5="Interact"
+3d_physics/layer_6="Loose"
+
+[physics]
+
+common/physics_ticks_per_second=120
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[rendering]
+
+environment/defaults/default_clear_color=Color(0.07, 0.08, 0.09, 1)
+occlusion_culling/use_occlusion_culling=true
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}
+night={
+"type": "float",
+"value": 0.0
+}
+wind={
+"type": "vec2",
+"value": Vector2(0.8, 0.45)
+}
+player_pos={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}

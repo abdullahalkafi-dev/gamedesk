@@ -1,0 +1,21 @@
+{
+ "models": [],
+ "textures": [
+  "leafy_grass",
+  "aerial_grass_rock",
+  "forrest_ground_01",
+  "brown_mud_leaves_01",
+  "cliff_side",
+  "rock_face_03",
+  "coast_sand_01",
+  "brown_mud_02",
+  "brown_mud_dry",
+  "gravel_road",
+  "cobblestone_floor_08",
+  "rocky_terrain_02",
+  "sparse_grass",
+  "forest_leaves_02",
+  "mud_forest"
+ ],
+ "hdris": []
+}
