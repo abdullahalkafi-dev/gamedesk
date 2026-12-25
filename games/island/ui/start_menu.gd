@@ -5,7 +5,7 @@ signal open_panel(panel: String)
 
 const WIDTH := 480.0
 const TITLE_SIZE := 48
-const CONNECT_SECONDS := 12.0
+const CONNECT_SECONDS := 18.0
 
 var _name: LineEdit
 var _address: LineEdit
@@ -34,7 +34,8 @@ func _ready() -> void:
 	_actions.add_child(_host_info)
 	_build_host(_host_info)
 	_host_info.hide()
-	IslandUI.label(_actions, "Join a friend", IslandUI.SMALL, IslandUI.MUTED)
+	var home := Settings.home_address()
+	IslandUI.label(_actions, "Join our server, or a friend" if home else "Join a friend", IslandUI.SMALL, IslandUI.MUTED)
 	var join_row := IslandUI.row(_actions)
 	_address = IslandUI.edit(join_row, "Your friend's address", 128)
 	_address.text_submitted.connect(func(_text: String) -> void: _join())
@@ -47,7 +48,9 @@ func _ready() -> void:
 	IslandUI.clicks(_recent)
 	_actions.add_child(_recent)
 	_refresh_recent()
-	if not Settings.values.addresses.is_empty():
+	if home:
+		_address.text = home
+	elif not Settings.values.addresses.is_empty():
 		_address.text = Settings.values.addresses[0]
 	var lower := IslandUI.row(_actions)
 	IslandUI.button(lower, "Character", _open.bind("character"))
@@ -132,16 +135,22 @@ func _join() -> void:
 		_say("Type your friend's address first. Your friend sees it under \"Host for friends\".", IslandUI.PINK)
 		return
 	_identity()
-	if Net.join(address) != OK:
-		_closed("That is not an address. It looks like 192.168.0.12, with :port behind it if your friend says so.")
-		return
-	Settings.remember_address(address)
-	_refresh_recent()
 	_waiting = true
 	_attempt += 1
 	var attempt := _attempt
 	_actions.hide()
 	_cancel.show()
+	# Connected while the game still stutters, the line would count as very slow for its first seconds.
+	while Places.current and Places.current.loading:
+		_say("One moment, the island is still loading…", IslandUI.TEAL)
+		await get_tree().process_frame
+		if not _waiting or attempt != _attempt:
+			return
+	if Net.join(address) != OK:
+		_closed("That is not an address. It looks like 192.168.0.12, with :port behind it if your friend says so.")
+		return
+	Settings.remember_address(address)
+	_refresh_recent()
 	_say("Connecting…", IslandUI.TEAL)
 	await get_tree().create_timer(CONNECT_SECONDS).timeout
 	if _waiting and attempt == _attempt:

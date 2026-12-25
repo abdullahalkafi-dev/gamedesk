@@ -56,6 +56,10 @@ Joining the places takes about 0.7 s while the island loads, 2 s on other thread
 
 - **Plants** (`nature/plant_field.gd`): copies are sorted into levels on a worker thread, and only blocks whose copies changed are sent to the graphics card. Sending all of them was what stalled driving. Far pictures sit in 384 m blocks that are never sent again.
 - **Places** (`world/zone_merge.gd`): at load, still meshes become one mesh per material and 32 m cell, with lighter levels for the distance, and one shadow mesh per cell. `Places.loading_progress` reports 0 to 1.
+- **Far look** (`world/far_look.gd`): beyond 230 m each 128 m of a place is one mesh with one surface. Its colours are the average colours of the real surfaces, measured once while loading. Near and far pictures look the same; the bazaar went from 3,080 to about 1,900 draw calls.
+- **The sun has one known place** (`Daylight.current`). Lamps used to look for it through the whole tree, once a second, which stopped the game for 25 to 35 ms each time. Never call `find_children` or `get_nodes_in_group` over the whole island while playing.
+- **Shadows**: things under 0.8 m throw none, and only High and Ultra blend the borders between shadow distances (0.6 to 1.0 ms).
+- **High** filters textures 8 times instead of 16, and all presets work out corner shading at half size (5 ms less on Ultra).
 - **Vehicles**: a part is no longer drawn once it is a few pixels (`Vehicle._limit_parts`).
 - **Changing the quality**: plants keep their blocks and only get new distances, grass is filled again a few blocks at a time while the old blocks stay, textures are changed for 3 ms a frame. Never give a filled MultiMesh another mesh: the engine reads its buffer back from the graphics card. Ultra uses SMAA, because FSR2 stalled 1.5 s at its first use and cost 3 ms a frame.
 - **Low**: textures keep at most 1024 pixels in video memory (`Graphics.fit_textures`). Ground maps and the far plant pictures stay whole.

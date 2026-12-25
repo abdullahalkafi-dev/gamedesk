@@ -14,11 +14,13 @@ const STEP_HEIGHT := 0.42              # house plinths and stairs
 const STEP_ONTO := 0.16                # metres past the edge, or the round body slips back down
 const SLIDE_START := 8.2
 const SWIM_DEPTH := 1.35               # deeper than this and the player floats
+const SWIM_REACH := 2.9                # above the feet of a swimmer: banks and jetties up to 1.4 m over the water
 const GHOST := 11.0
 const GHOST_FAST := 20.0
 const GHOST_HEIGHT := 60.0             # metres above the ground
 const FLOAT := -1.42                   # feet below the surface while floating
 const BREATH := 45.0
+const WEDGED := 0.25                   # seconds in the air without moving: the feet hold on something
 const HEIGHTS := {&"crouch": 1.25, &"prone": 0.75, &"swim": 1.2}
 
 var breath := BREATH
@@ -32,6 +34,7 @@ var _climb_to := Vector3.ZERO
 var _climb_length := 0.5
 var _want_low := &""                   # crouch or prone, as chosen with the keys
 var _fall_speed := 0.0
+var _hanging := 0.0
 
 @onready var player: Player = get_parent()
 
@@ -74,18 +77,36 @@ func _physics_process(delta: float) -> void:
 	if control and Controls.active():
 		wish = Input.get_vector("left", "right", "forward", "back")
 	var direction := Vector3(wish.x, 0, wish.y).rotated(Vector3.UP, player.yaw)
-	var depth := Water.depth_at(player.global_position.x, player.global_position.z)
-	var under := Water.LEVEL - player.global_position.y        # how deep the feet are
-	if depth > SWIM_DEPTH and under > SWIM_DEPTH - 0.1 or player.stance == &"swim" and under > 0.9 and depth > 1.0:
+	_keep_on_island()
+	if _swims():
 		_swim(direction, wish, delta)
 	else:
 		_walk(direction, wish, delta)
 	_set_height(HEIGHTS.get(player.stance, 1.8))
 
 
+func _swims() -> bool:
+	var depth := Water.depth_at(player.global_position.x, player.global_position.z)
+	var under := Water.LEVEL - player.global_position.y        # how deep the feet are
+	return depth > SWIM_DEPTH and under > SWIM_DEPTH - 0.1 or player.stance == &"swim" and under > 0.9 and depth > 1.0
+
+
+## Nobody leaves the island's square. And the ground has no caves: feet below it are a mistake. A swimmer's body
+## starts above the feet, so theirs may dip in the shallows, and come out again with the first step.
+func _keep_on_island() -> void:
+	var edge := Terrain.SIZE / 2 - 4.0
+	player.global_position.x = clampf(player.global_position.x, -edge, edge)
+	player.global_position.z = clampf(player.global_position.z, -edge, edge)
+	var ground := Terrain.current.height_at(player.global_position.x, player.global_position.z)
+	if player.global_position.y < ground - (0.5 if player.stance == &"swim" and _swims() else 0.2):
+		player.global_position.y = ground
+		player.velocity.y = 0.0
+		_fall_speed = 0.0
+
+
 func _walk(direction: Vector3, wish: Vector2, delta: float) -> void:
 	breath = minf(breath + delta * 12.0, BREATH)
-	var on_floor := player.is_on_floor()
+	var on_floor := player.is_on_floor() or _hanging > WEDGED
 	var stance := _want_low if _want_low else &"ground"
 	if stance == &"ground" and player.stance in [&"crouch", &"prone"] and not _has_room(1.8):
 		stance = &"crouch"
@@ -135,7 +156,13 @@ func _walk(direction: Vector3, wish: Vector2, delta: float) -> void:
 		if player.velocity.y < -2.5 or player.velocity.y > 1.0:
 			stance = &"air"
 	player.stance = stance
+	var height := player.global_position.y
 	_move(delta)
+	# Jammed between two steep faces: not on a floor, not falling either. Jumping must still work there.
+	_hanging = _hanging + delta if not player.is_on_floor() and absf(player.global_position.y - height) < 0.2 * delta else 0.0
+	if _hanging > WEDGED:
+		player.velocity.y = 0.0
+		_fall_speed = 0.0
 
 
 func _swim(direction: Vector3, wish: Vector2, delta: float) -> void:
@@ -163,7 +190,7 @@ func _swim(direction: Vector3, wish: Vector2, delta: float) -> void:
 	player.velocity = player.velocity.lerp(target, 1.0 - exp(-3.0 * delta))
 	var head_under := player.global_position.y + 1.6 < Water.LEVEL
 	breath = maxf(breath - delta, 0.0) if head_under else minf(breath + delta * 12.0, BREATH)
-	if control and Input.is_action_just_pressed("jump") and at_surface and _try_climb():
+	if control and Input.is_action_pressed("jump") and at_surface and _try_climb():
 		return
 	_move(delta)
 
@@ -221,8 +248,10 @@ func _try_climb() -> bool:
 	var ahead := Vector3.FORWARD.rotated(Vector3.UP, player.yaw)
 	var space := player.get_world_3d().direct_space_state
 	var feet := player.global_position
-	var top := feet + ahead * 0.75 + Vector3.UP * 2.35
-	var ask := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 1.95, Layers.WORLD, [player.get_rid()])
+	var swimming := player.stance == &"swim"
+	var reach := SWIM_REACH if swimming else 2.35
+	var top := feet + ahead * 0.75 + Vector3.UP * reach
+	var ask := PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * (reach - 0.4), Layers.WORLD, [player.get_rid()])
 	var edge := space.intersect_ray(ask)
 	if not edge or edge.normal.y < 0.75:
 		return false
@@ -230,7 +259,7 @@ func _try_climb() -> bool:
 	if height < 0.5:
 		return false
 	var wall := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * height * 0.8, feet + Vector3.UP * height * 0.8 + ahead * 0.9, Layers.WORLD, [player.get_rid()])
-	if not space.intersect_ray(wall):
+	if not swimming and not space.intersect_ray(wall):      # a jetty's deck has nothing under it
 		return false
 	var room := PhysicsShapeQueryParameters3D.new()
 	var body := CapsuleShape3D.new()

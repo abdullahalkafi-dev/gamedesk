@@ -33,6 +33,9 @@ const NEAR_ROUNDS := 7               # her next place is one of so many of the n
 const IDLE_SEARCH := 0.3             # chance on a quiet round that she opens a hiding place near by
 const DOORWAY := 1.0
 const STUCK_AFTER := 3.0
+const GOT_AWAY := 0.6                # walking, she must come this far in that time
+const LONELY := 60.0                 # so long with nobody near, and her rounds turn towards where somebody is
+const COMPANY := 12.0
 
 var night: HorrorNight
 var at: Vector3
@@ -40,6 +43,7 @@ var yaw := 0.0
 var flags := SEEN
 var mood := PATROL
 var target := 0                      # peer the ghost is after
+var why := ""                        # what started the hunt, told to the one she catches
 var pace := 1.0                      # what her weaknesses and the number of friends make of her speed
 var faster := 0.0                    # against one friend: more after each catch
 
@@ -63,7 +67,9 @@ var _to_search: Array[int] = []      # hiding places still to look into
 var _spot := -1                      # the one she walks to or opens
 var _searched := {}                  # hiding place -> seconds it is left alone
 var _rounds: Array[Vector3] = []     # the last patrol points, so that the rounds do not repeat
-var _still := 0.0
+var _still := 0.0                    # seconds she has been walking without getting away from _from
+var _from := Vector3.ZERO
+var _alone := 0.0                    # seconds since somebody was near her
 
 
 func _init(for_night: HorrorNight) -> void:
@@ -110,6 +116,8 @@ func _age(delta: float) -> void:
 		_searched[spot] -= delta
 	_crawl_left -= delta
 	_clue_age += delta
+	var near := night.seekers().any(func(id: int) -> bool: return _ears(Player.all[id].global_position) < COMPANY)
+	_alone = 0.0 if near else _alone + delta
 
 
 # ---------------------------------------------------------------- hearing and seeing
@@ -134,7 +142,7 @@ func hear(where: Vector3, strength: float, by: int) -> void:
 			_goal = where
 			_lost = 0.0
 	elif kind() == "nishi" and by > 0 and again and _ears(where) < 12.0:
-		_hunt(by, where)
+		_hunt(by, where, "She heard you. Walk crouched when she is near.")
 	else:
 		# The onryo places a sound only roughly.
 		var rough := 1.5 if kind() == "onryo" else 0.0
@@ -177,7 +185,7 @@ func _watch_for_people(delta: float) -> void:
 			_lost += delta
 	elif mood != HUSH and not seen.is_empty():
 		var peer := _nearest(seen)
-		_hunt(peer, Player.all[peer].global_position)
+		_hunt(peer, Player.all[peer].global_position, "She saw your torch." if night.torches.get(peer, false) else "She saw you.")
 
 
 ## She saw somebody go into a hiding place.
@@ -194,8 +202,9 @@ func _go_to(where: Vector3, how: int) -> void:
 	_repath = 0.0
 
 
-func _hunt(peer: int, where: Vector3) -> void:
+func _hunt(peer: int, where: Vector3, because: String) -> void:
 	target = peer
+	why = because
 	_goal = where
 	mood = HUSH
 	_stand = 0.0
@@ -214,6 +223,7 @@ func _look(seconds: float, how := LOOK) -> void:
 func calm() -> void:
 	mood = PATROL
 	target = 0
+	why = ""
 	_goal = at
 	_path = PackedVector3Array()
 	_lure_left = 0.0
@@ -242,7 +252,7 @@ func withdraw(to: Vector3) -> void:
 func break_free() -> void:
 	var near := _nearest(night.seekers(["free"]))
 	if near > 0 and mood != CHASE:
-		_hunt(near, Player.all[near].global_position)
+		_hunt(near, Player.all[near].global_position, "The light held her, and then she came for you.")
 
 
 func _leave_holy_ground() -> void:
@@ -347,10 +357,18 @@ func _next_round() -> void:
 		for point: Vector3 in fresh:
 			if point.distance_to(_clue) < best.distance_to(_clue):
 				best = point
+	# A big house must not stay quiet for minutes. She only comes to that part of it: she still has to hear or see.
+	var free := night.seekers(["free"])
+	var lonely := _alone > LONELY and not free.is_empty()
+	if lonely:
+		var there: Vector3 = Player.all[free.pick_random()].global_position
+		for point: Vector3 in points:
+			if point.distance_to(there) < best.distance_to(there):
+				best = point
 	_rounds.append(best)
 	if _rounds.size() > 6:
 		_rounds.pop_front()
-	_go_to(best, PATROL)
+	_go_to(best, STALK if lonely else PATROL)         # then she does not dawdle either
 	if kind() == "onryo" and randf() < 0.25:
 		_crawl_left = 9.0
 
@@ -366,7 +384,6 @@ func _walk(delta: float) -> void:
 	var move := speed * delta
 	if _next < _path.size() and _blocked(_path[_next], move):
 		return
-	var from := at
 	# Only the way over the ground counts: the mesh floats above the floor, and her feet stay on the floor.
 	while _next < _path.size() and move > 0.0:
 		var to := _path[_next] - at
@@ -380,7 +397,7 @@ func _walk(delta: float) -> void:
 			yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 - exp(-8.0 * delta))
 			move = 0.0
 	_stand_on_floor()
-	_watch_for_snags(from, speed, delta)
+	_watch_for_snags(delta)
 	if kind() == "onryo" and mood == PATROL and _crawl_left > 0.0:
 		flags |= CRAWLING
 
@@ -426,9 +443,12 @@ func _in_doorway() -> bool:
 	return night.house.doors().any(func(door: Interactable) -> bool: return night.door_middle(door).distance_to(at) < DOORWAY)
 
 
-## A way that gets nowhere is given up, and she never stops in a doorway.
-func _watch_for_snags(from: Vector3, speed: float, delta: float) -> void:
-	_still = _still + delta if at.distance_to(from) < speed * delta * 0.25 and speed > 0.0 else 0.0
+## A way that gets nowhere is given up, also one that goes to and fro on a stair, and she never stops in a doorway.
+func _watch_for_snags(delta: float) -> void:
+	_still += delta
+	if at.distance_to(_from) > GOT_AWAY:
+		_from = at
+		_still = 0.0
 	if _still > STUCK_AFTER:
 		_still = 0.0
 		_to_search.clear()
@@ -474,7 +494,7 @@ func _calls(delta: float) -> void:
 				and night.sees(_lure, Player.all[_lured].global_position):
 			_lure_left = 0.0
 			at = _lure
-			night.catch(_lured)
+			night.catch(_lured, "You walked to the voice that called you. It was her.")
 			return
 	if _second > 0.0:
 		_second -= delta

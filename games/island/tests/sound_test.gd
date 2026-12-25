@@ -120,7 +120,10 @@ func _run() -> void:
 		var sounds: Dictionary = vehicle._sound
 		if vehicle.kind in ["heli", "army_truck"]:       # helicopter_effects.gd makes its own; the army truck sounds like the truck
 			continue
-		if vehicle.kind == "nouka":
+		if vehicle.kind in ["cng", "kei", "jeep", "sedan"]:  # these play one of the engines at a pitch of their own
+			if not sounds.has("engine"):
+				_check(false, "engine for " + vehicle.kind)
+		elif vehicle.kind == "nouka":
 			_check(not sounds.has("engine"), "a nouka has no engine")
 		elif sounds.has("engine"):
 			seen[vehicle.kind] = hash(sounds.engine.stream.data)

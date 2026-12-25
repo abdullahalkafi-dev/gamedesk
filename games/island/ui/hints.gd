@@ -11,12 +11,13 @@ const GUIDE_TIME := 120.0              # seconds the compass keeps pointing
 const ARRIVED := 25.0                  # metres
 const SKIP_KEY := KEY_BACKSPACE
 ## In the order they come. "use" and "car" jump the queue when such a thing is in reach.
-const ORDER: Array[String] = ["move", "map", "friends", "horror", "port", "race", "board", "help"]
+const ORDER: Array[String] = ["move", "call", "map", "friends", "horror", "port", "race", "board", "help"]
 ## Every tip is pieces of [keys, words]; a second entry names the place the compass points to.
 const TIPS := {
 	"move": [[[["move"], "Walk"], [["sprint"], "Run"], [["jump"], "Jump"], [["mouse"], "Look around"]]],
 	"use": [[[["use"], "opens doors and uses what has a gold mark"]]],
 	"car": [[[["use"], "takes the wheel. Cars wait all over the island"]]],
+	"call": [[[["car"], "hold it to call a car to you, or to put yours back on the road"]]],
 	"map": [[[["map"], "Map"], [["rmb"], "on it pins a place for your friends"]]],
 	"friends": [[[["scores"], "hold to see who is on the island"]]],
 	"horror": [[[[], "Horror night: read a paper at the school gate"]], "Horror night"],
@@ -97,7 +98,7 @@ func _watch(player: Player, delta: float) -> void:
 		_finish("move")
 	if player.seat is VehicleSeat and player.seat.index == 0 and not "car" in seen:
 		_finish("car")
-	if player.nearest and not player.nearest is VehicleSeat and Input.is_action_just_pressed("use") and not "use" in seen:
+	if player.nearest and not player.nearest is VehicleSide and Input.is_action_just_pressed("use") and not "use" in seen:
 		_finish("use")
 	if Input.is_action_pressed("scores") and Net.people.size() > 1 and not "friends" in seen:
 		_finish("friends")
@@ -111,7 +112,7 @@ func _watch(player: Player, delta: float) -> void:
 func _next(player: Player) -> String:
 	var seen: Array = Settings.values.hints
 	if player.nearest:
-		var id := "car" if player.nearest is VehicleSeat else "use"
+		var id := "car" if player.nearest is VehicleSide else "use"
 		if not id in seen:
 			return id
 	if _quiet > 0.0:

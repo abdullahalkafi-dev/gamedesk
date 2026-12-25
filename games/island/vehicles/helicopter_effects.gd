@@ -22,6 +22,7 @@ var _fresh := {}                                   # paint and cloth colours, be
 var _spin := 0.0
 var _door := 1.0
 var _discs: Array[ShaderMaterial] = []
+var model: Node3D
 var _search: SpotLight3D
 var _cabin: OmniLight3D
 var _fire: OmniLight3D
@@ -57,8 +58,12 @@ static func sound(id: String, loop: bool) -> AudioStreamPlayer3D:
 	return null
 
 
+func paint() -> StandardMaterial3D:
+	return _materials.get("PAINT")
+
+
 func _ready() -> void:
-	var model: Node3D = MODEL.instantiate()
+	model = MODEL.instantiate()
 	add_child(model)
 	for id: String in ["ROTOR_MAIN", "ROTOR_TAIL", "DOOR_L", "DOOR_R", "STICK", "COLLECTIVE", "BODY", "CABIN_shell", "CABIN_seats", "CABIN_dash"]:
 		var part: Node3D = model.find_child(id, true, false)

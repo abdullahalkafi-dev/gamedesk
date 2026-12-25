@@ -91,6 +91,12 @@ func keep_reward(id: String) -> void:
 		save()
 
 
+## The group's own server, from server.txt beside the game: the export puts it there, the code never holds an address.
+func home_address() -> String:
+	var file := OS.get_executable_path().get_base_dir().path_join("server.txt")
+	return FileAccess.get_file_as_string(file).strip_edges() if FileAccess.file_exists(file) else ""
+
+
 func remember_address(address: String) -> void:
 	var addresses: Array = values.addresses
 	addresses.erase(address)

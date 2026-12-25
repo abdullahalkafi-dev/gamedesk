@@ -176,6 +176,7 @@ func _draw() -> void:
 			_caption(at + Vector2(0, -11), title, INK, 17)
 	_draw_hunt()
 	_draw_helicopters()
+	_draw_cars()
 	for peer: int in Player.all:
 		var player: Player = Player.all[peer]
 		if not Activity.knows_place(peer):
@@ -204,6 +205,17 @@ func _draw_finds() -> void:
 		var diamond := PackedVector2Array([at + Vector2(0, -7), at + Vector2(6, 0), at + Vector2(0, 7), at + Vector2(-6, 0)])
 		draw_colored_polygon(diamond, Color("f2c14e"))
 		draw_polyline(diamond + PackedVector2Array([diamond[0]]), INK, 1.5, true)
+
+
+## Every car that stands free, as a small car seen from above.
+func _draw_cars() -> void:
+	for node: Node in get_tree().get_nodes_in_group("vehicles"):
+		var car := node as Car
+		if not car or not car.empty() or not _known(Vector2(car.global_position.x, car.global_position.z)):
+			continue
+		var at := _point(Vector2(car.global_position.x, car.global_position.z))
+		draw_rect(Rect2(at - Vector2(4, 6), Vector2(8, 12)), INK)
+		draw_rect(Rect2(at - Vector2(2.5, 4.5), Vector2(5, 9)), Car.PAINTS[car.paint_index].linear_to_srgb().lightened(0.15))
 
 
 ## Landing pads as a ringed H, and where each helicopter is.

@@ -22,6 +22,9 @@ LONGER = 0.6                    # fingers grow by this share
 # Blender axes: z is up, -y is the front, +x is her left.
 EYES = [Vector((0.029, -0.066, 1.660)), Vector((-0.029, -0.066, 1.660))]
 MOUTH = Vector((0.0, -0.085, 1.592))
+# The levels for further off, by name suffix: share of the skin's faces; share, width and point step of the hair; cloth detail.
+# Far hair is a few broad strands, because hundreds of thin ones shimmer at a distance.
+LEVELS = {"": (1.0, 1.0, 1.0, 1, 1.0), "_mid": (0.3, 0.25, 3.0, 2, 0.5), "_far": (0.08, 0.07, 8.0, 4, 0.25)}
 
 
 def smooth(low, high, x):
@@ -316,11 +319,11 @@ def hair_weights(z):
     return {"Head": 1.0 - low, "UpperChest": low}
 
 
-def strands(shell, tree, rng, kind, guide, count, spread, shade):
+def strands(shell, tree, rng, kind, guide, count, spread, shade, broad=1.0, step=1):
     """Fine strands round one guide: together at the root and the tip, so that they read as wet locks."""
     for _ in range(count):
         offset = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 0.4))) * spread
-        width = rng.uniform(0.00045, 0.0010)
+        width = rng.uniform(0.00045, 0.0010) * broad
         cut = rng.uniform(0.62, 1.0)
         last = int(len(guide) * cut)
         rows = []
@@ -330,7 +333,7 @@ def strands(shell, tree, rng, kind, guide, count, spread, shade):
         if front:
             mean = sum(front) / len(front)
             aside.x = math.copysign(max(0.075 - abs(mean), 0.0), mean)
-        for i in range(last):
+        for i in sorted(set(range(0, last, step)) | {last - 1}):
             t = i / max(last - 1, 1)
             swell = math.sin(min(t * 1.25, 1.0) * math.pi) * 0.9 + 0.25 * t
             curl = Vector((noise.noise(guide[i] * 23.0 + offset * 900.0), noise.noise(guide[i] * 19.0 - offset * 700.0), 0.0)) * 0.006 * t
@@ -348,11 +351,12 @@ def strands(shell, tree, rng, kind, guide, count, spread, shade):
         shell.grid(rows, closed=False)
 
 
-def hair(rig, head, body, kind):
+def locks(head, body, kind):
+    """Where the locks of hair run; every level of detail hangs its strands on the same ones."""
     rng = random.Random(41 if kind == "onryo" else 17)
     tree = surface([head, body])
     skull = surface([head])
-    shell = Shell()
+    found = []                  # guide, strands, spread, shade
     crown = Vector((0.0, 0.005, 1.70))
     for i in range(150):
         around = rng.uniform(-math.pi, math.pi)                    # 0 is the face side
@@ -381,7 +385,7 @@ def hair(rig, head, body, kind):
         else:
             length = rng.uniform(0.45, 0.82)
         guide = lock(tree, rng, root, first, length, 0.006 if front else 0.009)
-        strands(shell, tree, rng, kind, guide, 15 if front else 22, rng.uniform(0.004, 0.009), rng.uniform(0.7, 1.3))
+        found.append((guide, 15 if front else 22, rng.uniform(0.004, 0.009), rng.uniform(0.7, 1.3)))
     # a few loose hairs stand away from the rest
     for i in range(140):
         around = rng.uniform(-math.pi, math.pi)
@@ -390,8 +394,19 @@ def hair(rig, head, body, kind):
         if hit is None or (kind == "onryo" and 0.10 < around < 0.52):
             continue
         guide = lock(tree, rng, hit + out * 0.002, out, rng.uniform(0.2, 0.7), 0.012)
-        strands(shell, tree, rng, kind, guide, 1, 0.004, 1.4)
-    return shell.make("HAIR", rig, "HAIR")
+        found.append((guide, 1, 0.004, 1.4))
+    return tree, found
+
+
+def hair(rig, tree, found, kind, suffix):
+    _, share, broad, step, _ = LEVELS[suffix]
+    rng = random.Random(3)
+    shell = Shell()
+    for guide, count, spread, shade in found:
+        if count == 1 and suffix:                                  # the loose hairs are too fine to see from afar
+            continue
+        strands(shell, tree, rng, kind, guide, max(round(count * share), 1), spread, shade, broad, step)
+    shell.make("HAIR" + suffix, rig, "HAIR")
 
 
 # ---------------------------------------------------------------- cloth
@@ -465,11 +480,11 @@ def body_cloth(shell, rng, top, bottom, around, down, folds, hem_tear, holes, bo
     shell.grid(rows)
 
 
-def sleeve(shell, rng, bones, side, reach, wide, hang, border=0.0):
+def sleeve(shell, rng, bones, side, reach, wide, hang, border=0.0, fine=1.0):
     """A tube along the arm; `reach` is how far down (1 is the wrist), `hang` how much cloth drops below it."""
     shoulder, elbow, wrist = bones[side + "UpperArm"], bones[side + "LowerArm"], bones[side + "Hand"]
     start = shoulder.lerp(bones[side + "Shoulder"], 0.35)
-    around, down = 36, 24
+    around, down = max(round(36 * fine), 10), max(round(24 * fine), 8)
     rows = []
     for j in range(down + 1):
         t = j / down * reach
@@ -540,8 +555,8 @@ def anchal(shell, rng):
             row.append(shell.add(p, torso_weights(z, p.x, p.y), (t, 0.2, 1.0 if i in (0, across - 1) else 0.0, 1.0)))
         rows.append(row)
     shell.grid(rows, closed=False)
-    veil = []                                                      # drawn over the head, falling down the back
-    path = [(-0.085, 1.718, 0.092), (-0.078, 1.728, 0.096), (-0.050, 1.778, 0.108), (0.015, 1.797, 0.112), (0.080, 1.780, 0.114), (0.130, 1.725, 0.116),
+    veil = []                                                      # thin cloth laid over the hair, falling to the shoulders
+    path = [(-0.062, 1.738, 0.104), (-0.048, 1.762, 0.110), (-0.018, 1.782, 0.115), (0.028, 1.790, 0.118), (0.080, 1.774, 0.121), (0.128, 1.724, 0.122),
             (0.135, 1.640, 0.116), (0.140, 1.530, 0.135), (0.165, 1.430, 0.190), (0.185, 1.300, 0.175), (0.195, 1.150, 0.170),
             (0.205, 1.000, 0.175), (0.215, 0.850, 0.170), (0.220, 0.720, 0.160)]
     across = 30
@@ -549,14 +564,20 @@ def anchal(shell, rng):
         row = []
         for i in range(across):
             s = i / (across - 1) * 2.0 - 1.0
-            a = s * math.pi * 0.52
-            x = math.sin(a) * half * (1.0 + 0.04 * math.sin(s * 17 + j))
-            drop = (1.0 - math.cos(a)) * (0.15 if z > 1.6 else 0.06)
+            a = max(-1.0, min(s / 0.45, 1.0)) * 1.15               # over the head; beyond that it hangs
+            fall = smooth(0.45, 1.0, abs(s)) if z > 1.6 else 0.0
             crease = noise.noise(Vector((s * 4.0, j * 0.9, 5.0))) * 0.014 * smooth(1.0, 4.0, j)
-            p = Vector((x * (1.0 + crease * 2.0), y + 0.012 * math.sin(s * 13 + j * 0.7) - (0.02 if z > 1.6 else 0.0) * abs(s) + crease,
-                        z - drop + crease + 0.006 * math.sin(s * 23)))
-            high = smooth(1.45, 1.62, z)
-            weights = {"Head": high, "UpperChest": (1.0 - high) * smooth(0.9, 1.2, z), "Hips": 1.0 - smooth(0.9, 1.2, z)}
+            x = math.sin(a) * half * (1.0 + 0.04 * math.sin(s * 17 + j)) * (1.0 + crease * 2.0)
+            zz = z - (1.0 - math.cos(a)) * (0.13 if z > 1.6 else 0.06) + crease + 0.004 * math.sin(s * 23)
+            yy = y + 0.008 * math.sin(s * 13 + j * 0.7) + crease
+            if fall > 0.0:
+                fold = math.sin(s * 34 + j * 0.9) * 0.016 * fall
+                x += math.copysign(0.085 * fall + fold, s)
+                zz += (1.40 + 0.012 * math.sin(j * 2.1) - zz) * fall
+                yy += (-0.035 - yy) * 0.55 * fall + fold
+            p = Vector((x, yy, zz))
+            high = smooth(1.45, 1.66, zz)
+            weights = {"Head": high, "UpperChest": (1.0 - high) * smooth(0.9, 1.2, zz), "Hips": 1.0 - smooth(0.9, 1.2, zz)}
             edge = 1.0 if i in (0, 1, across - 2, across - 1) or j <= 1 else 0.0
             torn = j == len(path) - 1 and rng.random() < 0.4
             row.append(None if torn else shell.add(p, weights, (j / (len(path) - 1), 0.1 + 0.8 * smooth(1.1, 0.7, z), edge, 1.0)))
@@ -585,21 +606,41 @@ def bangles(rig, bones):
         shell.make(name, rig, mat)
 
 
-def cloth(rig, bones, kind):
+def cloth(rig, bones, kind, suffix):
+    fine = LEVELS[suffix][4]
     rng = random.Random(9 if kind == "onryo" else 5)
     shell = Shell()
     if kind == "onryo":
-        body_cloth(shell, rng, 1.475, 0.045, 112, 74, 9, 0.09, 0.16)
+        body_cloth(shell, rng, 1.475, 0.045, round(112 * fine), round(74 * fine), 9, 0.09, 0.16)
         for side in ("Left", "Right"):
-            sleeve(shell, rng, bones, side, 0.93, 0.105, 0.24)
+            sleeve(shell, rng, bones, side, 0.93, 0.105, 0.24, fine=fine)
         sash(shell, 1.10, 0.5)
     else:
-        body_cloth(shell, rng, 1.475, 0.055, 128, 74, 7, 0.035, 0.08, border=0.055, wrap=1.0)
+        body_cloth(shell, rng, 1.475, 0.055, round(128 * fine), round(74 * fine), 7, 0.035, 0.08, border=0.055, wrap=1.0)
         for side in ("Left", "Right"):
-            sleeve(shell, rng, bones, side, 0.36, 0.058, 0.0, border=1.0)
+            sleeve(shell, rng, bones, side, 0.36, 0.058, 0.0, border=1.0, fine=fine)
         anchal(shell, rng)
-        bangles(rig, bones)
-    shell.make("CLOTH", rig, "CLOTH")
+        if not suffix:
+            bangles(rig, bones)
+    shell.make("CLOTH" + suffix, rig, "CLOTH")
+
+
+def coarser(parts):
+    """Copies of the skin with fewer faces, for further off: the scream is only ever seen close."""
+    for suffix, levels in LEVELS.items():
+        if not suffix:
+            continue
+        for name, obj in parts.items():
+            copy = obj.copy()
+            copy.data = obj.data.copy()
+            copy.name = name + suffix
+            bpy.context.collection.objects.link(copy)
+            copy.shape_key_clear()
+            modifier = copy.modifiers.new("fewer", "DECIMATE")
+            modifier.ratio = levels[0]
+            bpy.context.view_layer.objects.active = copy
+            bpy.ops.object.modifier_move_to_index(modifier=modifier.name, index=0)
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
 
 
 def pupils(rig, bones):
@@ -629,15 +670,20 @@ def build(kind):
     for obj in parts.values():
         paint_skin(obj)
         rest_uv(obj)
-    hair(rig, head, arms, kind)
-    cloth(rig, bones, kind)
+    tree, found = locks(head, arms, kind)
+    for suffix in LEVELS:
+        hair(rig, tree, found, kind, suffix)
+        cloth(rig, bones, kind, suffix)
+    coarser(parts)
     pupils(rig, bones)
     os.makedirs(OUT, exist_ok=True)
-    total = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
+    total = {suffix or "near": sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects
+                                   if o.type == "MESH" and (o.name.endswith(suffix) if suffix else not o.name.endswith(("_mid", "_far"))))
+             for suffix in LEVELS}
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "ghost_%s.glb" % kind), export_format="GLB", export_animations=False,
                               export_morph=True, export_morph_normal=False, export_skins=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False,
                               export_apply=False, export_materials="EXPORT", export_image_format="NONE")
-    print("ghost", kind, total, "triangles")
+    print("ghost", kind, "triangles", total)
 
 
 for ghost in ("onryo", "nishi"):

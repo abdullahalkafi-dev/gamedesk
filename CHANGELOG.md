@@ -4,6 +4,14 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: Joining works from homes that let no UDP through, and is quick once the island is loaded; driving and the horror night tested on the real server. [Measurements](docs/04-server.md)
+- 2026-12-25: Roads cleared: no palm growing out of a bridge, no parked car or notice board in the way, a car at speed stays on the bridge; a driving test that drives like a player.
+- 2026-12-25: Smooth driving and running: the stop once a second is gone, far places are light, loading takes 16 s instead of 22. [Details](docs/changelog/2026-12-25-smoother.md)
+- 2026-12-25: Horror night made clear for a first player, more hiding places in the mansion, she no longer gets caught on stairs. [Details](docs/changelog/2026-12-25-horror-today.md)
+- 2026-12-25: The river port is finished: full yard, furnished office, Bangla signs, lamps, bots on three lanes. [Details](docs/changelog/2026-12-25-port-today.md)
+- 2026-12-25: Nobody stays stuck: hold P to get free, F picks what you look at and says why when it cannot. [Details](docs/changelog/2026-12-25-stuck.md)
+- 2026-12-25: Clear in-game texts, key caps and frame rate; one tip at a time on the first evening. [Details](docs/changelog/2026-12-25-in-game-texts.md)
+- 2026-12-25: 63 parked cars, four new kinds, drift and boost, call a car, and nobody stays stuck. [Details](docs/changelog/2026-12-25-cars.md)
 - 2026-12-25: Third round of the day in one place. [Details](docs/changelog/2026-12-25-third-round.md)
 - 2026-12-25: Two new ghosts with gaunt faces, strand hair and torn cloth; real chests, tools, chains and locks; a bare screen in horror nights. [Notes](docs/handover/horror.md)
 - 2026-12-25: Camp raid from start to end: escape by army truck or boat, burning radar, guards who find fallen friends, uniforms. [Notes](docs/handover/camp_rules.md)

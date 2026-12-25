@@ -90,6 +90,7 @@ func _simulate(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	if _parked() and speed == 0.0 and _steer == steer_input * MAX_LOCK:
 		return
 	_steer = move_toward(_steer, steer_input * MAX_LOCK, delta * 2.4)
@@ -102,6 +103,10 @@ func _process(delta: float) -> void:
 	_crank.rotation.x = _pedal_angle
 	for pedal in _pedals:
 		pedal.rotation.x = -_pedal_angle
+
+
+func _visual() -> Node3D:
+	return _model
 
 
 func steer_amount() -> float:

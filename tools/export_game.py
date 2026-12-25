@@ -4,7 +4,7 @@
 
 The release engine is stricter than the editor, so a build counts only after the real exe ran without script errors.
 """
-import pathlib, subprocess, sys, tempfile, time
+import pathlib, shutil, subprocess, sys, tempfile, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = ROOT / "games/island"
@@ -18,6 +18,10 @@ size = sum(f.stat().st_size for f in EXE.parent.iterdir()) / 1e9
 print(f"exported in {time.time() - start:.0f} s, {size:.2f} GB")
 if done.returncode:
     sys.exit(done.stdout[-3000:] + done.stderr[-3000:])
+shutil.copy(ROOT / "docs/HOW-TO-PLAY.txt", EXE.parent / "HOW TO PLAY.txt")
+server = pathlib.Path.home() / ".gamedesk/server.txt"      # address:port the start page offers; kept out of the repo
+if server.exists():
+    shutil.copy(server, EXE.parent / "server.txt")
 
 log = pathlib.Path(tempfile.gettempdir()) / "gamedesk_exe.log"
 log.unlink(missing_ok=True)

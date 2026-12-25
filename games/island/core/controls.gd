@@ -4,7 +4,7 @@ extends Node
 const KEYS := {
 	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
 	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "crouch": KEY_C, "prone": KEY_Z, "lean_left": KEY_Q, "lean_right": KEY_E,
-	"use": KEY_F, "view": KEY_V, "emote": KEY_B, "talk": KEY_Y, "quick_chat": KEY_U, "torch": KEY_L, "handbrake": KEY_SPACE, "horn": KEY_H, "next_seat": KEY_R,
+	"use": KEY_F, "view": KEY_V, "emote": KEY_B, "talk": KEY_Y, "quick_chat": KEY_U, "torch": KEY_L, "handbrake": KEY_SPACE, "horn": KEY_H, "next_seat": KEY_R, "car": KEY_P,
 	"reload": KEY_R, "sight": KEY_T, "skin": KEY_N, "inspect": KEY_I, "grenade": KEY_G, "grenade_kind": KEY_H, "holster": KEY_X, "noise": KEY_K,
 	"map": KEY_M, "journal": KEY_J, "scores": KEY_TAB, "chat": KEY_ENTER, "help": KEY_F1, "vote_yes": KEY_F2, "vote_no": KEY_F3, "menu": KEY_ESCAPE,
 	"slot_1": KEY_1, "slot_2": KEY_2, "slot_3": KEY_3, "slot_4": KEY_4, "slot_5": KEY_5,

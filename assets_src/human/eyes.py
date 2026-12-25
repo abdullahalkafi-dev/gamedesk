@@ -29,20 +29,26 @@ def eye_picture(n=512):
     yy, xx = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
     r, a = np.hypot(xx, yy), np.arctan2(yy, xx)
     rng = np.random.default_rng(4)
-    col = np.ones((n, n, 3)) * A([.80, .775, .76])
+    col = np.ones((n, n, 3)) * A([.66, .635, .615])
     col = col * (1 - .22 * step(.25, .75, r)[..., None] * A([.55, 1, 1]))
     for _ in range(26):                                             # faint veins
         t0, w = rng.uniform(-np.pi, np.pi), rng.uniform(.004, .010)
         path = t0 + .10 * np.sin(r * rng.uniform(9, 20) + rng.uniform(0, 6))
         off = np.abs(np.angle(np.exp(1j * (a - path)))) * r
-        col -= (np.exp(-(off / w) ** 2) * step(.42, .85, r) * .16)[..., None] * A([.2, 1, 1])
+        col -= (np.exp(-(off / w) ** 2) * step(.42, .85, r) * .07)[..., None] * A([.2, 1, 1])
     streak = sum(np.sin(a * k + rng.uniform(0, 6) + 3 * r) * g for k, g in ((23, .5), (41, .4), (67, .35), (97, .25))) / 1.5
-    t = r / .285
+    t = r / .34
     iris = A([.085, .034, .012]) * (1 + .38 * streak[..., None]) + A([.085, .044, .014]) * (bump(t, .52, .16) * (.7 + .3 * streak))[..., None]
-    iris = iris * (1 - .72 * step(.80, 1.0, t))[..., None] * (1 - .35 * step(-.2, .9, yy / .285))[..., None]
+    iris = iris + (step(.1, -.8, yy / .31) * bump(t, .65, .25))[..., None] * A([.09, .045, .012])   # light gathered low
+    iris = iris * A([.42, .36, .38])                                    # a dark brown
+    iris = iris * (1 - .80 * step(.76, 1.0, t))[..., None] * (1 - .35 * step(-.2, .9, yy / .285))[..., None]
     iris = np.where((t < .37)[..., None], .008, iris)
     edge = step(.36, .41, t)[..., None]
     iris = .008 * (1 - edge) + iris * edge
     k = step(1.05, .95, t)[..., None]
     lid_shade = 1 - .34 * step(.04, .25, yy)[..., None]                       # the upper lid shades the eye
-    return np.clip((col * (1 - k) + iris * k) * lid_shade, 0, 1)
+    eye = (col * (1 - k) + iris * k) * lid_shade
+    for x, y, size, strength in ((-.085, .11, .048, 1.0), (.09, -.10, .022, .5)):    # catchlights
+        dot = step(size, size * .6, np.hypot(xx - x, yy - y))[..., None] * strength
+        eye = eye * (1 - dot) + dot
+    return np.clip(eye, 0, 1)

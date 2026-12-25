@@ -171,7 +171,7 @@ func _process(delta: float) -> void:
 	_state.update(player, bare, delta)
 	_keys.update(player, bare, delta)
 	_tips.update(player, bare, delta)
-	_prompt.update(player, delta)
+	_prompt.update(player)
 	_status_wait -= delta
 	if _status_wait > 0.0:
 		return

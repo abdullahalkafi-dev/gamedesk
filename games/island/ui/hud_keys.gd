@@ -8,8 +8,8 @@ const CHANGED := 15.0                  # after getting into a car, drawing a gun
 const ASKED := 30.0                    # after the key page was closed
 ## Per situation: [action or "lmb"/"rmb"/"wheel", words]. Keep each to the three or four that matter.
 const KEYS := {
-	"foot": [["map", "Map"], ["scores", "Friends"], ["help", "All keys"]],
-	"drive": [["use", "Get out"], ["handbrake", "Brake"], ["horn", "Horn"], ["torch", "Lights"]],
+	"foot": [["map", "Map"], ["car", "Hold: call a car"], ["scores", "Friends"], ["help", "All keys"]],
+	"drive": [["use", "Get out"], ["handbrake", "Brake, drift"], ["sprint", "Boost"], ["car", "Hold: back on the road"]],
 	"ride": [["use", "Get out"], ["next_seat", "Other seat"], ["view", "View"]],
 	"boat": [["use", "Get out"], ["torch", "Lamp"], ["view", "View"]],
 	"gun": [["rmb", "Aim"], ["reload", "Reload"], ["grenade", "Throw"], ["holster", "Put away"]],

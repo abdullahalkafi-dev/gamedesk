@@ -51,11 +51,45 @@ Tested on 2026-12-25 with `tools/server.py` and `tools/server_test.py`: test pla
 ```
 .venv/Scripts/python tools/server.py build <godot>
 .venv/Scripts/python tools/server.py start <user@machine> <port>      then: stats, log, stop, remove
-.venv/Scripts/python tools/server_test.py <godot> <address:port> 6
+.venv/Scripts/python tools/server_test.py <godot> <address:port> 6 [tcp] [part=walk,match,drive,horror]
 ```
+
+**The address on the start page** comes from a file `server.txt` (`address:port`) beside the exe. `tools/export_game.py` copies it from `.gamedesk/server.txt` in the user folder of the PC that builds, so the address is never in this repo.
+
+## Homes that let no UDP through
+
+The game speaks UDP. On 25 December a home line answered ping, but for hours not one UDP packet came back from the server, so nobody could join from there. Later that evening it worked again.
+
+- `Join` tries UDP for 4 s and then carries the same packets over TCP to the same port number (`core/tunnel.gd`). Players notice only that joining takes longer.
+- The server listens on both. Its port must be open for UDP and TCP.
+- `direct_for = 0` in `Net`, or the word `tcp` behind `tools/server_test.py`, forces the TCP way.
+
+| Measured on the real server, from one home | 2 players, UDP | 2 players, TCP | 4 players, TCP |
+|---|---|---|---|
+| Ping inside the game, middle | 85 ms | 55 ms | 61 ms |
+| Packets lost, most | 2.0 % | 0.8 % | 0.5 % |
+| A friend's move is seen after | 90 ms | 89 ms | 92 ms |
+| A hit is answered after | 53 ms | 52 ms | 103 ms |
+
+Driving and the horror night, 2 and 3 players over UDP:
+
+| Measured | Result |
+|---|---|
+| Joining, once the island is loaded | 0.14 s |
+| Seat in a car after | 55 ms |
+| The car's move is seen after | 170 to 184 ms |
+| Longest standstill of the car | 24 ms |
+| Where the car stops, between players | the same place |
+| Where the ghost is, between players | at most 0.1 m apart |
+
+**Fixed because of this test**
+- Who joined while the island was still loading had a slow line for the first seconds (up to 5 s until a seat in a car was theirs). `Join` now waits until the island is loaded.
+- A PC that stops for some seconds was thrown out after 4 to 10 s. Now it has 10 to 20 s.
+
+**Not measured well:** six players from one PC. Six copies of the game fill its processor and memory, and most of them could not join in time. The server was at half a core then.
 
 ## Still unknown
 
 - Real friends from different homes, with real voices.
-- The camp raid, the horror night and the helicopter on the server.
+- The camp raid and the helicopter on the server.
 - For good use: an own port (needs one firewall rule), a start by itself after a restart, and a place where found relics are kept.

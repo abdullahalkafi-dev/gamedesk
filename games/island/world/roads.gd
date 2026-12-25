@@ -57,7 +57,7 @@ func _bridge(line: PackedVector3Array, side: PackedVector3Array, a: int, b: int,
 	for s: float in [-1.0, 1.0]:
 		var rail := [Vector2(s * (h - 0.22), 0.92), Vector2(s * (h - 0.22), 1.02), Vector2(s * (h - 0.06), 1.02), Vector2(s * (h - 0.06), 0.92), Vector2(s * (h - 0.22), 0.92)]
 		_place(_strip(line, side, a, b, rail, false), _concrete, false, "")
-		var wall := [Vector2(s * (h - 0.14), 0.1), Vector2(s * (h - 0.14), 1.05)]
+		var wall := [Vector2(s * (h - 0.14), 0.1), Vector2(s * (h - 0.14), 1.6)]   # higher than the rail, or a car at speed climbs over
 		_place(_strip(line, side, a, b, wall, false), null, true, "metal")
 	var post := BoxMesh.new()
 	post.size = Vector3(0.12, 0.8, 0.12)

@@ -3,8 +3,9 @@ extends SceneTree
 ##
 ## python tools/gpu.py --alone -- godot --path games/island --windowed --resolution 1920x1080
 ##     -s tests/bench.gd -- [preset=High] [res=1920x1080] [scale=] [hour=15.5] [only=bazaar,port] [out=C:/folder]
-##     [off=plants,grass,near,shadow]
-## "off" stops plant sorting, grass filling, the places' "Near" switching or the sun's shadow, to find what costs.
+##     [off=plants,grass,near,shadow,cars]
+## "off" stops plant sorting, grass filling, the places' "Near" switching or the sun's shadow, or takes away the
+## cars that are parked for everybody, to find what costs.
 ## "out" also saves one picture from the middle of every part and every frame time (frames.csv).
 
 ## name, seconds, from, to, look at. Points are [x, height above the ground, z].
@@ -129,6 +130,10 @@ func _switch_off(main: Node, parts: PackedStringArray) -> void:
 		stopped.append_array(main.get_node("Island/Places").get_children())
 	for node in stopped:
 		node.set_process(false)
+	if "cars" in parts:
+		var parking := main.get_node("Island/Parking")
+		for spot: Array in parking.CARS:
+			parking.get_node(String(spot[0])).queue_free()
 	if "shadow" in parts:
 		main.get_node("Island/Daylight").find_children("*", "DirectionalLight3D", true, false).map(func(sun: DirectionalLight3D) -> void:
 			sun.shadow_enabled = false)
