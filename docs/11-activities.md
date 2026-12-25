@@ -53,7 +53,8 @@ the mansion or the onryo of the school. The computer plays her, or one of the fr
 - **Caught**: the screen says why. With few friends you wake by the gate again; else you are a spirit until a friend
   lights incense.
 - **Fair play**: she acts only on what she saw or heard, opens hiding places without knowing who is in them, never stays
-  to camp one, opens doors but no locks, and goes far away after a catch.
+  to camp one, opens doors but no locks, and goes far away after a catch. After a quiet minute she comes to your part of
+  the house.
 - **Difficulty** at the board: Calm, Normal, Nightmare.
 
 ## Exploration

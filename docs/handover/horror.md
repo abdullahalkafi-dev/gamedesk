@@ -15,6 +15,8 @@ The rules and the ghost. The two houses are described in [horror-houses.md](horr
   somebody go into a cupboard only if she is hunting them and can see them. Onryo: sight and torch light, rough hearing,
   crawls on ceilings. Nishi: sharp ears, poor sight, searches three places, calls names. Floors muffle sound. She opens
   shut doors (heard), never locked ones, and never waits in a doorway. After a catch she is far from the start.
+  A way that goes to and fro on a stair is given up. With nobody near for a minute she walks to that part of the house
+  (not to the exact place, and she still has to see or hear).
 - Two frights a night out of six (`horror_moments.gd`): lamps out, knocking, steps above, a figure far ahead, a door
   falling shut, the music box. None hurts or blocks.
 - Look: each ghost has her own body on the player skeleton (`art/ghost.py` to `activities/horror_models/`): sunken
