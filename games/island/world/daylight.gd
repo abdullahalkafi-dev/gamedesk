@@ -5,15 +5,16 @@ extends Node3D
 
 ## Colours by the sun's height in degrees: [height, sky top, horizon, sun colour, sun energy, ambient energy]
 const LOOKS: Array[Array] = [
-	[-12.0, Color(0.045, 0.075, 0.165), Color(0.115, 0.16, 0.28), Color(0.60, 0.72, 1.0), 0.42, 1.0],
-	[-4.0, Color(0.09, 0.13, 0.28), Color(0.40, 0.27, 0.31), Color(0.7, 0.6, 0.7), 0.10, 0.9],
-	[2.0, Color(0.13, 0.20, 0.42), Color(0.88, 0.54, 0.38), Color(1.0, 0.52, 0.27), 1.1, 0.8],
+	[-12.0, Color(0.045, 0.075, 0.165), Color(0.115, 0.16, 0.28), Color(0.60, 0.72, 1.0), 0.55, 1.4],
+	[-4.0, Color(0.09, 0.13, 0.28), Color(0.40, 0.27, 0.31), Color(0.7, 0.6, 0.7), 0.45, 1.4],
+	[2.0, Color(0.13, 0.20, 0.42), Color(0.88, 0.54, 0.38), Color(1.0, 0.52, 0.27), 1.1, 1.0],
 	[12.0, Color(0.16, 0.31, 0.62), Color(0.88, 0.68, 0.52), Color(1.0, 0.72, 0.46), 2.5, 0.85],
 	[30.0, Color(0.13, 0.33, 0.72), Color(0.62, 0.74, 0.86), Color(1.0, 0.91, 0.78), 3.2, 0.9],
 	[70.0, Color(0.10, 0.29, 0.70), Color(0.55, 0.71, 0.88), Color(1.0, 0.96, 0.90), 3.5, 0.95],
 ]
 const SUN_HEIGHT := 66.0   # degrees at noon
 const SUN_HEADING := 25.0  # degrees the sun's path is turned
+const NIGHT_FILL := Color(0.30, 0.38, 0.62)  # mixed into the sky's light so that paths stay readable after dark
 
 @export_range(0, 24) var hour := 15.5: set = set_hour
 @export_range(0, 1) var rain := 0.0: set = set_rain
@@ -96,6 +97,8 @@ func _update() -> void:
 	sky.set_shader_parameter("stars", night * (1.0 - rain))
 	sky.set_shader_parameter("clouds", lerpf(0.55, 1.6, rain))
 	environment.ambient_light_energy = lerpf(a[5], b[5], t) * (1.0 + rain * 0.35)
+	environment.ambient_light_color = NIGHT_FILL
+	environment.ambient_light_sky_contribution = 1.0 - 0.35 * (1.0 - smoothstep(-6.0, 10.0, height))
 	environment.fog_light_color = horizon * lerpf(1.0, 0.6, night)   # or the far trees glow at night
 	environment.fog_density = lerpf(0.0003, 0.003, rain)
 	environment.fog_sun_scatter = 0.12 * (1.0 - night) * (1.0 - rain)
