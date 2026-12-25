@@ -5,8 +5,8 @@ from mathutils import Vector
 
 from japan_lib import vec
 
-TILE_PITCH = 0.3
-TILE_ROW = 0.42
+TILE_PITCH = 0.34
+TILE_ROW = 0.55
 TILE_SECTION = ((0.0, 0.0), (0.5, -0.004), (0.66, 0.05), (0.86, 0.05), (1.0, 0.0))
 CURVE = 0.3         # how much a roof slope sags; the eave ends up flatter than the ridge
 DOOR_W, DOOR_H = 1.2, 2.15

@@ -1,0 +1,922 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://zones/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]
+[ext_resource type="Script" path="res://zones/japan/koi.gd" id="koi"]
+[ext_resource type="Script" path="res://zones/japan/spin.gd" id="spin"]
+
+[node name="Japan" type="Node3D"]
+script = ExtResource("zone")
+title = "Japanese village"
+near_distance = 160.0
+
+[node name="Near" type="Node3D" parent="."]
+
+[node name="lanes_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("piece")
+model = "japan/lanes"
+
+[node name="machiya_tea_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38, 0, 85)
+script = ExtResource("piece")
+model = "japan/machiya_tea"
+
+[node name="long_dark_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -19, 0, 91)
+script = ExtResource("piece")
+model = "japan/long_dark"
+
+[node name="minka_a_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, 67)
+script = ExtResource("piece")
+model = "japan/minka_a"
+
+[node name="machiya_bath_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, 47)
+script = ExtResource("piece")
+model = "japan/machiya_bath"
+
+[node name="kura_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -13, 0, 75)
+script = ExtResource("piece")
+model = "japan/kura"
+
+[node name="minka_b_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 0, 40)
+script = ExtResource("piece")
+model = "japan/minka_b"
+
+[node name="long_white_1" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 8, 0, 71)
+script = ExtResource("piece")
+model = "japan/long_white"
+
+[node name="minka_b_2" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39, 0, 17)
+script = ExtResource("piece")
+model = "japan/minka_b"
+
+[node name="farmhouse_1" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -68, 0, 46)
+script = ExtResource("piece")
+model = "japan/farmhouse"
+
+[node name="cabin_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -82, 0, 15)
+script = ExtResource("piece")
+model = "japan/cabin"
+
+[node name="minka_a_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -36, 0, 2)
+script = ExtResource("piece")
+model = "japan/minka_a"
+
+[node name="machiya_tea_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29, 0, -15)
+script = ExtResource("piece")
+model = "japan/machiya_tea"
+
+[node name="machiya_bath_2" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 29, 0, 12)
+script = ExtResource("piece")
+model = "japan/machiya_bath"
+
+[node name="minka_b_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66, 0, -30)
+script = ExtResource("piece")
+model = "japan/minka_b"
+
+[node name="kura_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 94, 0, -35)
+script = ExtResource("piece")
+model = "japan/kura"
+
+[node name="cabin_2" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 9, 0, -38)
+script = ExtResource("piece")
+model = "japan/cabin"
+
+[node name="long_white_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -66)
+script = ExtResource("piece")
+model = "japan/long_white"
+
+[node name="minka_a_3" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37, 0, -47)
+script = ExtResource("piece")
+model = "japan/minka_a"
+
+[node name="teahouse_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, 29)
+script = ExtResource("piece")
+model = "japan/teahouse"
+
+[node name="shed_1" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -84, 0, 49)
+script = ExtResource("piece")
+model = "japan/shed"
+
+[node name="terrace_manor_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -63, 0, -44)
+script = ExtResource("piece")
+model = "japan/terrace_manor"
+
+[node name="terrace_dojo_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 48, 0, -73)
+script = ExtResource("piece")
+model = "japan/terrace_dojo"
+
+[node name="manor_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -63.8, 1.4, -46)
+script = ExtResource("piece")
+model = "japan/manor"
+
+[node name="dojo_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 48, 1.2, -75)
+script = ExtResource("piece")
+model = "japan/dojo"
+
+[node name="well_1" type="Node3D" parent="."]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -7, 0, -4)
+script = ExtResource("piece")
+model = "japan/well"
+
+[node name="stage_1" type="Node3D" parent="."]
+transform = Transform3D(-0.7431, 0, -0.6691, 0, 1, 0, 0.6691, 0, -0.7431, 11.5, 0, 12.5)
+script = ExtResource("piece")
+model = "japan/stage"
+
+[node name="stall_ramen_1" type="Node3D" parent="."]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -12.5, 0, 6.5)
+script = ExtResource("piece")
+model = "japan/stall_ramen"
+
+[node name="stall_dango_1" type="Node3D" parent="."]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 7.5, 0, -10.5)
+script = ExtResource("piece")
+model = "japan/stall_dango"
+
+[node name="signpost_1" type="Node3D" parent="."]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -5.5, 0, 13.5)
+script = ExtResource("piece")
+model = "japan/signpost"
+
+[node name="bench_1" type="Node3D" parent="."]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, -2, 0, -11)
+script = ExtResource("piece")
+model = "japan/bench"
+
+[node name="bench_2" type="Node3D" parent="."]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, -0.1736, 15.5, 0, -2)
+script = ExtResource("piece")
+model = "japan/bench"
+
+[node name="pond_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, 43)
+script = ExtResource("piece")
+model = "japan/pond"
+
+[node name="bridge_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1.15, 0, 1.15, 0, -1.15, 0, 0, 24.6, 0, 43)
+script = ExtResource("piece")
+model = "japan/bridge"
+
+[node name="Koi_1" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21.4, 0.115, 43)
+script = ExtResource("koi")
+
+[node name="stepping_stones_1" type="Node3D" parent="Near"]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 15, 0.03, 36.6)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+
+[node name="stepping_stones_2" type="Node3D" parent="Near"]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 13.5, 0.03, 40)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+
+[node name="bench_3" type="Node3D" parent="."]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, 30.5, 0, 35.5)
+script = ExtResource("piece")
+model = "japan/bench"
+
+[node name="stone_lantern_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15, 0, 46.5)
+script = ExtResource("piece")
+model = "japan/stone_lantern"
+
+[node name="stone_lantern_2" type="Node3D" parent="."]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 29, 0, 38)
+script = ExtResource("piece")
+model = "japan/stone_lantern"
+
+[node name="channel_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -95, 0, 0)
+script = ExtResource("piece")
+model = "japan/channel"
+
+[node name="bridge_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -95, 0, 30)
+script = ExtResource("piece")
+model = "japan/bridge"
+
+[node name="wheel_stand_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -95.2402, 0, 52)
+script = ExtResource("piece")
+model = "japan/wheel_stand"
+
+[node name="water_wheel_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -95.2402, 1.35, 52)
+script = ExtResource("spin")
+model = "japan/water_wheel"
+
+[node name="stepping_stones_3" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -68, 0.02, 39.5)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+
+[node name="stepping_stones_4" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -37.5, 0.02, 8)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+
+[node name="stepping_stones_5" type="Node3D" parent="Near"]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -78, 0.02, 20)
+script = ExtResource("piece")
+model = "japan/stepping_stones"
+
+[node name="torii_medium_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 0, -104)
+script = ExtResource("piece")
+model = "shrine/torii_medium"
+
+[node name="stone_wall_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/stone_wall"
+copies = Array[Transform3D]([Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -24.8929, 0, 112), Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -24.6786, 0, 110), Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -24.4643, 0, 108), Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -24.25, 0, 106), Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -24.0357, 0, 104), Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -23.8214, 0, 102), Transform3D(0.1065, 0, 0.9943, 0, 1, 0, -0.9943, 0, 0.1065, -23.6071, 0, 100), Transform3D(0.2631, 0, 0.9648, 0, 1, 0, -0.9648, 0, 0.2631, -22.75, 0, 82.0833), Transform3D(0.2631, 0, 0.9648, 0, 1, 0, -0.9648, 0, 0.2631, -22.25, 0, 80.25), Transform3D(0.2631, 0, 0.9648, 0, 1, 0, -0.9648, 0, 0.2631, -21.75, 0, 78.4167), Transform3D(0.2631, 0, 0.9648, 0, 1, 0, -0.9648, 0, 0.2631, -21.25, 0, 76.5833), Transform3D(0.2631, 0, 0.9648, 0, 1, 0, -0.9648, 0, 0.2631, -20.75, 0, 74.75), Transform3D(0.2631, 0, 0.9648, 0, 1, 0, -0.9648, 0, 0.2631, -20.25, 0, 72.9167), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -33.1786, 0, 36.0714), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -32.5357, 0, 34.2143), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -31.8929, 0, 32.3571), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -31.25, 0, 30.5), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -30.6071, 0, 28.6429), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -29.9643, 0, 26.7857), Transform3D(0.3271, 0, 0.945, 0, 1, 0, -0.945, 0, 0.3271, -29.3214, 0, 24.9286), Transform3D(-0.4167, 0, -0.75, 0, 0.858, 0, 0.75, 0, -0.4167, -24.9167, 0, 9.75), Transform3D(-0.4167, 0, -0.75, 0, 0.858, 0, 0.75, 0, -0.4167, -25.75, 0, 11.25), Transform3D(-0.4167, 0, -0.75, 0, 0.858, 0, 0.75, 0, -0.4167, -26.5833, 0, 12.75), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -28, 0, 13.6136), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -30, 0, 13.8409), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -32, 0, 14.0682), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -34, 0, 14.2955), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -36, 0, 14.5227), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -38, 0, 14.75), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -40, 0, 14.9773), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -42, 0, 15.2045), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -44, 0, 15.4318), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -46, 0, 15.6591), Transform3D(-0.9936, 0, -0.1129, 0, 1, 0, 0.1129, 0, -0.9936, -48, 0, 15.8864), Transform3D(1, 0, -0.5, 0, 1.118, 0, 0.5, 0, 1, 7, 0, -6), Transform3D(-0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, -0.9701, 43, 0, -12.75), Transform3D(-0.9701, 0, -0.2425, 0, 1, 0, 0.2425, 0, -0.9701, 41, 0, -12.25), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 58.8889, 0, -16.3611), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 60.6667, 0, -17.0833), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 62.4444, 0, -17.8056), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 64.2222, 0, -18.5278), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 66, 0, -19.25), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 67.7778, 0, -19.9722), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 69.5556, 0, -20.6944), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 71.3333, 0, -21.4167), Transform3D(0.9265, 0, 0.3764, 0, 1, 0, -0.3764, 0, 0.9265, 73.1111, 0, -22.1389), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 85, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 87, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 89, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 91, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 93, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 95, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 97, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 99, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 101, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 103, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 105, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 107, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 109, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 111, 0, -24.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 85, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 87, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 89, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 91, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 93, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 95, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 97, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 99, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 101, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 103, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 105, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 107, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 109, 0, -15.5), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 111, 0, -15.5), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -34.0909, 0, -61), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -34.2727, 0, -63), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -34.4545, 0, -65), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -34.6364, 0, -67), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -34.8182, 0, -69), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -35, 0, -71), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -35.1818, 0, -73), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -35.3636, 0, -75), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -35.5455, 0, -77), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -35.7273, 0, -79), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -35.9091, 0, -81), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -83), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -85), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -87), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -89), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -91), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -93), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -95), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -97), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -99), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -101), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -103), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0, -105), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -22.0909, 0, -63), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -22.2727, 0, -65), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -22.4545, 0, -67), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -22.6364, 0, -69), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -22.8182, 0, -71), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -23, 0, -73), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -23.1818, 0, -75), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -23.3636, 0, -77), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -23.5455, 0, -79), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -23.7273, 0, -81), Transform3D(-0.0905, 0, 0.9959, 0, 1, 0, -0.9959, 0, -0.0905, -23.9091, 0, -83), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -85), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -87), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -89), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -91), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -93), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -95), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -97), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -99), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -101), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -103), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -105), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.925, 0, 111.05), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.775, 0, 109.15), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.625, 0, 107.25), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.475, 0, 105.35), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.325, 0, 103.45), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.175, 0, 101.55), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -33.025, 0, 99.65), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -32.875, 0, 97.75), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -32.725, 0, 95.85), Transform3D(0.0787, 0, 0.9969, 0, 1, 0, -0.9969, 0, 0.0787, -32.575, 0, 93.95)])
+see_range = 220.0
+
+[node name="fence_wood_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/fence_wood"
+copies = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 73), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 71), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 69), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 67), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 65), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 63), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 61), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 59), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -55), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -53), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -51), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -49), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -47), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -45), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -43), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -41), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -39), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -45, 0, -37), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 35, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 37, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, 0, -30), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 72, 0, -37), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 72, 0, -39), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 72, 0, -41), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 72, 0, -43), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 72, 0, -45), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 73, 0, -45.875), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 75, 0, -45.625), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 77, 0, -45.375), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 79, 0, -45.125), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 81, 0, -44.875), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 83, 0, -44.625), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 85, 0, -44.375), Transform3D(0.9923, 0, -0.124, 0, 1, 0, 0.124, 0, 0.9923, 87, 0, -44.125), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -74), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, -74), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 10.1429, 0, -73), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 10.4286, 0, -71), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 10.7143, 0, -69), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 11, 0, -67), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 11.2857, 0, -65), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 11.5714, 0, -63), Transform3D(0.1414, 0, -0.9899, 0, 1, 0, 0.9899, 0, 0.1414, 11.8571, 0, -61), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -59, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -61, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -63, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -65, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -67, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -69, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -71, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -73, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -75, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -77, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -79, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -81, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -83, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -85, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -87, 0, 57), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -89, 0, 57), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -90.1429, 0, 56.0714), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -90.4286, 0, 54.2143), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -90.7143, 0, 52.3571), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -91, 0, 50.5), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -91.2857, 0, 48.6429), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -91.5714, 0, 46.7857), Transform3D(-0.1521, 0, 0.9884, 0, 1, 0, -0.9884, 0, -0.1521, -91.8571, 0, 44.9286), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 1, 0, 79.9), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 3, 0, 79.7), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 5, 0, 79.5), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 7, 0, 79.3), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 9, 0, 79.1), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 11, 0, 78.9), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 13, 0, 78.7), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 15, 0, 78.5), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 17, 0, 78.3), Transform3D(0.995, 0, 0.0995, 0, 1, 0, -0.0995, 0, 0.995, 19, 0, 78.1), Transform3D(0.3162, 0, 0.9487, 0, 1, 0, -0.9487, 0, 0.3162, 20.3333, 0, 77), Transform3D(0.3162, 0, 0.9487, 0, 1, 0, -0.9487, 0, 0.3162, 21, 0, 75), Transform3D(0.3162, 0, 0.9487, 0, 1, 0, -0.9487, 0, 0.3162, 21.6667, 0, 73), Transform3D(0.3162, 0, 0.9487, 0, 1, 0, -0.9487, 0, 0.3162, 22.3333, 0, 71), Transform3D(0.3162, 0, 0.9487, 0, 1, 0, -0.9487, 0, 0.3162, 23, 0, 69), Transform3D(0.3162, 0, 0.9487, 0, 1, 0, -0.9487, 0, 0.3162, 23.6667, 0, 67), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -66.4313, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -68.4938, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -70.5563, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -72.6188, 1.4, -34.35), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -35.315), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -37.245), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -39.175), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -41.105), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -43.035), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -44.965), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -46.895), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -48.825), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -50.755), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -73.65, 1.4, -52.685), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -72.6818, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -70.7455, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -68.8091, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -66.8727, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -64.9364, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -63, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -61.0636, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -59.1273, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -57.1909, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -55.2545, 1.4, -53.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -53.3182, 1.4, -53.65), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -52.685), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -50.755), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -48.825), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -46.895), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -44.965), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -43.035), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -41.105), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -39.175), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -37.245), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52.35, 1.4, -35.315), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -53.3813, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -55.4438, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -57.5063, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -59.5688, 1.4, -34.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 44.675, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 42.825, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 40.975, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 39.125, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 37.275, 1.2, -64.35), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -65.3111), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -67.2333), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -69.1556), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -71.0778), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -73), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -74.9222), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -76.8444), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -78.7667), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.35, 1.2, -80.6889), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 37.3208, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 39.2625, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 41.2042, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 43.1458, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 45.0875, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 47.0292, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 48.9708, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 50.9125, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 52.8542, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 54.7958, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 56.7375, 1.2, -81.65), Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, 58.6792, 1.2, -81.65), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -80.6889), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -78.7667), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -76.8444), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -74.9222), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -73), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -71.0778), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -69.1556), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -67.2333), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 59.65, 1.2, -65.3111), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 58.725, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 56.875, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 55.025, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 53.175, 1.2, -64.35), Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, 51.325, 1.2, -64.35)])
+see_range = 220.0
+
+[node name="fence_bamboo_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/fence_bamboo"
+copies = Array[Transform3D]([Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 25), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 27), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 29), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 31), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 33), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 35), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 37), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 39), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 41), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 43), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 45), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 47), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13, 0, 49), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30, 0, 50), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 0, 50), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33, 0, 49), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33, 0, 47), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33, 0, 45), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33, 0, 43), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33, 0, 41), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -59, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -61, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -63, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -65, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -67, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -69, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -71, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -73, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -75, 0, 54), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -77, 0, 54), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 53), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 51), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 49), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 47), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 45), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 43), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 41), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -78, 0, 39), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -89, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -87, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -85, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -83, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -81, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -79, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -77, 0, 8), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -75, 0, 8), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 9), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 11), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 13), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 15), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 17), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -74, 0, 19), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 54.1538, 0, 13), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 54.4615, 0, 15), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 54.7692, 0, 17), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 55.0769, 0, 19), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 55.3846, 0, 21), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 55.6923, 0, 23), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 56, 0, 25), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 56.3077, 0, 27), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 56.6154, 0, 29), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 56.9231, 0, 31), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 57.2308, 0, 33), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 57.5385, 0, 35), Transform3D(0.1521, 0, -0.9884, 0, 1, 0, 0.9884, 0, 0.1521, 57.8462, 0, 37), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 57.6667, 0, 39), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 57, 0, 41), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 56.3333, 0, 43), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 55.6667, 0, 45), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 55, 0, 47), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 54.3333, 0, 49), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 53.6667, 0, 51), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 53, 0, 53), Transform3D(-0.3162, 0, -0.9487, 0, 1, 0, 0.9487, 0, -0.3162, 52.3333, 0, 55)])
+see_range = 220.0
+
+[node name="lantern_post_lit_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/lantern_post_lit"
+copies = Array[Transform3D]([Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33.2, 0, 104), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25.4, 0, 70), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16, 0, 53), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, 17), Transform3D(0.5, 0, -0.866, 0, 1, 0, 0.866, 0, 0.5, 13, 0, -6), Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, -15, 0, -35), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 0, -5), Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -31, 0, 21.5)])
+see_range = 200.0
+
+[node name="lantern_post_1" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/lantern_post"
+copies = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 52, 0, -13), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -62, 0, 21), Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 0, 8), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28, 0, -78), Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28, 0, -96), Transform3D(-0.5, 0, 0.866, 0, 1, 0, -0.866, 0, -0.5, 38, 0, 52)])
+see_range = 160.0
+
+[node name="stone_lantern_3" type="Node3D" parent="."]
+script = ExtResource("piece")
+model = "japan/stone_lantern"
+copies = Array[Transform3D]([Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.4, 0, 112), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 0, 58), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.5, 0, -26), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 0, -100), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27, 0, -100), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, 62), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 68, 0, -12), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 100, 0, -23), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -100, 0, 27), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -56, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -68, 0, -30), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 41, 0, -59), Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 55, 0, -59)])
+see_range = 180.0
+
+[node name="lantern_string_1" type="Node3D" parent="."]
+transform = Transform3D(0.9563, 0, 0.2924, 0, 1, 0, -0.2924, 0, 0.9563, -23, 0, 57)
+script = ExtResource("piece")
+model = "japan/lantern_string"
+
+[node name="lantern_string_2" type="Node3D" parent="."]
+transform = Transform3D(0.9998, 0, 0.0175, 0, 1, 0, -0.0175, 0, 0.9998, -29, 0, 98)
+script = ExtResource("piece")
+model = "japan/lantern_string"
+
+[node name="vending_machine_1" type="Node3D" parent="Near"]
+transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, 15, 0, -9)
+script = ExtResource("piece")
+model = "japan/vending_machine"
+see_range = 70.0
+
+[node name="vending_machine_2" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33, 0, 92.5)
+script = ExtResource("piece")
+model = "japan/vending_machine"
+see_range = 70.0
+
+[node name="bicycle_1" type="Node3D" parent="Near"]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -33.4, 0, 80.5)
+script = ExtResource("piece")
+model = "japan/bicycle"
+see_range = 70.0
+
+[node name="bicycle_2" type="Node3D" parent="Near"]
+transform = Transform3D(0.9976, 0, 0.0698, 0, 1, 0, -0.0698, 0, 0.9976, 24, 0, -10)
+script = ExtResource("piece")
+model = "japan/bicycle"
+see_range = 70.0
+
+[node name="bicycle_3" type="Node3D" parent="Near"]
+transform = Transform3D(0.0349, 0, -0.9994, 0, 1, 0, 0.9994, 0, 0.0349, -9.6, 0, 36)
+script = ExtResource("piece")
+model = "japan/bicycle"
+see_range = 70.0
+
+[node name="barrels_1" type="Node3D" parent="Near"]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, -14.5, 0, 1)
+script = ExtResource("piece")
+model = "japan/barrels"
+see_range = 70.0
+
+[node name="barrels_2" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33.5, 0, -10)
+script = ExtResource("piece")
+model = "japan/barrels"
+see_range = 70.0
+
+[node name="barrels_3" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.5, 0, 79)
+script = ExtResource("piece")
+model = "japan/barrels"
+see_range = 70.0
+
+[node name="barrels_4" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33, 0, 51.5)
+script = ExtResource("piece")
+model = "japan/barrels"
+see_range = 70.0
+
+[node name="barrels_5" type="Node3D" parent="Near"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -77, 0, 42)
+script = ExtResource("piece")
+model = "japan/barrels"
+see_range = 70.0
+
+[node name="cart_1" type="Node3D" parent="Near"]
+transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -60, 0, 36)
+script = ExtResource("piece")
+model = "japan/cart"
+see_range = 70.0
+
+[node name="cart_2" type="Node3D" parent="Near"]
+transform = Transform3D(0.9781, 0, -0.2079, 0, 1, 0, 0.2079, 0, 0.9781, -40, 0, 24.5)
+script = ExtResource("piece")
+model = "japan/cart"
+see_range = 70.0
+
+[node name="cart_3" type="Node3D" parent="Near"]
+transform = Transform3D(-0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, -0.9397, 60, 0, -23)
+script = ExtResource("piece")
+model = "japan/cart"
+see_range = 70.0
+
+[node name="flower_pots_1" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -33.8, 0, 87.8)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_2" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -31.4, 0, 70.5)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_3" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26, 0, 44.3)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_4" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, -10.6)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_5" type="Node3D" parent="Near"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 33, 0, 7.8)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_6" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33.5, 0, 6.4)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_7" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, 20)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_8" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 61, 0, -24.9)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_9" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.8, 0, 42.5)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_10" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -32, 0, -44)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_11" type="Node3D" parent="Near"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 6, 0, -41.2)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_12" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.5, 0, -61)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_13" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22, 0, 86)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="flower_pots_14" type="Node3D" parent="Near"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -64, 0, 41.3)
+script = ExtResource("piece")
+model = "japan/flower_pots"
+see_range = 70.0
+
+[node name="vegetable_plot_1" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46, 0, 103)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_2" type="Node3D" parent="."]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -50, 0, 40)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_3" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45, 0, 80)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 0, 84)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_5" type="Node3D" parent="."]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 66, 0, 14)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_6" type="Node3D" parent="."]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, -74, 0, 66)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_7" type="Node3D" parent="."]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, 0.1736, -18, 0, -76)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_8" type="Node3D" parent="."]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, 60, 0, -46)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -30, 0, -12)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_10" type="Node3D" parent="."]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, 80, 0, 4)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_11" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -56, 0, 68)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="vegetable_plot_12" type="Node3D" parent="."]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, 0.9848, 8, 0, -24)
+script = ExtResource("piece")
+model = "japan/vegetable_plot"
+
+[node name="woodpile_1" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10.5, 0, 92)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_2" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -42.6, 0, 66)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_3" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -68, 0, 41)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_4" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -82, 0, 10)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_5" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66, 0, -34.6)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_6" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -70.2)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_7" type="Node3D" parent="Near"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 39, 0, 22.2)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="woodpile_8" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -41.8, 0, -51)
+script = ExtResource("piece")
+model = "japan/woodpile"
+see_range = 90.0
+
+[node name="laundry_1" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 0, 92)
+script = ExtResource("piece")
+model = "japan/laundry"
+see_range = 90.0
+
+[node name="laundry_2" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0, 34)
+script = ExtResource("piece")
+model = "japan/laundry"
+see_range = 90.0
+
+[node name="laundry_3" type="Node3D" parent="Near"]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, -76, 0, 52)
+script = ExtResource("piece")
+model = "japan/laundry"
+see_range = 90.0
+
+[node name="laundry_4" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60, 0, -38)
+script = ExtResource("piece")
+model = "japan/laundry"
+see_range = 90.0
+
+[node name="laundry_5" type="Node3D" parent="Near"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, 74)
+script = ExtResource("piece")
+model = "japan/laundry"
+see_range = 90.0
+
+[node name="laundry_6" type="Node3D" parent="Near"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 0, -2)
+script = ExtResource("piece")
+model = "japan/laundry"
+see_range = 90.0
+
+[node name="Tree_sakura_1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0, -9)
+
+[node name="Tree_sakura_2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, 4)
+
+[node name="Tree_sakura_3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0, 20)
+
+[node name="Tree_sakura_4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, 21)
+
+[node name="Tree_sakura_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -33, 0, 101)
+
+[node name="Tree_sakura_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0, 78)
+
+[node name="Tree_sakura_7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -38, 0, 55)
+
+[node name="Tree_sakura_8" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0, 27)
+
+[node name="Tree_sakura_9" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0, 32)
+
+[node name="Tree_sakura_10" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8, 0, 48)
+
+[node name="Tree_sakura_11" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30, 0, 46)
+
+[node name="Tree_sakura_12" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, 0, 52)
+
+[node name="Tree_sakura_13" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32, 0, 24)
+
+[node name="Tree_sakura_14" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38, 0, -2)
+
+[node name="Tree_sakura_15" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 52, 0, -18)
+
+[node name="Tree_sakura_16" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 86, 0, -10)
+
+[node name="Tree_sakura_17" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 100, 0, -30)
+
+[node name="Tree_sakura_18" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 108, 0, -11)
+
+[node name="Tree_sakura_19" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, -28)
+
+[node name="Tree_sakura_20" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -28, 0, -38)
+
+[node name="Tree_sakura_21" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0, -55)
+
+[node name="Tree_sakura_22" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -48, 0, -8)
+
+[node name="Tree_sakura_23" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46, 0, 34)
+
+[node name="Tree_sakura_24" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -58, 0, 12)
+
+[node name="Tree_sakura_25" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -104, 0, 22)
+
+[node name="Tree_sakura_26" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -104, 0, 40)
+
+[node name="Tree_sakura_27" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -88, 0, 62)
+
+[node name="Tree_sakura_28" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -72, 0, -18)
+
+[node name="Tree_sakura_29" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -52, 0, -18)
+
+[node name="Tree_sakura_30" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28, 0, -62)
+
+[node name="Tree_sakura_31" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 68, 0, -62)
+
+[node name="Tree_sakura_32" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -55, 1.4, -34)
+
+[node name="Tree_sakura_33" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -72, 1.4, -52.5)
+
+[node name="Tree_sakura_34" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 57, 1.2, -66)
+
+[node name="Tree_sakura_35" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, 1.2, -66)
+
+[node name="Tree_sakura_36" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 0, 104)
+
+[node name="Tree_sakura_37" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, 90)
+
+[node name="Tree_sakura_38" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 60, 0, 30)
+
+[node name="Tree_pine_1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 0, -82)
+
+[node name="Tree_pine_2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -40, 0, -92)
+
+[node name="Tree_pine_3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -80, 0, -44)
+
+[node name="Tree_pine_4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -80, 0, -58)
+
+[node name="Tree_pine_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 68, 0, -76)
+
+[node name="Tree_pine_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 0, -78)
+
+[node name="Tree_pine_7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 96, 0, -52)
+
+[node name="Tree_pine_8" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 102, 0, 6)
+
+[node name="Tree_pine_9" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 90, 0, 22)
+
+[node name="Tree_pine_10" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -100, 0, -20)
+
+[node name="Tree_pine_11" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -96, 0, -6)
+
+[node name="Tree_pine_12" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 40, 0, 74)
+
+[node name="Tree_pine_13" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -50, 0, 92)
+
+[node name="Tree_pine_14" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -60, 0, 80)
+
+[node name="Tree_pine_15" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -90)
+
+[node name="Tree_pine_16" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0, -96)
+
+[node name="Tree_pine_17" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 62, 0, -92)
+
+[node name="Tree_pine_18" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33, 0, 30)
+
+[node name="Tree_pine_19" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, 24.5)
+
+[node name="Tree_pine_20" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -104, 0, 62)
+
+[node name="Tree_bamboo_1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -75, 0, -72)
+
+[node name="Tree_bamboo_2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -77.2536, 0, -70.8517)
+
+[node name="Tree_bamboo_3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -75.79, 0, -74.3908)
+
+[node name="Tree_bamboo_4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -74.1141, 0, -69.5396)
+
+[node name="Tree_bamboo_5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -79.7418, 0, -72.6624)
+
+[node name="Tree_bamboo_6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -72.2027, 0, -74.4146)
+
+[node name="Tree_bamboo_7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -47, 0, -76)
+
+[node name="Tree_bamboo_8" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -49.2536, 0, -74.8517)
+
+[node name="Tree_bamboo_9" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -47.79, 0, -78.3908)
+
+[node name="Tree_bamboo_10" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -46.1141, 0, -73.5396)
+
+[node name="Tree_bamboo_11" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -51.7418, 0, -76.6624)
+
+[node name="Tree_bamboo_12" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -44.2027, 0, -78.4146)
+
+[node name="Tree_bamboo_13" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 79, 0, 44)
+
+[node name="Tree_bamboo_14" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 76.7464, 0, 45.1483)
+
+[node name="Tree_bamboo_15" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 78.21, 0, 41.6092)
+
+[node name="Tree_bamboo_16" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 79.8859, 0, 46.4604)
+
+[node name="Tree_bamboo_17" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 74.2582, 0, 43.3376)
+
+[node name="Tree_bamboo_18" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 81.7973, 0, 41.5854)
+
+[node name="Tree_bamboo_19" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 71, 0, 62)
+
+[node name="Tree_bamboo_20" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 68.7464, 0, 63.1483)
+
+[node name="Tree_bamboo_21" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 70.21, 0, 59.6092)
+
+[node name="Tree_bamboo_22" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 71.8859, 0, 64.4604)
+
+[node name="Tree_bamboo_23" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 66.2582, 0, 61.3376)
+
+[node name="Tree_bamboo_24" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 73.7973, 0, 59.5854)
+
+[node name="Tree_bamboo_25" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -91, 0, -36)
+
+[node name="Tree_bamboo_26" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -93.2536, 0, -34.8517)
+
+[node name="Tree_bamboo_27" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -91.79, 0, -38.3908)
+
+[node name="Tree_bamboo_28" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -90.1141, 0, -33.5396)
+
+[node name="Tree_bamboo_29" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -95.7418, 0, -36.6624)
+
+[node name="Tree_bamboo_30" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -88.2027, 0, -38.4146)
+
+[node name="Tree_bamboo_31" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 81, 0, -58)
+
+[node name="Tree_bamboo_32" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 78.7464, 0, -56.8517)
+
+[node name="Tree_bamboo_33" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 80.21, 0, -60.3908)
+
+[node name="Tree_bamboo_34" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 81.8859, 0, -55.5396)
+
+[node name="Tree_bamboo_35" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 76.2582, 0, -58.6624)
+
+[node name="Tree_bamboo_36" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 83.7973, 0, -60.4146)
+
+[node name="Tree_bamboo_37" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -69, 0, 88)
+
+[node name="Tree_bamboo_38" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -71.2536, 0, 89.1483)
+
+[node name="Tree_bamboo_39" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -69.79, 0, 85.6092)
+
+[node name="Tree_bamboo_40" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -68.1141, 0, 90.4604)
+
+[node name="Tree_bamboo_41" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -73.7418, 0, 87.3376)
+
+[node name="Tree_bamboo_42" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -66.2027, 0, 85.5854)
+
+[node name="Tree_bamboo_43" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31, 0, 92)
+
+[node name="Tree_bamboo_44" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.7464, 0, 93.1483)
+
+[node name="Tree_bamboo_45" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 30.21, 0, 89.6092)
+
+[node name="Tree_bamboo_46" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 31.8859, 0, 94.4604)
+
+[node name="Tree_bamboo_47" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26.2582, 0, 91.3376)
+
+[node name="Tree_bamboo_48" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 33.7973, 0, 89.5854)

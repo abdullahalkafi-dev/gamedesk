@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 ISLAND = pathlib.Path(__file__).resolve().parent.parent
-CELL = 0.7          # large faces are cut into cells, so baked occlusion can vary across them
+CELL = 1.0          # large faces are cut into cells, so baked occlusion can vary across them
 AO_RAYS = 20
 AO_REACH = 1.4
 UP = Vector((0, 1, 0))
@@ -20,7 +20,7 @@ GRAIN = {"timber": "v", "boards": "u", "hinoki": "u", "yakisugi": "v", "vermilio
 # Parts that collect moss and damp.
 MOSSY = {"kawara": 0.55, "stone": 0.8, "thatch": 0.5, "rock": 0.7, "stonecap": 0.6}
 # No occlusion or dirt is wanted on these.
-CLEAN = {"water", "onsen_water", "paper", "lantern_red", "lantern_white", "glow"}
+CLEAN = {"water", "onsen_water", "paper", "lantern_red", "lantern_white", "glow", "path", "gravel", "soil", "screen", "sign", "noren"}
 
 
 def vec(p):

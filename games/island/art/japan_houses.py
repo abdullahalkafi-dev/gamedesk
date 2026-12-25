@@ -47,9 +47,9 @@ def ceiling(m, w, d, y):
 def hanging_lantern(m, x, y, z, mat="lantern_red", size=1.0, light=False):
     with m.at((x, y, z), scale=size):
         m.tube([(0, 0.02, 0), (0, 0.16, 0)], 0.008, "iron", 5)
-        m.lathe((0, -0.38, 0), [(0.09, 0.0), (0.155, 0.07), (0.175, 0.19), (0.155, 0.31), (0.09, 0.38)], mat, 14)
+        m.lathe((0, -0.38, 0), [(0.09, 0.0), (0.155, 0.07), (0.175, 0.19), (0.155, 0.31), (0.09, 0.38)], mat, 10)
         for y0 in (-0.42, -0.02):
-            m.cyl((0, y0, 0), 0.098, 0.045, "lacquer", 14)
+            m.cyl((0, y0, 0), 0.098, 0.045, "lacquer", 8)
         if light:
             m.lamp((0, -0.3, 0), 1.0, 6.0, True)
 

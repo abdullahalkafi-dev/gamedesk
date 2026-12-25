@@ -10,17 +10,26 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 
 import japan_houses as houses
+import japan_props as props
+import japan_shrine as shrine
+import japan_village as village
 
 
 def main():
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    builders = dict(houses.HOUSES)
+    builders = {**houses.HOUSES, **props.PROP_MODELS}
+    builders.update({f"torii_{size}": lambda size=size: shrine.torii(size) for size in shrine.TORII})
     for name, build in builders.items():
         if not wanted or name in wanted:
             build().save()
     if not wanted or "doors" in wanted:
         for model in houses.door_models():
             model.save(ground=False)
+
+    if not wanted or "village" in wanted:
+        for model, ground in village.models():
+            model.save(ground)
+        village.scene()
 
 
 main()
