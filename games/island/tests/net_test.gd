@@ -1,6 +1,7 @@
 extends SceneTree
 ## Four copies of the game on this PC: a host and the friends a, b and c. One command starts all of them:
-## godot --headless --path games/island -s tests/net_test.gd            (add "-- lag" for a bad connection)
+## godot --headless --path games/island -s tests/net_test.gd            (add "-- lag" for a bad connection,
+## "-- server" for a host without a player, like a server without a screen, with the friends a and b)
 ## The copies wait for each other through small files; every copy checks what it sees.
 
 const PORT := 24677
@@ -10,6 +11,7 @@ const WAIT := 60.0
 var _role := "host"
 var _folder := ""
 var _lagged := false
+var _dedicated := false
 var _failed := 0
 var _net: Node
 var _main: Node
@@ -30,6 +32,7 @@ func _run() -> void:
 			"role": _role = value
 			"folder": _folder = value
 			"lag": _lagged = true
+			"server": _dedicated = true
 	if _folder.is_empty():
 		_folder = OS.get_user_data_dir().path_join("net_test_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(_folder)
@@ -45,7 +48,7 @@ func _run() -> void:
 	_main.get_node("Hud").social.message.connect(func(text: String) -> void: _messages.append(text))
 	_net.closed.connect(func(reason: String) -> void: _closed = reason)
 	_add_barrels()
-	await call("_play_" + ("host" if _role == "host" else _role))
+	await call("_play_" + ("server" if _dedicated and _role == "host" else "guest" if _dedicated else _role))
 	print("%s: %s" % [_role, "ALL PASSED" if _failed == 0 else "%d FAILED" % _failed])
 	_say("done")
 
@@ -57,13 +60,7 @@ func _play_host() -> void:
 		link = load("res://tests/lag_link.gd").new()
 		_check(link.start(LAG_PORT, PORT) == OK, "the bad connection is ready")
 	_check(_net.host() == OK, "hosting on port %d" % PORT)
-	var copies := {}
-	for role: String in ["a", "b", "c"]:
-		var arguments := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--log-file", _folder.path_join(role + ".log"),
-				"-s", "tests/net_test.gd", "--", "role=" + role, "folder=" + _folder]
-		if _lagged:
-			arguments.append("lag")
-		copies[role] = OS.create_process(OS.get_executable_path(), arguments)
+	var copies := _start(["a", "b", "c"])
 	await _everybody_here(3)
 	await _walk_talk_and_write(["host", "a", "b"])
 	await _doors_barrels_and_car()
@@ -73,9 +70,28 @@ func _play_host() -> void:
 	await _leaving()
 	_net.leave()
 	_say("host_left")
-	for role: String in copies:
-		if role != "a":
-			await _hear(role, "done")
+	for role: String in ["b", "c"]:
+		await _hear(role, "done")
+	await _finish(copies)
+	if link:
+		link.stop()
+
+
+func _start(roles: Array) -> Dictionary:
+	var copies := {}
+	for role: String in roles:
+		var arguments := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--log-file", _folder.path_join(role + ".log"),
+				"-s", "tests/net_test.gd", "--", "role=" + role, "folder=" + _folder]
+		if _lagged:
+			arguments.append("lag")
+		if _dedicated:
+			arguments.append("server")
+		copies[role] = OS.create_process(OS.get_executable_path(), arguments)
+	return copies
+
+
+## Ends the other copies and takes over what they checked.
+func _finish(copies: Dictionary) -> void:
 	await _seconds(1.0)
 	for role: String in copies:
 		if OS.is_process_running(copies[role]):
@@ -85,8 +101,6 @@ func _play_host() -> void:
 			if line.begins_with("pass") or line.begins_with("FAIL") or line.contains("SCRIPT ERROR"):
 				print("  %s  %s" % [role, line])
 				_failed += int(not line.begins_with("pass"))
-	if link:
-		link.stop()
 
 
 func _play_a() -> void:
@@ -181,6 +195,45 @@ func _play_c() -> void:
 	_say("c_ghost")
 	await _hear("host", "c_leaves_hunt")
 	_net.leave()
+
+
+# ---------------------------------------------------------------- with a host that nobody plays on
+func _play_server() -> void:
+	_check(_net.host(true) == OK, "a server on port %d" % PORT)
+	var copies := _start(["a", "b"])
+	_say("started")
+	await _until(func() -> bool: return _players.size() == 2)
+	_check(_players.size() == 2 and not _net.people.has(1), "two friends, and no person for the server")
+	await _hear("a", "done")
+	await _hear("b", "done")
+	await _finish(copies)
+
+
+func _play_guest() -> void:
+	await _join()
+	await _until(func() -> bool: return _players.size() == 2)
+	_check(_players.size() == 2 and _net.people.size() == 2 and not _net.people.has(1), "the friends list has the two of us only")
+	await _meet("here", ["a", "b"])
+	var game := _activity("Match")
+	if _role == "a":
+		game.get_node("../Team_red").use()
+	await _until(func() -> bool: return game.phase != &"open" and game.members.size() == 8)
+	_check(game.members.size() == 8 and _bots.size() == 7, "a friend starts a match on the server")
+	await _meet("match", ["a", "b"])
+	if _role == "a":
+		game.ask_leave()
+	await _until(func() -> bool: return game.phase == &"open")
+	_check(game.phase == &"open", "the match ends when its last player leaves")
+	var hunt := _activity("IslandHunt")
+	await _meet("vote", ["a", "b"])
+	if _role == "a":
+		hunt.propose()
+	else:
+		await _until(func() -> bool: return not hunt.vote.is_empty())
+		hunt.answer(true)
+	await _until(func() -> bool: return hunt.phase == &"countdown" and hunt.members.size() == 2)
+	_check(hunt.phase == &"countdown" and hunt.members.size() == 2, "a friend's vote starts a hunt on the server")
+	await _meet("hunt", ["a", "b"])
 
 
 # ---------------------------------------------------------------- parts everybody plays
