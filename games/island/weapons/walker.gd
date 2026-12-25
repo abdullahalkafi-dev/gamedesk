@@ -110,12 +110,12 @@ func _process(delta: float) -> void:
 	var crouched := Input.is_action_pressed("crouch")
 	camera.position.y = lerpf(camera.position.y, 1.1 if crouched else EYE, 1.0 - exp(-12.0 * delta))
 	gun.update(delta, {
-		"trigger": Input.is_action_pressed("fire"), "aim": Input.is_action_pressed("aim"),
+		"trigger": Input.is_action_pressed("fire") and not thrower.holding, "aim": Input.is_action_pressed("aim"),
 		"reload": Input.is_action_pressed("reload"), "sprint": Input.is_action_pressed("sprint"),
 		"speed": Vector2(velocity.x, velocity.z).length(), "grounded": is_on_floor(), "crouched": crouched, "look": _look,
 	})
 	_look = Vector2.ZERO
-	thrower.update(Input.is_action_pressed("grenade"), Vector3(velocity.x, 0, velocity.z) * 0.6)
+	thrower.update(Input.is_action_pressed("grenade"), Vector3(velocity.x, 0, velocity.z) * 0.6, Input.is_action_just_pressed("fire"), delta)
 	var thing := _looked_at()
 	_prompt.text = "%s: %s" % [Controls.key_name("use"), thing.prompt] if thing else ""
 

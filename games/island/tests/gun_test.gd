@@ -142,3 +142,63 @@ func _part_feel() -> void:
 func _pick_without_refill(id: StringName) -> void:
 	_gun.select(_gun.IDS.find(id))
 	await _play({}, 0.8)
+
+
+# ---------------------------------------------------------------- grenades
+func _part_grenades() -> void:
+	await _open_range()
+	var grenade_script: GDScript = load("res://weapons/grenade.gd")
+	var thrower_script: GDScript = load("res://weapons/grenade_thrower.gd")
+	var smoke: GDScript = load("res://weapons/smoke_cloud.gd")
+	var thrower: Node3D = _walker.thrower
+	_walker.global_position = Vector3(0, 0, 2)
+	_walker.reset_physics_interpolation()
+	await _seconds(0.2)
+	# the arc tells where it really goes
+	var from := Vector3(0, 1.6, 1.0)
+	var speed := Vector3(1.5, 3.0, -11.0)
+	var arc: PackedVector3Array = thrower_script.path(_walker.get_world_3d(), from, speed, 3.4, &"frag")
+	var frag: Node3D = grenade_script.throw(_range, &"frag", from, speed, false)
+	var last := {"at": Vector3.ZERO}
+	frag.exploded.connect(func(_kind: StringName, at: Vector3) -> void: last.at = at)
+	await _seconds(3.7)
+	var apart: float = last.at.distance_to(arc[arc.size() - 1])
+	_check(apart < 2.5, "the arc ends %.1f m from where the frag goes off (%.0f m throw)" % [apart, from.distance_to(last.at)])
+	# cooking: the fuse is shorter in the air, and it goes off in the hand when held too long
+	thrower.refill()
+	var fuses: Array[float] = []
+	thrower.thrown.connect(func(_k: StringName, _f: Vector3, _v: Vector3, fuse: float) -> void: fuses.append(fuse))
+	thrower.update(true, Vector3.ZERO, true, 0.0)
+	for i in 60:
+		thrower.update(true, Vector3.ZERO, false, 1.0 / 60.0)
+	thrower.update(false)
+	_check(fuses.size() == 1 and absf(fuses[0] - 2.5) < 0.1, "cooked for a second, %.1f s are left" % fuses[-1])
+	thrower.update(true, Vector3.ZERO, true, 0.0)
+	for i in 230:
+		thrower.update(true, Vector3.ZERO, false, 1.0 / 60.0)
+		if not thrower.holding:
+			break
+	_check(fuses.size() == 2 and fuses[1] == 0.0 and thrower.counts[&"frag"] == 0, "held too long it goes off in the hand")
+	await _seconds(1.0)
+	# smoke hides
+	var a := Vector3(0, 1.5, 0)
+	var b := Vector3(0, 1.5, -20)
+	grenade_script.throw(_range, &"smoke", Vector3(0, 0.1, -10), Vector3.ZERO, false, 0.0)
+	await _seconds(0.3)
+	_check(not smoke.blocks(self, a, b), "a fresh cloud does not hide yet")
+	await _seconds(2.0)
+	_check(smoke.blocks(self, a, b) and not smoke.blocks(self, a + Vector3(6, 0, 0), b + Vector3(6, 0, 0)), "a grown cloud hides what is behind it, not what passes 6 m beside")
+	# fire hurts what stands in it, and smoke puts it out
+	var target: Node3D = _range.find_children("*", "RangeTarget", true, false)[0]
+	var place: Vector3 = target.global_position
+	grenade_script.throw(_range, &"fire", Vector3(place.x, 1.0, place.z + 0.8), Vector3(0, -3, 0))
+	await _seconds(0.8)
+	var fires := func() -> Array: return _range.get_children().filter(func(c: Node) -> bool: return c.get_script() == load("res://weapons/fire_patch.gd"))
+	_check(fires.call().size() == 1, "a fire grenade breaks on the ground")
+	await _seconds(9.0)
+	_check(fires.call().is_empty(), "the fire burns out")
+	grenade_script.throw(_range, &"fire", Vector3(0, 1.0, -10), Vector3(0, -3, 0), false)
+	await _seconds(2.0)
+	grenade_script.throw(_range, &"smoke", Vector3(0, 0.1, -10), Vector3.ZERO, false, 0.0)
+	await _seconds(4.0)
+	_check(fires.call().is_empty(), "smoke puts a fire out")

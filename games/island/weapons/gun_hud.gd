@@ -128,6 +128,10 @@ func _update_labels() -> void:
 	_grenade.visible = thrower != null
 	if thrower:
 		_grenade.text = "%s grenade  x%d" % [String(thrower.kind).capitalize(), thrower.counts[thrower.kind]]
+		if thrower.fuse_left() >= 0.0:
+			_grenade.text = "FUSE %.1f" % thrower.fuse_left()
+		elif thrower.holding and thrower.kind in Grenade.COOKABLE:
+			_grenade.text += "   fire: pull the pin"
 
 
 # --- Drawing ---
