@@ -19,7 +19,7 @@ const BUILDING := {
 	"vermilion": ["white_plaster_02", Color(0.93, 0.17, 0.05), 0.8, 0.55],
 	"tatami": ["japan_tatami", Color(1.0, 0.97, 0.9), 1.0, 1.0],
 	"path": ["cobblestone_floor_08", Color(0.9, 0.87, 0.8), 0.4, 1.0],
-	"gravel": ["gravel_road", Color(0.66, 0.74, 0.76), 0.35, 1.0],
+	"gravel": ["gravel_road", Color(0.62, 0.76, 0.86), 0.35, 1.0],
 	"soil": ["brown_mud_dry", Color(0.85, 0.75, 0.65), 0.4, 1.0],
 }
 ## These have no usable roughness map: the gravel one is empty, and the mats are painted here.
