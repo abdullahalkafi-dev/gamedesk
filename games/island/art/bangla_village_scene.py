@@ -5,8 +5,9 @@ import bangla_tscn as T
 import bangla_layout as L
 
 FLOOR = 0.45
-#            width, depth, where the door is
-ROOMS = {"house_a": (6.4, 4.4, 0.0), "house_b": (6.0, 4.2, -0.6), "house_c": (6.6, 4.6, 0.5), "house_brick": (7.2, 5.0, 0.0), "house_pucca": (8.0, 6.0, -1.6)}
+#            width, depth, where the door is, and the clear places on the back wall for the calendar and a poster
+ROOMS = {"house_a": (6.4, 4.4, 0.0, -1.3, 2.3), "house_b": (6.0, 4.2, -0.6, -1.25, 2.15), "house_c": (6.6, 4.6, 0.5, -1.35, 2.35),
+         "house_brick": (7.2, 5.0, 0.0, -2.75, 2.75), "house_pucca": (8.0, 6.0, -1.6, -3.3, 3.3)}
 # how much ground a building takes, to keep trees off it
 FOOTPRINT = {"house_a": 5.6, "house_b": 5.4, "house_c": 5.8, "house_d": 4.8, "house_e": 4.6, "house_f": 5.0, "house_g": 4.6, "kitchen": 3.0,
              "mosque": 9.0, "school": 10.5, "house_brick": 6.0, "house_pucca": 6.5, "tea_stall": 3.2}
@@ -30,23 +31,24 @@ class Village:
         return x + lx * math.cos(a) + lz * math.sin(a), z - lx * math.sin(a) + lz * math.cos(a)
 
     def furnish(self, model, x, z, yaw, floor, variant):
-        w, d, door = ROOMS[model]
+        w, d, door, calendar_x, poster_x = ROOMS[model]
         hw, hd = w / 2, d / 2
         bed_x = -hw + 1.2 if variant % 2 == 0 else hw - 1.2
         other = -1 if bed_x > 0 else 1
-        items = [("furn_bed", bed_x, -hd + 0.85, 0 if bed_x < 0 else 180),
+        items = [("furn_bed" if variant % 2 else "furn_bed_b", bed_x, -hd + 0.85, 0 if bed_x < 0 else 180),
                  ("furn_alna", other * (hw - 0.75), -hd + 0.33, 0),
                  ("furn_almirah", other * 0.35, -hd + 0.4, 0),
                  ("furn_showcase", -hw + 0.36, 0.75, 90),
                  ("furn_table", hw - 0.45, 0.55, -90),
                  ("furn_trunk", bed_x, hd - 0.45, 180),
                  ("furn_mat", 0.0, 0.25, 8 * variant),
-                 ("furn_calendar", other * 1.45, -hd + 0.14, 0)]
+                 ("furn_calendar", calendar_x, -hd + 0.14, 0),
+                 (f"furn_poster_{1 + variant % 3}", poster_x, -hd + 0.14, 0)]
         for name, lx, lz, turn in items:
             if name == "furn_trunk" and abs(lx - door) < 1.2:
                 continue
             px, pz = self.local(x, z, yaw, lx, lz)
-            self.s.place(name, px, pz, yaw + turn, "Near/Furniture", y=floor + (1.55 if name == "furn_calendar" else 0.0), far=40.0)
+            self.s.place(name, px, pz, yaw + turn, "Near/Furniture", y=floor + (1.55 if name == "furn_calendar" else 1.75 if "poster" in name else 0.0), far=40.0)
 
     def homesteads(self):
         furnished = {}
@@ -124,7 +126,7 @@ class Village:
         for (px, pz, r), bearing in (((ax, az, ar), 20), ((bx, bz, br), 215), ((bx, bz, br), 345), ((cx, cz, cr), 105)):
             x, z = L.polar(px, pz, bearing, r + 2.2)
             self.prop("nouka", x, z, bearing + 90 + self.rng.uniform(-20, 20), far=150.0)
-        for px, pz, r, bearing in ((ax, az, ar, 130), (bx, bz, br, 250), (cx, cz, cr, 340)):
+        for px, pz, r, bearing in ((ax, az, ar, 130), (bx, bz, br, 250), (cx, cz, cr, 285)):
             self.prop("net_rack", *L.polar(px, pz, bearing, r + 3.5), bearing, far=90.0)
 
     def free(self, x, z, clear):

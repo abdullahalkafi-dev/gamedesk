@@ -128,7 +128,7 @@ class Scene:
         if solid and data["colliders"]:
             self.body(f"{name}_body", parent, data["colliders"], pos, yaw)
         for light in data["lights"] if lamps else ():
-            self.lamp(at(light["pos"]), light["color"], light["energy"], light["range"], not parent.startswith("Near") and light["pos"][2] > 2.9)
+            self.lamp(at(light["pos"]), light["color"], light["energy"], light["range"], light["outdoor"])
         for spot in data["spots"]:
             if spot["name"].startswith(("Tree_", "Spawn_", "Seat")):
                 self.marker(self.name(spot["name"]), at(spot["pos"]), yaw + spot["yaw"])

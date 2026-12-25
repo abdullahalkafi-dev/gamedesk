@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d36d5x4cof7sy"
+uid="uid://dymuspb4558sg"
 path="res://.godot/imported/clothesline.glb-7bfb52adefae64542e7c8a2d17f14f2c.scn"
 
 [deps]
@@ -46,6 +46,16 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://zones/bangla/materials/bamboo.tres",
 "use_external/path": "res://zones/bangla/materials/bamboo.tres"
+},
+"gamcha": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/gamcha.tres",
+"use_external/path": "res://zones/bangla/materials/gamcha.tres"
+},
+"jamdani": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/jamdani.tres",
+"use_external/path": "res://zones/bangla/materials/jamdani.tres"
 },
 "palette": {
 "use_external/enabled": true,

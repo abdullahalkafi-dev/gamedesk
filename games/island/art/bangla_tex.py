@@ -5,7 +5,7 @@ python bangla_tex.py
 """
 import math, pathlib, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ISLAND = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ISLAND.parent.parent / "tools"))
@@ -147,38 +147,6 @@ def palette():
     orm.save(TEX / "bd_palette_arm.png")
 
 
-def kantha():
-    """Nokshi kantha: running stitches, a lotus in the middle, leaves in the corners and a sawtooth border."""
-    s = 1024
-    im = Image.new("RGB", (s, s), (226, 214, 188))
-    d = ImageDraw.Draw(im)
-    red, blue, green, yellow = (168, 40, 36), (34, 62, 128), (44, 110, 70), (214, 148, 30)
-    for y in range(8, s, 18):
-        for x in range((y // 18) % 2 * 10, s, 26):
-            d.line((x, y, x + 13, y), fill=(198, 184, 156), width=3)
-    for k, c in ((20, red), (52, blue)):
-        for x in range(k, s - k, 34):
-            for a, b in (((x, k), (x + 17, k + 24)), ((x, s - k), (x + 17, s - k - 24))):
-                d.polygon([a, b, (x + 34, a[1])], fill=c)
-                d.polygon([(a[1], a[0]), (b[1], b[0]), (a[1], a[0] + 34)], fill=c)
-    mid = s / 2
-    for ring, count, length, wide, c in ((0, 16, 250, 40, red), (1, 12, 180, 38, yellow), (2, 8, 112, 30, blue)):
-        for i in range(count):
-            a = i / count * math.tau + ring * 0.2
-            tip = (mid + math.cos(a) * length, mid + math.sin(a) * length)
-            px, py = -math.sin(a) * wide, math.cos(a) * wide
-            base = (mid + math.cos(a) * length * 0.45, mid + math.sin(a) * length * 0.45)
-            d.polygon([(mid, mid), (base[0] + px, base[1] + py), tip, (base[0] - px, base[1] - py)], fill=c, outline=(240, 232, 210))
-    d.ellipse((mid - 40, mid - 40, mid + 40, mid + 40), fill=green, outline=yellow, width=8)
-    for cx, cy in ((200, 200), (824, 200), (200, 824), (824, 824)):
-        for i in range(9):
-            a = i / 9 * math.tau
-            x, y = cx + math.cos(a) * 62, cy + math.sin(a) * 62
-            d.ellipse((x - 26, y - 26, x + 26, y + 26), fill=(red, green, blue)[i % 3])
-        d.ellipse((cx - 30, cy - 30, cx + 30, cy + 30), fill=yellow)
-    im.filter(ImageFilter.GaussianBlur(0.7)).save(TEX / "bd_kantha_diffuse.jpg", quality=92)
-
-
 def write_materials():
     out = ISLAND / "zones/bangla/materials"
     out.mkdir(parents=True, exist_ok=True)
@@ -214,7 +182,6 @@ if __name__ == "__main__":
     bamboo_mat()
     bamboo_pole()
     palette()
-    kantha()
     for f in [*TEX.glob("*nor_gl.jpg")]:
         write_import(f, compress__mode=2, compress__normal_map=1, mipmaps__generate="true")
     write_materials()

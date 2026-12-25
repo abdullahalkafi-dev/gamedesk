@@ -2,6 +2,7 @@
 import math
 from mathutils import Vector
 
+from bangla_common import sign_uv as SIGN
 from bangla_lib import Asset, TAU
 import bangla_parts as P
 import bangla_layout as L
@@ -83,7 +84,7 @@ def pucca_house():
     side = [(1.0, 2.2, 0.85, 2.1), (3.8, 5.0, 0.85, 2.1)]
     back = [(1.2, 2.4, 0.9, 2.0), (5.4, 6.6, 0.9, 2.0)]
     for (start, end, yaw), holes in zip(sides(w, d), (front, side, back, side)):
-        P.wall(a, start, end, z, h, "plaster_cream", "plaster_mint", holes, 0.22)
+        P.wall(a, start, end, z, h, "plaster_cream", "plaster_white", holes, 0.22)
         windows(a, start, end, yaw, holes, z, 0.22, shutter="wood_blue", frame="p:white")
         P.wall(a, start, end, z + h + 0.14, 2.9, "plaster_cream", None, (), 0.22)
         upper = [(u0, u1, 0.75, 1.95) for u0, u1, v0, v1 in holes]
@@ -116,7 +117,7 @@ def pucca_house():
     a.light((0, 0, z + 2.6), energy=1.2, reach=6.5)
     a.ball((0, 0, z + 2.85), 0.06, "glow_bulb")
     a.box((w / 2 - 0.6, -d / 2 - 0.16, z + 2.6), (1.1, 0.09, 0.05), "glow_bulb")
-    a.light((w / 2 - 0.6, -d / 2 - 0.45, z + 2.55), (0.85, 0.92, 1.0), 1.0, 6.0)
+    a.light((w / 2 - 0.6, -d / 2 - 0.45, z + 2.55), (0.85, 0.92, 1.0), 1.0, 6.0, True)
     a.export()
 
 
@@ -226,7 +227,7 @@ def mosque():
         a.box((2.65 + i * 0.16, -d / 2 - 2.0, z + (0.19 if i % 2 else 0.44)), (0.1, 0.26, 0.05), ["p:rubber", "p:brown", "p:blue"][i % 3], 0.02)
     a.light((0, 0, z + 3.0), (0.9, 0.95, 1.0), 1.4, 8.0)
     a.box((0, 0, z + h - 0.05), (1.2, 0.08, 0.05), "glow_bulb")
-    a.light((0, -d / 2 - 1.0, z + 3.3), (0.8, 1.0, 0.85), 1.2, 9.0)
+    a.light((0, -d / 2 - 1.0, z + 3.3), (0.8, 1.0, 0.85), 1.2, 9.0, True)
     a.ball((0, -d / 2 - 0.3, z + 3.15), 0.09, "glow_bulb")
     a.export()
 
@@ -270,8 +271,7 @@ def school():
         a.light((cx, 0, z + 2.6), (0.9, 0.95, 1.0), 1.2, 6.5)
         a.box((cx, 0, z + h - 0.06), (1.2, 0.08, 0.05), "glow_bulb")
     a.quad((-w / 2, d / 2, z + h), (w / 2, d / 2, z + h), (w / 2, -d / 2, z + h), (-w / 2, -d / 2, z + h), "bera", 1.0)
-    for i in range(7):
-        x = -w / 2 + 0.1 + i * (w - 0.2) / 6
+    for x in (-w / 2 + 0.1, -4.0, -1.5, 1.5, 4.0, w / 2 - 0.1):  # none in front of a door
         a.pole((x, front_edge + 0.2, z), (x, front_edge + 0.2, z + 2.45), 0.065, "p:green", 8)
         a.collider((x, front_edge + 0.2, z + 1.2), (0.13, 0.13, 2.4))
     a.box((0, front_edge + 0.2, z + 2.47), (w + 0.2, 0.1, 0.1), "p:green")
@@ -347,8 +347,10 @@ def tea_stall():
     a.card((-w / 2 - 0.3, -d / 2 - 1.3, 2.3), (w / 2 + 0.3, -d / 2 - 1.3, 2.3), (w / 2 + 0.3, -d / 2 - 0.3, 2.68), (-w / 2 - 0.3, -d / 2 - 0.3, 2.68), "p:blue", cell=0.5)
     for x in (-w / 2 - 0.2, w / 2 + 0.2):
         P.post(a, x, -d / 2 - 1.25, 0, 2.3, "bamboo", 0.045)
-    a.quad((-1.6, -d / 2 - 0.44, z + h - 0.12), (1.6, -d / 2 - 0.44, z + h - 0.12), (1.6, -d / 2 - 0.44, z + h + 0.62), (-1.6, -d / 2 - 0.44, z + h + 0.62), "signs", 0, SIGN("village_tea"))
-    a.box((0, -d / 2 - 0.41, z + h + 0.25), (3.26, 0.04, 0.8), "wood_dark")
+    a.quad((-1.3, -d / 2 - 0.44, z + h - 0.02), (1.3, -d / 2 - 0.44, z + h - 0.02), (1.3, -d / 2 - 0.44, z + h + 1.28), (-1.3, -d / 2 - 0.44, z + h - 0.02 + 1.3), "board_village_tea", 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    a.box((0, -d / 2 - 0.41, z + h + 0.63), (2.68, 0.04, 1.38), "wood_dark")
+    a.quad((w / 2 + 0.035, -0.35, z + 0.75), (w / 2 + 0.035, 0.35, z + 0.75), (w / 2 + 0.035, 0.35, z + 1.8), (w / 2 + 0.035, -0.35, z + 1.8), "poster_3", 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    a.cloth((-w / 2 - 0.03, -d / 2 + 0.02, 1.9), (-w / 2 + 0.3, -d / 2 - 0.12, 1.9), 0.65, "gamcha", 1, 0.02, 5, 3)
     a.box((-0.6, -d / 2 + 0.25, z + 0.48), (1.9, 0.5, 0.05), "wood")  # counter
     a.box((-0.6, -d / 2 + 0.03, z + 0.26), (1.9, 0.05, 0.45), "wood_blue", col=True)
     fillings = [("p:puri", "p:red"), ("p:fried", "p:steel"), ("p:cream", "p:red"), ("p:pink", "p:green"), ("p:brown", "p:steel")]
@@ -383,7 +385,7 @@ def tea_stall():
         with a.push((x, y, 0), yaw):
             bench(a, (0, 0, 0), 1.6)
             a.collider((0, 0, 0.22), (1.6, 0.34, 0.45))
-    a.light((0, -d / 2 - 0.5, 2.3), energy=1.5, reach=7.0)
+    a.light((0, -d / 2 - 0.5, 2.3), energy=1.5, reach=7.0, outdoor=True)
     a.ball((0, -d / 2 - 0.35, 2.42), 0.06, "glow_bulb")
     a.export()
 
@@ -508,7 +510,7 @@ def small_things():
     line = lambda x: 1.78 - 0.08 * (1 - (x / 2.2) ** 2)
     a.tube([(x / 4, 0, line(x / 4)) for x in range(-9, 10)], 0.007, "p:rope", 4)
     for x, width, drop, mat, band in ((-1.9, 1.15, 1.35, "p:magenta", "p:yellow"), (-0.6, 0.55, 0.65, "p:white", "p:blue"), (0.1, 0.7, 0.85, "p:indigo", "p:white"),
-                                      (0.95, 0.95, 1.25, "p:orange", "p:dark_green")):
+                                      (0.95, 0.95, 1.25, "jamdani", "p:maroon"), (-2.15, 0.4, 0.75, "gamcha", "p:red")):
         top = line(x + width / 2) + 0.02
         a.cloth((x, 0, top), (x + width, 0, top), drop, mat, 2.2, 0.035, 12, 5)
         a.cloth((x, -0.004, top - drop * 0.86), (x + width, -0.004, top - drop * 0.86), drop * 0.1, band, 2.2, 0.064, 12, 1)
@@ -641,6 +643,8 @@ def water_side():
     a.box((0, 0.6, 0.0), (4.4, 1.4, 0.06), "concrete", 0.02)
     low = -steps * rise
     a.ramp((0, -steps * run, low), (0, 0.02, 0.01), 3.4)
+    a.ramp((0, 2.6, -0.7), (0, 1.25, 0.03), 4.4)  # up from the bank, which dips a little
+    a.box((0, 1.9, -0.36), (4.4, 1.5, 0.1), "brick", 0.02, pitch=-0.45)
     a.collider((0, -steps * run - 0.6, low - 0.1), (3.4, 1.3, 0.2))
     a.moss = 0.0
     for x in (-1.95, 1.95):
@@ -648,10 +652,10 @@ def water_side():
             a.lathe([(0.12, 0), (0.17, 0.1), (0.08, 0.22), (0, 0.3)], "plaster_white", 12)
     a.export()
 
-    a = Asset("shako", seed=52)  # bamboo footbridge, 28 m between its ends, along y
-    half, top = 14.0, 1.25
-    height = lambda y: top * max(0.0, 1 - (y / half) ** 2) ** 0.7 + 0.06
-    n = 56
+    a = Asset("shako", seed=52)  # bamboo footbridge, 34 m between its ends, along y
+    half, top, bank = 17.0, 1.25, -0.6  # the ground around the pond dips a little below the village
+    height = lambda y: (top - bank) * max(0.0, 1 - (y / half) ** 2) ** 0.7 + bank + 0.04
+    n = 68
     pts = [(-half + 2 * half * i / n) for i in range(n + 1)]
     for x in (-0.14, 0.0, 0.14):
         a.tube([(x + a.rng.uniform(-0.012, 0.012), y, height(y)) for y in pts], 0.065, "bamboo", 8)
@@ -744,9 +748,7 @@ def ground():
     a.export()
 
 
-def build(sign_uv):
-    global SIGN
-    SIGN = sign_uv
+def build():
     brick_house()
     pucca_house()
     kitchen()

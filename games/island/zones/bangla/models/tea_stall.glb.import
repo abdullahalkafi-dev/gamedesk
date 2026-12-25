@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ctgkk6xphm2m"
+uid="uid://dxxfknlu84vgm"
 path="res://.godot/imported/tea_stall.glb-2afacba50f48e48429a6a3d2961ecf2c.scn"
 
 [deps]
@@ -52,6 +52,16 @@ _subresources={
 "use_external/fallback_path": "res://zones/bangla/materials/bera.tres",
 "use_external/path": "res://zones/bangla/materials/bera.tres"
 },
+"board_village_tea": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/board_village_tea.tres",
+"use_external/path": "res://zones/bangla/materials/board_village_tea.tres"
+},
+"gamcha": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/gamcha.tres",
+"use_external/path": "res://zones/bangla/materials/gamcha.tres"
+},
 "glow_bulb": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://zones/bangla/materials/glow_bulb.tres",
@@ -71,6 +81,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://zones/bangla/materials/palette.tres",
 "use_external/path": "res://zones/bangla/materials/palette.tres"
+},
+"poster_3": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/poster_3.tres",
+"use_external/path": "res://zones/bangla/materials/poster_3.tres"
 },
 "signs": {
 "use_external/enabled": true,

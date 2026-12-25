@@ -2,6 +2,7 @@
 import math
 from mathutils import Vector
 
+from bangla_common import sign_uv as SIGN
 from bangla_lib import Asset, TAU
 import bangla_parts as P
 
@@ -86,6 +87,10 @@ def house(name):
         P.gable_roof(a, w, d, top, 1.35, 0.5, roof, walls if walls != "bera" else "bera")
     if enterable:  # ceiling of bamboo mat, so the room is closed
         a.quad((-hw, hd, top), (hw, hd, top), (hw, -hd, top), (-hw, -hd, top), "bera", 1.0)
+    lamp_x = door_x + 0.85
+    a.ball((lamp_x, -hd - 0.14, z + 2.3), 0.055, "glow_bulb", 8)
+    a.box((lamp_x, -hd - 0.08, z + 2.37), (0.05, 0.14, 0.05), "p:iron", 0.008)
+    a.light((lamp_x, -hd - 0.45, z + 2.05), energy=0.9, reach=6.0, outdoor=True)
     # things every veranda collects
     for i in range(a.rng.randint(1, 3)):
         kolshi(a, (hw - 0.15 - i * 0.42, -hd - 0.35, z), a.rng.uniform(0.8, 1.05))
@@ -115,8 +120,8 @@ def doors():
         a.export()
 
 
-def furniture():
-    a = Asset("furn_bed", seed=5)  # a wooden bed with a high headboard and an embroidered quilt
+def bed(name, quilt):
+    a = Asset(name, seed=5)  # a wooden bed with a high headboard and an embroidered quilt
     for x in (-0.95, 0.95):
         for y, h in ((-0.68, 0.62), (0.68, 0.62)):
             a.box((x, y, h / 2), (0.09, 0.09, h), "wood_dark", 0.015)
@@ -134,12 +139,26 @@ def furniture():
                 drop = max(0.0, abs(y) - 0.67) * 2.2
                 return Vector((x, y, 0.565 - drop + 0.008 * math.sin(u * 17) * math.sin(v * 13)))
             st = [(i / n, j / n), ((i + 1) / n, j / n), ((i + 1) / n, (j + 1) / n), (i / n, (j + 1) / n)]
-            a.face([p(*t) for t in st], "kantha", st, True)
+            a.face([p(*t) for t in st], quilt, st, True)
     for y in (-0.33, 0.33):
         a.box((-0.72, y, 0.63), (0.3, 0.5, 0.13), "p:white", 0.06)
         a.box((-0.72, y, 0.7), (0.2, 0.34, 0.012), "p:pink", 0.004)
     a.collider((0, 0, 0.35), (2.05, 1.45, 0.7))
     a.export()
+
+
+def poster(name):
+    a = Asset(f"furn_{name}", seed=13)
+    a.box((0, 0.012, 0), (0.52, 0.014, 0.76), "wood_dark", 0.004)
+    a.quad((-0.24, 0, -0.36), (0.24, 0, -0.36), (0.24, 0, 0.36), (-0.24, 0, 0.36), name, 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    a.export()
+
+
+def furniture():
+    bed("furn_bed", "kantha_1")
+    bed("furn_bed_b", "kantha_2")
+    for name in ("poster_1", "poster_2", "poster_3"):
+        poster(name)
 
     a = Asset("furn_alna", seed=6)  # clothes rack
     for x in (-0.55, 0.55):
@@ -148,8 +167,8 @@ def furniture():
         a.ball((x, 0, 1.49), 0.04, "wood", 8)
     for z in (0.3, 0.9, 1.4):
         a.pole((-0.55, 0, z), (0.55, 0, z), 0.018, "wood", 6)
-    for x, mat, z, width, drop in ((-0.32, "p:maroon", 1.4, 0.3, 0.55), (0.05, "p:teal", 1.4, 0.34, 0.65), (0.36, "p:yellow", 1.4, 0.24, 0.45),
-                                   (-0.2, "p:indigo", 0.9, 0.42, 0.4), (0.25, "p:white", 0.9, 0.34, 0.35)):
+    for x, mat, z, width, drop in ((-0.32, "jamdani", 1.4, 0.3, 0.55), (0.05, "p:teal", 1.4, 0.34, 0.65), (0.36, "p:yellow", 1.4, 0.24, 0.45),
+                                   (-0.2, "gamcha", 0.9, 0.42, 0.4), (0.25, "p:white", 0.9, 0.34, 0.35)):
         for y in (-0.03, 0.03):
             a.cloth((x - width / 2, y, z + 0.02), (x + width / 2, y, z + 0.02), drop, mat, 1.5, 0.018, 6, 3)
     a.collider((0, 0, 0.75), (1.2, 0.3, 1.5))
@@ -232,17 +251,17 @@ def furniture():
     a.export()
 
 
-def calendar(sign_uv):
+def calendar():
     a = Asset("furn_calendar", seed=12)
-    a.quad((-0.22, 0, -0.3), (0.22, 0, -0.3), (0.22, 0, 0.3), (-0.22, 0, 0.3), "signs", 0, sign_uv("calendar"))
+    a.quad((-0.22, 0, -0.3), (0.22, 0, -0.3), (0.22, 0, 0.3), (-0.22, 0, 0.3), "signs", 0, SIGN("calendar"))
     a.tube([(-0.23, -0.004, 0.3), (0.23, -0.004, 0.3)], 0.008, "p:steel", 5)
     a.tube([(-0.1, 0, 0.3), (0, 0.004, 0.37), (0.1, 0, 0.3)], 0.003, "p:black", 4)
     a.export()
 
 
-def build(sign_uv):
+def build():
     for name in HOUSES:
         house(name)
     doors()
     furniture()
-    calendar(sign_uv)
+    calendar()

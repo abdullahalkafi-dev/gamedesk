@@ -316,20 +316,15 @@ def alpana(im):
 
 
 BOARDS = [
-    ("tea_bn", bangla_board("করিম চাচার চা", "দুধ চা ・ রং চা ・ আদা চা", "#1d5c3a", "#fff4d8", "#f8c030")),
     ("fuchka", bangla_board("ফুচকা হাউস", "ফুচকা ও চটপটি", "#b81c24", "#fff8e8", "#ffd21a")),
     ("jilapi", bangla_board("গরম জিলাপি", "মিষ্টান্ন ভাণ্ডার", "#e07818", "#fffaf0", "#5a1408")),
-    ("fabric", bangla_board("শাড়ি বিতান", "জামদানি ・ তাঁত ・ গামছা", "#6c1a5c", "#fff0f8", "#f8b830")),
     ("toys", bangla_board("খেলনা ঘর", "লাটিম ・ ঘুড়ি ・ পুতুল", "#1462b4", "#fffbe8", "#ffd21a")),
     ("fruit", bangla_board("ফল ভাণ্ডার", "আম ・ কলা ・ তরমুজ", "#247a2c", "#fffbe8", "#ff9818")),
-    ("fish", bangla_board("তাজা মাছ", "নদীর ইলিশ ・ রুই ・ চিংড়ি", "#0e6478", "#f4ffff", "#f8d040")),
     ("phone", bangla_board("স্বপ্ন মোবাইল ঘর", "রিচার্জ ・ মেরামত", "#c81850", "#ffffff", "#40e0ff")),
     ("tailor", bangla_board("সুজন টেইলার্স", "পাঞ্জাবি ・ শার্ট ・ ব্লাউজ", "#27307c", "#fff6e0", "#f8a828")),
     ("studio", bangla_board("রিকশা আর্ট স্টুডিও", "সাইনবোর্ড ও ছবি আঁকা হয়", "#f0b810", "#8c0c14", "#0c5c34")),
     ("wardrobe", bangla_board("আয়না ও সাজঘর", "নতুন সাজে নিজেকে দেখুন", "#3a2670", "#fff4ff", "#ffc848")),
     ("grocery", bangla_board("ভাই ভাই স্টোর", "চাল ・ ডাল ・ তেল ・ লবণ", "#8c3410", "#fff4d8", "#f8d860")),
-    ("sweets", bangla_board("মিষ্টিমুখ", "রসগোল্লা ・ দই ・ সন্দেশ", "#a81440", "#fff8ec", "#ffdc60")),
-    ("village_tea", bangla_board("রহিম ভাইয়ের চায়ের দোকান", "বাকি চাহিয়া লজ্জা দিবেন না", "#2c6e8e", "#fffae0", "#ffcc30")),
     ("school", bangla_board("নতুনপুর সরকারি প্রাথমিক বিদ্যালয়", "স্থাপিত ১৯৭২", "#f2ecdc", "#14482c", "#b02018")),
     ("mosque", bangla_board("নতুনপুর জামে মসজিদ", "পরিচ্ছন্নতা ঈমানের অঙ্গ", "#0f5c40", "#ffffff", "#e8c858")),
     ("ramen", japanese_board("らーめん 月夜", "#6a1a14", "#f8ecd0")),
@@ -361,6 +356,24 @@ CELLS = [(name, 448, 120, draw) for name, draw in BOARDS] + [
 ]
 
 
+# name: (picture, title, second line, title colour, second colour)
+ART = {
+    "tea_bn": ("sign_tea", "করিম চাচার চা", "দুধ চা ・ রং চা ・ আদা চা", "#fff4d8", "#ffd23a"),
+    "village_tea": ("sign_tea", "রহিম ভাইয়ের চায়ের দোকান", "বাকি চাহিয়া লজ্জা দিবেন না", "#fffae0", "#ffd23a"),
+    "fish": ("sign_fish", "তাজা মাছ", "নদীর ইলিশ ・ রুই ・ চিংড়ি", "#fff8ec", "#ffe060"),
+    "sweets": ("sign_sweets", "মিষ্টিমুখ", "রসগোল্লা ・ দই ・ সন্দেশ", "#fff8ec", "#ffdc60"),
+    "fabric": ("sign_cloth", "শাড়ি বিতান", "জামদানি ・ তাঁত ・ গামছা", "#fff0e8", "#f8c040"),
+}
+
+
+def art_boards():
+    for name, (picture, title, line, fg, accent) in ART.items():
+        im = Image.open(ISLAND / f"textures/art/{picture}.jpg").convert("RGB").resize((1024, 512), Image.LANCZOS)
+        put(im, title, (330, 120, 958, 290), fg, "#1a1008")
+        put(im, line, (350, 320, 940, 400), accent, "#1a1008")
+        im.save(ISLAND / f"textures/bd_board_{name}.jpg", quality=92)
+
+
 def build():
     atlas = Image.new("RGB", (ATLAS, ATLAS), (60, 50, 40))
     cells, skyline = {}, np.zeros(ATLAS, int)
@@ -380,3 +393,4 @@ def build():
 
 if __name__ == "__main__":
     build()
+    art_boards()

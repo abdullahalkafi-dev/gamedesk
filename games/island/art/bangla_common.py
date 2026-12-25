@@ -2,6 +2,8 @@
 import json, pathlib
 
 PALETTE_COLUMNS = 8
+# signs whose background is a painted picture from textures/art; the Bangla text is added on the empty part
+ART_BOARDS = ("tea_bn", "village_tea", "fish", "sweets", "fabric")
 ATLAS = 2048
 # name: (colour, roughness, metallic)
 PALETTE = {
@@ -47,14 +49,16 @@ MATERIALS = {
     "plaster_white": {"maps": _maps("painted_plaster_wall"), "tile": 2.5, "tint": (1.1, 1.08, 1.02), "metal": 0},
     "plaster_cream": {"maps": _maps("painted_plaster_wall"), "tile": 2.5, "tint": (1.12, .98, .7), "metal": 0},
     "plaster_pink": {"maps": _maps("painted_plaster_wall"), "tile": 2.5, "tint": (1.1, .76, .68), "metal": 0},
-    "plaster_mint": {"maps": _maps("worn_plaster_wall"), "tile": 2.5, "tint": (.72, 1.05, .9), "metal": 0},
     "concrete": {"maps": _maps("concrete_floor_worn_001"), "tile": 2.0, "metal": 0},
-    "cobble": {"maps": _maps("cobblestone_floor_08"), "tile": 2.2, "tint": (1.15, 1.05, .95), "metal": 0},
+    "cobble": {"maps": _maps("cobblestone_floor_08"), "tile": 2.2, "tint": (1.1, 1.0, .9), "metal": 0, "rough": 1.35, "bump": .8},
     "thatch": {"maps": _maps("thatch_roof_angled"), "tile": 1.6, "tint": (1.5, 1.3, .8), "metal": 0},
     "tiles": {"maps": _maps("grey_roof_tiles"), "tile": 2.0, "tint": (.7, .78, .9), "metal": 0},
-    "rusty": {"maps": _maps("rusty_metal_02"), "tile": 1.5},
     "palette": {"maps": ("bd_palette_diffuse.png", None, "bd_palette_arm.png"), "variation": .06},
-    "kantha": {"maps": ("bd_kantha_diffuse.jpg", None, "bd_palette_arm.png"), "variation": .04, "rough": 1.5},
+    **{name: {"maps": (f"art/{name}.jpg", None, "bd_signs_arm.png"), "variation": .04, "rough": 1.4}
+       for name in ("kantha_1", "kantha_2", "rickshaw_back_1", "rickshaw_back_2", "rickshaw_hood", "poster_1", "poster_2", "poster_3")},
+    "gamcha": {"maps": ("art/gamcha_1.jpg", None, "bd_signs_arm.png"), "tile": 0.55, "variation": .04, "rough": 1.4},
+    "jamdani": {"maps": ("art/jamdani_1.jpg", None, "bd_signs_arm.png"), "tile": 0.7, "variation": .04, "rough": 1.3},
+    **{f"board_{name}": {"maps": (f"bd_board_{name}.jpg", None, "bd_signs_arm.png"), "variation": .04} for name in ART_BOARDS},
     "signs": {"maps": ("bd_signs_diffuse.jpg", None, "bd_signs_arm.png"), "variation": .05},
     "glow_window": {"glow": (1.0, .64, .28), "energy": 2.2},
     "glow_bulb": {"glow": (1.0, .82, .52), "energy": 7.0},

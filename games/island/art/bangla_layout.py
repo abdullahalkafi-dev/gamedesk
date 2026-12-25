@@ -50,3 +50,32 @@ def polar(cx, cz, bearing, dist):
 def facing(x, z, tx, tz):
     """Yaw in degrees that turns a model's front towards (tx, tz)."""
     return math.degrees(math.atan2(tx - x, tz - z))
+
+
+# ---------- the bazaar (same axes)
+QUAY_X = 106.0                 # the river bank starts to fall here
+QUAY_SPANS = [(-24, -6), (6, 30)]  # z from, z to; the road to the bridge runs between them
+STEPS_Z = 19.0
+WATER = -5.0                   # the river's surface, below the bazaar's ground
+
+STREETS = [  # (width, points) paved in stone
+    (8.0, [(-95, 0), (-60, 0), (-20, 0)]),
+    (8.0, [(20, 0), (60, 0), (96, 0)]),
+    (6.0, [(-50, 80), (-40, 62), (-24, 38), (-14, 20)]),
+]
+SQUARE_RADIUS = 23.0
+# name: (x, z, yaw)
+SHOPS = {
+    "ramen": (-58.5, -8.5, 0), "tea_jp": (-52.2, -7.7, 0), "kimono": (-46.2, -7.7, 0), "dango": (-40.4, -7.7, 0),
+    "lantern_shop": (-34.9, -7.7, 0), "fans": (-29.3, -7.7, 0),
+    "tea_bn": (-59, 7.7, 180), "fabric": (-52.8, 7.7, 180), "tailor": (-46.6, 8.5, 180), "wardrobe": (-39.8, 8.5, 180),
+    "grocery": (-33.4, 7.7, 180), "sweets": (-27.6, 7.7, 180),
+    "sushi": (33.6, -7.7, 0), "taiyaki": (39.6, -7.7, 0), "manju": (45.6, -7.7, 0), "candy": (51.6, -7.7, 0),
+    "fruit": (33.6, 7.7, 180), "fish": (39.9, 7.7, 180), "phone": (45.9, 7.7, 180), "studio": (53.1, 8.5, 180),
+    "toys": (-21.5, 19, 100), "fuchka": (2, 21.5, 180), "jilapi": (8, 20.8, 195),
+}
+STRINGS = [  # lines of lanterns or bulbs across the lanes: (from, to)
+    *[((x, -5.2), (x + 3, 5.2)) for x in (-64, -53, -42, -31, 30, 41, 52)],
+    ((-30, 27), (-18, 34)), ((-44, 49), (-31, 56)),
+    ((-20, -17), (-19, 13)), ((-3, -21), (-19, -18)), ((-18, 14), (-4, 24)), ((12, 20), (21, 11)),
+]

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cx83calrclero"
+uid="uid://ma8ghyp1wctp"
 path="res://.godot/imported/house_g.glb-957884ee74b1dbdb697012dd9724c525.scn"
 
 [deps]
@@ -46,6 +46,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://zones/bangla/materials/bamboo.tres",
 "use_external/path": "res://zones/bangla/materials/bamboo.tres"
+},
+"glow_bulb": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/glow_bulb.tres",
+"use_external/path": "res://zones/bangla/materials/glow_bulb.tres"
 },
 "glow_window": {
 "use_external/enabled": true,

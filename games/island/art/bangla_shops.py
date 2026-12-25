@@ -2,7 +2,9 @@
 import math
 from mathutils import Vector
 
+from bangla_common import sign_uv as SIGN
 from bangla_lib import Asset, TAU
+from bangla_common import ART_BOARDS
 import bangla_parts as P
 from bangla_houses import kolshi, bench
 from bangla_village import sides, jar, chula
@@ -41,7 +43,7 @@ def lantern(a, pos, mat="glow_red", s=1.0, sign=None):
     with a.push(pos, 0, scale=s):
         prof = [(0.07, -0.42), (0.13, -0.38), (0.165, -0.28), (0.175, -0.2), (0.165, -0.12), (0.13, -0.04), (0.07, 0.0)]
         a.lathe(prof, mat, 14)
-        for r, z in prof[1:-1]:
+        for r, z in prof[2:-2] if s >= 1.0 else ():  # ribs only show on the large ones
             a.tube([(math.cos(i / 14 * TAU) * r * 1.02, math.sin(i / 14 * TAU) * r * 1.02, z) for i in range(15)], 0.004, "p:black", 3, False)
         a.lathe([(0.075, -0.005), (0.075, 0.035), (0, 0.04)], "p:black", 14)
         a.lathe([(0, -0.465), (0.075, -0.46), (0.075, -0.42)], "p:black", 14)
@@ -51,6 +53,14 @@ def lantern(a, pos, mat="glow_red", s=1.0, sign=None):
 
 
 def sign_board(a, name, x, y, z, width, frame="wood_dark"):
+    if name in ART_BOARDS:  # painted picture boards are taller, so they stand a little higher
+        width = min(width, 2.5)
+        h = width / 2
+        z += (h - width * 120 / 448) / 2
+        a.box((x, y + 0.04, z), (width + 0.14, 0.06, h + 0.14), frame, 0.015)
+        a.quad((x - width / 2, y, z - h / 2), (x + width / 2, y, z - h / 2), (x + width / 2, y, z + h / 2), (x - width / 2, y, z + h / 2), f"board_{name}", 0,
+               [(0, 0), (1, 0), (1, 1), (0, 1)])
+        return
     h = width * 120 / 448
     a.box((x, y + 0.04, z), (width + 0.14, 0.06, h + 0.14), frame, 0.015)
     a.quad((x - width / 2, y, z - h / 2), (x + width / 2, y, z - h / 2), (x + width / 2, y, z + h / 2), (x - width / 2, y, z + h / 2), "signs", 0, SIGN(name))
@@ -193,7 +203,7 @@ def goods(a, kind, w, front, back):
         for i, x in enumerate(xs(5)):
             a.box((x, front, top + 0.04), (0.5, 0.36, 0.08), ["p:red", "p:sky", "p:yellow", "p:green", "p:pink"][i], 0.025)
         for i, x in enumerate(xs(4)):
-            a.cloth((x - 0.28, front - 0.42, 2.45), (x + 0.28, front - 0.42, 2.45), 0.95 - (i % 2) * 0.2, ["p:magenta", "p:teal", "p:orange", "p:indigo"][i], 2, 0.03, 8, 4)
+            a.cloth((x - 0.28, front - 0.42, 2.45), (x + 0.28, front - 0.42, 2.45), 0.95 - (i % 2) * 0.2, ["jamdani", "p:teal", "gamcha", "jamdani"][i], 2, 0.03, 8, 4)
     elif kind == "toys":
         shelves(a, -wide / 2, wide / 2, back, 0.7, toys, 3)
         for i, x in enumerate(xs(int(wide / 0.24))):
@@ -309,7 +319,7 @@ def bangla_shop(a, w, wall, colors, kind, sign, enterable):
         a.pole((x, y0 - 0.12, h), (x, y0 - 0.12, h + 0.45), 0.02, "p:iron", 6)
     awning(a, w - 0.1, y0 - 0.02, h - 0.03, 1.15, colors, 0.42)
     a.box((0, y0 + 0.4, h - 0.22), (w * 0.55, 0.07, 0.045), "glow_bulb")
-    a.light((0, y0 - 0.2, h - 0.35), energy=1.2, reach=6.0)
+    a.light((0, y0 - 0.2, h - 0.35), energy=1.2, reach=6.0, outdoor=True)
     if not enterable:
         if kind in ("fish", "fruit", "grocery"):
             counter(a, w, y0 + 0.55, "wood_dark", "wood")
@@ -333,6 +343,7 @@ def interior(a, kind, w, d):
     a.ball((0, 0.6, 2.75), 0.07, "glow_bulb")
     a.tube([(0, 0.6, 2.8), (0, 0.6, 3.05)], 0.006, "p:black", 4)
     if kind == "tailor":
+        poster_on_wall(a, "poster_2", right + 0.34, 0.9, 1.9, -math.pi / 2)
         with a.push((left + 0.2, 0.2, z), math.pi / 2):  # sewing machine on its treadle table
             a.box((0, 0, 0.74), (1.0, 0.5, 0.05), "wood")
             for x in (-0.42, 0.42):
@@ -355,6 +366,7 @@ def interior(a, kind, w, d):
         for i in range(4):
             a.box((right, -0.6 + i * 0.3, z + 0.87), (0.45, 0.26, 0.08), CANDY[i], 0.02)
     elif kind == "studio":
+        poster_on_wall(a, "poster_3", -w / 2 + 0.11, -1.2, 1.8, math.pi / 2)
         for i, (x, name) in enumerate(((-w / 2 + 1.35, "art_river"), (w / 2 - 1.35, "art_peacock"))):
             a.box((x, back - 0.04, 1.85), (2.1, 0.06, 1.1), "wood_dark")
             a.quad((x - 1.0, back - 0.08, 1.35), (x + 1.0, back - 0.08, 1.35), (x + 1.0, back - 0.08, 2.35), (x - 1.0, back - 0.08, 2.35), "signs", 0, SIGN(name))
@@ -395,12 +407,12 @@ def interior(a, kind, w, d):
             for i in range(5):
                 a.lathe([(0.13, 0), (0.1, 0.02), (0.09, 0.12), (0, 0.14)], CANDY[(i + 2) % 8], 12, (-0.72 + i * 0.36, 0, 1.78))
             a.collider((0, 0, 1.05), (1.96, 0.55, 2.1))
-        bench(a, (right - 0.1, -0.6, z), 0.01)
         a.box((right, -0.4, z + 0.24), (0.55, 1.1, 0.12), "p:maroon", 0.05, col=True)
         a.box((left, -0.4, z + 0.45), (0.55, 1.2, 0.05), "wood", col=True)
         for i in range(8):
             a.ball((left + (i % 2) * 0.2 - 0.1, -0.9 + i * 0.14, z + 0.53), 0.06, CANDY[i], 8)
     elif kind == "ramen":
+        poster_on_wall(a, "poster_1", -w / 2 + 0.1, 0.4, 1.75, math.pi / 2)
         a.box((0.35, 0.55, z + 0.55), (w - 1.7, 0.42, 1.0), "wood_dark", col=True)
         a.box((0.35, 0.48, z + 1.08), (w - 1.55, 0.62, 0.07), "wood_light")
         for i in range(5):
@@ -478,18 +490,18 @@ def japanese_shop(a, w, accent, noren, kind, sign, enterable):
     sign_board(a, sign, 0, y0 - 0.62, 3.03, min(3.0, w - 0.8))
     for x in (-w / 2 + 0.25, w / 2 - 0.25):
         lantern(a, (x, y0 - 0.66, 2.38), "glow_red" if accent != "p:red" else "glow_paper", 1.15, "lantern_noodle" if kind == "ramen" else "lantern_fest")
-    a.light((0, y0 - 0.7, 2.2), (1.0, 0.6, 0.35), 1.2, 5.5)
+    a.light((0, y0 - 0.7, 2.2), (1.0, 0.6, 0.35), 1.2, 5.5, True)
     # noren: three cloths with slits between
     cells = SIGN(noren)
     nw = min(2.2, w - 1.6)
-    a.pole((-nw / 2 - 0.1, y0 - 0.1, 2.34), (nw / 2 + 0.1, y0 - 0.1, 2.34), 0.018, "bamboo", 6)
+    a.pole((-nw / 2 - 0.1, y0 - 0.1, 2.46), (nw / 2 + 0.1, y0 - 0.1, 2.46), 0.018, "bamboo", 6)
     u0, v0, u1, v1 = cells[0][0], cells[0][1], cells[2][0], cells[2][1]
-    drop = 0.62 if enterable else 0.55
+    drop = 0.52
     for i in range(3):
         x0, x1 = -nw / 2 + nw * i / 3 + 0.012, -nw / 2 + nw * (i + 1) / 3 - 0.012
         ua, ub = u0 + (u1 - u0) * i / 3, u0 + (u1 - u0) * (i + 1) / 3
         bow = 0.03 if i == 1 else -0.015
-        a.card((x0, y0 - 0.1 - bow, 2.34 - drop), (x1, y0 - 0.1 - bow, 2.34 - drop), (x1, y0 - 0.1, 2.34), (x0, y0 - 0.1, 2.34), "signs", [(ua, v0), (ub, v0), (ub, v1), (ua, v1)])
+        a.card((x0, y0 - 0.1 - bow, 2.46 - drop), (x1, y0 - 0.1 - bow, 2.46 - drop), (x1, y0 - 0.1, 2.46), (x0, y0 - 0.1, 2.46), "signs", [(ua, v0), (ub, v0), (ub, v1), (ua, v1)])
     if not enterable:
         counter(a, w, y0 + 0.5, "wood_dark", "wood_light", 0.92)
         a.box((0, y0 + 0.2, 0.5), (w - 0.6, 0.02, 0.62), accent, 0.004)
@@ -529,13 +541,17 @@ def stall(a, w, wall, colors, kind, sign):
     a.card((-w / 2, 0.55, 2.62), (w / 2, 0.55, 2.62), (w / 2, 0.95, 2.38), (-w / 2, 0.95, 2.38), colors[0])
     sign_board(a, sign, 0, -0.84, 2.62, w - 0.5)
     a.box((0, -0.6, 2.2), (0.8, 0.06, 0.04), "glow_bulb")
-    a.light((0, -0.5, 2.1), energy=1.0, reach=5.0)
+    a.light((0, -0.5, 2.1), energy=1.0, reach=5.0, outdoor=True)
     goods(a, kind, w, -0.1, 0.4)
 
 
-def build(sign_uv):
-    global SIGN
-    SIGN = sign_uv
+def poster_on_wall(a, name, x, y, z, yaw=0.0):
+    with a.push((x, y, z), yaw):
+        a.box((0, 0.012, 0), (0.56, 0.012, 0.82), "wood_dark", 0.004)
+        a.quad((-0.26, 0, -0.39), (0.26, 0, -0.39), (0.26, 0, 0.39), (-0.26, 0, 0.39), name, 0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
+def build():
     for name, (style, w, wall, awn, kind, sign, enterable) in SHOPS.items():
         a = Asset(f"shop_{name}", "bazaar", seed=len(name) * 13)
         P.fine[0] = False

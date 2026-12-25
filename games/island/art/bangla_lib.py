@@ -270,8 +270,9 @@ class Asset:
         center = (low + high) / 2 - rot @ Vector((0, 0, 0.1))
         self.collider(center, (width, d.length, 0.2), yaw, pitch)
 
-    def light(self, pos, color=(1.0, 0.72, 0.42), energy=1.6, reach=7.0):
-        self.meta["lights"].append({"pos": list(self.world(pos)), "color": list(color), "energy": energy, "range": reach})
+    def light(self, pos, color=(1.0, 0.72, 0.42), energy=1.6, reach=7.0, outdoor=False):
+        """outdoor lamps are off by day."""
+        self.meta["lights"].append({"pos": list(self.world(pos)), "color": list(color), "energy": energy, "range": reach, "outdoor": outdoor})
 
     def door(self, pos, yaw, leaf, open_angle=100.0, prompt="Open door"):
         """pos: the hinge at floor height. The leaf model runs from the hinge along +x."""

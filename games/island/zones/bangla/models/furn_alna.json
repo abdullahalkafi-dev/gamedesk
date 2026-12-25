@@ -1,1 +1,1 @@
-{"colliders": [{"pos": [0.0, 0.0, 0.75], "basis": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], "size": [1.2, 0.3, 1.5]}], "doors": [], "lights": [], "spots": [], "materials": ["palette", "wood"], "tris": 1156}
+{"colliders": [{"pos": [0.0, 0.0, 0.75], "basis": [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], "size": [1.2, 0.3, 1.5]}], "doors": [], "lights": [], "spots": [], "materials": ["gamcha", "jamdani", "palette", "wood"], "tris": 1156}

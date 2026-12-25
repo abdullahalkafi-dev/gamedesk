@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://7y8pko3obwx8"
+uid="uid://ut2pri7mu3iw"
 path="res://.godot/imported/furn_alna.glb-3a8b429e1160fbfa1d5ef00fbbe49624.scn"
 
 [deps]
@@ -42,6 +42,16 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"gamcha": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/gamcha.tres",
+"use_external/path": "res://zones/bangla/materials/gamcha.tres"
+},
+"jamdani": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://zones/bangla/materials/jamdani.tres",
+"use_external/path": "res://zones/bangla/materials/jamdani.tres"
+},
 "palette": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://zones/bangla/materials/palette.tres",

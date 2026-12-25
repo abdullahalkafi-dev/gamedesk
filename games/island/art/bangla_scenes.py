@@ -2,14 +2,12 @@
 
 python bangla_scenes.py
 """
-import math, pathlib, random, sys
+import pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import bangla_tscn as T
-import bangla_layout as L
-import bangla_village_scene, bangla_bazaar_scene
+import bangla_tscn, bangla_village_scene, bangla_bazaar_scene
 
 if __name__ == "__main__":
-    T.write_imports()
+    bangla_tscn.write_imports()
     bangla_village_scene.write()
     bangla_bazaar_scene.write()
