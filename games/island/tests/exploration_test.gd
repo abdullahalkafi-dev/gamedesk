@@ -99,7 +99,9 @@ func _start() -> void:
 func _find() -> void:
 	_check(_search.found.is_empty() and _search.available("daruma"), "a new game: nothing found")
 	_me.teleport(Vector3(0, 8, 0))
-	await _use("Relic_daruma/Use")
+	_search.get_node("Relic_daruma/Use").use()
+	await process_frame
+	await process_frame
 	_check(not _search.found.has("daruma"), "too far away to take it")
 	await _take("daruma", true)
 	_check(_search.found.get("daruma") == "Player" and not _search.available("daruma"), "F takes a relic and remembers who found it")
@@ -284,7 +286,10 @@ func _ring(puzzle: String, order: Array) -> void:
 
 
 func _use(path: String) -> void:
-	_search.get_node(path).use()
+	var thing: Node3D = _search.get_node(path)
+	_me.teleport(thing.global_position + Vector3(0.5, 0.0, 0.5))       # the host refuses hands from far away
+	await process_frame
+	thing.use()
 	await process_frame
 	await process_frame
 
