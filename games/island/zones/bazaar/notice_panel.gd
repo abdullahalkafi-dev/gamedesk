@@ -3,7 +3,7 @@ extends Control
 
 signal close_panel
 
-const SHEET := Vector2(1100, 720)
+const SHEET := Vector2(1100, 900)
 const WIDTHS := [260.0, 250.0, 130.0, 200.0]
 const NOTICES := [
 	{"name": "Port arena", "zone": "port", "where": "River port"},
@@ -11,6 +11,11 @@ const NOTICES := [
 	{"name": "Camp raid", "zone": "camp", "where": "Army camp"},
 	{"name": "Horror night", "zone": "school", "where": "Old school and mansion"},
 	{"name": "Exploration", "zone": "lighthouse", "where": "Lighthouse and beyond"},
+	{"name": "Fishing", "zone": "bazaar", "where": "Jetty and village ponds"},
+	{"name": "Car race", "zone": "bazaar", "where": "River port road"},
+	{"name": "Boat race", "zone": "bazaar", "where": "Main river"},
+	{"name": "Football", "zone": "bangla", "where": "Village field"},
+	{"name": "Ludo", "zone": "bazaar", "where": "Bazaar table"},
 ]
 const STATES := {&"open": "Open to join", &"countdown": "Starting", &"running": "Running", &"results": "Just finished"}
 
@@ -18,8 +23,13 @@ const STATES := {&"open": "Open to join", &"countdown": "Starting", &"running": 
 func _ready() -> void:
 	var box := IslandUI.sheet(self, SHEET.x, SHEET.y)
 	IslandUI.title(box, "Notice board", "Things to do on the island")
+	var list := VBoxContainer.new()
+	box.add_child(list)
+	var best := IslandUI.label(box, _best(), 21, IslandUI.MUTED)
+	best.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	best.hide()
 	for notice: Dictionary in entries():
-		var row := IslandUI.row(box)
+		var row := IslandUI.row(list)
 		row.add_theme_constant_override("separation", 16)
 		var cells := [notice.name, notice.where, notice.players, notice.state]
 		for i in cells.size():
@@ -31,6 +41,9 @@ func _ready() -> void:
 		else:
 			IslandUI.button(row, "Pin on map", _pin.bind(notice.zone, notice.name))
 	IslandUI.spacer(box)
+	IslandUI.button(box, "Records", func() -> void:
+		list.visible = not list.visible
+		best.visible = not list.visible)
 	IslandUI.button(box, "Close", func() -> void: close_panel.emit(), true)
 	IslandUI.appear(self)
 
@@ -52,6 +65,16 @@ static func entries() -> Array[Dictionary]:
 			entry.state = "Always open"
 		out.append(entry)
 	return out
+
+
+## The best results of the small games.
+static func _best() -> String:
+	var lines := PackedStringArray()
+	for activity: Activity in Activity.all:
+		var game := activity as MiniGame
+		if game and not game.record_lines().is_empty():
+			lines.append("%s:  %s" % [game.title, "   ·   ".join(game.record_lines().slice(0, 4))])
+	return "\n".join(lines) if not lines.is_empty() else "No records yet. Go and set one."
 
 
 func _pin(zone: String, place: String) -> void:
