@@ -4,6 +4,7 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: 63 parked cars, four new kinds, drift and boost, call a car, and nobody stays stuck. [Details](docs/changelog/2026-12-25-cars.md)
 - 2026-12-25: Third round of the day in one place. [Details](docs/changelog/2026-12-25-third-round.md)
 - 2026-12-25: Two new ghosts with gaunt faces, strand hair and torn cloth; real chests, tools, chains and locks; a bare screen in horror nights. [Notes](docs/handover/horror.md)
 - 2026-12-25: Camp raid from start to end: escape by army truck or boat, burning radar, guards who find fallen friends, uniforms. [Notes](docs/handover/camp_rules.md)
