@@ -71,6 +71,7 @@ func _ready() -> void:
 	if not is_mine():
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hit_boxes = HitBoxes.attach(self)
+	Footsteps.attach(self)
 	apply_info()
 
 

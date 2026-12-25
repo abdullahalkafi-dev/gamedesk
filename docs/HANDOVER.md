@@ -6,7 +6,7 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 
 - `games/island` is the game: one Godot 4.8 project with a 2 x 2 km Japan and Bangladesh island for up to 8 friends.
 - `main` runs as a real Windows exe. Last check: 25 s without script errors, 95 frames a second at 1600x900, spawn view, High, GTX 1660 Ti. Size: 1.06 GB.
-- Four parts were stopped half way. Each sits **committed on its own branch, not merged**, with its own note (see "Unfinished parts").
+- Four parts were stopped half way. Each sits **committed on its own branch, not merged**, with its own note (see "Work in progress").
 - The rules of the army camp are designed but not written.
 
 ## Done and on `main`
@@ -28,19 +28,24 @@ Written 25 December 2026. Read this first when you continue the work, then [08-i
 | Network for 8, voice, chat, map, compass, menus | done; voice to be tried with real microphones | `core/net.gd`, `audio/voice.gd`, `ui/` |
 | 42 relics | table and first models only | `activities/relics/` |
 
-## Unfinished parts
+## Work in progress
 
-Run `git worktree list` to see the full path of each folder. The branch has the same name with `worktree-` in front.
+Started again on 25 December at 08:15, nine parts at the same time. Each has its own folder and branch, and commits there often. Not merged into `main` yet. Run `git worktree list` for the folders; the branch has the same name with `worktree-` in front.
 
-| Part | State | Folder | Note |
+| Part | Folder | Starts from | Note |
 |---|---|---|---|
-| First-person arms | not started; the people of this branch are merged | `agent-a7c0e804b50fb47f9` | [handover/people.md](handover/people.md) |
-| Army camp, the place itself | all models built; the game scripts never ran, no navigation, no pictures yet | `agent-a64d9165ca532c306` | [handover/camp.md](handover/camp.md) |
-| Horror night, old school, mansion finishing | school, ghosts, rules, HUD and sounds written; never played, no test | `agent-afc385d2825052c5b` | [handover/horror.md](handover/horror.md) |
-| Relic models, exploration, towers, lighthouse, shared house | all 42 relic models rebuilt; the rest not started | `agent-acaedabe9d99ab8f2` | [handover/exploration.md](handover/exploration.md) |
-| Speed: benchmark, threaded plants, draw calls | benchmark and threaded plants work, tests pass; short stops while moving not solved | `agent-a47472d867906c070` | [handover/speed.md](handover/speed.md) |
+| Army camp, the place | `agent-ae99d89f796bd1c11` | `worktree-agent-a64d9165ca532c306` | [camp.md](handover/camp.md) |
+| Camp raid rules, guard bots | `agent-a56cadcf397cf4450` | camp branch | [11-activities.md](11-activities.md) |
+| Horror night | `agent-a54907db74c22c97d` | `worktree-agent-afc385d2825052c5b` | [horror.md](handover/horror.md) |
+| Exploration, journal, relic places | `agent-a52eddfb781f98eb6` | `worktree-agent-acaedabe9d99ab8f2` | [exploration.md](handover/exploration.md) |
+| Lighthouse and shared house | `agent-abb74ab8464a9fa4b` | `main` | [08-island.md](08-island.md) |
+| First-person arms, gun grips | `agent-a35714b433072b46f` | `main` | [people.md](handover/people.md) |
+| Speed: draw calls, stutters | `agent-ab48f20e7c165fb7d` | `worktree-agent-a47472d867906c070` | [speed.md](handover/speed.md) |
+| Port, villages, sitting, notice board | `agent-a7e0633d17fddcb6b` | `main` | "Known faults" below |
+| Menus and network tests | `agent-aa8b8a20dc930bef8` | `main` | "Known faults" below |
+| Character voices, sounds for each situation, music | `agent-a4b7f5d9a2c0458ec` | `main` | `assets_src/sounds/list.json` |
 
-To continue a part: go to its folder, `git merge main`, read its note, work, commit, then merge the branch into `main`.
+To continue a part: go to its folder, look at `git log` and `git status`, `git merge main`, work, commit, then merge the branch into `main`.
 After merging a place: run `tools/build_cover.py <godot>`, `tools/place_plants.py`, import, all tests, then `tools/export_game.py <godot>`.
 
 ## Next steps, in this order
@@ -81,7 +86,7 @@ A good test in the editor program is not enough: the release engine is stricter.
 
 - Private and non-commercial, for 5 to 8 friends. Graphics come first, but it must stay fast. High quality for strong cards, a Low level for a PC without a card.
 - Commits stay local. Nothing is pushed or published. The server is not touched without a clear yes.
-- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 10,000 credits, 0 used: one try for each sound, no repeats.
+- Server addresses, passwords and keys never go in the repo. The key for the sound service is kept in the user profile, outside the repo. The budget is 9,500 of 10,000 credits, about 6,800 used: one try for each sound, no repeats (`tools/fetch_sounds.py`). It is allowed for small sounds.
 - Only CC0 assets from outside. Exceptions and open questions: [../assets_src/SOURCES.md](../assets_src/SOURCES.md).
 - No names of tools, assistants or co-authors in code, docs or commits.
 - Simple English on screen and in docs. Clean code, no unused files.
