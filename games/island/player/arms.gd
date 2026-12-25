@@ -3,6 +3,9 @@ extends Node
 ## Guns and grenades of one player. The owner has the first-person gun and decides what was hit;
 ## the others see a gun in the hand, shots and flying grenades.
 
+## Where this player's shots ended, on the owner's PC and on every other one.
+signal shot(points: PackedVector3Array)
+
 const INHERIT := 0.6      # share of the walking speed a thrown grenade keeps
 
 var drawn := false
@@ -10,6 +13,8 @@ var gun: Gun
 var thrower: GrenadeThrower
 var hud: GunHud
 var gun_id := &""
+var loadout: Array[StringName] = []      # the guns an activity allows; empty means all
+var quiet := false                       # silenced guns
 
 var _view: GunView
 var _skin := 0
@@ -62,6 +67,9 @@ func _make_gun() -> void:
 	gun = Gun.new()
 	gun.hip_fov = Settings.values.fov
 	gun.exclude = [player.get_rid(), player.hit_boxes.get_rid()]
+	gun.silenced = quiet
+	for id in loadout:
+		gun.guns.append(load("res://weapons/%s.tres" % id))
 	camera.add_child(gun)
 	thrower = GrenadeThrower.new()
 	camera.add_child(thrower)
@@ -128,6 +136,7 @@ func _on_fired(_from: Vector3, _direction: Vector3, hits: Array) -> void:
 	var points := PackedVector3Array()
 	for hit: Dictionary in hits:
 		points.append(hit.position)
+	shot.emit(points)
 	_shot.rpc(points)
 
 
@@ -157,7 +166,9 @@ func _show_gun(id: StringName, skin: int, sight: StringName) -> void:
 @rpc("any_peer", "call_remote", "unreliable")
 func _shot(points: PackedVector3Array) -> void:
 	if multiplayer.get_remote_sender_id() == player.peer and is_instance_valid(_view):
+		_view.silenced = quiet
 		_view.play_shot(points)
+		shot.emit(points)
 
 
 @rpc("any_peer", "call_local", "unreliable")

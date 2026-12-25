@@ -54,6 +54,7 @@ right_turn = Vector3(16, 0, 0)
 trigger = Vector3(0, 0.004, 0.02)
 left_pose = &"under"
 left_hand = Vector3(0, -0.02, -0.16)
+support_lift = 0.022
 left_turn = Vector3(0, 0, 0)
 charge = Vector3(0.03, 0.052, -0.02)
 sound_set = &"smg"

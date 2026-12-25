@@ -12,7 +12,7 @@ const DEFAULTS := {
 	"window": "Borderless", "fov": 74.0, "sensitivity": 1.0, "show_fps": false,
 	"Master": 1.0, "Effects": 0.8, "Ambience": 0.8, "Music": 0.7, "Voice": 1.0, "Voices": 0.9,
 	"microphone": "Default", "voice_mode": "Push to talk", "name": "Player",
-	"look": {}, "addresses": [], "keys": {},
+	"look": {}, "addresses": [], "keys": {}, "rewards": [],
 }
 
 var values: Dictionary = DEFAULTS.duplicate(true)
@@ -75,6 +75,13 @@ func set_identity(display_name: String, look: Dictionary) -> void:
 	values.look = look.duplicate(true)
 	Net.update_me(values.name, values.look)
 	save()
+
+
+## What finding relics has unlocked stays with this player, on any island.
+func keep_reward(id: String) -> void:
+	if id not in values.rewards:
+		values.rewards.append(id)
+		save()
 
 
 func remember_address(address: String) -> void:

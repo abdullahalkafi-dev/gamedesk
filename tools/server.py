@@ -35,7 +35,7 @@ elif what == "start":
     subprocess.run(["scp", "-q", "-C", *BUILD.iterdir(), f"{target}:{FOLDER}/"], check=True)
     options = " ".join(f"-p {limit}" for limit in LIMITS)
     sys.exit(there(target, f"chmod 755 {FOLDER} {FOLDER}/*.x86_64 && systemd-run --unit {UNIT} --collect {options} -E XDG_DATA_HOME=/run/gamedesk "
-                           f"{FOLDER}/gamedesk-server.x86_64 --headless -- --server --port={port}"))
+                           f"{FOLDER}/gamedesk-server.x86_64 --headless --max-fps 60 -- --server --port={port}"))
 elif what == "stats":
     sys.exit(there(target, f"systemctl show {UNIT} -p ActiveState,CPUUsageNSec,MemoryCurrent,MemoryPeak,IPIngressBytes; "
                            f"top -b -d 5 -n 2 -p $(systemctl show {UNIT} -p MainPID --value) | tail -1; uptime"))

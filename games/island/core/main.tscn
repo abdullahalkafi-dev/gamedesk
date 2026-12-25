@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://core/main.gd" id="1"]
 [ext_resource type="Script" path="res://activities/hunt/island_hunt.gd" id="hunt"]
 [ext_resource type="PackedScene" path="res://world/island.tscn" id="2"]
+[ext_resource type="Script" path="res://activities/camp/camp_raid.gd" id="raid"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -14,6 +15,9 @@ script = ExtResource("1")
 
 [node name="IslandHunt" type="Node3D" parent="."]
 script = ExtResource("hunt")
+
+[node name="CampRaid" type="Node3D" parent="."]
+script = ExtResource("raid")
 
 [node name="Players" type="Node3D" parent="."]
 

@@ -35,6 +35,7 @@ func _run() -> void:
 		_notes.checks["sees everybody"] = players.get_child_count() == count
 		await _walk(players, number)
 		await _match(number)
+	_notes.checks["the server is still there"] = _net.online()
 	FileAccess.open(args[3], FileAccess.WRITE).store_string(JSON.stringify(_notes))
 	await _seconds(2.0)
 	quit()

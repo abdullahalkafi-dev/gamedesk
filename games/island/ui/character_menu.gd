@@ -180,8 +180,15 @@ func _fill() -> void:
 	_option("skin", HumanLooks.SKINS)
 	_option("hair_color", HumanLooks.HAIR_COLORS, HumanLooks.HAIR_COLORS)
 	_option("outfit", ["Casual", "Bangladeshi", "Japanese", "Port team", "Swimming"], HumanLooks.OUTFITS)
-	_option("top_color", HumanLooks.TOP_COLORS, HumanLooks.TOP_COLORS)
-	_option("bottom_color", HumanLooks.BOTTOM_COLORS, HumanLooks.BOTTOM_COLORS)
+	var won: Array = Settings.values.rewards
+	var extra: Array = HumanLooks.REWARD_COLORS.keys().filter(func(id: String) -> bool: return id in won).map(
+			func(id: String) -> Color: return HumanLooks.REWARD_COLORS[id])
+	_option("top_color", HumanLooks.TOP_COLORS + extra, HumanLooks.TOP_COLORS + extra)
+	_option("bottom_color", HumanLooks.BOTTOM_COLORS + extra, HumanLooks.BOTTOM_COLORS + extra)
+	var hats := HumanLooks.HATS.filter(func(id: String) -> bool: return id in won)
+	if not hats.is_empty():
+		var names: Array = hats.map(func(id: String) -> String: return ExplorationSpots.REWARD_NAMES[id])
+		_option("hat", ["None"] + names, [""] + hats)
 	_human.call("set_look", _look)
 
 
