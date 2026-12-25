@@ -58,5 +58,5 @@ func _marker(at: Vector2, label: String, player: Player, tint: Color, taken: Arr
 	taken.append(x)
 	var font := get_theme_default_font()
 	var text := label.left(20)
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-	draw_string(font, Vector2(clampf(x - width / 2.0, 0, size.x - width), 72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tint)
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+	draw_string(font, Vector2(clampf(x - width / 2.0, 0, size.x - width), 72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, tint)

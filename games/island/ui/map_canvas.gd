@@ -7,12 +7,14 @@ signal marker_placed(at: Vector2)
 const SIDE := 512
 const FOG_SIDE := 128
 const FOG_EDGE := 40.0
-const FOG := Color(0.33, 0.35, 0.37, 0.94)
+const FOG := Color(0.33, 0.35, 0.37, 0.82)
 const LAND := Color("bfc3a0")
 const FOREST := Color("829e83")
 const FIELD := Color("d9ca91")
 const WATER := Color("7caca9")
 const INK := Color("414c48")
+## Where things with friends start; these show on the map from the first day.
+const ACTIVITY_PLACES := {"bazaar": "Notice board", "port": "Port arena", "camp": "Camp raid", "school": "Horror night", "mansion": "Horror night", "lighthouse": "Relics"}
 const PLACE_NAMES := {
 	"bazaar": "Bazaar", "japan": "Japanese village", "shrine": "Shrine", "bangla": "Bangladeshi village",
 	"paddy": "Rice fields", "port": "River port", "mansion": "Mansion", "school": "Old school",
@@ -143,11 +145,17 @@ func _draw() -> void:
 	_draw_finds()
 	for id: String in Places.layout.zones:
 		var place := Places.position_of(id)
-		if not _known(Vector2(place.x, place.z)):
+		if not _known(Vector2(place.x, place.z)) and not ACTIVITY_PLACES.has(id):
 			continue
 		var at := _point(Vector2(place.x, place.z))
 		draw_circle(at, 4.0, INK)
-		_caption(at + Vector2(0, -9), PLACE_NAMES.get(id, id.capitalize()), INK, 16)
+		var title: String = PLACE_NAMES.get(id, id.capitalize())
+		if ACTIVITY_PLACES.has(id):
+			draw_arc(at, 9.0, 0, TAU, 24, IslandUI.GOLD, 3.0, true)
+			_tag(at + Vector2(0, -16), title, IslandUI.CREAM)
+			_tag(at + Vector2(0, 46 if id == "bazaar" else 30), ACTIVITY_PLACES[id], IslandUI.GOLD)
+		else:
+			_caption(at + Vector2(0, -11), title, INK, 17)
 	_draw_hunt()
 	_draw_helicopters()
 	for peer: int in Player.all:
@@ -209,6 +217,14 @@ func _draw_hunt() -> void:
 	if Player.mine and Player.mine.ghost:
 		for light in hunt.lights():
 			draw_circle(_point(light), 7.0, Color("fff3b0"))
+
+
+## A dark plate with light words, readable also over the fog.
+func _tag(at: Vector2, text: String, tint: Color) -> void:
+	var font := get_theme_default_font()
+	var span := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+	draw_rect(Rect2(at - Vector2(span / 2 + 7, 18), Vector2(span + 14, 25)), Color(INK, 0.88))
+	draw_string(font, at - Vector2(span / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, tint)
 
 
 func _caption(at: Vector2, text: String, color: Color, points: int) -> void:
