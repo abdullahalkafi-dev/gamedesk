@@ -142,7 +142,11 @@ func _network(role: String) -> void:
 		_me.teleport(_car.global_position + Vector3(0, 1, 12))
 	else:
 		_at_seat(_car, 0)
-	await create_timer(2.0).timeout
+	await create_timer(4.0).timeout
+	var still: Node3D = _parking.get_node("Start3")
+	var spot: Array = _parking.CARS[2]
+	_check(still.dozing() and Vector2(still.global_position.x - spot[1], still.global_position.z - spot[2]).length() < 0.6,
+		"a parked car rests in its place on this copy too")
 	if role == "join":
 		_car.ask_board(0)
 	if not await _until(func() -> bool: return _car.seats[0].occupant != 0):
