@@ -4,6 +4,7 @@ render_mode world_vertex_coords;
 global uniform float wetness;
 uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D mask_map : filter_linear, repeat_disable;
+uniform sampler2D grass_map : filter_linear, repeat_disable;
 uniform sampler2D shape_map : filter_linear, repeat_disable;
 uniform sampler2DArray albedo_maps : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray normal_maps : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -57,7 +58,8 @@ void fragment() {
 	float under = 1.0 - smoothstep(-1.4, -0.4, world.y);
 	float w[8];
 	float open = (1.0 - rock) * (1.0 - sand);
-	float path = max(mask.r, smoothstep(0.52, 0.92, mask.a * 0.44 + (mid.b - 0.5) * 0.5 + (big.r - 0.5) * 0.5) * 0.75);    // worn ground in the villages
+	float worn = 1.0 - smoothstep(0.12, 0.42, texture(grass_map, world.xz / SIZE + 0.5).r + (mid.b - 0.5) * 0.35);
+	float path = max(mask.r, worn * mask.a * 0.85);    // bare earth beside houses and paths
 	float grass = open * (1.0 - mask.g) * (1.0 - shape.b);
 	w[DIRT] = grass * path;
 	grass *= 1.0 - path;

@@ -6,10 +6,12 @@
 [ext_resource type="Texture2DArray" path="res://textures/ground_albedo.jpg" id="4"]
 [ext_resource type="Texture2DArray" path="res://textures/ground_normal.jpg" id="5"]
 [ext_resource type="Texture2D" path="res://textures/fx/noise.png" id="6"]
+[ext_resource type="Texture2D" path="res://world/terrain/grass.png" id="7"]
 
 [resource]
 shader = ExtResource("1")
 shader_parameter/mask_map = ExtResource("2")
+shader_parameter/grass_map = ExtResource("7")
 shader_parameter/shape_map = ExtResource("3")
 shader_parameter/albedo_maps = ExtResource("4")
 shader_parameter/normal_maps = ExtResource("5")
