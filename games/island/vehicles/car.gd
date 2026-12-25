@@ -3,8 +3,15 @@ extends Vehicle
 ## Drives an exported vehicle. The model faces +Z, its left is +X.
 
 const PAINTS: Array[Color] = [Color(0.29, 0.009, 0.013), Color(0.018, 0.14, 0.095), Color(0.012, 0.06, 0.30),
-	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04)]
+	Color(0.75, 0.28, 0.01), Color(0.62, 0.62, 0.60), Color(0.012, 0.012, 0.014), Color(0.07, 0.09, 0.04),
+	Color(0.62, 0.02, 0.015), Color(0.83, 0.58, 0.01), Color(0.09, 0.36, 0.62), Color(0.8, 0.79, 0.74), Color(0.23, 0.035, 0.34), Color(0.0, 0.33, 0.3), Color(0.0, 0.2, 0.05)]
 const DOOR_ANGLE := deg_to_rad(62.0)
+const DRIFT_SPEED := 7.0                            # m/s from which the handbrake slides the tail round a bend
+const DRIFT_TURN := 1.5                             # radians a second a held drift turns
+const ROLL_HOLD := 16.0
+const BOOST_PUSH := 0.8                             # of the engine's own force, added while boosting
+const BOOST_LASTS := 2.5                            # seconds a full meter gives
+const BOOST_FILLS := 9.0
 
 var spec := {}
 var wheels := {}
@@ -15,6 +22,8 @@ const CAR_LAYER := 2                                # render layer of the car me
 const DUST_SPEED := 6.0                             # m/s from which wheels raise dust on earth
 const DUST_HEARD := 90.0                            # metres within which dust is worked out
 var paint_index := 0
+var nitro := 1.0                       # what is left in the boost meter
+var _marks: DriftMarks
 var _node := {}
 var _spin := {}
 var _materials := {}
@@ -51,21 +60,9 @@ func _build() -> void:
 	_node["door_home"] = {"L": _node["HINGE_door_L"].position, "R": _node["HINGE_door_R"].position}
 	_node["cabin_home"] = _node["CABIN_steering_spin"].transform
 	_find_rods()
-	_add_dust()
 
 	_collect_materials(model)
-	var hips: Vector3 = spec.driver.hips
-	var seat_at := hips - Vector3.UP * 0.42
-	var size: float = spec.driver.scale
-	add_seat(seat_at, Vector3(exit_width() - 0.4, hips.y, hips.z), 0.79, hips, size)
-	add_seat(seat_at * Vector3(-1, 1, 1), Vector3(-exit_width() + 0.4, hips.y, hips.z), 0.79, hips * Vector3(-1, 1, 1), size)
-	if kind == "truck":
-		for x: float in [0.62, -0.62]:
-			add_seat(Vector3(x, 1.9, -1.8), Vector3(signf(x) * 1.7, 1.5, -1.8), 1.0, Vector3(x, 2.3, -1.8))
-	elif kind == "army_truck":                    # the two benches under the canvas
-		for z: float in [-1.0, -2.3]:
-			for x: float in [0.82, -0.82]:
-				add_seat(Vector3(x, 1.32, z), Vector3(signf(x) * 1.75, 1.0, z), 1.0, Vector3(x, 1.74, z))
+	_add_seats()
 	set_paint(spec.paint)
 	set_kit(true)
 	set_wing(false)
@@ -115,6 +112,27 @@ func _build() -> void:
 		lamp.visible = false
 		add_child(lamp)
 		_lamps.append(lamp)
+
+
+## The driver's hips come first. Most vehicles list every seat; the older ones have a pair in front.
+func _add_seats() -> void:
+	var size: float = spec.driver.scale
+	if spec.has("seats"):
+		for hips: Vector3 in spec.seats:
+			var side := 1.0 if hips.x >= 0.0 else -1.0
+			add_seat(hips - Vector3.UP * 0.42, Vector3(side * (exit_width() - 0.4), hips.y, hips.z), spec.eye, hips, size)
+		return
+	var hips: Vector3 = spec.driver.hips
+	var seat_at := hips - Vector3.UP * 0.42
+	add_seat(seat_at, Vector3(exit_width() - 0.4, hips.y, hips.z), 0.79, hips, size)
+	add_seat(seat_at * Vector3(-1, 1, 1), Vector3(-exit_width() + 0.4, hips.y, hips.z), 0.79, hips * Vector3(-1, 1, 1), size)
+	if kind == "truck":
+		for x: float in [0.62, -0.62]:
+			add_seat(Vector3(x, 1.9, -1.8), Vector3(signf(x) * 1.7, 1.5, -1.8), 1.0, Vector3(x, 2.3, -1.8))
+	elif kind == "army_truck":                    # the two benches under the canvas
+		for z: float in [-1.0, -2.3]:
+			for x: float in [0.82, -0.82]:
+				add_seat(Vector3(x, 1.32, z), Vector3(signf(x) * 1.75, 1.0, z), 1.0, Vector3(x, 1.74, z))
 
 
 func _add_dust() -> void:
@@ -171,6 +189,8 @@ func _update_dust(delta: float, camera: Camera3D) -> void:
 		var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, Layers.WORLD, [get_rid()])
 		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 		on = not hit.is_empty() and hit.collider.get_parent() == Terrain.current
+	if on and _dust.is_empty():          # made when first needed: most cars stand all evening
+		_add_dust()
 	for dust in _dust:
 		dust.emitting = on
 
@@ -216,6 +236,8 @@ func _collect_materials(n: Node) -> void:
 				if not _materials.has(m.resource_name):
 					_materials[m.resource_name] = m.duplicate()
 				n.set_surface_override_material(i, _materials[m.resource_name])
+		if n.get_aabb().get_longest_axis_size() < 0.45:
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if 'CABIN' in String(n.name) or 'PEDAL' in String(n.name):
 			n.visibility_range_end = 45.0
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -223,12 +245,47 @@ func _collect_materials(n: Node) -> void:
 		_collect_materials(c)
 
 
+func _visual() -> Node3D:
+	return model
+
+
+func _look() -> String:
+	return "%s %s %s" % [kind, _kit, _wing]
+
+
+func _may_doze() -> bool:
+	return super._may_doze() and doors.L + doors.R == 0.0
+
+
+func _show_parked(on: bool) -> void:
+	if on:
+		for dust in _dust:
+			dust.queue_free()
+		_dust.clear()
+		if _marks:
+			_marks.remove()
+			_marks = null
+		_glow("LAMP_RED", 0.12)
+	super._show_parked(on)
+
+
+func _dress(body: MeshInstance3D) -> void:
+	body.set_instance_shader_parameter("paint", PAINTS[paint_index].linear_to_srgb())
+
+
 func set_paint(i: int) -> void:
+	wake()
 	paint_index = posmod(i, PAINTS.size())
 	_materials["PAINT"].albedo_color = PAINTS[paint_index].linear_to_srgb()
+	if _far_body:
+		_dress(_near_body)
+		_dress(_far_body)
 
 
 func set_kit(on: bool) -> void:
+	wake()
+	if on != _kit:
+		_drop_bodies()
 	_kit = on
 	for n: String in spec.kit[0]:
 		_node[n].visible = on
@@ -237,6 +294,9 @@ func set_kit(on: bool) -> void:
 
 
 func set_wing(on: bool) -> void:
+	wake()
+	if (on and spec.wing.size() > 0) != _wing:
+		_drop_bodies()
 	_wing = on and spec.wing.size() > 0
 	for n: String in spec.wing:
 		_node[n].visible = on
@@ -262,6 +322,7 @@ func set_lights(on: bool) -> void:
 func toggle_door(which: String) -> void:
 	if absf(speed) > 1.0:
 		return
+	wake()
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_method(set_door.bind(which), doors[which], 0.0 if doors[which] > 0.5 else 1.0, 0.9)
 
@@ -317,15 +378,61 @@ func _simulate(delta: float) -> void:
 		stop = maxf(stop, 0.5)
 	engine_force = push / (4.0 if spec.all_wheel_drive else 2.0)
 	brake = stop * spec.brake + (spec.hold if throttle == 0.0 and v < 1.5 else 0.0)
+	# a handbrake in a bend slides the tail without stopping the car, and the steering holds the slide
+	var drifting := sliding()
 	for key: String in ["RL", "RR"]:
 		wheels[key].wheel_friction_slip = spec.slide_grip if handbrake else spec.grip[1]
-		wheels[key].brake = spec.handbrake if handbrake else brake
+		wheels[key].brake = spec.handbrake * (0.12 if drifting else 1.0) if handbrake else brake
+	if drifting:
+		apply_torque(Vector3.UP * (steer_input * DRIFT_TURN - angular_velocity.y) * mass * 2.2)
+	_boost(delta)
+	_keep_upright()
 	_braking = stop > 0.05 or handbrake
 
 	# air drag, rolling drag and a little downforce
 	apply_central_force(-linear_velocity * linear_velocity.length() * spec.drag - linear_velocity * spec.roll_drag)
 	apply_central_force(-global_basis.y * v * v * spec.press)
 	gear = _gear_name(v)
+
+
+func sliding() -> bool:
+	return handbrake and absf(speed) > DRIFT_SPEED and absf(steer_input) > 0.1
+
+
+func _boost(delta: float) -> void:
+	var on := nitro > 0.0 and throttle > 0.0 and engine_force > 0.0 and Player.mine and _is_own(Player.mine.seat) and Input.is_action_pressed("sprint")
+	if on:
+		apply_central_force(global_basis.z * spec.force * BOOST_PUSH)
+		nitro = maxf(nitro - delta / BOOST_LASTS, 0.0)
+	else:
+		nitro = minf(nitro + delta / BOOST_FILLS, 1.0)
+
+
+## In the air the car turns its wheels down again, so that a jump ends on them. On the ground it is held
+## against leaning over, so that a hard turn or a drift does not roll it.
+func _keep_upright() -> void:
+	if global_basis.y.y < 0.0:
+		return
+	if wheels.values().any(func(w: VehicleWheel3D) -> bool: return w.is_in_contact()):
+		apply_torque(-global_basis.z * (global_basis.x.y * ROLL_HOLD + angular_velocity.dot(global_basis.z) * 3.0) * mass)
+	else:
+		apply_torque((global_basis.y.cross(Vector3.UP) * 5.0 - angular_velocity * Vector3(1.5, 0.2, 1.5)) * mass)
+
+
+func _show_slide() -> void:
+	var on := sliding() and not submerged
+	if on and not _marks and not _dust.is_empty():
+		_marks = DriftMarks.new()
+		add_child(_marks)
+		_marks.add_smoke(self, spec.dust[0], _dust[0].mesh)
+	if not _marks:
+		return
+	var at := []
+	if on:
+		for key: String in ["RL", "RR"]:
+			var hub: Vector3 = spec.wheels[key]
+			at.append(to_global(Vector3(hub.x, 0.0, hub.z)))
+	_marks.slide(at)
 
 
 func _gear_name(v: float) -> String:
@@ -344,6 +451,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	var camera := get_viewport().get_camera_3d()
 	_update_dust(delta, camera)
+	_show_slide()
 	if camera and camera.global_position.distance_to(global_position) > 150.0:
 		return
 	_glow("LAMP_RED", 5.0 if _braking else (1.4 if lights_on else 0.12))
@@ -377,7 +485,7 @@ func _wheel_height(key: String) -> float:
 
 
 func exit_width() -> float:
-	return 1.45 if kind == "coupe" else 2.2
+	return spec.get("exit", 1.45 if kind == "coupe" else 2.2)
 
 
 func camera_view(place_: VehicleSeat) -> Dictionary:
@@ -406,7 +514,7 @@ func steer_amount() -> float:
 func _seat_changed(index: int) -> void:
 	super._seat_changed(index)
 	if index < 2:
-		var which := "L" if index == 0 else "R"
+		var which := "L" if seats[index].entry.x > 0.0 else "R"
 		set_door(1.0, which)
 		_close_door(which, 0.25)
 

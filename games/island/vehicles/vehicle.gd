@@ -6,12 +6,15 @@ const SEND_INTERVAL := 1.0 / 20.0
 const PLAYBACK_DELAY := 0.12
 const EXIT_SPEED := 15.0 / 3.6
 const BOARD_REACH := 3.4
+const BODY_REACH := 2.6                 # or this near to the body itself, on any side
+const EXIT_SEARCH := 8.0               # metres looked round for a place when every door is blocked
 const RESET_TIME := 20.0
-const RIGHT_TIME := 3.0
+const RIGHT_TIME := 2.0
 const REST_INTERVAL := 1.0             # seconds between packets of a vehicle nobody drives and that lies still
 const STILL_MOVE := 0.03               # metres and radians it may sway and still count as lying still
 const STILL_TURN := 0.02
-const ENGINES := {"coupe": "engine", "truck": "engine_truck", "army_truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw"}   # a nouka has oars
+const ENGINES := {"coupe": "engine", "truck": "engine_truck", "army_truck": "engine_truck", "motor_boat": "engine_motor_boat", "rickshaw": "engine_rickshaw",
+	"cng": "engine_motor_boat", "kei": "engine", "jeep": "engine_truck", "sedan": "engine"}   # a nouka has oars
 const CRASH_CHANGE := 5.0              # metres a second lost within CRASH_WITHIN
 const CRASH_WITHIN := 0.1
 const BUMP := 0.8                      # up or down change in m/s within CRASH_WITHIN that shakes the view
@@ -23,6 +26,9 @@ const CATCH_UP := 0.03                  # share of the playback clock's error ma
 const CLOCK_DRIFT := 0.0005            # seconds a packet, so that a changed connection is learnt again
 const DARK := 0.5                      # how far into the night a driver gets the lamps on
 const ROOF_OUT := 3.0                  # where somebody comes out when every side is blocked
+const DOZE_AFTER := 1.5                # seconds parked and still before it stops costing anything
+const PARKED_SEEN := 350.0             # metres a vehicle is drawn at all
+const FAR_FROM := 60.0                 # metres from which it is the one plain mesh, parked or not
 
 var kind := "coupe"
 var seats: Array[VehicleSeat] = []
@@ -60,9 +66,14 @@ var _sent := Transform3D.IDENTITY
 var _clock_offset := INF               # from the driver's clock to this one, on the fastest way
 var _play_time := 0.0
 var _lost_time := 0.0
+var _side: VehicleSide
 var _flipped := false
 var _lantern: Array[Node3D] = []
 var _quiet := false
+var _dozing := false
+var _still_parked := 0.0
+var _near_body: MeshInstance3D
+var _far_body: MeshInstance3D
 
 
 func _ready() -> void:
@@ -77,6 +88,7 @@ func _ready() -> void:
 	_build()
 	_limit_parts()
 	_add_audio()
+	_add_side()
 	_needs_seats = true
 
 
@@ -90,6 +102,69 @@ func _limit_parts() -> void:
 		if part.visibility_range_end == 0.0:
 			var size := (part.global_transform.basis.get_scale() * part.get_aabb().size).abs()
 			part.visibility_range_end = clampf(maxf(size.x, maxf(size.y, size.z)) * 200.0, 60.0, 600.0)
+
+
+## One box round all the collision shapes, to use from any side.
+func _add_side() -> void:
+	var box := AABB()
+	for shape: Node in get_children():
+		if shape is CollisionShape3D:
+			var part: AABB = shape.transform * shape.shape.get_debug_mesh().get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+	if box.size == Vector3.ZERO or seats.is_empty():
+		return
+	_side = VehicleSide.new()
+	_side.name = "Side"
+	_side.vehicle = self
+	_side.box = box
+	add_child(_side)
+	for seated in seats:
+		seated.collision_layer = 0
+	_name_side()
+
+
+## The seat F would give the own player: the wheel if it may be had, else the nearest other one, or -1.
+func free_seat() -> int:
+	if _owners[0] == 0 and (reserved_for == 0 or reserved_for == Net.my_id()):
+		return 0
+	var best := -1
+	var near := INF
+	for i in range(1, _owners.size()):
+		var d := Player.mine.global_position.distance_to(to_global(seats[i].entry))
+		if _owners[i] == 0 and d < near:
+			best = i
+			near = d
+	return best
+
+
+func _name_side() -> void:
+	if not _side:
+		return
+	if _flipped:
+		_side.prompt = "Turn it back over"
+	elif _owners[0] == 0 and reserved_for == 0:
+		_side.prompt = "Drive"
+	elif _owners.count(0) > (1 if _owners[0] == 0 else 0):
+		_side.prompt = "Get in"
+	else:
+		_side.prompt = "All seats are taken" if reserved_for == 0 else "Kept for a racer"
+
+
+func empty() -> bool:
+	return _owners.count(0) == _owners.size()
+
+
+## The size of the space it needs.
+func room() -> Vector3:
+	return FreeSpot.CAR
+
+
+## Everything of its own that a search for free room has to overlook.
+func own_rids() -> Array[RID]:
+	var all: Array[RID] = [get_rid()]
+	for seated in seats:
+		all.append(seated.get_rid())
+	return all
 
 
 func add_seat(at: Vector3, boarding: Vector3, eye_height: float, hips: Vector3, size := 1.0) -> void:
@@ -194,13 +269,22 @@ func _board(index: int) -> void:
 		return
 	if index == 0 and not _driver_allowed(id):
 		return
-	if player.global_position.distance_to(to_global(seats[index].entry)) > BOARD_REACH or current_velocity().length() > EXIT_SPEED:
+	if current_velocity().length() > EXIT_SPEED or not _within_reach(player.global_position + Vector3.UP * 0.9, index):
 		return
 	if _upside_time >= RIGHT_TIME and (index == 0 or _owners.count(0) == _owners.size()):
 		_right_vehicle()
 		return
 	_owners[index] = id
 	_share_seats()
+
+
+func _within_reach(body: Vector3, index: int) -> bool:
+	if body.distance_to(to_global(seats[index].entry) + Vector3.UP * 0.9) <= BOARD_REACH:
+		return true
+	if not _side:
+		return false
+	var local := to_local(body)
+	return local.distance_to(local.clamp(_side.box.position, _side.box.end)) <= BODY_REACH
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -211,21 +295,17 @@ func _exit() -> void:
 	var index := _owners.find(id)
 	if index < 0:
 		return
-	if _upside_time >= RIGHT_TIME and index == 0:
-		_right_vehicle()
-		return
 	if current_velocity().length() > EXIT_SPEED:
 		return
 	var point := _free_exit(seats[index])
-	if point == Vector3.INF:
-		return
 	_exit_points = {id: point}
 	_owners[index] = 0
 	_share_seats()
 	_exit_points.clear()
 
 
-## A free place beside the vehicle that no wall is between: dry ground first, then water, then on top.
+## A free place to stand, never none: beside the doors, behind, in front, on the roof, then anywhere open
+## near by, and at last the road. Dry ground is tried before water.
 func _free_exit(place: VehicleSeat) -> Vector3:
 	var side := signf(place.entry.x)
 	if side == 0:
@@ -233,6 +313,7 @@ func _free_exit(place: VehicleSeat) -> Vector3:
 	var offsets: Array[Vector3] = [Vector3(side, 0, 0), Vector3(-side, 0, 0), Vector3(side, 0, 1.6), Vector3(-side, 0, -1.6),
 		Vector3(side, 0, -1.6), Vector3(-side, 0, 1.6), Vector3(0, 0, -2.4), Vector3(0, 0, 2.4)]
 	var space := get_world_3d().direct_space_state
+	var top := global_position + Vector3.UP * ROOF_OUT
 	for dry: bool in [true, false]:
 		for offset in offsets:
 			var at := to_global(Vector3(offset.x * exit_width(), 0, offset.z * exit_width() * 0.9))
@@ -246,8 +327,13 @@ func _free_exit(place: VehicleSeat) -> Vector3:
 			var through := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.1, at + Vector3.UP * 1.1, Layers.WORLD)
 			if not space.intersect_ray(through) and _room_at(at):
 				return at
-	var top := global_position + Vector3.UP * ROOF_OUT
-	return top if _room_at(top) else Vector3.INF
+		if dry and _room_at(top) and space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, top + Vector3.UP, Layers.WORLD)).is_empty():
+			return top
+	var near := FreeSpot.ground(get_world_3d(), global_position, FreeSpot.PERSON, 3.0, EXIT_SEARCH, own_rids())
+	if near != FreeSpot.NONE:
+		return near
+	var road := FreeSpot.road(get_world_3d(), global_position, FreeSpot.PERSON, global_basis.z, own_rids())
+	return road.origin if road.origin != FreeSpot.NONE else top
 
 
 func _room_at(at: Vector3) -> bool:
@@ -288,12 +374,15 @@ func _share_seats() -> void:
 
 func send_state_to(peer: int) -> void:
 	_set_seats.rpc_id(peer, _owners, _revision, global_transform, current_velocity(), _current_spin(), {}, _moving_parts())
+	if _dozing:
+		_rest.rpc_id(peer, _revision, global_transform, _moving_parts())
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector3, spin: Vector3, exits: Dictionary, parts: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or revision < _revision:
 		return
+	wake()
 	var previous := get_multiplayer_authority()
 	var next_owners: Array[int] = []
 	next_owners.assign(owners)
@@ -327,6 +416,7 @@ func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector
 			if exits.has(player.peer):
 				_step_out(player, exits[player.peer])
 	_needs_seats = true
+	_name_side()
 	_attach_players()
 
 
@@ -386,7 +476,121 @@ func _parked() -> bool:
 		and throttle == 0.0 and steer_input == 0.0 and not handbrake and not _horn_down)
 
 
+## The model that stands still while the vehicle is parked, or null for one that never dozes.
+func _visual() -> Node3D:
+	return null
+
+
+## What the joined parked mesh depends on.
+func _look() -> String:
+	return kind
+
+
+## Parked and empty for good: a car nobody uses runs no script, is frozen and is one mesh. The springs may
+## keep it creeping for ever, so it need not be asleep.
+func _may_doze() -> bool:
+	return (_visual() != null and multiplayer.is_server() and reserved_for == 0 and _heard_owners == _owners
+		and _owners.count(0) == _owners.size() and not pilot.is_valid() and not held and not _horn_down and not _needs_seats
+		and not submerged and global_position.y > Water.LEVEL + 0.1 and global_basis.y.y >= 0.9
+		and linear_velocity.length_squared() < 0.04 and angular_velocity.length_squared() < 0.01
+		and not ParkedMesh.of(_visual(), _look()).is_empty())
+
+
+func dozing() -> bool:
+	return _dozing
+
+
+## The host says it has come to rest; everybody stops working on it until something happens.
+@rpc("any_peer", "call_local", "reliable")
+func _rest(revision: int, at: Transform3D, parts: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or revision != _revision or _visual() == null:
+		return
+	global_transform = at
+	_samples.clear()
+	_clock_offset = INF
+	_observed_velocity = Vector3.ZERO
+	_observed_spin = Vector3.ZERO
+	_apply_parts(parts)
+	_dozing = true
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+	speed = 0.0
+	for sound: AudioStreamPlayer3D in _sound.values():
+		sound.stop()
+	_show_parked(true)
+	reset_physics_interpolation()
+	set_process(false)
+	set_physics_process(false)
+
+
+func wake() -> void:
+	_still_parked = 0.0
+	if not _dozing:
+		return
+	_dozing = false
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = not is_multiplayer_authority()
+	sleeping = false
+	_show_parked(false)
+	set_process(true)
+	set_physics_process(true)
+
+
+## Parked: the near mesh close by. Parked or not: the far mesh from FAR_FROM on, and no parts there.
+func _show_parked(on: bool) -> void:
+	if on:
+		_add_bodies(true)
+	if _near_body:
+		_near_body.visible = on
+		_far_body.visibility_range_begin = FAR_FROM
+	_visual().visible = not on
+
+
+## Makes the two joined meshes once they are worked out, or at once when `wait` is set.
+func _add_bodies(wait := false) -> void:
+	if _far_body:
+		return
+	var model := _visual()
+	var made := ParkedMesh.of(model, _look(), wait)
+	if made.is_empty():
+		return
+	_near_body = MeshInstance3D.new()
+	_near_body.mesh = made.near
+	_near_body.visibility_range_end = FAR_FROM
+	_near_body.lod_bias = 0.35
+	_near_body.visible = false
+	_far_body = MeshInstance3D.new()
+	_far_body.mesh = made.far
+	_far_body.visibility_range_begin = FAR_FROM
+	_far_body.visibility_range_end = PARKED_SEEN
+	_far_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for body: MeshInstance3D in [_near_body, _far_body]:
+		body.layers = Layers.RENDER_CAR
+		_dress(body)
+		add_child(body)
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		part.visibility_range_end = minf(part.visibility_range_end if part.visibility_range_end > 0.0 else FAR_FROM, FAR_FROM)
+
+
+## The joined meshes no longer match the fittings; they are made again when next needed.
+func _drop_bodies() -> void:
+	if _far_body:
+		_near_body.queue_free()
+		_far_body.queue_free()
+		_near_body = null
+		_far_body = null
+
+
+## Gives a joined mesh this vehicle's own paint.
+func _dress(_body: MeshInstance3D) -> void:
+	pass
+
+
 func _physics_process(delta: float) -> void:
+	_still_parked = _still_parked + delta if _may_doze() else 0.0
+	if _still_parked > DOZE_AFTER:
+		_rest.rpc(_revision, global_transform, _moving_parts())
+		return
 	if (_parked() and not _needs_seats and not _flipped and _heard_velocity.length_squared() < 0.01
 			and global_position.distance_to(parking_place.origin) < LOST_MOVED):
 		speed = 0.0
@@ -401,7 +605,10 @@ func _physics_process(delta: float) -> void:
 	if _flipped != (_upside_time >= RIGHT_TIME):
 		_show_flipped(not _flipped)
 	if multiplayer.is_server():
-		_find_lost(delta)
+		find_lost(delta)
+		if _upside_time >= RIGHT_TIME and _visual() != null and not empty() and current_velocity().length() < EXIT_SPEED:
+			_upside_time = 0.0
+			_right_vehicle()
 	if not is_multiplayer_authority():
 		if not freeze:
 			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -462,10 +669,12 @@ func _show_flipped(on: bool) -> void:
 	_flipped = on
 	for seated in seats:
 		seated.prompt = "Turn it back over" if on else seated.own_prompt
+	_name_side()
 
 
 ## Host: an empty vehicle that was left far away, or fell out of the world, goes back to its place.
-func _find_lost(delta: float) -> void:
+## Parking also calls this for dozing ones.
+func find_lost(delta: float) -> void:
 	var fallen := global_position.y < FALLEN
 	if _owners.count(0) != _owners.size() or not fallen and global_position.distance_to(parking_place.origin) < LOST_MOVED:
 		_lost_time = 0.0
@@ -487,6 +696,8 @@ func _return_home() -> void:
 
 
 func set_lights(on: bool) -> void:
+	if on:
+		wake()
 	lights_on = on
 	for part in _lantern:
 		part.visible = on
@@ -539,6 +750,7 @@ func _apply_parts(parts: Dictionary) -> void:
 func _motion(revision: int, sent: float, at: Transform3D, velocity_: Vector3, spin: Vector3, parts: Dictionary) -> void:
 	if revision != _revision or multiplayer.get_remote_sender_id() != driver_id():
 		return
+	wake()
 	# played back by the driver's clock, so packets that come unevenly do not shake those who watch
 	_clock_offset = minf(Time.get_ticks_msec() * 0.001 - sent, _clock_offset + CLOCK_DRIFT)
 	_samples.append([sent + _clock_offset, at, velocity_, spin, parts])
@@ -577,9 +789,8 @@ func _current_spin() -> Vector3:
 ## Host only: everybody out and back to where it was parked.
 func send_home() -> void:
 	for seated in seats:                  # out beside it, or their bodies throw it when it is put back
-		var point := _free_exit(seated) if _owners[seated.index] != 0 else Vector3.INF
-		if point != Vector3.INF:
-			_exit_points[_owners[seated.index]] = point
+		if _owners[seated.index] != 0:
+			_exit_points[_owners[seated.index]] = _free_exit(seated)
 	_owners.fill(0)
 	_share_seats()
 	_exit_points.clear()
@@ -601,6 +812,7 @@ func _reset(at: Transform3D) -> void:
 
 
 func place(at: Transform3D) -> void:
+	wake()
 	global_transform = at
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
@@ -681,13 +893,15 @@ func _process(delta: float) -> void:
 	if quiet and _quiet:
 		return
 	_quiet = quiet
+	if not _far_body and _visual() != null:
+		_add_bodies()
 	_hear_bell()
 	_hear_seats()
 	var manned := not _owners.is_empty() and _owners[0] != 0 or pilot.is_valid()
 	if kind == "rickshaw":
 		_loop_sound("engine", manned and absf(speed) > 0.4, 0.8 + absf(speed) * 0.09, -10.0)
 	else:
-		_loop_sound("engine", manned and not submerged, (0.75 if kind == "coupe" else 0.85) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
+		_loop_sound("engine", manned and not submerged, float(VehicleList.ALL[kind].get("pitch", 0.75 if kind == "coupe" else 0.85)) + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
 	_loop_sound("horn", _horn_down, 1.0, -5.0)
 	_loop_sound("tyre", self is Car and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
 	_loop_sound("splash", (submerged or kind in ["nouka", "motor_boat"]) and absf(speed) > 0.7, 1.0, -15.0)

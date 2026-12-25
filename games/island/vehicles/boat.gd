@@ -21,6 +21,7 @@ var _spray: CPUParticles3D
 var _motor := false
 var _spec := {}
 var _rowing := 0.0
+var _model: Node3D
 
 
 func _init() -> void:
@@ -38,6 +39,7 @@ func _build() -> void:
 	linear_damp = 0.15
 	can_sleep = false
 	var model: Node3D = load(_spec.model).instantiate()
+	_model = model
 	add_child(model)
 	_wood_materials(model)
 	var hull := CollisionShape3D.new()
@@ -153,6 +155,14 @@ func _simulate(_delta: float) -> void:
 		apply_central_force(-linear_velocity * 450.0)
 
 
+func _visual() -> Node3D:
+	return _model
+
+
+func _may_doze() -> bool:
+	return false                       # it bobs on the water
+
+
 func _process(delta: float) -> void:
 	super._process(delta)
 	var near_camera := get_viewport().get_camera_3d()
@@ -202,3 +212,7 @@ func limb_targets(place_: VehicleSeat) -> Dictionary:
 		"LeftFoot": Transform3D(Basis.IDENTITY, Vector3(0.16, 0.1, 0.35)),
 		"RightFoot": Transform3D(Basis.IDENTITY, Vector3(-0.16, 0.1, 0.35))}
 
+
+
+func room() -> Vector3:
+	return Vector3(2.4, 0.8, 4.0)

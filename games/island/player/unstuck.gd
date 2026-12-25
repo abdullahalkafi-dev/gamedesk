@@ -22,7 +22,7 @@ var _held := 0.0
 var _wait := 0.0                       # own PC: until the key works again
 var _note_wait := 0.0
 var _last_jump := -PAUSE               # host: when this player last jumped
-var _label: Label
+var _card: HudCard
 
 @onready var player: Player = get_parent()
 
@@ -51,7 +51,10 @@ func _process(delta: float) -> void:
 		_pushed += delta
 	if _pushed >= PUSHING:
 		offered = true
-	_held = _held + delta if offered and Controls.active() and Input.is_action_pressed("get_free") else 0.0
+	var before := _held
+	_held = _held + delta if offered and Controls.active() and Input.is_action_pressed("car") else 0.0
+	if _held > 0.0 or before > 0.0:
+		Hud.hold("car", "Get free", _held / HOLD)
 	if _held >= HOLD:
 		ask()
 	_show(offered and not Hud.covered())
@@ -72,19 +75,18 @@ func _reset() -> void:
 
 
 func _show(on: bool) -> void:
-	if on and _label == null:
+	if on and _card == null:
 		var layer := CanvasLayer.new()
 		add_child(layer)
-		_label = IslandUI.label(layer, "", 30, IslandUI.GOLD)
-		_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		_label.position.y -= 250.0
-		_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_label.add_theme_constant_override("outline_size", 10)
-		_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	if _label:
-		_label.visible = on
-		if on:
-			_label.text = "Stuck? Hold %s to get free" % Settings.key_name("get_free")
+		_card = HudCard.new(Vector2(0.5, 1), Vector2(0, -250), Vector2(0.5, 1))
+		layer.add_child(_card)
+		IslandUI.label(_card.line, "Stuck? Hold", 26)
+		_card.line.add_child(HudKey.new("car", 26))
+		IslandUI.label(_card.line, "to get free", 26, IslandUI.GOLD)
+	if _card:
+		if on and not _card.visible:
+			(_card.line.get_child(1) as HudKey).set_key("car")     # the key may have been changed
+		_card.set_shown(on)
 
 
 ## Keeps places where one stands firmly with room to walk on.
