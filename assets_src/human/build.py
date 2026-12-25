@@ -1,5 +1,5 @@
 """Builds the man or the woman: meshes, skeleton, face shapes, clips, the game file and its textures.
-Run: blender -b --factory-startup --python build.py -- sex=m|f [blend=C:/folder/file.blend]"""
+Run: blender -b --factory-startup --python build.py -- sex=m|f [only=arms] [blend=C:/folder/file.blend]"""
 import os
 import sys
 import time
@@ -34,6 +34,7 @@ CHARS = [mh.character(FEMALE, race, {**people.NEUTRAL, **features}) + mh.express
 B.FINGERS.update({name: (points, None) for name, points in mh.Body(CHARS[0]).fingers().items()})
 
 import clips
+import fp_arms
 import moves
 import rig as R
 
@@ -789,7 +790,22 @@ def export(rig):
     log(f"game file {path}: {os.path.getsize(path) / 1e6:.1f} MB")
 
 
+def arms():
+    """The first-person arms go into their own file, without the person's other parts."""
+    for ob in list(CHAR.objects):
+        bpy.data.objects.remove(ob)
+    v0 = FITTED[0]
+
+    def along(p):
+        return B.to_arm(np.abs(p) * A([1, 0, 0]) + p * A([0, 1, 1]))[..., 0]
+    picked = part(lambda f: has_bone(f, ARM_BONES) and along(v0[f].mean(0)) >= fp_arms.FROM)
+    fp_arms.build(GAME, SEX, (v0, W, *picked), make, Geo, CHAR, log)
+
+
 def main():
+    if ARGS.get("only") == "arms":
+        arms()
+        return
     pictures()
     rig = R.build()
     SCENE.collection.objects.unlink(rig)
@@ -813,6 +829,7 @@ def main():
     if "blend" in ARGS:
         bpy.ops.wm.save_as_mainfile(filepath=ARGS["blend"], compress=True)
     export(rig)
+    arms()
 
 
 main()

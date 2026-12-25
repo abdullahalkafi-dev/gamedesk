@@ -38,6 +38,19 @@ static func build(gun: GunData, skin: int, sight_name: StringName, is_first_pers
 	return rig
 
 
+## Something else that is held in first person, drawn like the gun.
+static func prop(path: String) -> Node3D:
+	var thing: Node3D = load(path).instantiate()
+	var rig := GunRig.new()
+	rig.first_person = true
+	for mesh: MeshInstance3D in thing.find_children("*", "MeshInstance3D"):
+		rig._prepare(mesh)
+		for i in mesh.mesh.get_surface_count():
+			mesh.set_surface_override_material(i, rig._adapted(mesh.mesh.surface_get_material(i)))
+	rig.free()
+	return thing
+
+
 func set_skin(skin: int) -> void:
 	var material := _finish(posmod(skin, data.skins.size()))
 	for mesh in _meshes:
