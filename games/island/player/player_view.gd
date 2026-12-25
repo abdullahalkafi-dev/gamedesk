@@ -47,8 +47,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.yaw = wrapf(player.yaw - event.relative.x * speed, -PI, PI)
 		player.pitch = clampf(player.pitch - event.relative.y * speed, -1.45, 1.4)
 	elif event.is_action_pressed("view") and Controls.active():
-		first_person = not first_person
-		player.human.set_first_person(first_person)
+		if not player.arms.drawn:
+			set_first_person(not first_person)
+
+
+func set_first_person(on: bool) -> void:
+	first_person = on
+	player.human.set_first_person(on)
 
 
 func _process(delta: float) -> void:
@@ -85,10 +90,12 @@ func _process(delta: float) -> void:
 		var over := turn.x * SHOULDER * lerpf(0.75, 1.0, _aim) * (-1.0 if _lean < -0.3 else 1.0)
 		var shoulder := _push(pivot, pivot + over)
 		camera.global_transform = Transform3D(turn, _push(shoulder, shoulder + turn.z * _distance))
+	camera.near = 0.03 if first_person else 0.08
+	if player.arms.drawn:       # the gun sets the view angle, because of its sights
+		return
 	var target_fov := rad_to_deg(2.0 * atan(tan(deg_to_rad(FOV / 2)) / zoom)) if zoom > 1.0 else lerpf(FOV, FOV * 0.78, _aim)
 	target_fov += 5.0 * float(speed > 6.0 and zoom <= 1.0)
 	camera.fov = lerpf(camera.fov, target_fov, 1.0 - exp(-12.0 * delta))
-	camera.near = 0.03 if first_person else 0.08
 
 
 ## Moves the camera from a safe point towards the wanted one, and stops at walls.

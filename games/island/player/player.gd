@@ -24,6 +24,7 @@ var seat: Node3D                       # the seat or vehicle place the player si
 var aiming := false
 var talking := 0.0                     # voice level 0-1
 var nearest: Interactable              # what F would use now
+var hit_boxes: HitBoxes
 
 var _send_wait := 0.0
 var _look_wait := 0.0
@@ -33,6 +34,7 @@ var _track := RemoteTrack.new()
 @onready var motion: PlayerMotion = $Motion
 @onready var view: PlayerView = $View
 @onready var human: Node3D = $Human
+@onready var arms: PlayerArms = $Arms
 @onready var tag: Label3D = $Human/Tag
 
 
@@ -61,6 +63,7 @@ func _ready() -> void:
 	tag.visible = not is_mine()
 	if not is_mine():
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	hit_boxes = HitBoxes.attach(self)
 	apply_info()
 
 
@@ -178,15 +181,23 @@ func _receive(at: Vector3, turn: Vector3, speed: Vector3, stance_: StringName, a
 
 # ---------------------------------------------------------------- health, decided by the host
 ## Called by weapons, on the PC of whoever fired.
-func take_hit(damage: int, part: StringName, _direction := Vector3.ZERO) -> void:
+## Returns whether this should be deadly, so the shooter sees it at once.
+func take_hit(damage: int, part: StringName, _direction := Vector3.ZERO) -> bool:
+	if not Activity.may_hurt(multiplayer.get_unique_id(), peer):
+		return false
 	_ask_hit.rpc_id(1, damage, part)
+	return health > 0 and damage >= health
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _ask_hit(damage: int, _part: StringName) -> void:
-	var by := multiplayer.get_remote_sender_id()
+func _ask_hit(damage: int, part: StringName) -> void:
+	hurt(damage, multiplayer.get_remote_sender_id(), part)
+
+
+## Host only.
+func hurt(damage: int, by: int, part: StringName) -> void:
 	if health > 0 and Activity.may_hurt(by, peer):
-		_set_health.rpc(maxi(health - clampi(damage, 0, 200), 0), by)
+		_set_health.rpc(maxi(health - clampi(damage, 0, 200), 0), by, part)
 
 
 func take_fall(speed: float) -> void:
@@ -210,14 +221,20 @@ func send_state_to(to: int) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _set_health(value: int, by: int) -> void:
+func _set_health(value: int, by: int, part := &"") -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	var was := health
 	health = value
 	health_changed.emit(value)
+	hit_boxes.set_active(value > 0)
+	if value < was and is_mine() and by != 0 and arms.hud:
+		arms.hud.damage_from(global_position.direction_to(Activity.position_of(by)))
 	if value <= 0 and was > 0:
 		died.emit(by)
+		var activity := Activity.of(peer)
+		if activity:
+			activity.on_death(peer, by, part)
 	if is_mine():
 		if value <= 0:
 			stance = &"dead"
