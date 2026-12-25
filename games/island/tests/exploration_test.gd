@@ -191,13 +191,7 @@ func _saving() -> void:
 
 
 func _house() -> void:
-	var shelves := Node3D.new()
-	shelves.name = "Shelves"
-	for i in 42:
-		var shelf := Marker3D.new()
-		shelf.name = "Shelf_%d" % (i + 1)
-		shelves.add_child(shelf)
-	_main.get_node("Island/Places").add_child(shelves)
+	var shelves := _main.get_node("Island/Places/Home/Shelves")
 	await _take("fan")
 	var ids: Array = load("res://activities/relics/relics.gd").ITEMS.keys()
 	var filled := shelves.get_children().filter(func(s: Node) -> bool: return s.has_node("Relic"))
