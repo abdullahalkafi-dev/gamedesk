@@ -8,6 +8,7 @@ const PANELS := {"character": preload("res://ui/character_menu.tscn"), "settings
 	"journal": preload("res://ui/journal.tscn"), "help": preload("res://ui/help.tscn"), "notices": preload("res://zones/bazaar/notice_panel.tscn")}
 const COMPASS := preload("res://ui/compass.gd")
 const EMOTES := preload("res://ui/emotes.gd")
+const STATUS_EVERY := 0.1
 const TOAST_TIME := 6.0
 const MAX_TOASTS := 4
 const TOAST_LENGTH := 160
@@ -32,6 +33,7 @@ var _prompt: Label
 var _stance: Label
 var _stance_icon: TextureRect
 var _last_stance := &""
+var _status_wait := 0.0
 var _health: ProgressBar
 var _breath: ProgressBar
 
@@ -39,6 +41,8 @@ var _breath: ProgressBar
 func _ready() -> void:
 	current = self
 	layer = 10
+	# Build the terrain picture while the island loads, before the map is requested.
+	IslandMapCanvas.prepare()
 	social = IslandSocial.new()
 	social.name = "Social"
 	add_child(social)
@@ -202,9 +206,10 @@ func _update_hints(line: HBoxContainer) -> void:
 		IslandUI.label(line, hint[1] + "  ", IslandUI.SMALL)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var player := Player.mine
 	if not player or not _game.visible:
+		_status_wait = 0.0
 		return
 	_hints.visible = not player.arms.drawn       # the ammunition stands there
 	_health.value = player.health
@@ -220,7 +225,12 @@ func _process(_delta: float) -> void:
 		var icon: String = {&"swim": "wave", &"crouch": "crouch", &"prone": "prone"}.get(player.stance, "person")
 		_stance_icon.texture = load("res://ui/icons/%s.svg" % icon)
 	_fps.visible = Settings.values.show_fps
-	_fps.text = "%d FPS" % Engine.get_frames_per_second()
+	_status_wait -= delta
+	if _status_wait > 0.0:
+		return
+	_status_wait = STATUS_EVERY
+	if _fps.visible:
+		_fps.text = "%d FPS" % Engine.get_frames_per_second()
 	var speakers: PackedStringArray = []
 	for peer: int in Player.all:
 		if Player.all[peer].talking > 0.05:
@@ -379,6 +389,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("journal"):
 		_open("journal")
 	elif event.is_action_pressed("scores") and Activity.of(Net.my_id()) == null:
+		_update_friends()
 		_friends.show()
 	elif event.is_action_pressed("chat"):
 		_chat.show()

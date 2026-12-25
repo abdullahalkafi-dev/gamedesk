@@ -1,15 +1,25 @@
 extends Control
 ## Shows headings and nearby directions in a narrow strip.
 
+const REFRESH := 0.1
 const HALF_VIEW := 62.0
 const EDGE := 10.0
 const CARDINALS: Array[String] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
 var social: IslandSocial
+var _wait := 0.0
+var _yaw := INF
 
 
-func _process(_delta: float) -> void:
-	if is_visible_in_tree():
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		_wait = 0.0
+		return
+	_wait -= delta
+	var yaw := Player.mine.yaw if Player.mine else INF
+	if _wait <= 0.0 or yaw != _yaw:
+		_wait = REFRESH
+		_yaw = yaw
 		queue_redraw()
 
 

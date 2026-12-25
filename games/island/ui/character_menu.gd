@@ -16,6 +16,7 @@ const FACE_AWAY := 0.95                # metres between camera and face
 const FACE_FIELDS: Array[String] = ["face", "hair", "skin", "hair_color"]
 
 var _human: Node3D
+var _skeleton: Skeleton3D
 var _look: Dictionary
 var _list: VBoxContainer
 var _camera: Camera3D
@@ -150,10 +151,12 @@ func _drag(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var eye := BODY_EYE
 	var aim := BODY_AIM
-	var bones: Array[Node] = _human.find_children("*", "Skeleton3D", true, false)
-	if _close_up and not bones.is_empty():
-		var skeleton := bones[0] as Skeleton3D
-		var head := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Head")).origin
+	if _close_up and not is_instance_valid(_skeleton):
+		var bones := _human.find_children("*", "Skeleton3D", true, false)
+		if not bones.is_empty():
+			_skeleton = bones[0]
+	if _close_up and is_instance_valid(_skeleton):
+		var head := _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone("Head")).origin
 		aim = Vector3(0, head.y + 0.05, 0)
 		eye = aim + Vector3(0, 0.02, FACE_AWAY)
 	var share := 1.0 - exp(-7.0 * delta)

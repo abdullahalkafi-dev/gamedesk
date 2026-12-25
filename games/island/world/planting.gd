@@ -15,6 +15,7 @@ const KINDS: Dictionary[String, Array] = {
 const NOTHING: Array = [0.0, Vector3.UP, 0.0]
 
 var _grass: Image
+var _player_at := Vector3.INF
 
 
 func _ready() -> void:
@@ -37,8 +38,9 @@ func _ready() -> void:
 
 ## Grass bends away from where this PC's player stands.
 func _process(_delta: float) -> void:
-	if Player.mine:
-		RenderingServer.global_shader_parameter_set("player_pos", Player.mine.global_position)
+	if Player.mine and Player.mine.global_position != _player_at:
+		_player_at = Player.mine.global_position
+		RenderingServer.global_shader_parameter_set("player_pos", _player_at)
 
 
 func _plan() -> Dictionary[String, Array]:

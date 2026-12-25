@@ -365,9 +365,10 @@ func _process(delta: float) -> void:
 		return
 	left = maxf(left - delta, 0.0)
 	_spot_wait -= delta
-	for clue in clues:
-		clue.left -= delta
-	clues.assign(clues.filter(func(clue: Dictionary) -> bool: return clue.left > 0.0))
+	for i in range(clues.size() - 1, -1, -1):
+		clues[i].left -= delta
+		if clues[i].left <= 0.0:
+			clues.remove_at(i)
 	for id: int in members:
 		if members[id].state == &"ghost":
 			members[id].wait = maxf(members[id].wait - delta, 0.0)
@@ -408,7 +409,9 @@ func _let_newcomers_in() -> void:
 
 func _run(delta: float) -> void:
 	for id: int in members:
-		var timer: Dictionary = _timers.get_or_add(id, {"down": 0.0, "safe": 0.0, "spot": 0.0})
+		if not _timers.has(id):
+			_timers[id] = {"down": 0.0, "safe": 0.0, "spot": 0.0}
+		var timer: Dictionary = _timers[id]
 		timer.safe -= delta
 		timer.spot -= delta
 		if members[id].state == &"alive":
