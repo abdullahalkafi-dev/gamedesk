@@ -153,6 +153,15 @@ func _things(share: String) -> void:
 	_check(bad.is_empty(), "%d of %d things answer to F (%d hidden or locked now, not tried)" % [counts.used - bad.size(), counts.used, counts.off])
 
 
+## The seat right beside the one looked at does the same.
+func _as_good(other: Area3D, thing: Area3D) -> bool:
+	return other != null and other.prompt == thing.prompt and other.global_position.distance_to(thing.global_position) < 2.2
+
+
+func _boxed_in() -> bool:
+	return range(8).all(func(i: int) -> bool: return _me.test_move(_me.global_transform.translated(Vector3.UP * 0.05), Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 8.0) * 0.5))
+
+
 ## Whether this PC can see and choose the thing at all just now.
 func _offers(thing: Area3D) -> bool:
 	if not thing.enabled or not thing.offered or not thing.is_visible_in_tree():
@@ -226,6 +235,8 @@ func _try(thing: Area3D) -> String:
 	thing.state_changed.connect(on_state)
 	var fault := ""
 	for stand: Vector3 in stands:
+		if thing.states > 0:                  # some things work only once, such as a cut in the fence
+			thing.set_shared_state(0, true)
 		_me.teleport(stand + Vector3.UP * 0.02)
 		await _seconds(0.25)
 		_look_at(thing)
@@ -233,7 +244,7 @@ func _try(thing: Area3D) -> String:
 		_look_at(thing)
 		_me._look_wait = 0.0
 		_me._look_around(0.0)
-		if _me.nearest != thing:
+		if _me.nearest != thing and not _as_good(_me.nearest, thing):
 			fault = "no prompt from %s, got %s" % [stand.snapped(Vector3.ONE * 0.1), _me.nearest.prompt if _me.nearest else "nothing"]
 			break
 		heard.clear()
@@ -246,6 +257,12 @@ func _try(thing: Area3D) -> String:
 		if heard.is_empty() and not _me.seat and not covered and joined == null:
 			fault = "F does nothing from %s" % stand.snapped(Vector3.ONE * 0.1)
 			break
+		if states == 2 and thing.state != before:
+			await _seconds(0.8)
+			# an opening leaf may shove whoever stands before it, but never far and never into a corner
+			if _me.global_position.distance_to(stand) > 1.6 or _boxed_in():
+				fault = "the door traps or throws the player, %.1f m" % _me.global_position.distance_to(stand)
+				break
 		# and back again
 		if _me.seat:
 			await _press("use")
@@ -272,7 +289,6 @@ func _try(thing: Area3D) -> String:
 				fault = "cannot leave %s" % joined.title
 				break
 		if states == 2 and thing.state != before and thing.prompt.begins_with("Close"):
-			await _seconds(0.8)
 			_look_at(thing)
 			_me._look_wait = 0.0
 			_me._look_around(0.0)

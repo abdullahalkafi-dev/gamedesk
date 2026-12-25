@@ -11,6 +11,7 @@ const PARTS := ["bazaar", "japan", "shrine", "bangla", "paddy", "port", "mansion
 const CELL := 0.4             # two feet this close and level count as the same spot
 const AWAY := 22.0            # metres from the spot: free
 const BUDGET := 900           # spots one search may visit
+const SECOND_LOOK := 8000     # for a spot that seems a trap: a long way round a building is not one
 const NEAR_SPACING := 0.55    # between spots beside something
 const OPEN_SPACING := 2.2     # between spots in the open
 const RUN := 4.2
@@ -148,6 +149,19 @@ func _check_flow() -> void:
 	await _seconds(1.0)
 	Input.action_release("forward")
 	_check(_me.health > 0 and before.distance_to(_me.global_position) > 1.0, "outside an activity one gets up again and walks")
+	var door: Area3D = _main.get_node("Island/Places/Japan").find_children("*", "Area3D", true, false).filter(
+		func(node: Node) -> bool: return "states" in node and node.states == 2)[0]
+	door.set_shared_state(1, true)
+	_me.teleport(door.global_position + Vector3.UP * 0.05)
+	await _seconds(0.3)
+	door.use()
+	await _seconds(0.5)
+	_check(door.state == 1, "a door does not close on somebody in it")
+	_me.teleport(door.global_position + door.global_basis.z * 1.3 + Vector3.UP * 0.05)
+	await _seconds(0.3)
+	door.use()
+	await _seconds(1.0)
+	_check(door.state == 0, "and closes once they stand clear")
 	var seat: Area3D = _main.get_node("Island/Places").find_children("Sit0", "Area3D", true, false)[0]
 	_me.teleport(seat.global_position + seat.global_basis.z)
 	await _seconds(0.3)
@@ -205,7 +219,7 @@ func _check_part(part: String) -> void:
 	for spot: Vector3 in spots:
 		if _trapped.has(_key(spot)):
 			traps.append(spot)
-		elif not await _leads_away(spot):
+		elif not await _leads_away(spot, BUDGET) and not await _leads_away(spot, SECOND_LOOK):
 			traps.append(spot)
 	var pockets := _clusters(traps)
 	print("%s: %d spots, %d moves, %d s, %d pockets" % [part, spots.size(), _moves, (Time.get_ticks_msec() - started) / 1000, pockets.size()])
@@ -363,14 +377,14 @@ func _open_water(p: Vector3) -> bool:
 
 
 ## Best first, always on from the spot that is farthest out.
-func _leads_away(start: Vector3) -> bool:
+func _leads_away(start: Vector3, budget: int) -> bool:
 	if _known_free(start) or _open_water(start):
 		return true
 	var came := {_key(start): [start, null]}
 	var open: Array[Vector3] = [start]
 	var far: Array[float] = [0.0]
 	var visited := 0
-	while not open.is_empty() and visited < BUDGET:
+	while not open.is_empty() and visited < budget:
 		var best := 0
 		for i in range(1, far.size()):
 			if far[i] > far[best]:
@@ -406,7 +420,7 @@ func _leads_away(start: Vector3) -> bool:
 			# jumping is only worth it from where walking found nothing new
 			if not jump and moved_any and not far.is_empty() and far.max() > Vector2(at.x - start.x, at.z - start.z).length() + 0.2 and at.y > -0.6:
 				break
-	if visited < BUDGET:
+	if visited < budget:
 		for key: Vector3i in came:
 			_trapped[key] = true
 	return false
