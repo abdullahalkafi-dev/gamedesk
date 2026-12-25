@@ -27,7 +27,7 @@ Other picture modes: line, outfits, clips, seated, weapons, play.
 - Other players and bots: the gun sits by its pistol grip in the right hand (`Human.HOLD`); the left arm is bent to the
   fore end (`GunData.support_wrist`, `human_pose.gd`). It lets go during gestures. Looked at standing: level and up.
 - Weak: P90 reload forearm crosses the gun; Deagle reload hand is empty (no magazine mesh); MAC10 hands mostly below the
-  screen at the hip; stocks pass through the cheek seen from outside; run and lowered holds were not pictured.
+  screen at the hip; aimed, the shotgun hands fill the view up to the sight line; stocks pass through the cheek seen from outside; run and lowered holds were not pictured.
 - Not checked: GPU time of the arms, view angles 65 and 100, exported build.
 - The range scene looks for missing ground textures (sparse_grass, brown_mud_02, coast_sand) and draws white ground.
 ```
