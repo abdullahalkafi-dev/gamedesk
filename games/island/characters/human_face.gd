@@ -10,6 +10,8 @@ const HEAR := 9.0
 
 var _rng := RandomNumberGenerator.new()
 var _values := {}
+var _head_id := 0
+var _indices: Dictionary[String, int] = {}
 var _mouth := 0.0
 var _viseme := 0
 var _viseme_left := 0.0
@@ -82,23 +84,31 @@ func update(head: MeshInstance3D, delta: float, talk: float, gesture: String, st
 		_mood = "" if _mood != "" else ["brow", "smile", "brow_one"][_rng.randi() % 3]
 		_mood_in = _rng.randf_range(0.8, 1.6) if _mood != "" else _rng.randf_range(3.0, 8.0)
 
+	if _head_id != head.get_instance_id():
+		_head_id = head.get_instance_id()
+		_indices.clear()
 	var want := _expression(gesture, state, aiming)
 	var jaw: float = want.get("jawOpen", 0.0)
 	want.jawOpen = jaw + _mouth * 0.04
 	want.browInnerUp = float(want.get("browInnerUp", 0.0)) + _mouth * 0.25
 	for i in VISEMES.size():
-		want[VISEMES[i]] = _mouth * 0.7 if i == _viseme else 0.0
+		# spread sounds are kept low, or talking looks like grinning
+		want[VISEMES[i]] = _mouth * (0.35 if VISEMES[i] in ["viseme_E", "viseme_I", "viseme_FV"] else 0.6) if i == _viseme else 0.0
 	for side: String in ["Left", "Right"]:
 		want["eyeBlink" + side] = 1.0 if dead else sin(_blink * PI)
 	for shape: String in ["eyeSquintLeft", "eyeSquintRight", "eyeWideLeft", "eyeWideRight", "browDownLeft", "browDownRight",
 			"browOuterUpLeft", "browOuterUpRight", "mouthSmileLeft", "mouthSmileRight"]:
 		if not want.has(shape):
 			want[shape] = 0.0
+	var speech_share := 1.0 - exp(-11.0 * delta)
+	var face_share := 1.0 - exp(-18.0 * delta)
 	for shape: String in want:
-		var i := head.find_blend_shape_by_name(shape)
+		if not _indices.has(shape):
+			_indices[shape] = head.find_blend_shape_by_name(shape)
+		var i: int = _indices[shape]
 		if i >= 0:
 			var now: float = _values.get(shape, 0.0)
-			var next: float = want[shape] if shape.begins_with("eyeBlink") else lerpf(now, want[shape], 1.0 - exp(-18.0 * delta))
+			var next: float = want[shape] if shape.begins_with("eyeBlink") else lerpf(now, want[shape], speech_share if shape.begins_with("viseme") else face_share)
 			_values[shape] = next
 			head.set_blend_shape_value(i, next)
 
@@ -108,7 +118,7 @@ func _expression(gesture: String, state: String, aiming: bool) -> Dictionary:
 	var put := func(shape: String, value: float) -> void:
 		want[shape + "Left"] = value
 		want[shape + "Right"] = value
-	put.call("mouthSmile", 0.75 if gesture in HAPPY else 0.12)
+	put.call("mouthSmile", 0.75 if gesture in HAPPY else lerpf(0.12, 0.0, _mouth))
 	if state.begins_with("dead"):
 		put.call("mouthSmile", 0.0)
 		want.jawOpen = 0.2

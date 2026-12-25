@@ -59,7 +59,8 @@ func _physics_process(delta: float) -> void:
 	var stride: Array = STRIDE[person.stance]
 	if _way > stride[0] + stride[1] * speed:
 		_way = 0.0
-		_play(&"swim" if person.stance == &"swim" else _ground(), LOUD[person.stance] + maxf(speed - WALK, 0.0) * RUN_LOUDER)
+		if _can_hear():
+			_play(&"swim" if person.stance == &"swim" else _ground(), LOUD[person.stance] + maxf(speed - WALK, 0.0) * RUN_LOUDER)
 
 
 ## What is under the feet.
@@ -92,16 +93,22 @@ func _place(at: Vector3) -> String:
 	return ""
 
 
-func _play(id: StringName, loudness: float) -> void:
+func _can_hear() -> bool:
 	var camera := get_viewport().get_camera_3d()
-	if camera == null or camera.global_position.distance_to(person.global_position) > HEARD:
+	return camera != null and camera.global_position.distance_squared_to(person.global_position) <= HEARD * HEARD
+
+
+func _play(id: StringName, loudness: float) -> void:
+	if not _can_hear():
 		return
 	var number := randi() % int(COUNTS[id])
 	if number == _last:
 		number = (number + 1) % int(COUNTS[id])
 	_last = number
 	var file := "res://audio/steps/%s_%d.ogg" % [id, number]
-	stream = _sounds.get_or_add(file, load(file))
+	if not _sounds.has(file):
+		_sounds[file] = load(file)
+	stream = _sounds[file]
 	volume_db = loudness
 	pitch_scale = randf_range(0.93, 1.07)
 	play()

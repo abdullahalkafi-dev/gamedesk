@@ -140,7 +140,9 @@ func show(board: Dictionary, running: bool, seeking: bool, own: Dictionary) -> v
 		for at: Vector3 in board.wards:
 			for n in 24:
 				_box(_wards, at + Vector3(sin(n * 1.7) * 0.55, 0.02 + 0.006 * (n % 3), cos(n * 3.1) * 0.55) * Vector3(1, 1, 1), Vector3(0.07, 0.02, 0.07), _white if house.ghost_kind == "onryo" else _iron, Vector3(0, n, 0))
+	var poses := house.hides()
 	for i in hides.size():
+		hides[i].global_position = poses[i].global_position + Vector3.UP * 0.7
 		hides[i].enabled = seeking
 		hides[i].prompt = "Come out" if seeking and own.spot == i and own.state == "hidden" else "Hide"
 	altar.enabled = seeking
@@ -264,7 +266,7 @@ func _show_lock(lock: Interactable, state: Dictionary) -> void:
 			face.rotation.y = side
 			lock.add_child(face)
 			_bind(face, state.tool, 1.15, 0.05, 0.14)
-	lock.global_position = door.global_position + Vector3.UP * 1.05
+	lock.global_position = night.door_middle(door as Interactable) + Vector3.UP * 1.05
 	lock.global_rotation = Vector3(0, door.global_rotation.y, 0)
 	lock.prompt = "Open (needs the %s)" % HorrorRules.TOOL_NAMES[state.tool]
 

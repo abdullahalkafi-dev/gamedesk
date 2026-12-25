@@ -8,6 +8,7 @@ The host runs the rules. All activities build on `activities/activity.gd`.
 | Island Hunt | 2 to 8 | playable |
 | Camp raid | 1 to 8, two modes | playable, being polished |
 | Horror night | 1 to 6 | playable, being polished, see [handover/horror.md](handover/horror.md) |
+| Fishing, car race, boat race, football, ludo | 1 to 8 (ludo 2) | playable, see [handover/games.md](handover/games.md) |
 | Exploration | any time | done, see [handover/exploration.md](handover/exploration.md) |
 
 ## Port arena
@@ -43,7 +44,16 @@ A hidden army camp in the eastern mountains with a cove for boats. Zone `camp` i
 
 ## Horror night
 
-2 to 6 friends look for 5 things in the mansion or the old school, while a ghost (*Nishi* or *onryo*) hunts them. In the best mode a friend plays the ghost.
+1 to 6 friends (8 at most) get out of the mansion or the old school before dawn, while a ghost hunts them: the Nishi of
+the mansion or the onryo of the school. The computer plays her, or one of the friends does.
+
+- **Two ways out**: 5 lost things to the altar, then the front gate; or fuse, pliers and key at the back gate.
+- **Locks and tools**: rooms and chests are shut with planks, a chain or a lock. One tool in the hands.
+- **Hold her back**: torch in her face, salt or iron nails (thrown at her or across a doorway), the prayer bell.
+- **Caught**: with few friends you wake by the gate again ("Day 2"). Else you are a spirit until a friend lights incense.
+- **Fair play**: she acts only on what she saw or heard, opens hiding places without knowing who is in them, never stays
+  to camp one, opens doors but no locks, and goes far away after a catch.
+- **Difficulty** at the board: Calm, Normal, Nightmare.
 
 ## Exploration
 

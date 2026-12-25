@@ -1,6 +1,7 @@
 extends Node3D
 ## Fish that circle slowly in a pond, each at its own pace and depth.
 
+const SEEN_FROM := 40.0
 const COLOURS: Array[Color] = [Color(0.95, 0.35, 0.05), Color(0.9, 0.88, 0.82), Color(0.9, 0.62, 0.1), Color(0.8, 0.12, 0.05), Color(0.12, 0.12, 0.14)]
 
 @export var count := 9
@@ -27,7 +28,7 @@ func _ready() -> void:
 			view.material_override = paint
 			view.position = part[0]
 			view.scale = part[1]
-			view.visibility_range_end = 40.0
+			view.visibility_range_end = SEEN_FROM
 			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			fish.add_child(view)
 		add_child(fish)
@@ -36,6 +37,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var camera := get_viewport().get_camera_3d()
+	var reach_from := SEEN_FROM + spread.length() + 2.0
+	if camera and camera.global_position.distance_squared_to(global_position) > reach_from * reach_from:
+		return
 	for i in _fish.size():
 		var way := 1.0 if i % 3 else -1.0
 		var angle := way * _time * (0.16 + 0.025 * (i % 5)) + i * 2.4

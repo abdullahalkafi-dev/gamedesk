@@ -146,6 +146,7 @@ func _hear(what: StringName, take: int, now: bool) -> void:
 	stream = load(found[take % found.size()])
 	pitch_scale = randf_range(0.98, 1.02)
 	_quiet_until = Time.get_ticks_msec() * 0.001 + stream.get_length() + randf_range(PAUSE.x, PAUSE.y)
+	_duck()
 	play()
 	if what == &"got_one":
 		_praise()
@@ -162,18 +163,26 @@ func _praise() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not playing and not _talking:
+		return
 	var chat: float = person.talking if person is Player else 0.0
-	var loud := LOUD
-	for other: Player in Player.all.values():
-		if other.talking > 0.05:
-			loud = UNDER_CHAT
-	volume_db = loud
+	_duck()
 	if playing and line not in [&"grunt", &"jump", &"gasp", &"dive"]:       # the mouth moves with a line
 		person.human.set_talking(maxf(chat, 0.3 + 0.4 * absf(sin(Time.get_ticks_msec() * 0.014))))
 		_talking = true
 	elif _talking:
 		person.human.set_talking(chat)
 		_talking = false
+
+
+func _duck() -> void:
+	var loud := LOUD
+	for peer: int in Player.all:
+		if Player.all[peer].talking > 0.05:
+			loud = UNDER_CHAT
+			break
+	if volume_db != loud:
+		volume_db = loud
 
 
 # ---------------------------------------------------------------- what happens to the person, noticed on their own PC

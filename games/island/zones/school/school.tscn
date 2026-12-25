@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://zones/school/school.gd" id="school"]
 [ext_resource type="Script" path="res://zones/japan/piece.gd" id="piece"]
+[ext_resource type="PackedScene" path="res://zones/school/models/fx.glb" id="fx"]
 [ext_resource type="NavigationMesh" path="res://zones/school/navigation.tres" id="nav"]
 
 [node name="School" type="Node3D"]
@@ -26,7 +27,76 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.0, 0.0, 0.0)
 script = ExtResource("piece")
 model = "school/yard"
 
+[node name="Fx" parent="." instance=ExtResource("fx")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.0, 0.0, 0.0)
+
 [node name="Markers" type="Node3D" parent="."]
+
+[node name="Flame_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24.700, 1.570, 12.100)
+
+[node name="Flame_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.800, 1.570, 8.900)
+
+[node name="Flame_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.700, 1.570, -6.300)
+
+[node name="Flame_4" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.700, 4.970, 13.100)
+
+[node name="Flame_5" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -29.700, 4.970, -9.400)
+
+[node name="Flame_6" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.400, 5.000, -4.400)
+
+[node name="Flame_7" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.000, 4.160, 0.800)
+
+[node name="Flame_8" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -28.600, 1.560, 19.400)
+
+[node name="Flame_9" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.500, 0.760, 19.300)
+
+[node name="Flame_10" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.500, 4.160, -19.300)
+
+[node name="Drip_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.600, 1.220, -15.400)
+
+[node name="Clock_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 6.320, -15.900)
+
+[node name="Creak_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24.000, 4.820, 18.000)
+
+[node name="Creak_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.400, 1.420, -7.600)
+
+[node name="Creak_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.400, 1.420, 7.600)
+
+[node name="Dust_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 2.020, 13.500)
+
+[node name="Dust_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 2.020, 7.600)
+
+[node name="Dust_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 2.020, -6.000)
+
+[node name="Dust_4" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 5.420, 13.300)
+
+[node name="Dust_5" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 5.420, 2.000)
+
+[node name="Dust_6" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 5.420, -4.100)
+
+[node name="Dust_7" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.000, 5.420, -13.700)
 
 [node name="Item_1" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -23.300, 0.420, 15.400)
@@ -276,6 +346,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.500, 0.120, -26.500)
 
 [node name="Board_15" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.000, 0.120, -27.000)
+
+[node name="Crow_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.500, 3.000, 4.500)
+
+[node name="Crow_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20.000, 7.000, 15.000)
+
+[node name="Fog_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.000, 0.400, 8.000)
+
+[node name="Fog_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.000, 0.400, -14.000)
+
+[node name="Fog_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.000, 0.400, 27.000)
+
+[node name="Fog_4" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.000, 0.400, 27.000)
+
+[node name="Fog_5" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -27.000, 0.400, -28.000)
 
 [node name="Start_1" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.000, 0.100, 3.300)

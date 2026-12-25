@@ -19,12 +19,14 @@ var spacing := 0.38
 var _sample: Callable
 var _used: Array[Dictionary] = [{}, {}]
 var _spare: Array[Array] = [[], []]
+var _stale: Array[Dictionary] = [{}, {}]   # blocks of the last graphics level, shown until the new ones are filled
+var _round := 0   # grows with every graphics level; jobs of an older round are thrown away
 var _tasks := {}   # task id -> job
 var _filled := false
 
 
 func _ready() -> void:
-	Graphics.changed.connect(refresh)
+	Graphics.changed.connect(_change_level)
 
 
 func setup(plant_id: String, sample: Callable, tuft_spacing := 0.38) -> void:
@@ -41,7 +43,29 @@ func refresh() -> void:
 		child.queue_free()
 	_used = [{}, {}]
 	_spare = [[], []]
+	_stale = [{}, {}]
 	_filled = false
+
+
+## The blocks are filled again a few at a time, and each old one stays until its new one is ready, so the game
+## neither stands still nor loses its grass for a moment.
+func _change_level() -> void:
+	_round += 1
+	for ring in RINGS.size():
+		for cell: Vector2i in _used[ring]:
+			if _used[ring][cell]:
+				_drop_stale(ring, cell)
+				_stale[ring][cell] = _used[ring][cell]
+		_used[ring] = {}
+		for node: Node in _spare[ring]:
+			node.queue_free()
+		_spare[ring] = []
+
+
+func _drop_stale(ring: int, cell: Vector2i) -> void:
+	if _stale[ring].has(cell):
+		_stale[ring][cell].queue_free()
+		_stale[ring].erase(cell)
 
 
 func _exit_tree() -> void:
@@ -102,6 +126,9 @@ func _update_ring(ring: int, eye: Vector2) -> void:
 				node.visible = false
 				_spare[ring].append(node)
 			_used[ring].erase(cell)
+	for cell: Vector2i in _stale[ring].keys():
+		if not wanted.has(cell):
+			_drop_stale(ring, cell)
 	var missing: Array = wanted.keys().filter(func(c: Vector2i) -> bool: return not _used[ring].has(c))
 	missing.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return wanted[a] < wanted[b])
 	for cell: Vector2i in missing:
@@ -109,12 +136,15 @@ func _update_ring(ring: int, eye: Vector2) -> void:
 			return
 		# A null entry means the block is being filled.
 		_used[ring][cell] = null
-		var job := {"ring": ring, "cell": cell}
+		var job := {"ring": ring, "cell": cell, "round": _round}
 		_tasks[WorkerThreadPool.add_task(_fill.bind(job))] = job
 
 
 func _show(job: Dictionary) -> void:
 	var ring: int = job.ring
+	if job.round != _round:
+		return
+	_drop_stale(ring, job.cell)
 	if not _used[ring].has(job.cell) or _used[ring][job.cell] != null:
 		return
 	var node: MultiMeshInstance3D = _spare[ring].pop_back() if not _spare[ring].is_empty() else _make_node(ring)
