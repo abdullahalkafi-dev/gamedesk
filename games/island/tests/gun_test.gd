@@ -320,6 +320,14 @@ func _part_match() -> void:
 	_check(game.watched != first, "the same key goes to the next friend")
 	await _seconds(3.5)
 	_check(me.health == 100 and game.watched == 0 and me.view.camera.global_position.distance_to(me.global_position) < 4.0, "back alive, back in their own eyes")
+	# nobody can be shot the moment they appear
+	var port: Node3D = game.get_parent()
+	var open_views := 0
+	for red: Marker3D in port.spawns("Red"):
+		for blue: Marker3D in port.spawns("Blue"):
+			var ask := PhysicsRayQueryParameters3D.create(red.global_position + Vector3.UP * 1.6, blue.global_position + Vector3.UP * 1.3, 1)
+			open_views += int(me.get_world_3d().direct_space_state.intersect_ray(ask).is_empty())
+	_check(open_views == 0, "no spawn sees a spawn of the other team (%d do)" % open_views)
 	# a flash blinds a bot that looks at it
 	var bot: Node3D = bot_script.all.values()[0]
 	bot.blind(bot.eye() + Vector3.FORWARD.rotated(Vector3.UP, bot.yaw) * 2.0)

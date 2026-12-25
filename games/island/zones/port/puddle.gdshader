@@ -20,5 +20,5 @@ void fragment() {
 	ALBEDO = mix(vec3(0.11, 0.105, 0.095), vec3(0.045, 0.055, 0.052), water);
 	ROUGHNESS = mix(0.45, 0.03, water);
 	METALLIC = 0.25 * water;
-	ALPHA = max(damp * mix(0.3, 0.42, standing), water * 0.86);
+	ALPHA = max(damp * mix(0.55, 0.42, standing), water * 0.86);
 }
