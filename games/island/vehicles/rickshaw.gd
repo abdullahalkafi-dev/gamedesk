@@ -37,6 +37,8 @@ func _build() -> void:
 	for node: Node3D in _wheels + _pedals + [_front, _crank]:
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
+	add_lantern(_front, _front.to_local(to_global(Vector3(0, 0.78, 1.25))))
+
 	var collision := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(1.14, 0.48, 1.28)
