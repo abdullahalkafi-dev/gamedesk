@@ -110,8 +110,8 @@ def stair(m):
         a, b = START + math.tau * i / SLICES, START + math.tau * (i + 1) / SLICES
         y = BOTTOM + rise * (i + 0.5) / SLICES
         out = radius(y, INNER_BOTTOM, INNER_TOP)
-        ring(m, COLUMN, out, y - 0.09, y, a, b, "boards")
-        m.beam(polar(out - 0.06, a, y - 0.2), polar(out - 0.06, b, y - 0.2 + rise / SLICES), 0.08, 0.16, "timber")
+        ring(m, COLUMN, out, y - 0.05, y, a, b, "iron")
+        m.beam(polar(out - 0.06, a, y - 0.2), polar(out - 0.06, b, y - 0.2 + rise / SLICES), 0.08, 0.16, "iron")
         if i % 2 == 0:
             m.beam(polar(out - 0.1, a, y), polar(out - 0.1, a, y + 0.95), 0.03, 0.03, "iron")
     rail = [polar(radius(BOTTOM + rise * i / SLICES, INNER_BOTTOM, INNER_TOP) - 0.1, START + math.tau * i / SLICES,
@@ -140,8 +140,8 @@ def ground_floor(m):
 def top(m):
     """The gallery with its railing, the lamp room and the dome."""
     end = START + math.tau * TURNS
-    ring(m, LAMP_ROOM - 0.04, GALLERY, TOP - 0.16, TOP, 0, math.tau, "stonecap", SIDES)
-    ring(m, 0.0, LAMP_ROOM - 0.04, TOP - 0.14, TOP - 0.003, end, end + LANDING, "boards", 9)
+    ring(m, LAMP_ROOM - 0.04, GALLERY, TOP - 0.16, TOP, 0, math.tau, "iron", SIDES)
+    ring(m, 0.0, LAMP_ROOM - 0.04, TOP - 0.14, TOP - 0.003, end, end + LANDING, "iron", 9)
     ring(m, 2.45, 3.15, TOP - 0.45, TOP - 0.16, 0, math.tau, "lime", SIDES)
     for i in range(16):
         a = math.tau * (i + 0.5) / 16

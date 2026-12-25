@@ -18,9 +18,12 @@ func _ready() -> void:
 	_lamp = _light(Color(1.0, 0.5, 0.18), 11.0, Vector3(0, 1.1, 0))
 	_lamp.shadow_enabled = Graphics.now.local_shadows
 	_fire.add_child(_sparks())
+	var crackle := _crackle()
+	add_child(crackle)
 	state_changed.connect(func(value: int, _instant: bool) -> void:
 		_fire.visible = value == 0
 		_lamp.visible = value == 0
+		crackle.playing = value == 0
 		prompt = "Light the fire" if value else "Put out the fire")
 
 
@@ -44,6 +47,18 @@ func _tongue(i: int) -> void:
 	view.position = Vector3(0, 0.55, 0) if i == 0 else Vector3(cos(turn) * 0.18, 0.4, sin(turn) * 0.18)
 	view.scale.y = 1.0 if i == 0 else 0.65
 	_fire.add_child(view)
+
+
+func _crackle() -> AudioStreamPlayer3D:
+	var sound: AudioStreamOggVorbis = load("res://audio/ambience/bonfire.ogg")
+	sound.loop = true
+	var player := AudioStreamPlayer3D.new()
+	player.stream = sound
+	player.bus = &"Effects"
+	player.unit_size = 3.0
+	player.max_distance = 30.0
+	player.autoplay = true
+	return player
 
 
 func _sparks() -> CPUParticles3D:

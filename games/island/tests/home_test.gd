@@ -127,9 +127,10 @@ func _go(goal: Vector3) -> bool:
 		_me.yaw = atan2(-flat.x, -flat.y)
 		await physics_frame
 		frames += 1
+	var there := frames < limit and absf(_me.global_position.y - goal.y) < 0.6
 	_key(false)
 	await _seconds(0.15)
-	return frames < limit and absf(_me.global_position.y - goal.y) < 0.6
+	return there
 
 
 func _check(ok: bool, what: String) -> void:

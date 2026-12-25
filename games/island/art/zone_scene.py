@@ -29,10 +29,12 @@ class ZoneScene:
             head.append(f'script = ExtResource("{script}")')
         self.nodes.append("\n".join(head))
 
-    def piece(self, name, model, x=0.0, y=0.0, z=0.0, yaw=0.0, see=0, near=False, copies=()):
+    def piece(self, name, model, x=0.0, y=0.0, z=0.0, yaw=0.0, see=0, near=False, copies=(), surface=""):
         lines = [] if copies else ["transform = " + transform((x, y, z), yaw)]
         self._node(name, "Node3D", "Near" if near else ".", lines, "piece")
         self.nodes[-1] += f'\nmodel = "{model}"'
+        if surface:
+            self.nodes[-1] += f'\nsurface = &"{surface}"'
         if copies:
             self.nodes[-1] += "\ncopies = Array[Transform3D]([%s])" % ", ".join(transform(p, a, s) for p, a, s in copies)
         if see:

@@ -18,6 +18,7 @@ near_distance = 120.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -2)
 script = ExtResource("piece")
 model = "home/house"
+surface = &"wood"
 
 [node name="garden" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
@@ -28,6 +29,7 @@ model = "home/garden"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)
 script = ExtResource("piece")
 model = "home/jetty"
+surface = &"wood"
 
 [node name="Bed_1" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.75, 3.95, -1.3)

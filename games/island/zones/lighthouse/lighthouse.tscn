@@ -23,6 +23,7 @@ model = "lighthouse/tower"
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.2, 0, -8.5)
 script = ExtResource("piece")
 model = "lighthouse/hut"
+surface = &"wood"
 
 [node name="cape" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 0)

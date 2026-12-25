@@ -17,6 +17,7 @@ const SLICES := 24
 func _ready() -> void:
 	collision_layer = Layers.WORLD
 	collision_mask = 0
+	set_meta("surface", &"metal")
 	var faces := PackedVector3Array()
 	var rise := (TOP - BOTTOM) / TURNS
 	for i in TURNS * SLICES:

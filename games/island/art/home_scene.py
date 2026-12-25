@@ -16,9 +16,9 @@ HX, HZ = HOUSE_AT
 
 def main():
     s = ZoneScene("home", "Shared house", 120.0)
-    for model, far in (("house", 0), ("garden", 0), ("jetty", 0)):
+    for model in ("house", "garden", "jetty"):
         x, z = HOUSE_AT if model == "house" else (0, 0)
-        s.piece(model, "home/" + model, x, 0, z, see=far)
+        s.piece(model, "home/" + model, x, 0, z, surface="" if model == "garden" else "wood")
     for i, (x, z) in enumerate(BEDS, 1):
         s.thing(f"Bed_{i}", (x + HX, UPPER + 0.25, z + HZ), (1.0, 0.4, 2.0), "Sleep")
     s.thing("Wardrobe", (WARDROBE[0] + HX, UPPER + 1.05, WARDROBE[1] + HZ + 0.45), (1.3, 2.0, 0.4), "Open the wardrobe")

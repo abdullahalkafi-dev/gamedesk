@@ -15,7 +15,7 @@ from zone_scene import ZoneScene
 def main():
     s = ZoneScene("lighthouse", "Lighthouse", 160.0)
     s.piece("tower", "lighthouse/tower")
-    s.piece("hut", "lighthouse/hut", HUT_AT[0], 0, HUT_AT[1])
+    s.piece("hut", "lighthouse/hut", HUT_AT[0], 0, HUT_AT[1], surface="wood")
     s.piece("cape", "lighthouse/cape")
     s.node("Stair", "stair", kind="StaticBody3D")
     s.node("Beam", "beam", (0, TOP + 1.6, 0))
