@@ -57,6 +57,7 @@ func _ready() -> void:
 	title = "Horror night"
 	_build_gate()
 	_things = HorrorThings.new(self)
+	_make_reachable()
 	_mood = HorrorMood.new()
 	_mood.night = self
 	add_child(_mood)
@@ -150,6 +151,14 @@ func _build_gate() -> void:
 	light.light_energy = 0.7
 	light.omni_range = 3.5
 	add_child(light)
+
+
+## What cannot be used now must not be found at all: the player looks at only a few things near by, and every thing
+## of the night lies at the board until it has its place.
+func _make_reachable() -> void:
+	for child in get_children():
+		if child is Interactable:
+			child.collision_layer = Layers.INTERACT if child.enabled else 0
 
 
 ## A thing of the night that F uses. Its name must be the same on every PC.
@@ -1211,6 +1220,7 @@ func _refresh() -> void:
 	var running := phase in [&"running", &"results"]
 	var own: Dictionary = members.get(own_peer(), {})
 	_things.show(board, running, is_seeking(), own)
+	_make_reachable()
 	_apply_own_state()
 
 
