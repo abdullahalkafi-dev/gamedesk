@@ -18,6 +18,7 @@ const PLAIN := {
 const OVERLAY := {
 	"shaft": preload("res://zones/mansion/materials/shaft.tres"), "curtain": preload("res://zones/mansion/materials/curtain.tres"),
 	"writing": preload("res://zones/school/writing.tres"), "signs": preload("res://zones/school/signs.tres"),
+	"board": preload("res://zones/school/board.tres"),
 }
 
 static var _materials := {}

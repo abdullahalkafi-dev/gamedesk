@@ -598,7 +598,10 @@ def house():
 def main():
     fx = Model("fx", "school", 5)
     life.overlay(fx)
-    builds = (house(), hall(), yard(), fx)
+    main_house = house()
+    with main_house.inside():
+        life.walls(main_house, fx)
+    builds = (main_house, hall(), yard(), fx)
     if "scene" not in sys.argv:
         for model in builds:
             model.save(model.name != "fx")
