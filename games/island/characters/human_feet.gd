@@ -10,11 +10,15 @@ const TOO_TURNED := 0.6
 ## The most the ground under a foot may be above or below the person's origin.
 const MOST := 0.35
 const SHIFT := 0.028
+## The lowest an ankle of a standing person gets.
+const ANKLE := 0.082
 
 ## On the ground at all, and near enough to be worth it.
 var grounded := false
 ## Not walking, so the feet stay where they are.
 var standing := false
+## Sitting down: the feet only may not sink into the floor on the way.
+var seated := false
 
 var _planted: Array[Transform3D] = []
 var _weight := 0.0
@@ -38,9 +42,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var feet: Array[Transform3D] = []
 	for i in 2:
 		feet.append(world * skeleton.get_bone_global_pose(skeleton.find_bone(SIDES[i] + "Foot")))
-		_ground[i] = lerpf(_ground[i], _height(feet[i].origin, world.origin.y), 1.0 - exp(-12.0 * delta))
+		_ground[i] = lerpf(_ground[i], 0.0 if seated else _height(feet[i].origin, world.origin.y), 1.0 - exp(-12.0 * delta))
 	_plant(delta, feet)
-	var shift := _sway(delta)
+	var shift := 0.0 if seated else _sway(delta)
 	var drop := minf(minf(_ground[0], _ground[1]), 0.0) - absf(shift) * 0.35
 	var hips := skeleton.find_bone("Hips")
 	var pose := skeleton.get_bone_global_pose(hips)
@@ -51,6 +55,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		if _weight > 0.0:
 			goal = goal.interpolate_with(_planted[i], _weight)
 		goal.origin.y = feet[i].origin.y + _ground[i] + (sin(PI * _step) * STEP_LIFT if i == _stepping else 0.0)
+		goal.origin.y = maxf(goal.origin.y, world.origin.y + _ground[i] + ANKLE * world.basis.y.length())
 		var side: String = SIDES[i]
 		var knee := skeleton.get_bone_global_pose(skeleton.find_bone(side + "LowerLeg")).origin
 		Limb.solve(skeleton, side + "UpperLeg", side + "LowerLeg", side + "Foot", world.affine_inverse() * goal, knee + Vector3(0, 0, 0.6))

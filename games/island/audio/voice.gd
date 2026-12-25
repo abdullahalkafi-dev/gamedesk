@@ -49,7 +49,8 @@ func _ready() -> void:
 
 
 func _open_microphone() -> void:
-	if DisplayServer.get_name() == "headless":
+	# Alone there is nobody to talk to, so the microphone stays closed.
+	if DisplayServer.get_name() == "headless" or multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		return
 	var bus := AudioServer.get_bus_index(&"Microphone")
 	_capture = AudioServer.get_bus_effect(bus, 0) as AudioEffectCapture

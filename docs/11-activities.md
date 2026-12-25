@@ -8,6 +8,7 @@ The host runs the rules. All activities build on `activities/activity.gd`.
 | Island Hunt | 2 to 8 | playable |
 | Camp raid | 1 to 8, two modes | playable, being polished |
 | Horror night | 1 to 6 | playable, being polished, see [handover/horror.md](handover/horror.md) |
+| Fishing, car race, boat race, football, ludo | 1 to 8 (ludo 2) | playable, see [handover/games.md](handover/games.md) |
 | Exploration | any time | done, see [handover/exploration.md](handover/exploration.md) |
 
 ## Port arena

@@ -53,4 +53,20 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var bend := Vector3(side * 0.6, -0.5, -0.4) if end.ends_with("Hand") else Vector3(side * 0.15, 0.4, 1.0)
 		var goal := skeleton.get_bone_global_pose(skeleton.find_bone(end))
 		goal.origin = to_skeleton * (targets[end] as Transform3D).origin
-		DriverPose.solve_limb(skeleton, bones[0], bones[1], end, goal, root + bend)
+		if end.ends_with("Hand") and targets.has("LeftHand") and targets.has("RightHand"):
+			_grip(skeleton, end, goal, to_skeleton, root + bend)
+		else:
+			DriverPose.solve_limb(skeleton, bones[0], bones[1], end, goal, root + bend)
+
+
+## Closes a hand round the bar or oar that runs from one hand's place to the other's.
+func _grip(skeleton: Skeleton3D, end: String, goal: Transform3D, to_skeleton: Transform3D, pole: Vector3) -> void:
+	var across := to_skeleton.basis * ((targets.LeftHand as Transform3D).origin - (targets.RightHand as Transform3D).origin)
+	var way := Vector3(0, -0.35, 0.94).slide(across.normalized()).normalized()
+	var out := Vector3.UP.slide(across.normalized()).slide(way).normalized()
+	var side := end.trim_suffix("Hand")
+	var grip := Held.shape(skeleton, side, way, out)
+	goal.basis = grip.turn * skeleton.get_bone_global_rest(skeleton.find_bone(end)).basis
+	goal.origin += grip.wrist
+	DriverPose.solve_limb(skeleton, LIMBS[end][0], LIMBS[end][1], end, goal, pole)
+	Held.close(skeleton, side, grip)

@@ -18,24 +18,38 @@ var carry := 1.0
 
 func _process_modification_with_delta(_delta: float) -> void:
 	var skeleton := get_skeleton()
+	var want: Dictionary = KINDS[kind]
+	var grip := shape(skeleton, "Right", want.way, want.out, want.curl, want.thumb)
+	var wrist := skeleton.find_bone("RightHand")
+	if carry > 0.01:
+		var rest := skeleton.get_bone_global_rest(wrist).basis
+		var shoulder := skeleton.get_bone_global_pose(skeleton.find_bone("RightUpperArm")).origin
+		var goal := skeleton.get_bone_global_pose(wrist).interpolate_with(Transform3D(grip.turn * rest, shoulder + want.wrist), carry)
+		Limb.solve(skeleton, "RightUpperArm", "RightLowerArm", "RightHand", goal, shoulder + Vector3(-0.5, -0.5, -0.4))
+	close(skeleton, "Right", grip)
+
+
+## A closed hand with its palm at the skeleton's origin: fingers pointing along `way`, its back towards `out`.
+static func shape(skeleton: Skeleton3D, side: String, way: Vector3, out: Vector3, curl := 70.0, thumb := 30.0) -> HandPose:
 	var places := {}
 	for i in skeleton.get_bone_count():
 		places[skeleton.get_bone_name(i)] = skeleton.get_bone_global_rest(i).origin
-	var hand := Hand.new("Right", places)
-	var want: Dictionary = KINDS[kind]
-	var shape := hand.curl(hand.put(Vector3.ZERO, want.way, want.out), want.curl, want.thumb)
-	var wrist := skeleton.find_bone("RightHand")
-	var rest := skeleton.get_bone_global_rest(wrist).basis
-	if carry > 0.01:
-		var shoulder := skeleton.get_bone_global_pose(skeleton.find_bone("RightUpperArm")).origin
-		var goal := skeleton.get_bone_global_pose(wrist).interpolate_with(Transform3D(shape.turn * rest, shoulder + want.wrist), carry)
-		Limb.solve(skeleton, "RightUpperArm", "RightLowerArm", "RightHand", goal, shoulder + Vector3(-0.5, -0.5, -0.4))
-	var turned := skeleton.get_bone_global_pose(wrist).basis * rest.inverse()
-	for i in hand.bones.size():
-		var bone := skeleton.find_bone(hand.bones[i])
-		var pose := skeleton.get_bone_global_pose(bone)
-		pose.basis = turned * shape.fingers[i] * skeleton.get_bone_global_rest(bone).basis
-		skeleton.set_bone_global_pose(bone, pose)
+	var hand := Hand.new(side, places)
+	return hand.curl(hand.put(Vector3.ZERO, way, out), curl, thumb)
+
+
+## Bends the fingers of a hand as in `grip`, however the hand is turned by now.
+static func close(skeleton: Skeleton3D, side: String, grip: HandPose) -> void:
+	var wrist := skeleton.find_bone(side + "Hand")
+	var turned := skeleton.get_bone_global_pose(wrist).basis * skeleton.get_bone_global_rest(wrist).basis.inverse()
+	var finger := 0
+	for name: String in Hand.FINGERS:
+		for part: String in (["Metacarpal", "Proximal", "Distal"] if name == "Thumb" else ["Proximal", "Intermediate", "Distal"]):
+			var bone := skeleton.find_bone(side + name + part)
+			var pose := skeleton.get_bone_global_pose(bone)
+			pose.basis = turned * grip.fingers[finger] * skeleton.get_bone_global_rest(bone).basis
+			skeleton.set_bone_global_pose(bone, pose)
+			finger += 1
 
 
 ## The thing itself, standing on +Y with the hand round its origin. With a view angle it is drawn like the gun

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://shaders/building.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/rusty_metal_02_diffuse.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://textures/rusty_metal_02_nor_gl.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://textures/rusty_metal_02_arm.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://textures/fx/noise.png" id="5"]
+[resource]
+resource_name = "brass"
+shader = ExtResource("1")
+shader_parameter/albedo_tex = ExtResource("2")
+shader_parameter/normal_tex = ExtResource("3")
+shader_parameter/orm_tex = ExtResource("4")
+shader_parameter/noise_tex = ExtResource("5")
+shader_parameter/tint = Color(1.25, 0.95, 0.42, 1)
+shader_parameter/metallic_scale = 0.0

@@ -209,7 +209,7 @@ func _change_seat() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("next_seat") and Controls.active() and Player.mine and Player.mine.seat in seats:
+	if event.is_action_pressed("next_seat") and Controls.active() and Player.mine and Player.mine.seat is VehicleSeat and Player.mine.seat in seats:
 		_change_seat.rpc_id(1)
 
 
@@ -428,7 +428,7 @@ func _apply_parts(parts: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	effects.update(delta)
-	var aboard := Player.mine != null and Player.mine.seat in seats
+	var aboard := Player.mine != null and Player.mine.seat is VehicleSeat and Player.mine.seat in seats
 	if aboard and not _hud:
 		_hud = HelicopterHud.new()
 		_hud.helicopter = self
