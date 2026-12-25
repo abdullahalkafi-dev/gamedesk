@@ -16,10 +16,12 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var offset := get_local_mouse_position() - size / 2.0
-	_selected = -1
+	var selected := -1
 	if offset.length() > DEAD_ZONE:
-		_selected = posmod(roundi((offset.angle() + PI / 2) / TAU * _names.size()), _names.size())
-	queue_redraw()
+		selected = posmod(roundi((offset.angle() + PI / 2) / TAU * _names.size()), _names.size())
+	if selected != _selected:
+		_selected = selected
+		queue_redraw()
 
 
 func choose() -> void:

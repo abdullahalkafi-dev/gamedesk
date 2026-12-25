@@ -10,6 +10,8 @@ const HEAR := 9.0
 
 var _rng := RandomNumberGenerator.new()
 var _values := {}
+var _head_id := 0
+var _indices: Dictionary[String, int] = {}
 var _mouth := 0.0
 var _viseme := 0
 var _viseme_left := 0.0
@@ -82,6 +84,9 @@ func update(head: MeshInstance3D, delta: float, talk: float, gesture: String, st
 		_mood = "" if _mood != "" else ["brow", "smile", "brow_one"][_rng.randi() % 3]
 		_mood_in = _rng.randf_range(0.8, 1.6) if _mood != "" else _rng.randf_range(3.0, 8.0)
 
+	if _head_id != head.get_instance_id():
+		_head_id = head.get_instance_id()
+		_indices.clear()
 	var want := _expression(gesture, state, aiming)
 	var jaw: float = want.get("jawOpen", 0.0)
 	want.jawOpen = jaw + _mouth * 0.04
@@ -95,11 +100,15 @@ func update(head: MeshInstance3D, delta: float, talk: float, gesture: String, st
 			"browOuterUpLeft", "browOuterUpRight", "mouthSmileLeft", "mouthSmileRight"]:
 		if not want.has(shape):
 			want[shape] = 0.0
+	var speech_share := 1.0 - exp(-11.0 * delta)
+	var face_share := 1.0 - exp(-18.0 * delta)
 	for shape: String in want:
-		var i := head.find_blend_shape_by_name(shape)
+		if not _indices.has(shape):
+			_indices[shape] = head.find_blend_shape_by_name(shape)
+		var i: int = _indices[shape]
 		if i >= 0:
 			var now: float = _values.get(shape, 0.0)
-			var next: float = want[shape] if shape.begins_with("eyeBlink") else lerpf(now, want[shape], 1.0 - exp((-11.0 if shape.begins_with("viseme") else -18.0) * delta))
+			var next: float = want[shape] if shape.begins_with("eyeBlink") else lerpf(now, want[shape], speech_share if shape.begins_with("viseme") else face_share)
 			_values[shape] = next
 			head.set_blend_shape_value(i, next)
 
