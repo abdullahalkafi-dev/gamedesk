@@ -11,7 +11,7 @@ const MESSAGE_LONGEST := 7.0
 const HELP_REACH := 5.0              # walking off the board closes the page
 const CAPTURE_DARK := Vector3(0.8, 2.1, 3.0)   # seconds: the screen starts to go black, starts to clear, is clear
 const DEATH_SHOWN := 9.0             # seconds the card about a catch stays
-const PANEL_WIDTH := 250.0
+const PANEL_WIDTH := 320.0
 const SALT_HINT := 10.0              # so near, the hand with salt is worth a word
 const HUNT_HINT := 24.0
 const RED := Color(1.0, 0.45, 0.38)
@@ -134,20 +134,20 @@ func _ready() -> void:
 	top.add_child(_root)
 	IslandUI.fill(_root)
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(24, 56)
+	_panel.position = Vector2(24, 92)          # below the frame rate
 	_panel.add_theme_stylebox_override("panel", _shade(0.5, 0))
 	_root.add_child(_panel)
 	var box := IslandUI.padded(_panel, 12)
-	_found = IslandUI.label(box, "", 18)
-	_next_step = _wrapped(box, 16, IslandUI.CREAM)
-	_battery_name = IslandUI.label(box, "Torch battery", 13, IslandUI.MUTED)
+	_found = IslandUI.label(box, "", 24)
+	_next_step = _wrapped(box, 20, IslandUI.CREAM)
+	_battery_name = IslandUI.label(box, "Torch battery", 17, IslandUI.MUTED)
 	_battery = ProgressBar.new()
 	_battery.max_value = 1.0
 	_battery.show_percentage = false
 	_battery.custom_minimum_size = Vector2(PANEL_WIDTH, 7)
 	box.add_child(_battery)
-	_hands = _wrapped(box, 14, IslandUI.MUTED)
-	_help = _wrapped(box, 14, IslandUI.MUTED)
+	_hands = _wrapped(box, 18, IslandUI.MUTED)
+	_help = _wrapped(box, 18, IslandUI.MUTED)
 	_help_page = PanelContainer.new()
 	_help_page.set_anchors_preset(Control.PRESET_CENTER)
 	_help_page.grow_horizontal = Control.GROW_DIRECTION_BOTH

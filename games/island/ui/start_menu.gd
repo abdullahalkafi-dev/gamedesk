@@ -5,7 +5,7 @@ signal open_panel(panel: String)
 
 const WIDTH := 480.0
 const TITLE_SIZE := 48
-const CONNECT_SECONDS := 12.0
+const CONNECT_SECONDS := 18.0
 
 var _name: LineEdit
 var _address: LineEdit

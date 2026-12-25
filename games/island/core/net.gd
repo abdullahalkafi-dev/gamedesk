@@ -8,6 +8,7 @@ signal closed(reason: String)
 
 const PORT := 24545
 const MOST_PEOPLE := 8
+const DIRECT_FOR := 4.0                # seconds for the fast way, then the same address is tried over TCP
 const LOST_AFTER := Vector2i(4000, 10000)  # milliseconds without an answer, at the least and at the most
 const NO_ANSWER := "No answer. Check the address, that your friend is hosting with the same version of the game, and that there is a free place (8 at most). Over the internet your friend's router must let the game in."
 
@@ -16,6 +17,9 @@ var last_positions := {}                # positions of people who left this sess
 var me := {"name": "Player", "look": {}}
 var port := PORT                       # where to host and to join
 var router := Router.new()
+var over_tcp := false                  # this PC reached the host only through the tunnel
+var _tunnel: Tunnel
+var _tries := 0
 
 
 func _ready() -> void:
@@ -47,6 +51,7 @@ func host(dedicated := false) -> Error:
 	if error != OK:
 		return error
 	multiplayer.multiplayer_peer = peer
+	_open_tunnel().serve(port)             # a taken TCP port only means that nobody can come that way
 	people = {} if dedicated else {1: me}
 	people_changed.emit()
 	joined.emit()
@@ -62,18 +67,59 @@ func play_alone() -> void:
 
 
 func join(address: String) -> Error:
-	var peer := ENetMultiplayerPeer.new()
 	var parts := address.strip_edges().split(":")
-	var error := peer.create_client(parts[0], int(parts[1]) if parts.size() > 1 else port)
+	var there := int(parts[1]) if parts.size() > 1 else port
+	over_tcp = false
+	var error := _connect(parts[0], there)
+	if error == OK:
+		_try_tcp(parts[0], there)
+	return error
+
+
+func _connect(address: String, there: int) -> Error:
+	var peer := ENetMultiplayerPeer.new()
+	var error := peer.create_client(address, there)
 	if error == OK:
 		multiplayer.multiplayer_peer = peer
 	return error
 
 
+## Some homes get no UDP answer from a server although everything else works.
+func _try_tcp(address: String, there: int) -> void:
+	_tries += 1
+	var this := _tries
+	var direct := multiplayer.multiplayer_peer
+	await get_tree().create_timer(DIRECT_FOR, true, false, true).timeout
+	if this != _tries or multiplayer.multiplayer_peer != direct or direct.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTING:
+		return
+	if _open_tunnel().connect_to(address, there) == OK:
+		over_tcp = true
+		_connect("127.0.0.1", _tunnel.port)
+		direct.close()
+
+
+func _open_tunnel() -> Tunnel:
+	_close_tunnel()
+	_tunnel = Tunnel.new()
+	return _tunnel
+
+
+func _close_tunnel() -> void:
+	if _tunnel:
+		_tunnel.close()
+		_tunnel = null
+
+
+func _exit_tree() -> void:
+	_close_tunnel()
+
+
 func leave(reason := "") -> void:
 	router.close()
+	_tries += 1
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
+	_close_tunnel()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	people = {}
 	people_changed.emit()
