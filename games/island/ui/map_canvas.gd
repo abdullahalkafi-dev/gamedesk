@@ -13,7 +13,7 @@ const INK := Color("414c48")
 const PLACE_NAMES := {
 	"bazaar": "Bazaar", "japan": "Japanese village", "shrine": "Shrine", "bangla": "Bangladeshi village",
 	"paddy": "Rice fields", "port": "River port", "mansion": "Mansion", "school": "Old school",
-	"camp": "Army camp", "lighthouse": "Lighthouse", "onsen": "Hot spring", "pagoda": "Pagoda",
+	"camp": "Army camp", "home": "Shared house", "lighthouse": "Lighthouse", "onsen": "Hot spring", "pagoda": "Pagoda",
 }
 
 static var _picture: ImageTexture
