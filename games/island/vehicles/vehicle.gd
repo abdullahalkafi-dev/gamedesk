@@ -1,0 +1,383 @@
+class_name Vehicle
+extends VehicleBody3D
+## Shared seats, driver authority, controls and network motion for island vehicles.
+
+const SEND_INTERVAL := 1.0 / 30.0
+const PLAYBACK_DELAY := 0.1
+const EXIT_SPEED := 15.0 / 3.6
+const BOARD_REACH := 3.4
+const RESET_TIME := 20.0
+const RIGHT_TIME := 3.0
+
+var kind := "coupe"
+var seats: Array[VehicleSeat] = []
+var parking_place := Transform3D.IDENTITY
+var throttle := 0.0
+var steer_input := 0.0
+var handbrake := false
+var lights_on := false
+var speed := 0.0
+var submerged := false
+
+var _owners: Array[int] = []
+var _revision := 0
+var _send_wait := 0.0
+var _samples: Array[Array] = []
+var _upside_time := 0.0
+var _water_time := 0.0
+var _needs_seats := true
+var _exit_points: Dictionary = {}
+var _sound: Dictionary = {}
+var _horn_down := false
+var _observed_velocity := Vector3.ZERO
+var _observed_spin := Vector3.ZERO
+var _idle_send := 0.0
+
+
+func _ready() -> void:
+	collision_layer = Layers.VEHICLE
+	collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.PLAYER
+	add_to_group("shared_state")
+	add_to_group("vehicles")
+	parking_place = global_transform
+	multiplayer.peer_disconnected.connect(_peer_left)
+	Net.people_changed.connect(_people_changed)
+	_build()
+	_add_audio()
+	_needs_seats = true
+
+
+func _build() -> void:
+	pass
+
+
+func add_seat(at: Vector3, boarding: Vector3, eye_height: float = 1.1) -> void:
+	var place := VehicleSeat.new()
+	place.name = "Seat%d" % seats.size()
+	place.vehicle = self
+	place.index = seats.size()
+	place.position = at
+	place.entry = boarding
+	place.eye.y = eye_height
+	var shape := CollisionShape3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.38
+	shape.shape = ball
+	shape.position = boarding - at
+	place.add_child(shape)
+	add_child(place)
+	seats.append(place)
+	_owners.append(0)
+
+
+func driver_id() -> int:
+	return _owners[0] if not _owners.is_empty() and _owners[0] != 0 else 1
+
+
+func camera_view(seated: VehicleSeat) -> Dictionary:
+	var rendered := get_global_transform_interpolated()
+	var eye := seated.get_global_transform_interpolated() * seated.eye
+	return {"center": rendered.origin, "distance": 6.0, "height": 1.6,
+		"speed": speed, "eye": eye, "yaw": atan2(-rendered.basis.z.x, -rendered.basis.z.z)}
+
+
+func drive_targets(_place: VehicleSeat) -> Dictionary:
+	return {}
+
+
+func ask_board(index: int) -> void:
+	_board.rpc_id(1, index)
+
+
+func ask_exit() -> void:
+	_exit.rpc_id(1)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _board(index: int) -> void:
+	if not multiplayer.is_server() or index < 0 or index >= seats.size():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	var player: Player = Player.all.get(id)
+	if not is_instance_valid(player) or player.health <= 0 or player.seat or _owners[index] != 0:
+		return
+	if player.global_position.distance_to(to_global(seats[index].entry)) > BOARD_REACH or current_velocity().length() > EXIT_SPEED:
+		return
+	if index == 0 and _upside_time >= RIGHT_TIME:
+		_right_vehicle()
+		return
+	_owners[index] = id
+	_share_seats()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _exit() -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	var index := _owners.find(id)
+	if index < 0:
+		return
+	if _upside_time >= RIGHT_TIME and index == 0:
+		_right_vehicle()
+		return
+	if current_velocity().length() > EXIT_SPEED:
+		return
+	var point := _free_exit(seats[index])
+	if point == Vector3.INF:
+		return
+	_exit_points = {id: point}
+	_owners[index] = 0
+	_share_seats()
+	_exit_points.clear()
+
+
+func _free_exit(place: VehicleSeat) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var side := signf(place.entry.x)
+	if side == 0:
+		side = 1.0
+	for offset: Vector3 in [Vector3(side, 0, 0), Vector3(-side, 0, 0), Vector3(side, 0, 2), Vector3(-side, 0, -2), Vector3(0, 0, -4)]:
+		var at := to_global(Vector3(offset.x * exit_width(), 0, offset.z))
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 5, at - Vector3.UP * 5, Layers.WORLD | Layers.VEHICLE, [get_rid()])
+		var hit := space.intersect_ray(ray)
+		at.y = maxf(float(hit.position.y) if hit else -2.0, Water.LEVEL - 1.35) + 0.08
+		var query := PhysicsShapeQueryParameters3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.35
+		capsule.height = 1.8
+		query.shape = capsule
+		query.transform.origin = at + Vector3.UP * 0.9
+		query.collision_mask = Layers.WORLD | Layers.VEHICLE | Layers.PLAYER
+		if space.intersect_shape(query, 1).is_empty():
+			return at
+	return Vector3.INF
+
+
+func exit_width() -> float:
+	return 2.0
+
+
+func _seat_changed(_index: int) -> void:
+	pass
+
+
+func _share_seats() -> void:
+	_revision += 1
+	_set_seats.rpc(_owners, _revision, global_transform, current_velocity(), _current_spin(), _exit_points, _moving_parts())
+
+
+func send_state_to(peer: int) -> void:
+	_set_seats.rpc_id(peer, _owners, _revision, global_transform, current_velocity(), _current_spin(), {}, _moving_parts())
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _set_seats(owners: Array, revision: int, at: Transform3D, velocity_: Vector3, spin: Vector3, exits: Dictionary, parts: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or revision < _revision:
+		return
+	var previous := get_multiplayer_authority()
+	var next_owners: Array[int] = []
+	next_owners.assign(owners)
+	_owners = next_owners
+	_revision = revision
+	set_multiplayer_authority(driver_id(), false)
+	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	freeze = not is_multiplayer_authority()
+	_observed_velocity = velocity_
+	_observed_spin = spin
+	if previous != driver_id() or (not is_multiplayer_authority() and _samples.is_empty()):
+		_samples.clear()
+		global_transform = at
+		linear_velocity = velocity_
+		angular_velocity = spin
+		reset_physics_interpolation()
+	sleeping = false
+	if previous != driver_id() or not is_multiplayer_authority():
+		_apply_parts(parts)
+	for place in seats:
+		if place.occupant != _owners[place.index] and is_multiplayer_authority():
+			_seat_changed(place.index)
+		place.occupant = _owners[place.index]
+		place.enabled = place.occupant == 0
+	for player: Player in Player.all.values():
+		if is_instance_valid(player) and player.seat in seats and not _owners.has(player.peer):
+			player.set_vehicle_seat(null)
+			if exits.has(player.peer):
+				player.teleport(exits[player.peer])
+	_needs_seats = true
+	_attach_players()
+
+
+func _attach_players() -> void:
+	_needs_seats = false
+	for place in seats:
+		if place.occupant == 0:
+			continue
+		var player: Player = Player.all.get(place.occupant)
+		if is_instance_valid(player):
+			if player.seat != place:
+				player.set_vehicle_seat(place, place.index == 0)
+		else:
+			_needs_seats = true
+
+
+func _people_changed() -> void:
+	_needs_seats = true
+	if multiplayer.is_server():
+		for id in _owners.duplicate():
+			if id != 0 and not Net.people.has(id):
+				_peer_left(id)
+
+
+func _peer_left(id: int) -> void:
+	if multiplayer.is_server() and id in _owners:
+		_owners[_owners.find(id)] = 0
+		_share_seats()
+
+
+func _physics_process(delta: float) -> void:
+	if _needs_seats:
+		_attach_players()
+	speed = current_velocity().dot(global_basis.z)
+	_upside_time = _upside_time + delta if global_basis.y.y < 0.15 else 0.0
+	if not is_multiplayer_authority():
+		if not freeze:
+			freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+			freeze = true
+		_play_motion()
+		speed = current_velocity().dot(global_basis.z)
+		return
+	var driving := not _owners.is_empty() and _owners[0] != 0 and Controls.active()
+	throttle = Input.get_axis("back", "forward") if driving else 0.0
+	steer_input = Input.get_axis("right", "left") if driving else 0.0
+	handbrake = driving and Input.is_action_pressed("handbrake")
+	_horn_down = driving and Input.is_action_pressed("horn")
+	if driving and Input.is_action_just_pressed("torch"):
+		set_lights(not lights_on)
+	if driving:
+		sleeping = false
+	if not sleeping or submerged or global_position.y < Water.LEVEL - 0.9:
+		_simulate(delta)
+	_idle_send = maxf(_idle_send - delta, 0.0)
+	_send_wait -= delta
+	if _send_wait <= 0.0:
+		_send_wait += SEND_INTERVAL
+		if not multiplayer.get_peers().is_empty() and (not sleeping or _idle_send == 0.0):
+			_idle_send = 1.0
+			_motion.rpc(_revision, global_transform, linear_velocity, angular_velocity, _moving_parts())
+
+
+func _simulate(_delta: float) -> void:
+	pass
+
+
+func set_lights(on: bool) -> void:
+	lights_on = on
+
+
+func _moving_parts() -> Dictionary:
+	return {"throttle": throttle, "steer": steer_input, "brake": handbrake, "lights": lights_on, "horn": _horn_down}
+
+
+func _apply_parts(parts: Dictionary) -> void:
+	throttle = parts.throttle
+	steer_input = parts.steer
+	handbrake = parts.brake
+	_horn_down = parts.horn
+	if lights_on != parts.lights:
+		set_lights(parts.lights)
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _motion(revision: int, at: Transform3D, velocity_: Vector3, spin: Vector3, parts: Dictionary) -> void:
+	if revision != _revision or multiplayer.get_remote_sender_id() != driver_id():
+		return
+	_samples.append([Time.get_ticks_msec() * 0.001, at, velocity_, spin, parts])
+	if _samples.size() > 12:
+		_samples.pop_front()
+
+
+func _play_motion() -> void:
+	if _samples.is_empty():
+		return
+	var t := Time.get_ticks_msec() * 0.001 - PLAYBACK_DELAY
+	while _samples.size() > 2 and _samples[1][0] < t:
+		_samples.pop_front()
+	var a: Array = _samples[0]
+	var b: Array = _samples[mini(1, _samples.size() - 1)]
+	var fraction := clampf((t - float(a[0])) / maxf(float(b[0] - a[0]), 0.001), 0.0, 1.0)
+	var start: Transform3D = a[1]
+	var end: Transform3D = b[1]
+	global_transform = start.interpolate_with(end, fraction) if start.origin.distance_to(end.origin) < 12.0 else end
+	_observed_velocity = a[2].lerp(b[2], fraction)
+	_observed_spin = a[3].lerp(b[3], fraction)
+	_apply_parts(b[4])
+
+
+func current_velocity() -> Vector3:
+	return linear_velocity if is_multiplayer_authority() else _observed_velocity
+
+
+func _current_spin() -> Vector3:
+	return angular_velocity if is_multiplayer_authority() else _observed_spin
+
+
+func _right_vehicle() -> void:
+	var at := global_transform
+	at.basis = Basis(Vector3.UP, atan2(global_basis.z.x, global_basis.z.z))
+	at.origin += Vector3.UP * 1.5
+	_reset.rpc_id(driver_id(), at)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _reset(at: Transform3D) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	place(at)
+
+
+func place(at: Transform3D) -> void:
+	global_transform = at
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	steering = 0.0
+	sleeping = false
+	reset_physics_interpolation()
+
+
+func _add_audio() -> void:
+	for name_: String in ["engine", "horn", "tyre", "splash"]:
+		var path := "res://audio/vehicles/%s.wav" % name_
+		if ResourceLoader.exists(path):
+			var sound := AudioStreamPlayer3D.new()
+			var stream: AudioStreamWAV = load(path)
+			stream = stream.duplicate()
+			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			stream.loop_begin = 0
+			stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+			sound.stream = stream
+			sound.max_distance = 85.0
+			sound.unit_size = 4.0
+			add_child(sound)
+			_sound[name_] = sound
+
+
+func _process(_delta: float) -> void:
+	_loop_sound("engine", not _owners.is_empty() and _owners[0] != 0 and not submerged and kind != "nouka", 0.75 + absf(speed) * 0.035 + absf(throttle) * 0.3, -12.0)
+	_loop_sound("horn", _horn_down, 1.0, -5.0)
+	_loop_sound("tyre", kind in ["coupe", "truck"] and (handbrake or absf(speed) > 7.0) and absf(speed) > 2.0, 0.9 + absf(speed) * 0.02, -18.0)
+	_loop_sound("splash", (submerged or kind in ["nouka", "motor_boat"]) and absf(speed) > 0.7, 1.0, -15.0)
+
+
+func _loop_sound(key: String, on: bool, pitch_: float, volume: float) -> void:
+	var audio: AudioStreamPlayer3D = _sound.get(key)
+	if not audio:
+		return
+	var camera := get_viewport().get_camera_3d()
+	on = on and (not camera or camera.global_position.distance_to(global_position) < audio.max_distance)
+	audio.pitch_scale = pitch_
+	audio.volume_db = volume
+	if on and not audio.playing:
+		audio.play()
+	elif not on and audio.playing:
+		audio.stop()

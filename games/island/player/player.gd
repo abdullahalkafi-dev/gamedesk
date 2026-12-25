@@ -99,8 +99,11 @@ func _process(delta: float) -> void:
 	if is_mine():
 		_send(delta)
 		_look_around(delta)
-	else:
+	elif not seat:
 		_track.sample(self)
+	if seat:
+		global_position = seat.global_position
+		velocity = Vector3.ZERO
 	var turn_speed := 14.0
 	if stance in [&"ground", &"air", &"crouch", &"prone", &"swim"]:
 		var flat := Vector2(velocity.x, velocity.z)
@@ -116,7 +119,9 @@ func _process(delta: float) -> void:
 
 func _show_human() -> void:
 	if seat:
-		human.global_transform = seat.global_transform
+		human.global_transform = seat.get_global_transform_interpolated()
+		if human.has_method("set_drive_targets") and seat.has_method("drive_targets"):
+			human.call("set_drive_targets", seat.drive_targets())
 	else:
 		var at := get_global_transform_interpolated().origin if is_mine() else global_position
 		human.global_transform = Transform3D(Basis(Vector3.UP, facing + PI), at)     # the model looks along +Z
@@ -153,8 +158,34 @@ func _look_around(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_mine() and event.is_action_pressed("use") and Controls.active() and nearest:
-		nearest.use()
+	if is_mine() and event.is_action_pressed("use") and Controls.active():
+		if seat and seat.has_method("leave"):
+			seat.leave()
+		elif nearest:
+			nearest.use()
+
+
+func set_vehicle_seat(place: Node3D, driving := false) -> void:
+	var old := seat
+	seat = place
+	shape.set_deferred("disabled", seat != null)
+	collision_layer = 0 if seat else Layers.PLAYER
+	if seat:
+		global_position = seat.global_position
+		stance = &"drive" if driving else &"sit"
+		yaw = 0.0
+		pitch = -0.12
+		nearest = null
+	else:
+		if is_instance_valid(old):
+			yaw += atan2(-old.global_basis.z.x, -old.global_basis.z.z)
+		facing = yaw
+		stance = &"ground"
+		_track = RemoteTrack.new()
+		if human.has_method("set_drive_targets"):
+			human.call("set_drive_targets", {})
+	view.snap()
+	reset_physics_interpolation()
 
 
 # ---------------------------------------------------------------- network
@@ -170,8 +201,9 @@ func _send(delta: float) -> void:
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _receive(at: Vector3, turn: Vector3, speed: Vector3, stance_: StringName, aiming_: bool, talking_: float) -> void:
-	_track.add(at, turn, speed)
-	stance = stance_
+	if not seat and stance_ not in [&"sit", &"drive"]:
+		_track.add(at, turn, speed)
+		stance = stance_
 	aiming = aiming_
 	talking = talking_
 
