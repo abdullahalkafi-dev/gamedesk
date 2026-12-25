@@ -10,6 +10,11 @@ const RING_LIFE := 1.8
 const MESSAGE_LONGEST := 7.0
 const HELP_REACH := 5.0              # walking off the board closes the page
 const CAPTURE_DARK := Vector3(0.8, 2.1, 3.0)   # seconds: the screen starts to go black, starts to clear, is clear
+const DEATH_SHOWN := 9.0             # seconds the card about a catch stays
+const PANEL_WIDTH := 250.0
+const SALT_HINT := 10.0              # so near, the hand with salt is worth a word
+const HUNT_HINT := 24.0
+const RED := Color(1.0, 0.45, 0.38)
 ## {name} stands for the key of that action.
 const HELP := ["""HOW TO PLAY: THE FRIENDS
 
@@ -74,6 +79,13 @@ var _next_step: Label
 var _dark: ColorRect
 var _near: TextureRect
 var _capture := CAPTURE_DARK.z
+var _hands: Label
+var _hint: Label
+var _death: PanelContainer
+var _death_title: Label
+var _death_why: Label
+var _death_next: Label
+var _death_left := 0.0
 var _beat := 0.0
 var _bare := false
 
@@ -122,19 +134,20 @@ func _ready() -> void:
 	top.add_child(_root)
 	IslandUI.fill(_root)
 	_panel = PanelContainer.new()
-	_panel.position = Vector2(32, 150)
-	_panel.custom_minimum_size = Vector2(330, 0)
+	_panel.position = Vector2(24, 56)
+	_panel.add_theme_stylebox_override("panel", _shade(0.5, 0))
 	_root.add_child(_panel)
-	var box := IslandUI.padded(_panel, 16)
-	_found = IslandUI.label(box, "", 24)
-	_next_step = IslandUI.label(box, "", 19)
-	_battery_name = IslandUI.label(box, "Torch battery", 18, IslandUI.MUTED)
+	var box := IslandUI.padded(_panel, 12)
+	_found = IslandUI.label(box, "", 18)
+	_next_step = _wrapped(box, 16, IslandUI.CREAM)
+	_battery_name = IslandUI.label(box, "Torch battery", 13, IslandUI.MUTED)
 	_battery = ProgressBar.new()
 	_battery.max_value = 1.0
 	_battery.show_percentage = false
-	_battery.custom_minimum_size = Vector2(290, 14)
+	_battery.custom_minimum_size = Vector2(PANEL_WIDTH, 7)
 	box.add_child(_battery)
-	_help = IslandUI.label(box, "", 18, IslandUI.MUTED)
+	_hands = _wrapped(box, 14, IslandUI.MUTED)
+	_help = _wrapped(box, 14, IslandUI.MUTED)
 	_help_page = PanelContainer.new()
 	_help_page.set_anchors_preset(Control.PRESET_CENTER)
 	_help_page.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -150,8 +163,25 @@ func _ready() -> void:
 	IslandUI.fill(page_root)
 	page_root.add_child(_help_page)
 	_help_text = IslandUI.label(IslandUI.padded(_help_page, 26), "", 20)
-	_state = _centred(24, 118)
-	_big = _centred(40, 250)
+	_state = _centred(24, 70)
+	_big = _centred(30, 200)
+	_big.add_theme_stylebox_override("normal", _shade(0.72, 28))
+	_hint = _centred(19, 0)
+	_hint.anchor_top = 0.9
+	_hint.anchor_bottom = 0.9
+	_death = PanelContainer.new()
+	_death.add_theme_stylebox_override("panel", _shade(0.82, 0))
+	_death.set_anchors_preset(Control.PRESET_CENTER)
+	_death.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_death.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_death.hide()
+	_root.add_child(_death)
+	var card := IslandUI.padded(_death, 26)
+	_death_title = IslandUI.label(card, "", 34, RED)
+	_death_why = IslandUI.label(card, "", 22)
+	_death_next = IslandUI.label(card, "", 19, IslandUI.MUTED)
+	for line: Label in [_death_title, _death_why, _death_next]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message = _centred(22, 0)      # low down, so that it never stands over her face
 	_message.anchor_top = 0.74
 	_message.anchor_bottom = 0.74
@@ -170,6 +200,26 @@ func _ready() -> void:
 		_message.text = text
 		_message_left = minf(seconds, MESSAGE_LONGEST))
 	night.ring_heard.connect(func(at: Vector3, strength: float) -> void: _rings.append([at, strength, 0.0]))
+	night.died.connect(func(title: String, why: String, then: String) -> void:
+		_death_title.text = title
+		_death_why.text = why
+		_death_next.text = then
+		_death_left = DEATH_SHOWN)
+
+
+static func _shade(alpha: float, margin: int) -> StyleBoxFlat:
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = Color(0.02, 0.02, 0.035, alpha)
+	shade.set_corner_radius_all(8)
+	shade.set_content_margin_all(margin)
+	return shade
+
+
+func _wrapped(parent: Node, points: int, tint: Color) -> Label:
+	var line := IslandUI.label(parent, "", points, tint)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
+	return line
 
 
 func _centred(font_size: int, top: float) -> Label:
@@ -235,6 +285,9 @@ func _process(delta: float) -> void:
 	_message.visible = _capture >= CAPTURE_DARK.x      # no words over her face
 	if _message_left <= 0.0:
 		_message.text = ""
+	_death_left = maxf(_death_left - delta, 0.0) if playing else 0.0
+	_death.visible = _death_left > 0.0 and _capture >= CAPTURE_DARK.x
+	_death.modulate.a = clampf(_death_left, 0.0, 1.0)
 	if not inside:
 		_rings.clear()
 		return
@@ -243,12 +296,16 @@ func _process(delta: float) -> void:
 	_panel.visible = playing
 	if playing:
 		_fill_panel(mine.peer)
+	var hint := _hint_now(mine.peer) if playing and not _death.visible else ""
+	_hint.text = hint
+	_hint.visible = hint != ""
 	_breathe(delta, hidden)
 	for ring: Array in _rings:
 		ring[2] += delta
 	_rings = _rings.filter(func(r: Array) -> bool: return r[2] < RING_LIFE)
 	_rings_view.queue_redraw()
 	_big.text = _headline(mine.peer)
+	_big.visible = _big.text != ""
 
 
 func _fill_panel(peer: int) -> void:
@@ -258,8 +315,10 @@ func _fill_panel(peer: int) -> void:
 	_battery_name.visible = not ghost
 	_battery.value = night.battery
 	_battery_name.text = "Torch battery, draining fast" if night.focusing else "Torch battery"
+	_next_step.visible = not ghost
+	_hands.visible = not ghost
 	if ghost:
-		_found.text = "You are the ghost    %s" % time
+		_found.text = "You are the ghost   %s" % time
 		var lines := PackedStringArray()
 		if night.blind_left() > 0.0:
 			lines.append("Blind for %d s more" % ceili(night.blind_left()))
@@ -269,20 +328,33 @@ func _fill_panel(peer: int) -> void:
 			lines.append("%s: %s%s" % [Controls.key_name(pair[0]), pair[2], "  ready" if wait <= 0.0 else "  (%d s)" % ceili(wait)])
 		_help.text = "\n".join(lines)
 		return
-	_found.text = "Lost things home  %d / %d    %s" % [night.on_altar(), HorrorRules.WANTED, time]
+	_found.text = "Lost things %d / %d     %s" % [night.on_altar(), HorrorRules.WANTED, time]
 	var mine: Dictionary = night.members[peer]
 	_next_step.text = _what_next(peer, mine)
-	var lines := PackedStringArray()
-	if not night.board.back.is_empty():
-		var done: Dictionary = night.board.back.done
-		lines.append("Back gate:  fuse %s   chain %s   lock %s" % ["in" if done.fuse else "-", "cut" if done.pliers else "-", "open" if done.key else "-"])
-	var hand: String = "empty" if mine.tool == "" else "%s (%s drops)" % [HorrorRules.TOOL_NAMES[mine.tool], Controls.key_name("reload")]
-	lines.append("Hands: %s" % hand)
-	lines.append("%s: %d%s" % [night.house.ward_name().capitalize(), mine.salt, "  (click throws)" if mine.salt > 0 else ""])
+	var hand: String = "nothing" if mine.tool == "" else "%s (%s drops)" % [HorrorRules.TOOL_NAMES[mine.tool], Controls.key_name("reload")]
+	var carried := PackedStringArray(["Tool: %s" % hand, "%s: %d" % [night.house.ward_name().capitalize(), mine.salt]])
 	if mine.lives > 0 or mine.day > 1:
-		lines.append("Lives: %d" % (mine.lives + 1))
-	lines.append("%s: torch   %s: walk quietly" % [Controls.key_name("torch"), Controls.key_name("crouch")])
-	_help.text = "\n".join(lines)
+		carried.append("Lives: %d" % (mine.lives + 1))
+	_hands.text = "   ".join(carried)
+	var done: Dictionary = night.board.back.get("done", {"fuse": false, "pliers": false, "key": false})
+	_help.visible = done.values().has(true) or mine.tool != ""      # the back way matters once a tool is found
+	_help.text = "Back gate: fuse %s, chain %s, lock %s" % ["in" if done.fuse else "-", "cut" if done.pliers else "-", "open" if done.key else "-"]
+
+
+## A word at the foot of the screen about what would help right now.
+func _hint_now(peer: int) -> String:
+	if night.is_ghost(peer) or night.state_of(peer) != "free":
+		return ""
+	var near := Player.mine.global_position.distance_to(night.ghost_at) if night.ghost_flags & GhostMind.SEEN else INF
+	if night.ghost_flags & GhostMind.CHASING and near < HUNT_HINT:
+		return "SHE IS HUNTING! Run, get out of her sight, then hide."
+	if night.members[peer].salt > 0 and near < SALT_HINT:
+		return "Click: throw %s at her" % night.house.ward_name()
+	if night.torch_on:
+		return ""
+	if night.battery <= 0.0:
+		return "Your torch is empty. Find a battery."
+	return "%s: torch     %s: walk quietly, she hears running" % [Controls.key_name("torch"), Controls.key_name("crouch")]
 
 
 ## One line: the most useful thing to do now.
@@ -331,9 +403,10 @@ func _ghost_state(peer: int) -> String:
 func _headline(peer: int) -> String:
 	match night.phase:
 		&"countdown":
-			return "%s\nstarts in %d    (%d joined)" % ["The house hunts you" if night.board.mode == "house" else "One of you is the ghost", ceili(night.left), night.members.size()]
+			return "%s\nstarts in %d    (%d joined)\nFriends join with %s at the board." % ["The house hunts you" if night.board.mode == "house" else "One of you is the ghost",
+					ceili(night.left), night.members.size(), Controls.key_name("use")]
 		&"results":
-			var lines := PackedStringArray(["The friends got away" if night.board.winner == "seekers" else "The ghost wins", ""])
+			var lines := PackedStringArray(["The friends got away" if night.board.winner == "seekers" else "The ghost wins", night.board.reason, ""])
 			for id: int in night.members:
 				var m: Dictionary = night.members[id]
 				var end: String = "the ghost" if m.role == "ghost" else {"out": "got out", "spirit": "caught", "free": "still inside", "hidden": "still hiding"}[m.state]
@@ -343,6 +416,8 @@ func _headline(peer: int) -> String:
 			for who: String in night.board.score:
 				var score: Dictionary = night.board.score[who]
 				lines.append("%s:  caught %d   freed %d   escaped %d" % [who, score.caught, score.freed, score.escaped])
+			lines.append("")
+			lines.append("Back to the gate in %d" % ceili(night.left))
 			return "\n".join(lines)
 	return ""
 

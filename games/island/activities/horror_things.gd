@@ -3,6 +3,8 @@ extends RefCounted
 ## The things of a night as they stand in the house: lost things, batteries, salt, tools, chests and drawers,
 ## the locks on doors, the back way out and the bell. It builds them once and shows what the board says.
 
+const TOOL_USES := {"crowbar": "breaks planks", "pliers": "cuts chains", "key": "opens padlocks", "fuse": "for the box at the back gate"}
+
 var night: HorrorNight
 var items: Array[Interactable] = []
 var batteries: Array[Interactable] = []
@@ -19,8 +21,9 @@ var _gate: Node3D
 var _wards: Node3D
 var _models: Node                    # one of each thing, to copy from
 var _surfaces := {
-	"WOOD": _pictured("black_painted_planks", Color(1.6, 1.15, 0.8), 0.8, 0.0),
-	"IRON": _pictured("green_metal_rust", Color(0.32, 0.26, 0.22), 0.55, 0.65),
+	# Grain that lies flat in the picture runs along the boards of every chest, lid and plank.
+	"WOOD": _pictured("weathered_brown_planks", Color(1.35, 1.15, 0.95), 0.75, 0.0, 0.7),
+	"IRON": _pictured("green_metal_rust", Color(0.42, 0.36, 0.3), 0.5, 0.6),
 	"BRASS": _material(Color(0.62, 0.44, 0.18), 0.35, 0.85),
 	"RED": _material(Color(0.36, 0.05, 0.03), 0.45, 0.3),
 	"CERAMIC": _material(Color(0.8, 0.79, 0.72), 0.25, 0.0),
@@ -37,19 +40,19 @@ func _init(for_night: HorrorNight) -> void:
 	_models = load("res://activities/horror_models/things.glb").instantiate()
 	night.tree_exiting.connect(_models.free)
 	for i in HorrorRules.WANTED:
-		var item := night.thing("Item%d" % i, "Take it", Vector3(0.7, 0.9, 0.7))
+		var item := night.thing("Item%d" % i, "Take this lost thing", Vector3(0.7, 0.9, 0.7))
 		item.used.connect(night.take_item.bind(i))
 		_glint(item)
 		items.append(item)
 	for i in HorrorRules.BATTERIES:
-		var cell := night.thing("Battery%d" % i, "Take the battery", Vector3(0.7, 0.9, 0.7))
+		var cell := night.thing("Battery%d" % i, "Take the battery (fills your torch)", Vector3(0.7, 0.9, 0.7))
 		cell.used.connect(night.take_battery.bind(i))
 		for x: float in [-0.04, 0.04]:
 			_box(cell, Vector3(x, 0.07, 0), Vector3(0.055, 0.14, 0.055), _iron)
 			_box(cell, Vector3(x, 0.155, 0), Vector3(0.03, 0.03, 0.03), _brass)
 		batteries.append(cell)
 	for i in HorrorRules.SALT_PILES:
-		var pile := night.thing("Salt%d" % i, "Take " + house.ward_name(), Vector3(0.7, 0.9, 0.7))
+		var pile := night.thing("Salt%d" % i, "Take %s (click throws it at her)" % house.ward_name(), Vector3(0.7, 0.9, 0.7))
 		pile.used.connect(night.take_salt.bind(i))
 		_box(pile, Vector3(0, 0.015, 0), Vector3(0.28, 0.03, 0.28), _wood)
 		if house.ghost_kind == "onryo":
@@ -59,7 +62,7 @@ func _init(for_night: HorrorNight) -> void:
 				_box(pile, Vector3(sin(n * 2.4) * 0.08, 0.045 + 0.004 * (n % 3), cos(n * 2.4) * 0.08), Vector3(0.012, 0.012, 0.13), _iron, Vector3(0, n * 0.7, 0))
 		salt.append(pile)
 	for tool: String in HorrorRules.TOOLS:
-		var thing := night.thing("Tool_" + tool, "Take the " + HorrorRules.TOOL_NAMES[tool], Vector3(0.7, 0.9, 0.7))
+		var thing := night.thing("Tool_" + tool, "Take the %s (%s)" % [HorrorRules.TOOL_NAMES[tool], TOOL_USES[tool]], Vector3(0.7, 0.9, 0.7))
 		thing.used.connect(night.take_tool.bind(tool))
 		_copy(thing, tool).scale = Vector3.ONE * 1.1
 		_glint(thing)
@@ -96,7 +99,7 @@ func _init(for_night: HorrorNight) -> void:
 	altar = night.thing("Altar", "Altar", Vector3(1.8, 1.2, 1.4))
 	altar.global_position = house.altar().global_position
 	altar.used.connect(night.use_altar)
-	bell = night.thing("Bell", "Ring the prayer bell", Vector3(0.6, 0.9, 0.6))
+	bell = night.thing("Bell", "Ring the prayer bell (sends her far away)", Vector3(0.6, 0.9, 0.6))
 	var beside := house.altar().global_basis.x
 	bell.global_position = house.altar().global_position + beside * 1.35
 	bell.used.connect(night.ring_bell)
@@ -153,9 +156,14 @@ func show(board: Dictionary, running: bool, seeking: bool, own: Dictionary) -> v
 	for i in hides.size():
 		hides[i].global_position = poses[i].global_position + Vector3.UP * 0.7
 		hides[i].enabled = running
-		hides[i].prompt = "Come out" if seeking and own.spot == i and own.state == "hidden" else "Hide"
+		hides[i].prompt = "Come out" if seeking and own.spot == i and own.state == "hidden" else "Hide in here"
 	altar.enabled = running
-	altar.prompt = "Put them on the altar" if seeking and night.carried_by(night.own_peer()) > 0 else "Light incense for a friend"
+	if seeking and night.carried_by(night.own_peer()) > 0:
+		altar.prompt = "Put the lost things on the altar"
+	elif night.members.values().any(func(m: Dictionary) -> bool: return m.state == "spirit" and not m.freed):
+		altar.prompt = "Light incense to call your friend back"
+	else:
+		altar.prompt = "The altar: bring lost things here"
 	bell.enabled = running
 	for list: Array in [items, batteries, salt, tools.values(), boxes, locks, back.values(), hides, [altar, bell]]:
 		for thing: Interactable in list:
@@ -226,7 +234,8 @@ func _show_box(box: Interactable, state: Dictionary) -> void:
 			child.free()
 		if lock != "":
 			_bind(bound, lock, 0.78, 0.3, 0.25 if not state.drawer else 0.2)
-	box.prompt = "Open" if state.lock == "" else "Open (needs the %s)" % HorrorRules.TOOL_NAMES[state.lock]
+	var what := "drawer" if state.drawer else "chest"
+	box.prompt = "Open the %s" % what if state.lock == "" else "Open the %s (needs the %s)" % [what, HorrorRules.TOOL_NAMES[state.lock]]
 
 
 ## Planks, a chain or a padlock across something `width` wide, at height `y`, `z` in front of its middle.
@@ -322,13 +331,13 @@ static func _material(colour: Color, roughness: float, metal: float, lit := fals
 
 
 ## A surface with one of the game's pictures laid over it from three sides.
-static func _pictured(id: String, tint: Color, roughness: float, metal: float) -> StandardMaterial3D:
+static func _pictured(id: String, tint: Color, roughness: float, metal: float, scale := 1.4) -> StandardMaterial3D:
 	var material := _material(tint, roughness, metal)
 	material.albedo_texture = load("res://textures/%s_diffuse.jpg" % id)
 	material.normal_enabled = true
 	material.normal_texture = load("res://textures/%s_nor_gl.jpg" % id)
 	material.uv1_triplanar = true
-	material.uv1_scale = Vector3.ONE * 1.4
+	material.uv1_scale = Vector3.ONE * scale
 	return material
 
 

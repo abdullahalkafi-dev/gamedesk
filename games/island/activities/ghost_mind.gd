@@ -40,6 +40,7 @@ var yaw := 0.0
 var flags := SEEN
 var mood := PATROL
 var target := 0                      # peer the ghost is after
+var why := ""                        # what started the hunt, told to the one she catches
 var pace := 1.0                      # what her weaknesses and the number of friends make of her speed
 var faster := 0.0                    # against one friend: more after each catch
 
@@ -134,7 +135,7 @@ func hear(where: Vector3, strength: float, by: int) -> void:
 			_goal = where
 			_lost = 0.0
 	elif kind() == "nishi" and by > 0 and again and _ears(where) < 12.0:
-		_hunt(by, where)
+		_hunt(by, where, "She heard you. Walk crouched when she is near.")
 	else:
 		# The onryo places a sound only roughly.
 		var rough := 1.5 if kind() == "onryo" else 0.0
@@ -177,7 +178,7 @@ func _watch_for_people(delta: float) -> void:
 			_lost += delta
 	elif mood != HUSH and not seen.is_empty():
 		var peer := _nearest(seen)
-		_hunt(peer, Player.all[peer].global_position)
+		_hunt(peer, Player.all[peer].global_position, "She saw your torch." if night.torches.get(peer, false) else "She saw you.")
 
 
 ## She saw somebody go into a hiding place.
@@ -194,8 +195,9 @@ func _go_to(where: Vector3, how: int) -> void:
 	_repath = 0.0
 
 
-func _hunt(peer: int, where: Vector3) -> void:
+func _hunt(peer: int, where: Vector3, because: String) -> void:
 	target = peer
+	why = because
 	_goal = where
 	mood = HUSH
 	_stand = 0.0
@@ -214,6 +216,7 @@ func _look(seconds: float, how := LOOK) -> void:
 func calm() -> void:
 	mood = PATROL
 	target = 0
+	why = ""
 	_goal = at
 	_path = PackedVector3Array()
 	_lure_left = 0.0
@@ -242,7 +245,7 @@ func withdraw(to: Vector3) -> void:
 func break_free() -> void:
 	var near := _nearest(night.seekers(["free"]))
 	if near > 0 and mood != CHASE:
-		_hunt(near, Player.all[near].global_position)
+		_hunt(near, Player.all[near].global_position, "The light held her, and then she came for you.")
 
 
 func _leave_holy_ground() -> void:
@@ -474,7 +477,7 @@ func _calls(delta: float) -> void:
 				and night.sees(_lure, Player.all[_lured].global_position):
 			_lure_left = 0.0
 			at = _lure
-			night.catch(_lured)
+			night.catch(_lured, "You walked to the voice that called you. It was her.")
 			return
 	if _second > 0.0:
 		_second -= delta
