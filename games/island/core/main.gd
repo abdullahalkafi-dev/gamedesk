@@ -43,10 +43,10 @@ func _read_command_line() -> void:
 	for a in OS.get_cmdline_user_args():
 		var value := a.get_slice("=", 1)
 		match a.get_slice("=", 0):
+			"--port": Net.port = int(value)
 			"--alone": start = Net.play_alone
 			"--host": start = Net.host
 			"--server": start = Net.host.bind(true)
-			"--port": Net.port = int(value)
 			"--join": start = Net.join.bind(value)
 			"--name": Net.me = {"name": value, "look": {}}
 			"--hour":

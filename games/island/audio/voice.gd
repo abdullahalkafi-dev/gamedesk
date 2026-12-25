@@ -24,6 +24,7 @@ var _playback: AudioStreamGeneratorPlayback
 var _speaker: AudioStreamPlayer3D
 var _radio_speaker: AudioStreamPlayer
 var _by_radio := false
+var _room := 0                         # free space of the playback buffer when nothing waits
 
 @onready var player: Player = get_parent()
 
@@ -101,7 +102,7 @@ func send(part: PackedFloat32Array, allowed := true) -> void:
 		return
 	var data := _codec.pack(part)
 	for id: int in Player.all:
-		if id != player.peer and (radio or Player.all[id].global_position.distance_to(player.global_position) < RANGE):
+		if id != player.peer and (not player.ghost or Player.all[id].ghost) and (radio or Player.all[id].global_position.distance_to(player.global_position) < RANGE):
 			hear.rpc_id(id, data, radio)
 
 
@@ -120,6 +121,8 @@ func hear(data: PackedByteArray, by_radio: bool) -> void:
 		speaker.play()
 		_by_radio = by_radio
 		_playback = speaker.get_stream_playback()
+		_room = _playback.get_frames_available()
+	if _playback.get_frames_available() >= _room:    # it ran empty: keep a reserve again
 		for i in int(LATE * SpeechCodec.RATE):
 			_playback.push_frame(Vector2.ZERO)
 	var frames := PackedVector2Array()

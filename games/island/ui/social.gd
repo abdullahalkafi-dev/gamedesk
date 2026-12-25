@@ -40,7 +40,9 @@ func send_chat(text: String) -> void:
 
 
 func _show_chat(peer: int, text: String) -> void:
-	if Net.people.has(peer):
+	var from: Player = Player.all.get(peer)
+	var unheard := from != null and from.ghost and Player.mine != null and not Player.mine.ghost
+	if Net.people.has(peer) and not unheard:
 		message.emit("%s  ·  %s" % [Net.people[peer].name, text.strip_edges().left(CHAT_LIMIT)])
 
 

@@ -7,23 +7,33 @@ extends RefCounted
 const LEAST := 0.045
 const MOST := 0.16
 const GUESS := 0.12                    # seconds to walk on without news
+const RESTING := 0.15                  # a longer gap is somebody who stands still, not a slow connection
 const KEEP := 12
+const CLOCK_DRIFT := 0.0005            # seconds a packet, so that a changed connection is learnt again
 
 var delay := 0.1
 
 var _spots: Array[Array] = []          # [time, position, turn, velocity]
+var _offset := INF                     # from the sender's clock to this one, on the fastest way
 var _gap := 0.033                      # usual seconds between two packets
-var _uneven := 0.015                   # how far they are from that
+var _uneven := 0.015                   # how much later than that they arrive
 
 
-func add(at: Vector3, turn: Vector3, speed: Vector3) -> void:
+## `sent` is the sender's clock; without it the time of arrival counts.
+func add(at: Vector3, turn: Vector3, speed: Vector3, sent := -1.0) -> void:
 	var now := Time.get_ticks_usec() * 0.000001
+	var time := now
+	if sent >= 0.0:
+		_offset = minf(now - sent, _offset + CLOCK_DRIFT)
+		time = sent + _offset
 	if not _spots.is_empty():
-		var gap: float = minf(now - _spots.back()[0], 0.3)
-		_uneven = lerpf(_uneven, absf(gap - _gap), 0.06)
-		_gap = lerpf(_gap, gap, 0.06)
-		delay = move_toward(delay, clampf(_gap * 1.1 + _uneven * 2.0, LEAST, MOST), 0.001)
-	_spots.append([now, at, turn, speed])
+		var gap: float = time - _spots.back()[0]
+		if gap < RESTING:
+			var late := now - time if sent >= 0.0 else absf(gap - _gap)
+			_uneven = lerpf(_uneven, late, 0.06)
+			_gap = lerpf(_gap, gap, 0.06)
+			delay = move_toward(delay, clampf(_gap * 1.1 + _uneven * 2.0, LEAST, MOST), 0.001)
+	_spots.append([time, at, turn, speed])
 	if _spots.size() > KEEP:
 		_spots.pop_front()
 
