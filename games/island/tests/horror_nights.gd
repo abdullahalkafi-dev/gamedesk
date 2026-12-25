@@ -114,7 +114,7 @@ func _until(done: Callable, seconds: float) -> bool:
 
 func _press(pad: String) -> void:
 	_me.teleport(_night.global_transform * Vector3(0, 0.1, 1.4))
-	await _seconds(0.5)
+	await create_timer(1.5).timeout              # real time: the host must hear where I stand now
 	_night.get_node(pad).use()
 
 
