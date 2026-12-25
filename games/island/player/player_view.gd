@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 	kick = kick.lerp(Vector2.ZERO, 1.0 - exp(-7.0 * delta))
 	shake = maxf(shake - delta * 1.8, 0.0)
 
-	var rough := Vector2(sin(Time.get_ticks_msec() * 0.071), cos(Time.get_ticks_msec() * 0.053)) * shake * shake * 0.05
+	var rough: Vector2 = Vector2(sin(Time.get_ticks_msec() * 0.071), cos(Time.get_ticks_msec() * 0.053)) * shake * shake * 0.05 * Settings.values.shake
 	var turn := Basis.from_euler(Vector3(clampf(player.pitch + kick.y + rough.y, -1.5, 1.5), player.yaw + kick.x + rough.x, -_lean * 0.17))
 	var feet := player.get_global_transform_interpolated().origin
 	_ground = lerpf(_ground, feet.y, 1.0 - exp(-22.0 * delta)) if absf(feet.y - _ground) < 0.6 else feet.y

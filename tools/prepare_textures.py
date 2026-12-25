@@ -184,7 +184,7 @@ def tinted(albedo, colour):
 
 
 def weapon_fx(out):
-    """Smoke puff, scorch mark and the bullet holes for wood, metal and earth."""
+    """Smoke puff, scorch mark and the bullet holes for every material."""
     out.mkdir(exist_ok=True)
     rng = np.random.default_rng(11)
     y, x = np.mgrid[-1:1:256j, -1:1:256j]
@@ -210,6 +210,13 @@ def weapon_fx(out):
     wood = np.dstack([.55 - .5 * core, .38 - .35 * core, .2 - .18 * core])
     rgba(wood, np.clip(core + splinter, 0, 1), "hole_wood.png")
     rgba((.09, .06, .035), np.clip((.45 - jag) * 3, 0, 1) * (.5 + detail * .7), "hole_earth.png")
+    cracks = np.clip(1 - np.abs(np.sin(a * 4.5 + lumps * 4)) * r * 14, 0, 1) * np.clip((.95 - r) * 2, 0, 1)
+    rings = np.exp(-((r - .34 - .08 * (detail - .5)) / .02) ** 2)
+    centre = np.clip((.13 - jag) * 12, 0, 1)
+    rgba(np.dstack([.92 - .85 * centre] * 3), np.clip(centre + .8 * cracks + .55 * rings, 0, 1), "hole_glass.png")
+    fray = np.clip(1 - np.abs(np.sin(a * 11 + detail * 6)) * 2.5, 0, 1) * np.clip((.45 - r) * 5, 0, 1)
+    tear = np.clip((.2 - jag) * 9, 0, 1)
+    rgba(np.dstack([.05 + .35 * fray * (1 - tear)] * 3), np.clip(tear + .7 * fray, 0, 1), "hole_cloth.png")
 
 
 if __name__ == "__main__":
