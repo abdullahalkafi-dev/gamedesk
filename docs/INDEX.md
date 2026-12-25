@@ -7,7 +7,7 @@
 | [01-feature-audit.md](01-feature-audit.md) | What we build now, later, or never |
 | [02-tech-stack.md](02-tech-stack.md) | Which tools, and why |
 | [03-architecture.md](03-architecture.md) | Folders, joining, latency, voice |
-| [04-server.md](04-server.md) | Measured server capacity and limits |
+| [04-server.md](04-server.md) | The server: capacity, limits, measured games over the internet |
 | [05-roadmap.md](05-roadmap.md) | Build order and the test that ends each phase |
 | [06-assets.md](06-assets.md) | Asset formats, limits and the shopping list |
 | [07-graphics-and-size.md](07-graphics-and-size.md) | Graphics presets, measured FPS, download size |
@@ -15,6 +15,7 @@
 | [09-building-guide.md](09-building-guide.md) | Rules for code, models and places |
 | [10-working-on-a-part.md](10-working-on-a-part.md) | How several people work side by side |
 | [11-activities.md](11-activities.md) | Rules of every activity, also the ones not built yet |
+| [12-speed.md](12-speed.md) | What costs time, what was done, the limits for each view |
 | [../assets_src/SOURCES.md](../assets_src/SOURCES.md) | Where every asset came from, and its licence |
 | [screenshots/](screenshots/) | Real in-game screenshots |
 | [Launcher](mockups/launcher.png), [lobby](mockups/lobby.png), [HUD](mockups/hud.png) | Target layouts. The 3D models are placeholders, not the final look. |

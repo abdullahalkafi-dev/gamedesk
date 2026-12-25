@@ -4,6 +4,13 @@ One line per change, newest first. Longer notes are in [docs/changelog/](docs/ch
 
 ## Unreleased
 
+- 2026-12-25: The game runs on a real server without a screen, tested over the internet with six test players; friends' moves are seen after 93 ms instead of 147. [Numbers](docs/04-server.md)
+- 2026-12-25: Camp raid: friends against guard bots, or raiders against guards with changed sides; alarm, uniforms, noise makers, map computer.
+- 2026-12-25: Speed: driving no longer stalls, still parts are joined, trees that were wrongly hidden are back. [Details](docs/12-speed.md)
+- 2026-12-25: Sitting, tea stall, notice board and wardrobe; port with fitting signs, lights and barrels; birds, fish and a sleeping cat.
+- 2026-12-25: Clear view through every sight, both hands on every gun seen from outside, hats, colours and gun skins as rewards.
+- 2026-12-25: Twelve characters and the guards have their own voices, with lines for each situation; quick lines on U; sounds for each place; music that follows what happens.
+- 2026-12-25: Army camp, lighthouse and the shared house with shelves for all 42 relics.
 - 2026-12-25: Hands and arms hold all ten guns in first person, with reload, bolt, pump and grenade moves; better grips seen from outside.
 - 2026-12-25: Exploration: 42 relics in place, puzzles, clues, journal (J), six lookouts, and a map that clears as you climb.
 - 2026-12-25: Footsteps for eight kinds of ground, landing and swimming sounds; cicadas, frogs, bamboo and bird calls; 135 new sounds (guns, explosions, impacts, engines, nature, horror, music) and the tool that makes them.

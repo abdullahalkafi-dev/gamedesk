@@ -1,6 +1,6 @@
 # Server
 
-Checked on 2026-12-25, read-only. Nothing was changed.
+Checked on 2026-12-25.
 
 | Item | Measured |
 |---|---|
@@ -16,7 +16,7 @@ Checked on 2026-12-25, read-only. Nothing was changed.
 
 The server also runs several websites, a game panel and a VPN. To protect them:
 
-- All GameDesk containers together: at most 2 cores and 4 GB of memory.
+- The game server: at most 3 cores and 8 GB of memory (the owner's limit). It needs far less, see below.
 - There is no swap, so memory limits are required.
 - Existing containers, nginx sites and firewall rules stay as they are; we only add new ones.
 
@@ -27,6 +27,35 @@ The server also runs several websites, a game panel and a VPN. To protect them:
 - Firewall: UDP 27100-27109 (matches), UDP 7882 and TCP 7881 (voice)
 - Daily backup of the database file
 
+## The island on the real server
+
+Tested on 2026-12-25 with `tools/server.py` and `tools/server_test.py`: test players on one PC at home join over the internet, walk, and play a port match with bots.
+
+| Measured | 4 players, first try | 6 players, after the fixes |
+|---|---|---|
+| Ping inside the game | 60 ms | 57 ms |
+| Packets lost | up to 0.4 % | up to 0.2 % |
+| A friend's move is seen after | 147 ms | 93 ms |
+| Longest standstill of a friend | 251 ms | 16 ms |
+| A hit is answered after | 49 ms | 46 ms |
+| Server | crashed in the match | ran on |
+
+- One running island needs about 1.4 GB of memory, 0.2 to 0.35 of a core when quiet and 0.8 of a core in a match with 6 players and bots.
+- The build is 495 MB. The start takes about 8 s.
+- When the PC at home is very busy, friends stand still for up to 0.6 s. That is the PC, not the line.
+
+**Fixed because of this test:** the server drew bullet cases and played sounds and crashed; it used a full core while nobody played; friends moved with a fixed delay of 100 ms.
+
+**How it runs there:** one folder, `/opt/gamedesk`, as a user without rights, and it ends by itself after two hours. No firewall rule was changed: the test used a UDP port that was already open and free. Stopped after the test.
+
+```
+.venv/Scripts/python tools/server.py build <godot>
+.venv/Scripts/python tools/server.py start <user@machine> <port>      then: stats, log, stop, remove
+.venv/Scripts/python tools/server_test.py <godot> <address:port> 6
+```
+
 ## Still unknown
 
-- Memory and CPU per match server. Measured in phase 1.
+- Real friends from different homes, with real voices.
+- The camp raid, the horror night and the helicopter on the server.
+- For good use: an own port (needs one firewall rule), a start by itself after a restart, and a place where found relics are kept.
