@@ -6,6 +6,8 @@ extends Node3D
 const CRAWL_REACH := 4.5
 ## Over this pace she goes without stopping.
 const STALKING := 2.4
+## How far each level of detail is seen, metres: its models carry the ending of the name.
+const LEVELS := {"_mid": Vector2(7.0, 17.0), "_far": Vector2(17.0, 0.0), "": Vector2(0.0, 7.0)}
 const SHADERS := {"SKIN": "ghost_skin", "HAIR": "ghost_hair", "CLOTH": "ghost_cloth"}
 ## Surfaces of one colour: the colour and the roughness.
 const PLAIN := {"EYE": [Color(0.003, 0.003, 0.003), 0.04], "TEETH": [Color(0.30, 0.23, 0.11), 0.3], "TONGUE": [Color(0.035, 0.008, 0.012), 0.25],
@@ -63,6 +65,12 @@ func _dress(skeleton: Skeleton3D) -> void:
 		mesh.skin = skin
 		mesh.skeleton = NodePath("..")
 		mesh.extra_cull_margin = 2.0
+		for level: String in LEVELS:
+			if String(mesh.name).ends_with(level):      # the near ones have no ending and match last
+				var seen: Vector2 = LEVELS[level]
+				mesh.visibility_range_begin = seen.x
+				mesh.visibility_range_end = seen.y
+				break
 		for i in mesh.mesh.get_surface_count():
 			mesh.set_surface_override_material(i, _surface(mesh.mesh.surface_get_material(i).resource_name))
 	made.free()
