@@ -12,6 +12,7 @@ const LOST_AFTER := Vector2i(4000, 10000)  # milliseconds without an answer, at 
 const NO_ANSWER := "No answer. Check the address, that your friend is hosting with the same version of the game, and that there is a free place (8 at most). Over the internet your friend's router must let the game in."
 
 var people := {}
+var last_positions := {}                # positions of people who left this session
 var me := {"name": "Player", "look": {}}
 var port := PORT                       # where to host and to join
 var router := Router.new()
@@ -77,6 +78,7 @@ func leave(reason := "") -> void:
 	people = {}
 	people_changed.emit()
 	closed.emit(reason)
+	last_positions.clear()
 
 
 ## Changes the own name or look, for everybody.
@@ -92,6 +94,7 @@ func _register(info: Dictionary) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	var is_new := not people.has(id)
+	last_positions.erase(id)
 	people[id] = {"name": String(info.get("name", "Player")).left(20), "look": info.get("look", {})}
 	_set_people.rpc(people, id if is_new else 0)
 	# Only now the newcomer has a node for every player, so the states can arrive.

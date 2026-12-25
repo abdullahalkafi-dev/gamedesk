@@ -9,6 +9,8 @@ signal phase_changed(phase: StringName)
 const HEAL_AFTER := 5.0                # quiet seconds before health comes back
 const HEAL_STEP := 5
 const HEAL_RATE := 14.0                # health a second
+const CLOCK_EVERY := 5.0
+const CLOCK_GRACE := 0.3
 
 static var all: Array[Activity] = []
 
@@ -27,6 +29,11 @@ var _hurt := {}                        # host: number -> [quiet seconds, health 
 func _enter_tree() -> void:
 	all.append(self)
 	add_to_group("shared_state")
+	var clock := Timer.new()
+	clock.wait_time = CLOCK_EVERY
+	clock.autostart = true
+	clock.timeout.connect(_send_clock)
+	add_child(clock)
 
 
 func _exit_tree() -> void:
@@ -69,7 +76,7 @@ func on_death(_victim: int, _by: int, _part: StringName) -> void:
 ## Where a player or bot stands.
 static func position_of(id: int) -> Vector3:
 	var person := person_of(id)
-	return person.global_position if person else Vector3.ZERO
+	return person.global_position if person else Net.last_positions.get(id, Vector3.ZERO)
 
 
 ## Players have positive numbers, bots negative ones.
@@ -109,22 +116,69 @@ func ask_leave() -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _join() -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if of(peer) == null and members.size() < most_members:
-		members[peer] = details_for(peer)
-		share()
+	if not multiplayer.is_server() or not Net.people.has(peer) or not Player.all.has(peer):
+		return
+	if not _base_join_open() or of(peer) != null or members.size() >= most_members:
+		return
+	if Player.all[peer].health <= 0:
+		return
+	members[peer] = details_for(peer)
+	share()
+
+
+func _base_join_open() -> bool:
+	if self is Race:
+		return phase == &"open" or phase == &"countdown" and not (self as Race).data.grid
+	if self is Football:
+		return phase in [&"open", &"running"]
+	return self is Fishing and phase == &"open"
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _leave() -> void:
 	var peer := multiplayer.get_remote_sender_id()
-	if members.has(peer):
+	if multiplayer.is_server() and Net.people.has(peer) and Player.all.has(peer) and members.has(peer) \
+			and (can_quit or self is Fishing or self is Football or self is Race):
 		quit_member(peer)
 
 
 ## Host only: takes one member out. Activities that hand out things take them back here.
 func quit_member(peer: int) -> void:
+	if self is MiniGame:
+		(self as MiniGame).drop(peer)
+		return
 	members.erase(peer)
 	share()
+
+
+## The games keep their own clocks; this timer also works when they override _process.
+func _remaining_time() -> float:
+	if "left" in self:
+		return get("left")
+	if "state" in self:
+		return get("state").get("left", -1.0)
+	if "data" in self:
+		return get("data").get("left", -1.0)
+	return -1.0
+
+
+func _send_clock() -> void:
+	if multiplayer.is_server() and phase == &"running" and not multiplayer.get_peers().is_empty():
+		var seconds := _remaining_time()
+		if seconds >= 0.0:
+			_sync_clock.rpc(seconds)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _sync_clock(seconds: float) -> void:
+	if phase != &"running" or absf(_remaining_time() - seconds) < CLOCK_GRACE:
+		return
+	if "left" in self:
+		set("left", seconds)
+	elif "state" in self:
+		get("state").left = seconds
+	elif "data" in self:
+		get("data").left = seconds
 
 
 ## Host only: a short message for one friend.

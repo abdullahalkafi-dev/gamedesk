@@ -25,6 +25,7 @@ var lights_on := false
 var speed := 0.0
 var submerged := false
 var held := false                      # no throttle: a race has not started
+var reserved_for: int = 0
 
 var _owners: Array[int] = []
 var _revision := 0
@@ -126,7 +127,28 @@ func ask_exit() -> void:
 
 ## Host only: seats a player as driver from anywhere, for a race grid.
 func put_driver(peer: int) -> void:
+	var player: Player = Player.all.get(peer)
+	if not multiplayer.is_server() or _owners.is_empty() or not player or player.health <= 0 or not _driver_allowed(peer):
+		return
+	player.release_seat()
+	if driver_taken():
+		release_peer(_owners[0])
 	_owners[0] = peer
+	_share_seats()
+
+
+func _driver_allowed(peer: int) -> bool:
+	return reserved_for == 0 or reserved_for == peer
+
+
+## Host only: releases ownership without the normal exit placement.
+func release_peer(peer: int) -> void:
+	if not multiplayer.is_server() or peer == 0 or not _owners.has(peer):
+		return
+	for index in _owners.size():
+		if _owners[index] == peer:
+			_owners[index] = 0
+	_exit_points.erase(peer)
 	_share_seats()
 
 
@@ -142,6 +164,8 @@ func _board(index: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	var player: Player = Player.all.get(id)
 	if not is_instance_valid(player) or player.health <= 0 or player.seat or _owners[index] != 0:
+		return
+	if index == 0 and not _driver_allowed(id):
 		return
 	if player.global_position.distance_to(to_global(seats[index].entry)) > BOARD_REACH or current_velocity().length() > EXIT_SPEED:
 		return
@@ -297,9 +321,7 @@ func _forget(_reason: String) -> void:
 
 
 func _peer_left(id: int) -> void:
-	if multiplayer.is_server() and id in _owners:
-		_owners[_owners.find(id)] = 0
-		_share_seats()
+	release_peer(id)
 
 
 func _physics_process(delta: float) -> void:
@@ -315,7 +337,8 @@ func _physics_process(delta: float) -> void:
 		_play_motion()
 		speed = current_velocity().dot(global_basis.z)
 		return
-	var driving := not _owners.is_empty() and _owners[0] != 0 and Controls.active()
+	var driver: Player = Player.all.get(driver_id()) if driver_taken() else null
+	var driving := is_instance_valid(driver) and driver.health > 0 and Controls.active()
 	throttle = Input.get_axis("back", "forward") if driving else 0.0
 	steer_input = Input.get_axis("right", "left") if driving else 0.0
 	handbrake = driving and Input.is_action_pressed("handbrake")

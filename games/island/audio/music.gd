@@ -61,11 +61,11 @@ func _wanted(delta: float) -> StringName:
 	if phase == &"results" and _phase != &"results":
 		_asked = &""
 		var won := false
-		if activity is PortMatch:
+		if activity.has_method("won"):
+			won = activity.won(Player.mine.peer)
+		elif activity is PortMatch:
 			var team: int = activity.team_of(Player.mine.peer)
 			won = activity.scores[team] > activity.scores[1 - team]
-		elif activity.has_method("won"):
-			won = activity.won(Player.mine.peer)
 		elif activity.has_method("alive"):
 			won = Player.mine.peer in activity.alive()
 		_phase = phase

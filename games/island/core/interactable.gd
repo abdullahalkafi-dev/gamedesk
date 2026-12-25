@@ -11,6 +11,9 @@ signal state_changed(state: int, instant: bool)
 @export var states := 0
 @export var enabled := true
 
+const LAG_REACH := 2.0
+
+var offered: bool = true
 var state := 0
 
 
@@ -24,15 +27,20 @@ func _ready() -> void:
 
 ## Called on the player's own PC when they press F.
 func use() -> void:
-	if enabled:
+	if enabled and offered:
 		_ask.rpc_id(1)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _ask() -> void:
-	if not enabled:
+	if not multiplayer.is_server() or not enabled:
 		return
 	var peer := multiplayer.get_remote_sender_id()
+	var player: Player = Player.all.get(peer)
+	if not Net.people.has(peer) or not is_instance_valid(player) or player.health <= 0:
+		return
+	if (player.global_position + Vector3.UP).distance_to(global_position) > Player.REACH + LAG_REACH:
+		return
 	if states > 0:
 		_set_state.rpc((state + 1) % states, false)
 	_was_used.rpc(peer)
